@@ -28,6 +28,9 @@ import MyzelGraph from '@/components/myzel/MyzelGraph';
 import useMyzelNetwork from '@/hooks/useMyzelNetwork';
 import LeafBurst from '@/components/ui/LeafBurst';
 import AnimatedNumber from '@/components/ui/AnimatedNumber';
+import LandDollarCard from '@/components/myzel/LandDollarCard';
+import AnastomosePanel from '@/components/myzel/AnastomosePanel';
+import { HeartHandshake } from 'lucide-react';
 
 const EASE_EXIT = [0.4, 0, 1, 1];
 const EASE_ENTER = [0.22, 1, 0.36, 1];
@@ -78,6 +81,7 @@ export default function WalletSection() {
   const [harvestCelebrated, setHarvestCelebrated] = useState(false);
   const [harvestClosing, setHarvestClosing] = useState(false);
   const [lifoTipOpen, setLifoTipOpen] = useState(false);
+  const [anaOpen, setAnaOpen] = useState(false);
   const shouldReduceMotion = useReducedMotion();
 
   const isVerified = profile?.membership_stage === 'VERIFIED_MEMBER_15GENG';
@@ -446,6 +450,32 @@ export default function WalletSection() {
           </p>
         </section>
       </div>
+
+      {/* Fase 4 — Tarjeta Land-Dollar digital + Pase Wallet + Stop-Loss + Anastomose */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <section aria-labelledby="panel-ldcard" className="rounded-2xl border border-border bg-card p-5 shadow-sm">
+          <div className="flex items-center justify-between mb-4">
+            <div>
+              <p className="text-[10px] font-bold uppercase tracking-[0.25em] text-[#5b8370] dark:text-[#A3C9A8]">{t('phygital.card.overline', 'Fase 4 · Phygital')}</p>
+              <h2 id="panel-ldcard" className="text-xl font-extrabold text-[#1A1612] dark:text-[#F4F1EA]">{t('phygital.card.title', 'Tu Land-Dollar & Wallet')}</h2>
+            </div>
+            <button
+              type="button"
+              onClick={() => setAnaOpen(true)}
+              className="inline-flex items-center gap-1.5 rounded-full bg-[#2E4F3E] px-4 py-2 text-xs font-black text-[#F4F1EA] hover:bg-[#A3C9A8] hover:text-[#1A1612] transition-colors"
+            >
+              <HeartHandshake size={14} /> {t('phygital.ana.open', '🤝 Myzel-Handschlag')}
+            </button>
+          </div>
+          <LandDollarCard />
+        </section>
+      </div>
+
+      {anaOpen && (
+        <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm overflow-y-auto">
+          <AnastomosePanel onClose={() => setAnaOpen(false)} />
+        </div>
+      )}
 
       {/* Visualizador 2D del Micelio */}
       <div>

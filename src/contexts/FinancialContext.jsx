@@ -4,6 +4,8 @@ import { supabase } from '@/lib/customSupabaseClient';
 import { useAuth } from '@/contexts/SupabaseAuthContext';
 import { useTierLogic } from '@/hooks/useTierLogic';
 import { useRealtimeProfileUpdate } from '@/hooks/useRealtimeProfileUpdate';
+import { getFinancialContext, fetchPillarXp } from '@/services/phygitalService';
+import { xpLevelFromXp, PILLAR_FROM_DB } from '@/utils/phase4Phygital';
 
 const FinancialContext = createContext(undefined);
 
@@ -28,6 +30,11 @@ export const FinancialProvider = ({ children }) => {
   const [pointBalance, setPointBalance] = useState(0); // Balance total de puntos (ic_ledger amount)
   const [loading, setLoading] = useState(true);
 
+  // Fase 4 — estado completo desde el RPC get_financial_context (fuente única servidor)
+  const [financialContext, setFinancialContext] = useState(null);
+  const [pillarXp, setPillarXp] = useState({ environment: 0, data: 0, community: 0 });
+  const [pillarLevels, setPillarLevels] = useState({ A: 1, D: 1, C: 1 });
+
   const fetchFinancialData = useCallback(async () => {
     if (!user?.id) {
       setBalance(0);
@@ -37,12 +44,43 @@ export const FinancialProvider = ({ children }) => {
       setLandDollar(null);
       setConsolidatedDm2(0);
       setContributions(null);
+      setFinancialContext(null);
+      setPillarXp({ environment: 0, data: 0, community: 0 });
+      setPillarLevels({ A: 1, D: 1, C: 1 });
       setLoading(false);
       return;
     }
 
     try {
-      // FUENTE ATÓMICA ABSOLUTA: ic_ledger (Fase 2) — suma de todos los movimientos
+      // FASE 4: RPC transaccional de lectura — wallet de 3 cestas, topes y pilares.
+      // Si tiene éxito, es la FUENTE ÚNICA; el bloque legacy de abajo queda inactivo.
+      let usedRpc = false;
+      let rpcCtx = null;
+      try {
+        const ctx = await getFinancialContext(user.id);
+        rpcCtx = ctx || null;
+        setFinancialContext(rpcCtx);
+        if (ctx) {
+          usedRpc = true;
+          setBalance(Number(ctx.total_points) || 0);
+          setImmatureBalance(Number(ctx.unripe_points_lifo) || 0);
+          setMatureBalance(Number(ctx.mature_points) || 0);
+          setConsolidatedDm2(Number(ctx.fixed_dm2) || 0);
+        }
+        const xp = await fetchPillarXp(user.id);
+        setPillarXp(xp);
+        setPillarLevels({
+          A: xpLevelFromXp(xp.environment || 0),
+          D: xpLevelFromXp(xp.data || 0),
+          C: xpLevelFromXp(xp.community || 0),
+        });
+      } catch (rpcErr) {
+        // Fallback legacy: si el RPC aún no está disponible, seguimos con ic_ledger
+        console.warn('[FinancialContext] get_financial_context no disponible, fallback ic_ledger:', rpcErr?.message || rpcErr);
+      }
+
+      // FUENTE ATÓMICA ABSOLUTA (fallback Fase 2): ic_ledger — suma de todos los movimientos
+      if (!usedRpc) {
       const { data: ledgerData, error: ledgerError } = await supabase
         .from('ic_ledger')
         .select('amount, created_at, tax_origin')
@@ -116,7 +154,7 @@ export const FinancialProvider = ({ children }) => {
         .select('shares_converted')
         .eq('user_id', user.id);
       const consolidated = (sc || []).reduce((s, r) => s + (Number(r.shares_converted) || 0), 0);
-      setConsolidatedDm2(consolidated);
+      if (!usedRpc) setConsolidatedDm2(consolidated);
 
       // Consultar vista financial_context_view para cestas verdes/doradas
       const { data: viewData } = await supabase
@@ -125,13 +163,15 @@ export const FinancialProvider = ({ children }) => {
         .eq('user_id', user.id)
         .maybeSingle();
 
-      if (viewData) {
+      if (viewData && !usedRpc) {
         // Cestas calculadas dinámicamente en SQL (NOW() - INTERVAL '90 days')
         setImmatureBalance(viewData.green_basket_points || 0);
         setMatureBalance(viewData.gold_basket_points || 0);
       }
       // pointBalance = saldo total atómico (ic_ledger), nunca un estado anterior
-      setPointBalance(atomicBalance);
+      if (!usedRpc) setPointBalance(atomicBalance);
+      else setPointBalance(Number(rpcCtx?.total_points) || 0);
+      }
 
       await fetchUserTier();
 
@@ -157,6 +197,10 @@ export const FinancialProvider = ({ children }) => {
         .on('postgres_changes', { event: '*', schema: 'public', table: 'impact_credits', filter: `user_id=eq.${user.id}` }, () => fetchFinancialData())
         // Suscripción a share_conversions (cosechas § 15b GenG)
         .on('postgres_changes', { event: '*', schema: 'public', table: 'share_conversions', filter: `user_id=eq.${user.id}` }, () => fetchFinancialData())
+        // Fase 4: el RPC get_financial_context reacciona a profiles (topes, stage) y user_xp (pilares)
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'profiles', filter: `id=eq.${user.id}` }, () => fetchFinancialData())
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'user_xp', filter: `user_id=eq.${user.id}` }, () => fetchFinancialData())
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'node_brightness', filter: `node_id=eq.${user.id}` }, () => fetchFinancialData())
         .subscribe();
 
       return () => { supabase.removeChannel(channel); };
@@ -178,8 +222,27 @@ export const FinancialProvider = ({ children }) => {
     userTier,
     tierBenefits,
     loading: loading || tierLoading,
-    refreshFinancials: fetchFinancialData
-  }), [balance, immatureBalance, matureBalance, lifetimeScore, landDollar, consolidatedDm2, contributions, pointBalance, userTier, tierBenefits, loading, tierLoading, fetchFinancialData]);
+    refreshFinancials: fetchFinancialData,
+    // Fase 4 — get_financial_context (RPC) + pilares XP
+    financialContext,
+    pillarXp,
+    pillarLevels,
+    fixedDm2: financialContext?.fixed_dm2 ?? consolidatedDm2,
+    unripePointsLifo: financialContext?.unripe_points_lifo ?? immatureBalance,
+    maturePoints: financialContext?.mature_points ?? matureBalance,
+    pioneerHarvestedDm2: financialContext?.pioneer_harvested_dm2 ?? 0,
+    pioneerCorridorRemainingDm2: financialContext?.pioneer_corridor_remaining_dm2 ?? 100,
+    monthlyEffortPointsUsed: financialContext?.monthly_effort_points_used ?? 0,
+    monthlyEffortCap: financialContext?.monthly_effort_cap ?? 300,
+    yearlyNetworkBountyEurUsed: financialContext?.yearly_conversion_eur_used ?? 0,
+    yearlyNetworkBountyCapEur: financialContext?.yearly_conversion_cap_eur ?? 255,
+    brightnessPct: financialContext?.brightness_pct ?? 100,
+    membershipStage: financialContext?.membership_stage ?? null,
+    prepaidLdCredits: financialContext?.prepaid_ld_credits ?? 0,
+    personalLdPointsCap: financialContext?.personal_ld_points_cap ?? 0,
+    walletDisplayNameMode: financialContext?.wallet_display_name_mode ?? 'NICKNAME',
+    nickname: financialContext?.nickname ?? null,
+  }), [balance, immatureBalance, matureBalance, lifetimeScore, landDollar, consolidatedDm2, contributions, pointBalance, userTier, tierBenefits, loading, tierLoading, fetchFinancialData, financialContext, pillarXp, pillarLevels]);
 
   return <FinancialContext.Provider value={value}>{children}</FinancialContext.Provider>;
 };

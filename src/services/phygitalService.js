@@ -1,0 +1,166 @@
+/**
+ * Fase 4 — Capa Phygital: cliente de los RPCs transaccionales de Staging
+ * (zbpdmynzossclbkoisgx). Firmas exactas según
+ * supabase/migrations/20261124010000/20000/30000/40000.
+ */
+import { supabase } from '@/lib/customSupabaseClient';
+
+const rpc = async (name, params) => {
+  const { data, error } = await supabase.rpc(name, params);
+  if (error) throw error;
+  return data;
+};
+
+// --- Router universal rfr.st/[code] (anon + authenticated) -------------
+export const resolveQrCode = (code) => rpc('resolve_qr_code', { p_code: code });
+
+// --- Autocompletado seguro de Padrino (anon + authenticated) ----------
+export const searchSponsorNicknames = (query) => rpc('search_sponsor_nicknames', { p_query: query });
+
+// --- Wallet / contexto financiero (authenticated) ----------------------
+export const getFinancialContext = (userId) => rpc('get_financial_context', { p_user_id: userId });
+
+// --- Golden Hour ---------------------------------------------------------
+export const submitGenesisQuest = ({ userId, profileResult, sessionId, idempotencyKey, answers }) =>
+  rpc('submit_genesis_quest', {
+    p_user_id: userId,
+    p_profile_result: profileResult,
+    p_session_id: sessionId,
+    p_idempotency_key: idempotencyKey || `genesis_quest:${userId}`,
+    p_answers: answers || null,
+  });
+
+export const completeStep3Rooting = ({ sponsorCode = null, email = null, fingerprint = null, idempotencyKey = null }) =>
+  rpc('complete_step3_rooting', {
+    p_sponsor_code: sponsorCode,
+    p_email: email,
+    p_fingerprint: fingerprint,
+    p_idempotency_key: idempotencyKey,
+  });
+
+export const submitMissionResponse = (missionId, responses, idempotencyKey = null) =>
+  rpc('submit_mission_response', {
+    p_mission_id: missionId,
+    p_responses: responses,
+    p_idempotency_key: idempotencyKey,
+  });
+
+/** Misiones fundacionales Día 1 (Nivel 1b / 1c) activas en BD. */
+export const fetchDayOneMissions = async () => {
+  const { data, error } = await supabase
+    .from('genesis_missions')
+    .select('id, title, subtitle, description, steps, impact_credit_reward, referrer_reward, xp_rewards, level, status')
+    .eq('status', 'active')
+    .eq('level', 1)
+    .order('created_at', { ascending: true });
+  if (error) throw error;
+  const rows = Array.isArray(data) ? data : [];
+  return {
+    all: rows,
+    mission1b: rows.find((m) => /1b|trueque/i.test(m.title || '') || String(m.id).endsWith('1b')) || null,
+    mission1c: rows.find((m) => /1c|m2|árboles|arboles/i.test(m.title || '') || String(m.id).endsWith('1c')) || null,
+  };
+};
+
+// --- Land-Dollar físico (Charge 2) --------------------------------------
+export const claimPhysicalLdBundle = (shortCode) => rpc('claim_physical_ld_bundle', { p_short_code: shortCode });
+
+// --- Pionier-Weiche (Pantalla 5) -----------------------------------------
+export const submitPioneerLegacyClaim = ({ platform, legacyEmail = null, legacyAmount = null, legacyProof = null, notes = null }) =>
+  rpc('submit_pioneer_legacy_claim', {
+    p_platform: platform,
+    p_legacy_email: legacyEmail,
+    p_legacy_amount: legacyAmount,
+    p_legacy_proof: legacyProof,
+    p_notes: notes,
+  });
+
+// --- Anastomose (Digitaler Handschlag) -----------------------------------
+export const initiateAnastomosis = (partnerId) => rpc('initiate_anastomosis', { p_partner_id: partnerId });
+export const getAnastomosisChallenge = (partnerId) => rpc('get_anastomosis_challenge', { p_partner_id: partnerId });
+export const confirmAnastomosis = (partnerId, answer = null) =>
+  rpc('confirm_anastomosis', { p_partner_id: partnerId, p_answer: answer });
+
+/** Lotes LIFO de la cartera (authenticated, propio usuario). */
+export const walletLifoLots = (userId) => rpc('wallet_lifo_lots', { p_user_id: userId, p_maturity_days: 90 });
+
+// --- Perfil: Stop-Loss + modo de nombre en la tarjeta Wallet -------------
+// profiles tiene policy UPDATE own para authenticated (trigger valida el cap >= 0).
+export const updatePersonalLdCap = async (userId, cap) => {
+  const { data, error } = await supabase
+    .from('profiles')
+    .update({ personal_ld_points_cap: Math.max(0, Math.round(cap / 100) * 100), updated_at: new Date().toISOString() })
+    .eq('id', userId)
+    .select('personal_ld_points_cap')
+    .maybeSingle();
+  if (error) throw error;
+  return data;
+};
+
+export const updateWalletDisplayNameMode = async (userId, mode) => {
+  const { data, error } = await supabase
+    .from('profiles')
+    .update({ wallet_display_name_mode: mode, updated_at: new Date().toISOString() })
+    .eq('id', userId)
+    .select('wallet_display_name_mode')
+    .maybeSingle();
+  if (error) throw error;
+  return data;
+};
+
+// --- XP por pilar (lectura own) + umbrales de nivel -----------------------
+export const fetchPillarXp = async (userId) => {
+  const { data, error } = await supabase
+    .from('user_xp')
+    .select('pillar, xp')
+    .eq('user_id', userId);
+  if (error) throw error;
+  const map = { environment: 0, data: 0, community: 0 };
+  for (const row of data || []) {
+    if (row.pillar in map) map[row.pillar] = Number(row.xp) || 0;
+  }
+  return map;
+};
+
+export const fetchXpThresholds = async () => {
+  const { data, error } = await supabase
+    .from('xp_level_thresholds')
+    .select('level, xp_required')
+    .order('level', { ascending: true });
+  if (error) throw error;
+  return data || [];
+};
+
+/** Perfil público mínimo del par (para el reto Anastomose >60 s en UI). */
+export const fetchPartnerPublicMeta = async (partnerId) => {
+  const { data, error } = await supabase
+    .from('profiles')
+    .select('id, nickname, name, city, country')
+    .eq('id', partnerId)
+    .maybeSingle();
+  if (error) throw error;
+  return data;
+};
+
+/** Handshakes del mes + cooldown del par (panel 3+27). */
+export const fetchAnastomosisBalance = async (userId) => {
+  const { data, error } = await supabase
+    .from('anastomosis_log')
+    .select('id, user_a_id, user_b_id, status, scan_initiated_at, last_handshake_at, handshake_count_total, initiated_by_user_id')
+    .or(`user_a_id.eq.${userId},user_b_id.eq.${userId}`)
+    .order('scan_initiated_at', { ascending: false });
+  if (error) throw error;
+  const rows = Array.isArray(data) ? data : [];
+  const now = new Date();
+  const monthKey = `${now.getFullYear()}-${now.getMonth()}`;
+  const monthCount = rows.filter((r) => {
+    if (!r.last_handshake_at) return false;
+    const d = new Date(r.last_handshake_at);
+    return `${d.getFullYear()}-${d.getMonth()}` === monthKey;
+  }).length;
+  const pending = rows.filter((r) => r.status === 'PENDING_CONFIRMATION');
+  const cooldowns = rows
+    .filter((r) => r.last_handshake_at && now - new Date(r.last_handshake_at) < 30 * 86400000)
+    .map((r) => (r.user_a_id === userId ? r.user_b_id : r.user_a_id));
+  return { rows, monthCount, pending, cooldowns };
+};

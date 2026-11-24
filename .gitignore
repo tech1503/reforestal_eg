@@ -35,6 +35,7 @@ nginx-custom.conf
 # CARPETAS DE CONFIGURACIÓN
 system-myzel-reforestal*
 SYSTEM_MYZEL*
+sistem-myzel-reforestal*
 
 # Archivos históricos / temporales (decisión: no se versionan)
 src/locales/*.bak

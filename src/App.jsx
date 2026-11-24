@@ -4,6 +4,7 @@ import { Toaster } from '@/components/ui/toaster';
 import { Loader } from 'lucide-react';
 import { Routes, Route, Navigate, useLocation, useParams, useNavigate } from 'react-router-dom';
 import DynamicRouteHandler from './components/DynamicRouteHandler';
+import UniversalQrRouter from '@/components/UniversalQrRouter';
 import NicknameRescueModal from '@/components/NicknameRescueModal';
 
 // Componentes
@@ -59,22 +60,8 @@ const ReferralHandler = () => {
 };
 
 const RfrstEntry = () => {
-  const { slug } = useParams();
-  const { user, loading } = useAuth();
-
-  if (loading) {
-    return (
-      <div className="h-screen w-full flex items-center justify-center bg-[#02140f]">
-        <Loader className="animate-spin text-gold-500 w-10 h-10" />
-      </div>
-    );
-  }
-
-  if (!user) {
-    return <Navigate to={slug ? `/golden-hour/${encodeURIComponent(slug)}` : '/'} replace />;
-  }
-
-  return <DynamicRouteHandler />;
+  // Fase 4: rfr.st/[code] pasa por el router universal (resolve_qr_code)
+  return <UniversalQrRouter />;
 };
 
 const AppContent = () => {
@@ -87,6 +74,17 @@ const AppContent = () => {
 
   useGenesisSync();
   useEffect(() => { runDataIntegrityCheck(); }, []);
+
+  // Fase 4: enlaces directos con ?ref=... persisten la atribución (compatibilidad rfr.st)
+  useEffect(() => {
+    try {
+      const ref = new URLSearchParams(window.location.search).get('ref');
+      if (ref) {
+        sessionStorage.setItem('rfr_attribution', JSON.stringify({ code: ref, resolved: null, ts: Date.now() }));
+        localStorage.setItem('reforestal_ref', ref);
+      }
+    } catch { /* noop */ }
+  }, [location.search]);
 
   if (loading) return <div className="flex items-center justify-center h-screen"><Loader className="w-12 h-12 animate-spin text-emerald-500" /></div>;
 
@@ -113,10 +111,12 @@ const AppContent = () => {
           <Route path="/ref/:username" element={<ReferralHandler />} />
 
           <Route path="/golden-hour/:slug" element={<GoldenHour />} />
+          <Route path="/golden-hour" element={<GoldenHour />} />
 
+          {/* Fase 4 — Router universal QR: /r/:code, rfr.st/:slug y /anastomose/:slug */}
+          <Route path="/r/:code" element={<UniversalQrRouter />} />
           <Route path="/rfr.st/:slug" element={<RfrstEntry />} />
-
-          <Route path="/anastomose/:slug" element={<div className="min-h-screen flex items-center justify-center text-white bg-slate-900">Iniciando Apretón de Manos... (Provisional)</div>} />
+          <Route path="/anastomose/:slug" element={<UniversalQrRouter />} />
 
           <Route path="/:username" element={<DynamicRouteHandler />} />
 

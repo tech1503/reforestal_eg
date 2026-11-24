@@ -6,6 +6,7 @@ import { useFinancial } from '@/contexts/FinancialContext';
 import { useRealtimeProfileUpdate } from '@/hooks/useRealtimeProfileUpdate';
 import { supabase } from '@/lib/customSupabaseClient';
 import MyzelGiftPanel from '@/components/sections/MyzelGiftPanel';
+import LandDollarCard from '@/components/myzel/LandDollarCard';
 import { useTranslation } from 'react-i18next';
 import { Skeleton } from '@/components/ui/skeleton';
 import { formatNumber } from '@/lib/utils';
@@ -139,6 +140,11 @@ const ReferralSection = () => {
         </div>
       </motion.div>
         */}
+
+      {/* Fase 4 — Tarjeta Land-Dollar digital (QR rfr.st/[nickname], compartir, pase wallet, Stop-Loss) */}
+      <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5 }} className="mt-8">
+        <LandDollarCard />
+      </motion.div>
 
       <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5 }} className="mt-8">
         <MyzelGiftPanel />
