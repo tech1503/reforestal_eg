@@ -7,7 +7,7 @@ on:
     branches: [main]
 
 jobs:
-  lint-and-build:
+  lint-test-build:
     runs-on: ubuntu-latest
 
     steps:
@@ -16,17 +16,31 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: '24'
+          node-version: '22'
           cache: 'npm'
 
       - name: Install dependencies
-        run: npm install
+        run: npm ci
 
       - name: Lint
         run: npx eslint src/
 
-      - name: Build
-        run: npm run build
+      - name: Test
+        run: npx vitest run
+
+      # Push a main/develop = build de release contra Produccion (secrets PROD).
+      - name: Build (production)
+        if: github.event_name == 'push'
+        run: npm run build:prod
         env:
           VITE_SUPABASE_URL: ${{ secrets.SUPABASE_URL_PROD }}
           VITE_SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY_PROD }}
+
+      # PR = build de validacion contra Staging. NUNCA secretos PROD en PRs.
+      # Requiere configurar los secrets SUPABASE_URL_STAGING / SUPABASE_ANON_KEY_STAGING.
+      - name: Build (staging)
+        if: github.event_name == 'pull_request'
+        run: npm run build:staging
+        env:
+          VITE_SUPABASE_URL: ${{ secrets.SUPABASE_URL_STAGING }}
+          VITE_SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY_STAGING }}

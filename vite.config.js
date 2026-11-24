@@ -1,12 +1,48 @@
 import path from 'node:path';
 import react from '@vitejs/plugin-react';
-import { createLogger, defineConfig } from 'vite';
+import { createLogger, defineConfig, loadEnv } from 'vite';
 import inlineEditPlugin from './plugins/visual-editor/vite-plugin-react-inline-editor.js';
 import editModeDevPlugin from './plugins/visual-editor/vite-plugin-edit-mode.js';
 import iframeRouteRestorationPlugin from './plugins/vite-plugin-iframe-route-restoration.js';
 import selectionModePlugin from './plugins/selection-mode/vite-plugin-selection-mode.js';
 
-const isDev = process.env.NODE_ENV !== 'production';
+// Entorno canónico de esta rama (feat/strip-startnext): SOLO Staging.
+const STAGING_SUPABASE_URL = 'https://zbpdmynzossclbkoisgx.supabase.co';
+
+// true cuando corre `vite build` (se setea en defineConfig abajo).
+let isBuild = false;
+
+/**
+ * Falla el build si faltan variables o si un build de staging apuntaria a
+ * cualquier otro proyecto Supabase (incluido produccion). Lee el valor
+ * EFECTIVO (loadEnv prioriza process.env sobre los archivos .env*).
+ */
+function assertBuildEnv(mode) {
+	const env = loadEnv(mode, process.cwd(), 'VITE_');
+	const rawUrl = (env.VITE_SUPABASE_URL || '').trim();
+	const anonKey = (env.VITE_SUPABASE_ANON_KEY || '').trim();
+
+	if (!rawUrl || !anonKey) {
+		throw new Error(
+			`[env] Build "${mode}" abortado: faltan VITE_SUPABASE_URL / VITE_SUPABASE_ANON_KEY. ` +
+			`Esperado en .env.${mode} (o inyectado por CI).`
+		);
+	}
+
+	let origin;
+	try {
+		origin = new URL(rawUrl).origin;
+	} catch {
+		throw new Error(`[env] Build "${mode}" abortado: VITE_SUPABASE_URL no es una URL valida.`);
+	}
+
+	if (mode === 'staging' && origin !== new URL(STAGING_SUPABASE_URL).origin) {
+		throw new Error(
+			`[env] Build de STAGING bloqueado: apuntaria a "${origin}" en lugar de ` +
+			`"${new URL(STAGING_SUPABASE_URL).origin}". Revisa .env.staging o las variables de entorno.`
+		);
+	}
+}
 
 const configHorizonsViteErrorHandler = `
 const observer = new MutationObserver((mutations) => {
@@ -200,7 +236,7 @@ const addTransformIndexHtml = {
 			},
 		];
 
-		if (!isDev && process.env.TEMPLATE_BANNER_SCRIPT_URL && process.env.TEMPLATE_REDIRECT_URL) {
+		if (isBuild && process.env.TEMPLATE_BANNER_SCRIPT_URL && process.env.TEMPLATE_REDIRECT_URL) {
 			tags.push(
 				{
 					tag: 'script',
@@ -233,10 +269,24 @@ logger.error = (msg, options) => {
 	loggerError(msg, options);
 }
 
-export default defineConfig({
+export default defineConfig(({ command, mode, isPreview }) => {
+	isBuild = command === 'build';
+
+	// Solo los builds con entorno explicito (staging/production) exigen credenciales.
+	// `vite` (dev) y `vite preview` no validan para no bloquear el desarrollo local.
+	if (command === 'build' && (mode === 'staging' || mode === 'production')) {
+		assertBuildEnv(mode);
+	}
+
+	// Los plugins de desarrollo solo corren en el servidor de desarrollo real.
+	// Antes el gate era `NODE_ENV !== 'production'`, que en `vite preview` (donde
+	// NODE_ENV=production) los excluia; `isPreview` reproduce ese comportamiento.
+	const isDevServer = command === 'serve' && !isPreview;
+
+	return {
 	customLogger: logger,
 	plugins: [
-		...(isDev ? [inlineEditPlugin(), editModeDevPlugin(), iframeRouteRestorationPlugin(), selectionModePlugin(), addTransformIndexHtml] : []),
+		...(isDevServer ? [inlineEditPlugin(), editModeDevPlugin(), iframeRouteRestorationPlugin(), selectionModePlugin(), addTransformIndexHtml] : []),
 		react(),
 	],
 	server: {
@@ -263,4 +313,5 @@ export default defineConfig({
 			]
 		}
 	}
+	};
 });
