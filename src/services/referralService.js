@@ -22,31 +22,20 @@ export const processReferralOnSignup = async (newUserId, manualRefCode = null) =
     const code = String(refCode).trim();
     if (!code) return;
 
-    // Resolver el código (nickname / short_code de Land-Dollar) al padrino
-    const { data: sponsor, error: sponsorError } = await supabase
-      .from('profiles')
-      .select('id, referral_code')
-      .or(`referral_code.eq.${code},nickname.eq.${code.toLowerCase()}`)
-      .maybeSingle();
+    // Delegar en el RPC server-side (Fase 3): fija referrer_id inmutable,
+    // ejecuta la cascada Stop-Loss del padrino y acredita el eco del Día 1.
+    const { data, error } = await supabase.rpc('complete_step3_rooting', {
+      p_sponsor_code: code,
+      p_idempotency_key: `signup:${newUserId}`,
+    });
 
-    if (sponsorError || !sponsor || sponsor.id === newUserId) {
-      console.warn('[ReferralService] Código de referido no resoluble o autorreferido:', code);
+    if (error) {
+      console.error('[ReferralService] complete_step3_rooting falló:', error.message);
       return;
     }
-
-    // Fijar vínculo Grado 1 solo si aún no existe (idempotente)
-    const { error: updError } = await supabase
-      .from('profiles')
-      .update({ referrer_id: sponsor.id })
-      .eq('id', newUserId)
-      .is('referrer_id', null);
-
-    if (updError) {
-      console.error('[ReferralService] No se pudo fijar referrer_id:', updError);
-      return;
+    if (data?.ok) {
+      console.log(`[ReferralService] Enraizamiento Paso 3 OK: padrino=${data.sponsor_id} modo=${data.stop_loss_mode}`);
     }
-
-    console.log(`[ReferralService] Vínculo Grado 1 fijado: ${newUserId} -> ${sponsor.id}`);
   } catch (error) {
     console.error('[ReferralService] Error procesando referido:', error);
   }
