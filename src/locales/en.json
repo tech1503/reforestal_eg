@@ -255,7 +255,7 @@
       "voting_history": "Voting History",
       "no_items": "No items found."
     },
-    "mlm": "Referrals (MLM)",
+    "myzel": "Myzel Network",
     "quest_moderation": "Quest Engine",
     "audience": {
       "label": "Target Audience",
@@ -473,7 +473,6 @@
       "configuration": "Configuration",
       "action": "Action",
       "points": "Points",
-      "mlm_trigger": "MLM Trigger",
       "active": "Active",
       "toggle_mlm": "Toggle MLM",
       "toggle_active": "Toggle Active"
@@ -567,10 +566,7 @@
     "sources": {
       "profile_update": "Profile Update",
       "quest_completion": "Quest Completion",
-      "startnext_contribution": "Startnext Contribution",
       "referral_signup": "Referral Signup",
-      "mlm_direct": "MLM Direct Referral",
-      "mlm_indirect": "MLM Indirect Referral",
       "manual": "Manual Award"
     }
   },

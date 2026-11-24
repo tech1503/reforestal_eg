@@ -124,7 +124,7 @@ describe('wallet_lifo_deduct — contabilidad de gastos legacy sin allocations',
       { id: 1, createdAt: daysAgo(80), amount: 100, allocated: 0 },
       { id: 2, createdAt: daysAgo(0), amount: 20, allocated: 0 },
     ];
-    // Asiento negativo histórico (p. ej. spend_ic) de 15 puntos, sin fila de allocations.
+    // Asiento negativo histórico de 15 puntos, sin fila de allocations.
     const legacySpend = [{ id: 50, amount: -15, tracked: false }];
 
     const state = summarizeWallet(lots, legacySpend, NOW);

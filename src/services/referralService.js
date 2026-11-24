@@ -1,5 +1,13 @@
 import { supabase } from '@/lib/customSupabaseClient';
 
+/**
+ * Myzel 3.0 — Vinculación de padrino (arista Grado 1) en el primer registro.
+ *
+ * El bono de puntos del padrino ya NO se paga por RPC vertical legacy
+ * (eliminado en Myzel 3.0): el eco del Día 1 se acredita
+ * server-side en `complete_step3_rooting` (Fase 3). Aquí solo se fija
+ * el vínculo horizontal `profiles.referrer_id`, de forma idempotente.
+ */
 export const processReferralOnSignup = async (newUserId, manualRefCode = null) => {
   const refCode = sessionStorage.getItem('pending_referral_code') || manualRefCode;
 
@@ -11,24 +19,35 @@ export const processReferralOnSignup = async (newUserId, manualRefCode = null) =
   localStorage.removeItem('reforestal_ref');
 
   try {
-    const { data, error } = await supabase.rpc('claim_padrino_grade1', {
-      p_referral_code: String(refCode),
-      p_idempotency_key: `padrino_grade1_${newUserId}`,
-    });
+    const code = String(refCode).trim();
+    if (!code) return;
 
-    if (error) {
-      console.error('[ReferralService] claim_padrino_grade1 failed:', error);
+    // Resolver el código (nickname / short_code de Land-Dollar) al padrino
+    const { data: sponsor, error: sponsorError } = await supabase
+      .from('profiles')
+      .select('id, referral_code')
+      .or(`referral_code.eq.${code},nickname.eq.${code.toLowerCase()}`)
+      .maybeSingle();
+
+    if (sponsorError || !sponsor || sponsor.id === newUserId) {
+      console.warn('[ReferralService] Código de referido no resoluble o autorreferido:', code);
       return;
     }
 
-    if (data?.status === 'ok') {
-      console.log(`[ReferralService] Padrino ${data.padrino_id} rewarded ${data.amount} points.`);
-    } else if (data?.status === 'duplicate') {
-      console.log(`[ReferralService] Referral already claimed for user ${newUserId}.`);
-    } else {
-      console.warn('[ReferralService] Unexpected referral response:', data);
+    // Fijar vínculo Grado 1 solo si aún no existe (idempotente)
+    const { error: updError } = await supabase
+      .from('profiles')
+      .update({ referrer_id: sponsor.id })
+      .eq('id', newUserId)
+      .is('referrer_id', null);
+
+    if (updError) {
+      console.error('[ReferralService] No se pudo fijar referrer_id:', updError);
+      return;
     }
+
+    console.log(`[ReferralService] Vínculo Grado 1 fijado: ${newUserId} -> ${sponsor.id}`);
   } catch (error) {
-    console.error('[ReferralService] Critical error processing referral:', error);
+    console.error('[ReferralService] Error procesando referido:', error);
   }
 };

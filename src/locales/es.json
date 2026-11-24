@@ -281,7 +281,7 @@
       "voting_history": "Historial de Votación",
       "no_items": "No se encontraron elementos."
     },
-    "mlm": "Referidos (MLM)",
+    "myzel": "Red Myzel",
     "quest_moderation": "Motor de misiones",
     "audience": {
       "label": "Audiencia Objetivo",
@@ -498,7 +498,6 @@
       "configuration": "Configuración",
       "action": "Acción",
       "points": "Puntos",
-      "mlm_trigger": "Trigger MLM",
       "active": "Activo",
       "toggle_mlm": "Alternar MLM",
       "toggle_active": "Alternar Activo"
@@ -593,10 +592,7 @@
     "sources": {
       "profile_update": "Actualización de Perfil",
       "quest_completion": "Finalización de Misión",
-      "startnext_contribution": "Contribución Startnext",
       "referral_signup": "Registro por Referido",
-      "mlm_direct": "Referido Directo MLM",
-      "mlm_indirect": "Referido Indirecto MLM",
       "manual": "Premio Manual"
     }
   },

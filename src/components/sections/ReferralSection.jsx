@@ -40,17 +40,18 @@ const ReferralSection = () => {
             setReferralCode(code || 'GENERATING...');
           }
 
-          const { count: totalCount } = await supabase
-            .from('referrals')
-            .select('id', { count: 'exact' })
-            .eq('user_id', user.id); 
+          // Myzel 3.0 — vecinos de Grado 1 vía BFS omnidireccional (sin tabla referrals)
+          const { data: g1Data, error: g1Error } = await supabase
+            .rpc('myzel_network', { p_user_id: user.id, p_max_depth: 1 });
+          if (g1Error) console.warn('[ReferralSection] myzel_network no disponible:', g1Error.message);
+          const totalCount = (g1Data || []).filter(n => Number(n.degree) === 1).length;
 
-          // FUENTE ATÓMICA: ic_ledger (Fase 2) — suma de créditos por referidos
+          // FUENTE ATÓMICA: ic_ledger — suma de créditos por ecos del micelio
           const { data: ledgerRefData, error: ledgerRefError } = await supabase
             .from('ic_ledger')
             .select('amount')
             .eq('user_id', user.id)
-            .ilike('source', '%referral%');
+            .ilike('source', '%network%');
 
           if (ledgerRefError) console.error("Error fetching referral ic_ledger:", ledgerRefError);
           const totalCredits = (ledgerRefData || []).reduce((sum, item) => sum + (Number(item.amount) || 0), 0);
@@ -71,8 +72,8 @@ const ReferralSection = () => {
 
       fetchReferralData();
       
-      const subscription = supabase.channel('public:referrals_update')
-        .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'referrals', filter: `user_id=eq.${user.id}` }, () => fetchReferralData())
+      const subscription = supabase.channel('public:myzel_ic_update')
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'ic_ledger', filter: `user_id=eq.${user.id}` }, () => fetchReferralData())
         .subscribe();
 
       return () => { mounted = false; supabase.removeChannel(subscription); };

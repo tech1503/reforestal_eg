@@ -11,7 +11,7 @@ export const detectSystemBinding = (actionType) => {
         "Genesis Quest": "genesis_quest",
         "Quest": "quest",
         "Mission Quest": "mission_quest",
-        "Referral (MLM)": "referral_mlm",
+        "Referral": "referral",
         "Contribution": "contribution",
         "Profile": "profile",
         "Gamification": "gamification",

@@ -101,7 +101,7 @@ const AdminDashboard = () => {
     { id: 'financials', label: t('admin.financials.title', 'Financials'), icon: Wallet, component: FinancialsManagement },
     { id: 'dynamic_links', label: t('admin.dynamicLinks.menu', 'QR Dinámico'), icon: QrCode, component: DynamicLinkGenerator },
     { id: 'tiers', label: t('admin.data.tier', 'Tiers'), icon: Layers, component: TierManagement },
-    { id: 'mlm', label: t('admin.mlm', 'Referrals (MLM)'), icon: Share2, component: MlmManagement },
+    { id: 'myzel', label: t('admin.myzel', 'Myzel Network'), icon: Share2, component: MlmManagement },
     { id: 'vesting', label: t('admin.vesting', 'Vesting'), icon: ScrollText, component: VestingManagement },
     { id: 'content', label: t('admin.content', 'Content'), icon: FlaskConical, component: ContentManagement },
     {

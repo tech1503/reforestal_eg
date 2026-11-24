@@ -41,13 +41,16 @@ const MlmManagement = () => {
                 .ilike('action_type', '%referral%') 
                 .order('created_at', { ascending: false });
             
+            // Myzel 3.0: los vínculos de Grado 1 viven en profiles.referrer_id
+            // (aristas del grafo omnidireccional), no en la tabla legacy `referrals`.
             const { data: referralsData } = await supabase
-                .from('referrals')
+                .from('profiles')
                 .select(`
-                    id, created_at, referred_user_id,
-                    referrer:user_id(name, email),
-                    referee:referred_user_id(name, email)
+                    id, created_at, referrer_id,
+                    referrer:referrer_id(name, email),
+                    referee:id(name, email)
                 `)
+                .not('referrer_id', 'is', null)
                 .order('created_at', { ascending: false })
                 .limit(50);
 
@@ -68,7 +71,7 @@ const MlmManagement = () => {
             action_title: newAction.name,
             description: newAction.description,
             impact_credits_value: parseInt(newAction.credits),
-            action_type: 'Referral (MLM)',
+            action_type: 'Referral',
             is_active: newAction.status === 'active',
             system_binding: 'referral_custom'
         };

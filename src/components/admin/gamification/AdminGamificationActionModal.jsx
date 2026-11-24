@@ -162,7 +162,7 @@ const AdminGamificationActionModal = ({ isOpen, onClose, actionToEdit, onSuccess
                                 <SelectContent>
                                     <SelectItem value="Custom">Custom</SelectItem>
                                     <SelectItem value="Contribution">Contribution</SelectItem>
-                                    <SelectItem value="Referral (MLM)">Referral (MLM)</SelectItem>
+                                    <SelectItem value="Referral">Referral</SelectItem>
                                     <SelectItem value="Profile">Profile</SelectItem>
                                     <SelectItem value="Gamification">Gamification</SelectItem>
                                     <SelectItem value="Quest">Quest</SelectItem>
@@ -182,7 +182,7 @@ const AdminGamificationActionModal = ({ isOpen, onClose, actionToEdit, onSuccess
                                 <SelectContent>
                                     <SelectItem value="custom">Custom</SelectItem>
                                     <SelectItem value="contribution">Contribution</SelectItem>
-                                    <SelectItem value="referral_mlm">Referral MLM</SelectItem>
+                                    <SelectItem value="referral">Referral</SelectItem>
                                     <SelectItem value="profile">Profile</SelectItem>
                                     <SelectItem value="gamification">Gamification</SelectItem>
                                     <SelectItem value="quest">Quest</SelectItem>

@@ -34,7 +34,7 @@ const QuestsSection = () => {
       setLoading(true);
 
       const [simpleQuestsRes, complexMissionsRes, simpleHistoryRes, complexHistoryRes, purchasesRes, pioneerRes] = await Promise.all([
-          supabase.from('gamification_actions').select(`*, gamification_action_translations(language_code, action_title, description)`).in('action_type', ['Quest', 'quest', 'Mission Quest', 'mission_quest', 'Custom', 'custom', 'Gamification', 'gamification', 'Profile', 'profile', 'Contribution', 'contribution', 'Referral (MLM)', 'referral_mlm']).eq('is_active', true).eq('is_visible', true),
+          supabase.from('gamification_actions').select(`*, gamification_action_translations(language_code, action_title, description)`).in('action_type', ['Quest', 'quest', 'Mission Quest', 'mission_quest', 'Custom', 'custom', 'Gamification', 'gamification', 'Profile', 'profile', 'Contribution', 'contribution', 'Referral', 'referral']).eq('is_active', true).eq('is_visible', true),
           supabase.from('genesis_missions').select(`*, genesis_mission_translations!genesis_mission_translations_genesis_mission_id_fkey(language_code, title, description)`).eq('status', 'active'),
           supabase.from('gamification_history').select('action_name').eq('user_id', user.id),
           supabase.from('user_quest_responses').select('mission_id, review_status, is_correct').eq('user_id', user.id),
@@ -199,7 +199,7 @@ const QuestsSection = () => {
       const actionType = (quest.action_type || '').toLowerCase();
 
       if (binding === 'profile' || binding === 'profile_update') { navigate(`${basePath}/profile`); return; }
-      if (binding === 'referral' || binding === 'referral_mlm' || actionType.includes('referral')) { navigate(`${basePath}/referral`); return; }
+      if (binding === 'referral' || actionType.includes('referral')) { navigate(`${basePath}/referral`); return; }
       
       setProcessingId(quest.id);
       const result = await executeGamificationAction(user.id, quest.slug);

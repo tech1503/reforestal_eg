@@ -13,10 +13,11 @@ const VestingManagement = () => {
   useEffect(() => {
     const fetchLedger = async () => {
       setLoading(true);
+      // Myzel 3.0 — ledger atómico append-only (el vesting de 48 meses fue abolido)
       const { data, error } = await supabase
-        .from('reforestal_credits_ledger')
+        .from('ic_ledger')
         .select(`
-          *,
+          id, user_id, amount, source, tax_origin, created_at,
           profiles:user_id (email, name)
         `)
         .order('created_at', { ascending: false })
@@ -30,22 +31,20 @@ const VestingManagement = () => {
     fetchLedger();
   }, []);
 
-  const getStatusBadge = (status) => {
+  const getTaxBadge = (taxOrigin) => {
     const styles = {
-      'fully_vested': 'bg-green-100 text-green-800 border-green-200',
-      'vesting_linearly': 'bg-blue-100 text-blue-800 border-blue-200',
-      'in_cliff': 'bg-yellow-100 text-yellow-800 border-yellow-200',
-      'forfeited': 'bg-red-100 text-red-800 border-red-200'
+      'SELF_REBATE': 'bg-green-100 text-green-800 border-green-200',
+      'NETWORK_BOUNTY': 'bg-blue-100 text-blue-800 border-blue-200'
     };
-    return <Badge variant="outline" className={styles[status] || 'bg-gray-100'}>{status?.replace('_', ' ')}</Badge>;
+    return <Badge variant="outline" className={styles[taxOrigin] || 'bg-gray-100'}>{taxOrigin || '—'}</Badge>;
   };
 
   return (
     <div className="space-y-6">
         <div className="flex justify-between items-center">
             <div>
-                <h3 className="text-lg font-medium">Vesting & Staking Ledger</h3>
-                <p className="text-sm text-muted-foreground">Detailed view of all credit transactions and vesting schedules.</p>
+                <h3 className="text-lg font-medium">Ledger de Puntos (IC)</h3>
+                <p className="text-sm text-muted-foreground">Vista del ledger atómico append-only con origen fiscal (Escudo Fiscal §22).</p>
             </div>
         </div>
 
@@ -61,24 +60,23 @@ const VestingManagement = () => {
 
         <Card>
             <CardHeader>
-                <CardTitle>Global Vesting Ledger</CardTitle>
+                <CardTitle>Global IC Ledger</CardTitle>
             </CardHeader>
             <CardContent>
                 <Table>
                     <TableHeader>
                         <TableRow>
                             <TableHead>User</TableHead>
-                            <TableHead>Source Event</TableHead>
+                            <TableHead>Source</TableHead>
                             <TableHead>Amount</TableHead>
-                            <TableHead>Vesting Status</TableHead>
-                            <TableHead>Earning Date</TableHead>
-                            <TableHead>Last Update</TableHead>
+                            <TableHead>Tax Origin</TableHead>
+                            <TableHead>Date</TableHead>
                         </TableRow>
                     </TableHeader>
                     <TableBody>
                         {loading ? (
                             <TableRow>
-                                <TableCell colSpan={6} className="text-center py-12">
+                                <TableCell colSpan={5} className="text-center py-12">
                                     <Loader className="animate-spin mx-auto h-8 w-8 text-slate-400" />
                                 </TableCell>
                             </TableRow>
@@ -91,20 +89,16 @@ const VestingManagement = () => {
                                     </div>
                                 </TableCell>
                                 <TableCell className="font-medium text-slate-700">
-                                    {entry.source_event}
-                                    <span className="block text-xs text-slate-400">ID: {entry.source_event_id}</span>
+                                    {entry.source}
                                 </TableCell>
                                 <TableCell>
-                                    <span className={`font-mono font-bold ${entry.credits_amount > 0 ? 'text-green-600' : 'text-red-600'}`}>
-                                        {entry.credits_amount > 0 ? '+' : ''}{entry.credits_amount}
+                                    <span className={`font-mono font-bold ${entry.amount > 0 ? 'text-green-600' : 'text-red-600'}`}>
+                                        {entry.amount > 0 ? '+' : ''}{entry.amount}
                                     </span>
                                 </TableCell>
-                                <TableCell>{getStatusBadge(entry.vesting_status)}</TableCell>
+                                <TableCell>{getTaxBadge(entry.tax_origin)}</TableCell>
                                 <TableCell className="text-sm text-muted-foreground">
-                                    {entry.earning_timestamp && format(new Date(entry.earning_timestamp), 'MMM d, yyyy')}
-                                </TableCell>
-                                <TableCell className="text-sm text-muted-foreground">
-                                    {entry.last_update_timestamp && format(new Date(entry.last_update_timestamp), 'MMM d, HH:mm')}
+                                    {entry.created_at && format(new Date(entry.created_at), 'MMM d, yyyy HH:mm')}
                                 </TableCell>
                             </TableRow>
                         ))}

@@ -129,10 +129,9 @@ export const FinancialProvider = ({ children }) => {
         // Cestas calculadas dinámicamente en SQL (NOW() - INTERVAL '90 days')
         setImmatureBalance(viewData.green_basket_points || 0);
         setMatureBalance(viewData.gold_basket_points || 0);
-        setPointBalance(matureBalance);
-      } else {
-        setPointBalance(matureBalance);
       }
+      // pointBalance = saldo total atómico (ic_ledger), nunca un estado anterior
+      setPointBalance(atomicBalance);
 
       await fetchUserTier();
 
@@ -141,7 +140,7 @@ export const FinancialProvider = ({ children }) => {
     } finally {
       setLoading(false);
     }
-  }, [user?.id, matureBalance, fetchUserTier]); 
+  }, [user?.id, fetchUserTier]);
 
   useEffect(() => {
     if (user?.id && !authLoading) {

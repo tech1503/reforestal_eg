@@ -255,7 +255,7 @@
       "voting_history": "Abstimmungsverlauf",
       "no_items": "Keine Elemente gefunden."
     },
-    "mlm": "Empfehlungen (MLM)",
+    "myzel": "Myzel-Netzwerk",
     "quest_moderation": "Missions-Engine",
     "audience": {
       "label": "Zielgruppe",
@@ -472,7 +472,6 @@
       "configuration": "Konfiguration",
       "action": "Aktion",
       "points": "Punkte",
-      "mlm_trigger": "MLM Auslöser",
       "active": "Aktiv",
       "toggle_mlm": "MLM umschalten",
       "toggle_active": "Aktiv umschalten"
@@ -567,10 +566,7 @@
     "sources": {
       "profile_update": "Profilaktualisierung",
       "quest_completion": "Abschluss der Mission",
-      "startnext_contribution": "Startnext-Beitrag",
       "referral_signup": "Empfehlungsanmeldung",
-      "mlm_direct": "Direkte Empfehlung",
-      "mlm_indirect": "Indirekte Empfehlung",
       "manual": "Manuelle Vergabe"
     }
   },

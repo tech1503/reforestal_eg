@@ -1,0 +1,94 @@
+import React, { useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { Leaf } from 'lucide-react';
+import { supabase } from '@/lib/customSupabaseClient';
+import { useAuth } from '@/contexts/SupabaseAuthContext';
+import { Skeleton } from '@/components/ui/skeleton';
+import { formatNumber } from '@/lib/utils';
+
+const MATURITY_DAYS = 90;
+
+/**
+ * Monitor de Maduración Biológica LIFO (90 días) & Corredor Pionero.
+ * Sustituye al antiguo VestingScheduleChart (vesting 48 meses abolido).
+ * Fuente real: RPC wallet_lifo_lots + profiles.pioneer_harvested_dm2.
+ */
+const LifoMaturityMonitor = () => {
+  const { t } = useTranslation();
+  const { user, profile } = useAuth();
+  const [lots, setLots] = useState([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    let mounted = true;
+    const load = async () => {
+      if (!user?.id) { setLoading(false); return; }
+      try {
+        const { data, error } = await supabase.rpc('wallet_lifo_lots', { p_user_id: user.id });
+        if (error) console.warn('[LifoMaturityMonitor] wallet_lifo_lots:', error.message);
+        if (mounted) setLots(data || []);
+      } finally {
+        if (mounted) setLoading(false);
+      }
+    };
+    load();
+    return () => { mounted = false; };
+  }, [user?.id]);
+
+  const now = Date.now();
+  const matured = lots.filter(l => (now - new Date(l.created_at).getTime()) >= MATURITY_DAYS * 86400000);
+  const pending = lots.filter(l => (now - new Date(l.created_at).getTime()) < MATURITY_DAYS * 86400000);
+  const harvestedDm2 = Number(profile?.pioneer_harvested_dm2 || 0);
+  const pioneerRemaining = Math.max(0, 100 - harvestedDm2); // Corredor Pionero: primeros 100 dm² sin espera de 90d
+
+  if (loading) return <Skeleton className="h-24 w-full rounded-xl" />;
+
+  return (
+    <div className="bg-card rounded-xl p-6 border border-border shadow-sm space-y-4">
+      <div className="flex items-center gap-2">
+        <Leaf className="w-5 h-5 text-[#5b8370]" />
+        <h3 className="font-bold text-[#053127] dark:text-[#c2d2c1]">
+          {t('wallet.maturity_monitor.title', 'Maduración LIFO (90 días)')}
+        </h3>
+      </div>
+
+      {pioneerRemaining > 0 && (
+        <p className="text-sm text-[#5b8370] font-medium">
+          {t('wallet.maturity_monitor.pioneer_corridor', 'Corredor Pionero activo: aún puedes cosechar {n} dm² sin esperar 90 días.', { n: pioneerRemaining })}
+        </p>
+      )}
+
+      <div className="grid grid-cols-2 gap-4">
+        <div className="rounded-lg bg-emerald-500/10 p-3">
+          <p className="text-xs uppercase tracking-wide text-muted-foreground">{t('wallet.maturity_monitor.unripe', 'Cesta Verde (<90d)')}</p>
+          <p className="text-2xl font-black text-emerald-600">{formatNumber(pending.reduce((s, l) => s + (Number(l.remaining_amount) || 0), 0))} P</p>
+        </div>
+        <div className="rounded-lg bg-amber-500/10 p-3">
+          <p className="text-xs uppercase tracking-wide text-muted-foreground">{t('wallet.maturity_monitor.mature', 'Cesta Dorada (≥90d)')}</p>
+          <p className="text-2xl font-black text-amber-600">{formatNumber(matured.reduce((s, l) => s + (Number(l.remaining_amount) || 0), 0))} P</p>
+        </div>
+      </div>
+
+      {pending.length > 0 && (
+        <div className="space-y-1">
+          {pending.slice(0, 3).map((l, i) => {
+            const ageDays = Math.floor((now - new Date(l.created_at).getTime()) / 86400000);
+            const pct = Math.min(100, Math.round((ageDays / MATURITY_DAYS) * 100));
+            return (
+              <div key={i}>
+                <div className="flex justify-between text-xs text-muted-foreground">
+                  <span>{formatNumber(l.remaining_amount)} P</span><span>{ageDays}/{MATURITY_DAYS} d</span>
+                </div>
+                <div className="h-1.5 rounded bg-muted overflow-hidden">
+                  <div className="h-full bg-gradient-to-r from-emerald-500 to-amber-500" style={{ width: `${pct}%` }} />
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      )}
+    </div>
+  );
+};
+
+export default LifoMaturityMonitor;

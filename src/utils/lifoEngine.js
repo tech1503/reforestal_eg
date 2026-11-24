@@ -10,7 +10,7 @@
  *  - Los asientos del ledger son append-only: los gastos se registran como
  *    asientos negativos vinculados a sus "lots" de origen mediante la tabla
  *    `ic_ledger_lifo_allocations`.
- *  - Gastos históricos sin allocations (legacy `spend_ic` / `spend_points_lifo`)
+ *  - Gastos históricos sin allocations (gastos legacy previos al motor LIFO)
  *    se distribuyen newest-first sobre los lots al leer el estado.
  *
  * Este módulo es puro y determinista para permitir TDD sin base de datos.

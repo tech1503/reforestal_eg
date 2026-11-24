@@ -42,10 +42,9 @@ const ImpactCreditsHistoryModal = ({ isOpen, onClose }) => {
     const sourceMap = {
       'profile_update': 'profile_update',
       'quest_completion': 'quest_completion',
-      'startnext_contribution': 'startnext_contribution',
       'referral_signup': 'referral_signup',
-      'mlm_direct_quest': 'mlm_direct',
-      'mlm_indirect_quest': 'mlm_indirect',
+      'golden_hour_endowment': 'golden_hour_endowment',
+      'network_bounty': 'network_bounty',
       'manual': 'manual'
     };
     

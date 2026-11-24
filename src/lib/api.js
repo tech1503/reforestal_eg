@@ -1,97 +1,79 @@
 import { supabase } from '@/lib/customSupabaseClient';
 
+/**
+ * Myzel 3.0 — Capa de acceso a datos sobre contratos vivos únicamente.
+ * Prohibido usar tablas legacy (referrals, Beneficios/Startnext,
+ * reforestal_credits_ledger, reforestal_user_balances, quest_completions):
+ * aisladas y marcadas DEPRECATED en Fase 3.
+ */
 export const api = {
-  subscriptions: {
-    create: async (userId, plan) => {
-      const { data, error } = await supabase
-        .from('subscriptions')
-        .insert({
-          user_id: userId,
-          plan_type: plan.id,
-          status: 'active',
-          start_date: new Date().toISOString(),
-          end_date: new Date(new Date().setMonth(new Date().getMonth() + 1)).toISOString(),
-        })
-        .select()
-        .single();
-
-      if (error) return { error };
-
-      const { error: ledgerError } = await supabase.from('reforestal_credits_ledger').insert({
-        user_id: userId,
-        credits_amount: plan.credits,
-        source_event: `Subscription: ${plan.name}`,
-        source_event_id: data.id,
-        vesting_status: 'in_cliff',
-        earning_timestamp: new Date().toISOString(),
-        last_update_timestamp: new Date().toISOString(),
+  myzel: {
+    /** Red omnidireccional de 4 grados (BFS simétrico). */
+    network: async (userId, maxDepth = 4) => {
+      const { data, error } = await supabase.rpc('myzel_network', {
+        p_user_id: userId,
+        p_max_depth: maxDepth,
       });
-
-      if (ledgerError) return { error: ledgerError };
-      
-      const { error: balanceError } = await supabase.rpc('add_to_unvested_balance', {
-        user_id_input: userId,
-        amount_input: plan.credits
-      });
-
-      return { data, error: balanceError };
-    },
-    cancel: async (subscriptionId, userId) => {
-      // This is a simplified cancellation. A real implementation would need to check vesting rules.
-      // For now, we just set status to 'cancelled'.
-      const { data, error } = await supabase
-        .from('subscriptions')
-        .update({ status: 'cancelled', end_date: new Date().toISOString() })
-        .eq('id', subscriptionId)
-        .eq('user_id', userId);
-      
-      // Here you would call a Supabase Edge Function to handle complex 'forfeited' logic
       return { data, error };
     },
-  },
-  referrals: {
-    redeem: async (referrerId, newUserId) => {
-      const { data, error } = await supabase
-        .from('referrals')
-        .insert({ user_id: referrerId, referred_user_id: newUserId, tier: 1 });
-      return { data, error };
-    },
-  },
-  quests: {
-    complete: async (userId, quest) => {
-      const { data, error } = await supabase
-        .from('quest_completions')
-        .insert({ user_id: userId, quest_id: quest.id });
-      
-      if (error) return { error };
-
-      const { error: ledgerError } = await supabase.from('reforestal_credits_ledger').insert({
-        user_id: userId,
-        credits_amount: quest.credits_reward,
-        source_event: `Quest: ${quest.name}`,
-        source_event_id: data.id,
-        vesting_status: 'in_cliff',
+    /** Vecinos de Grado 1 únicamente. */
+    grade1: async (userId) => {
+      const { data, error } = await supabase.rpc('myzel_network', {
+        p_user_id: userId,
+        p_max_depth: 1,
       });
-      
-      return { data, error: ledgerError };
+      return { data: (data || []).filter(n => Number(n.degree) === 1), error };
     },
   },
-  user: {
-    getLedger: async (userId) => {
+  wallet: {
+    /** Historial del ledger atómico (append-only). */
+    ledger: async (userId, limit = 50) => {
       const { data, error } = await supabase
-        .from('reforestal_credits_ledger')
+        .from('ic_ledger')
         .select('*')
         .eq('user_id', userId)
-        .order('earning_timestamp', { ascending: false });
+        .order('created_at', { ascending: false })
+        .limit(limit);
       return { data, error };
     },
-    getBalance: async (userId) => {
+    /** Lotes inmaduros (<90 días) disponibles para gasto LIFO. */
+    lifoLots: async (userId) => {
+      const { data, error } = await supabase.rpc('wallet_lifo_lots', { p_user_id: userId });
+      return { data, error };
+    },
+    /** Gasto estricto LIFO sobre puntos inmaduros. */
+    spendLifo: async (userId, amount, source, metadata = {}) => {
+      const { data, error } = await supabase.rpc('wallet_lifo_deduct', {
+        p_user_id: userId,
+        p_amount: amount,
+        p_source: source,
+        p_metadata: metadata,
+      });
+      return { data, error };
+    },
+  },
+  landDollar: {
+    /** Token Land-Dollar propio (PK short_code). */
+    get: async (userId) => {
       const { data, error } = await supabase
-        .from('reforestal_user_balances')
+        .from('land_dollar_tokens')
         .select('*')
-        .eq('user_id', userId)
-        .single();
+        .eq('first_claimed_by_user_id', userId)
+        .maybeSingle();
+      return { data, error };
+    },
+  },
+  sponsorPool: {
+    /** Stock FIFO del Paten-Pool (solo lectura; la escritura es server-side). */
+    queue: async () => {
+      const { data, error } = await supabase
+        .from('sponsor_pool_queue')
+        .select('*')
+        .gt('shares_remaining', 0)
+        .order('created_at', { ascending: true });
       return { data, error };
     },
   },
 };
+
+export default api;

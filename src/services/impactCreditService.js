@@ -9,7 +9,7 @@ import { supabase } from '@/lib/customSupabaseClient';
 
 /**
  * Client-side emission is intentionally disabled.
- * Impact Credits must be issued by server-side RPCs (claim_padrino_grade1,
+ * Impact Credits must be issued by server-side RPCs (complete_onboarding,
  * submit_mission_response, etc.) using a SECURITY DEFINER function and a
  * mandatory idempotency key.
  * @returns {Promise<{success: boolean, error: string}>}
@@ -188,12 +188,12 @@ export const spendImpactCredits = async ({ user_id, amount, product_id, quantity
       };
     }
 
-    // Call the new spend_ic RPC function
-    const { data, error } = await supabase.rpc('spend_ic', {
+    // Myzel 3.0 — gasto estricto LIFO sobre puntos inmaduros (< 90 días)
+    const { data, error } = await supabase.rpc('wallet_lifo_deduct', {
       p_user_id: user_id,
       p_amount: amount,
-      p_reason: `Purchase: ${product_id} x${quantity}`,
-      p_metadata: { product_id, quantity }
+      p_source: 'trueque_purchase',
+      p_metadata: { product_id, quantity, reason: `Purchase: ${product_id} x${quantity}` }
     });
 
     if (error) {

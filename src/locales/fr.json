@@ -255,7 +255,7 @@
       "voting_history": "Historique des votes",
       "no_items": "Aucun élément trouvé."
     },
-    "mlm": "Parrainages (MLM)",
+    "myzel": "Réseau Myzel",
     "quest_moderation": "Moteur de missions",
     "audience": {
       "label": "Audience cible",
@@ -472,7 +472,6 @@
       "configuration": "Configuration",
       "action": "Action",
       "points": "Points",
-      "mlm_trigger": "Déclencheur MLM",
       "active": "Actif",
       "toggle_mlm": "Basculer MLM",
       "toggle_active": "Basculer Actif"
@@ -567,10 +566,7 @@
     "sources": {
       "profile_update": "Mise à jour du Profil",
       "quest_completion": "Achèvement de Quête",
-      "startnext_contribution": "Contribution Startnext",
       "referral_signup": "Inscription par Parrainage",
-      "mlm_direct": "Parrainage Direct MLM",
-      "mlm_indirect": "Parrainage Indirect MLM",
       "manual": "Attribution Manuelle"
     }
   },
