@@ -81,7 +81,7 @@
     "title": "Panel de Control",
     "greeting": "Bienvenido, {{name}}",
     "greeting_pioneer": "Hola, {{name}}",
-    "welcome": "Bienvenido a tu panel de control.",
+    "welcome": "Bienvenido a tu panel de control",
     "impact_credits": "Bonos",
     "click_to_view_history": "Haz clic para ver el historial",
     "impact_credits_history": "Historial de Bonos",
@@ -103,11 +103,11 @@
     "system_quest": "Misión del Sistema",
     "required_quest": "Requerido para Pioneros",
     "skills": {
-    "ambiente": "Ambiente",
-    "colaboracion": "Colaboración",
-    "datos_solidos": "Datos Sólidos"
-  },
-  "quests": {
+      "ambiente": "Ambiente",
+      "colaboracion": "Colaboración",
+      "datos_solidos": "Datos Sólidos"
+    },
+    "quests": {
       "empty_title": "🚀 ¡Próximamente nuevas misiones!",
       "empty_desc": "Estamos trabajando en nuevas misiones para que sigas creciendo y desbloqueando oportunidades. ¡Atento!"
     },
@@ -645,11 +645,11 @@
     }
   },
   "genesisQuest": {
-    "title": "Descubre tu Perfil",
+    "title": "Descubre tus Habilidades",
     "analyzing_answers": "Comprobando los resultados...",
     "onboarding_label": "Onboarding",
     "finish_quest": "Empezar Misión",
-    "profile_unlocked": "Perfil Desbloqueado",
+    "profile_unlocked": "Habilidades Desbloqueadas",
     "profiles.genesis": {
       "lena": {
         "title": "Socio de Impacto Verificado",
@@ -672,19 +672,19 @@
     "result_modal_continue": "Continuar",
     "next_step": "Siguiente Paso",
     "create_account_btn": "Crear Tu Cuenta",
-    "save_profile_hint": "Guarda tu perfil y recibe tus Bonos.",
+    "save_profile_hint": "Guarda tus habilidades y recibe tus Bonos.",
     "questions": [
       {
         "id": 1,
         "question": "¿Cuál crees que es el pilar fundamental de un proyecto de protección del medio ambiente?",
         "options": [
           {
-            "type": "lena",
+            "type": "ambiente",
             "main": "Metros cuadrados reales y cuantificables de selva y biodiversidad protegidos.",
             "dropdown": ""
           },
           {
-            "type": "markus",
+            "type": "colaboracion",
             "main": "Transparencia financiera total y un sistema profesional.",
             "dropdown": ""
           }
@@ -695,12 +695,12 @@
         "question": "¿Cómo prefieres participar en Reforestal?",
         "options": [
           {
-            "type": "markus",
+            "type": "colaboracion",
             "main": "Analizo los datos objetivos y compruebo si las cifras son fiables.",
             "dropdown": ""
           },
           {
-            "type": "david",
+            "type": "datos_solidos",
             "main": "Voy superando pequeños retos y, al hacerlo, puedo ganar algo.",
             "dropdown": ""
           }
@@ -711,12 +711,12 @@
         "question": "Cuando mires atrás dentro de un año, ¿qué te hará sentir más feliz?",
         "options": [
           {
-            "type": "lena",
+            "type": "ambiente",
             "main": "La biodiversidad ha regresado a nuestras tierras.",
             "dropdown": ""
           },
           {
-            "type": "david",
+            "type": "datos_solidos",
             "main": "Formar parte de una comunidad digital global que, unida, consigue grandes cosas.",
             "dropdown": ""
           }
@@ -725,11 +725,11 @@
     ]
   },
   "impactQuest": {
-    "title": "Descubre tu Perfil",
+    "title": "Descubre tus Habilidades",
     "discovery_complete": "¡Descubrimiento completado!",
-    "profile_unlocked": "¡Perfil Desbloqueado!",
+    "profile_unlocked": "¡Habilidades Desbloqueadas!",
     "generic_description": "Tus respuestas nos ayudan a personalizar la plataforma y alinear nuestros proyectos con tus intereses.",
-    "your_impact_focus": "Tu perfil",
+    "your_impact_focus": "Tus habilidades",
     "invite_desc": "Completa nuestro cuestionario para descubrir cómo alinear tus intereses con nuestros proyectos.",
     "start_quest": "Iniciar Misión",
     "profiles": {
@@ -854,11 +854,11 @@
     }
   },
   "genesis": {
-    "profile_saved_locally": "Perfil guardado localmente",
+    "profile_saved_locally": "Habilidades guardadas localmente",
     "redirect_to_register": "Por favor, regístrese para guardar su progreso.",
-    "profile_assigned": "Perfil asignado",
-    "error": "Error al guardar el perfil",
-    "save_profile_hint": "Guarda tu perfil y reclama tus Bonos.",
+    "profile_assigned": "Habilidades asignadas",
+    "error": "Error al guardar las habilidades",
+    "save_profile_hint": "Guarda tus habilidades y reclama tus Bonos.",
     "next_step": "Siguiente Paso",
     "required_action": "Acción Requerida",
     "continue_dashboard": "Continuar al Panel de Control",

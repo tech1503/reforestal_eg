@@ -14,7 +14,6 @@ import {
 } from "@/components/ui/dialog";
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '@/contexts/SupabaseAuthContext';
-import { executeGamificationAction } from '@/utils/gamificationEngine';
 import LanguageSwitcher from '@/components/ui/LanguageSwitcher'; 
 
 const shuffleArray = (array) => {
@@ -135,7 +134,7 @@ const GenesisResultModal = ({ isOpen, onClose }) => {
         if (!user) {
             navigate('/auth');
         } else {
-            navigate('/dashboard/profile');
+            navigate('/dashboard');
         }
     };
 
@@ -145,8 +144,8 @@ const GenesisResultModal = ({ isOpen, onClose }) => {
             
             <DialogContent className="fixed left-[50%] top-[50%] z-[9999] w-[95vw] sm:w-full max-w-md translate-x-[-50%] translate-y-[-50%] border border-[#5b8370]/50 bg-[#063127] shadow-2xl p-0 outline-none sm:max-w-lg rounded-3xl">
                 <DialogHeader className="sr-only">
-                    <DialogTitle>{t('genesisQuest.result.title', 'Profile Quest Result')}</DialogTitle>
-                    <DialogDescription>{t('genesisQuest.result.desc', 'Your assigned profile preferences.')}</DialogDescription>
+                    <DialogTitle>{t('genesisQuest.result.title', 'Skills Quest Result')}</DialogTitle>
+                    <DialogDescription>{t('genesisQuest.result.desc', 'Your assigned skills.')}</DialogDescription>
                 </DialogHeader>
                 <motion.div
                     initial={{ opacity: 0, scale: 0.8, y: 30 }}
@@ -158,7 +157,7 @@ const GenesisResultModal = ({ isOpen, onClose }) => {
                     
                     <div className="relative z-10 flex flex-col items-center text-center">
                         <div className="mb-4 sm:mb-6 rounded-full bg-[#5b8370]/20 px-3 sm:px-4 py-1.5 text-[10px] sm:text-xs font-bold uppercase tracking-widest text-gradient-gold border border-[#cf9c2a]/30">
-                            {t('impactQuest.profile_unlocked', 'Profile Unlocked')}
+                            {t('impactQuest.profile_unlocked', 'Skills Unlocked')}
                         </div>
                         <motion.div
                             initial={{ scale: 0, rotate: -180 }}
@@ -199,13 +198,13 @@ const GenesisResultModal = ({ isOpen, onClose }) => {
                                 className="w-full h-12 sm:h-14 bg-gradient-gold text-white font-bold text-sm sm:text-base rounded-xl shadow-glow border-none transition-all hover:scale-[1.02] hover:brightness-110 active:scale-95"
                              >
                                 <span className="drop-shadow-sm flex items-center justify-center gap-2">
-                                    {user ? t('genesis.continue_dashboard', 'Continue to Dashboard') : t('genesis.create_account', 'Claim Profile & Register')}
+                                    {user ? t('genesis.continue_dashboard', 'Continue to Dashboard') : t('genesis.create_account', 'Claim Skills & Register')}
                                     <ArrowRight className="w-4 h-4 sm:w-5 sm:h-5" />
                                 </span>
                              </Button>
                              {!user && (
                                 <p className="text-[10px] sm:text-xs text-foreground mt-2 font-medium">
-                                    {t('genesis.save_profile_hint', 'Save your profile to secure your status.')}
+                                    {t('genesis.save_profile_hint', 'Save your skills to secure your status.')}
                                 </p>
                              )}
                         </div>
@@ -290,7 +289,7 @@ const GenesisQuest = ({ forceShowResult = false }) => {
       datos_solidos: totalAnswers > 0 ? Math.round(((counts['datos_solidos'] || 0) / totalAnswers) * 100) : 0,
     };
 
-    // --- REGLA: Ningún perfil en 0% ---
+    // --- REGLA: Ninguna habilidad en 0% ---
     const keys = ['ambiente', 'colaboracion', 'datos_solidos'];
     
     keys.forEach(k => {
@@ -312,7 +311,7 @@ const GenesisQuest = ({ forceShowResult = false }) => {
         localStorage.setItem('pending_genesis_profile', resultSlug);
         localStorage.setItem('pending_profile_percentages', JSON.stringify(percentages)); 
         toast({
-            title: t('genesis.profile_saved_locally', 'Profile Saved Locally'),
+            title: t('genesis.profile_saved_locally', 'Skills Saved Locally'),
             description: t('genesis.redirect_to_register', 'Please register to save your progress.'),
             className: "bg-[#063127] border-[#5b8370] text-white"
         });
@@ -332,25 +331,22 @@ const GenesisQuest = ({ forceShowResult = false }) => {
 
             const capitalizedProfile = resultSlug.charAt(0).toUpperCase() + resultSlug.slice(1);
             
-            await supabase.from('genesis_quest_attempts')
-                .insert({ 
-                    user_id: user.id, 
-                    profile_result: capitalizedProfile, 
-                    session_id: sessionId 
-                });
+            const { data: genesisResult, error: genesisError } = await supabase.rpc('submit_genesis_quest', {
+                p_user_id: user.id,
+                p_profile_result: capitalizedProfile,
+                p_session_id: sessionId,
+                p_idempotency_key: `genesis_quest:${user.id}`,
+                p_answers: answers
+            });
 
-            const gamificationResult = await executeGamificationAction(
-                user.id, 
-                'genesis_quest', 
-                { profile: resultSlug }
-            );
+            if (genesisError) throw genesisError;
 
-            const rewardMsg = gamificationResult.success 
-                ? ` (+${gamificationResult.creditsAwarded} )` 
+            const rewardMsg = genesisResult?.status === 'ok'
+                ? ` (+${100} )`
                 : '';
 
             toast({
-                title: t('genesis.profile_assigned', 'Profile Assigned'),
+                title: t('genesis.profile_assigned', 'Skills Assigned'),
                 description: `${t('common.success')}${rewardMsg}`,
                 className: "bg-gold-50 border-gold-200"
             });
@@ -359,6 +355,8 @@ const GenesisQuest = ({ forceShowResult = false }) => {
                 await fetchProfile(user.id);
             }
 
+            try { localStorage.setItem('onboarding_completed', 'true'); } catch (e) {}
+
             setLoading(false);
             setShowResultModal(true);
 
@@ -366,7 +364,7 @@ const GenesisQuest = ({ forceShowResult = false }) => {
             console.error("Save failed:", error);
             toast({ 
                 variant: "destructive", 
-                title: t('genesis.error', 'Error Saving Profile'), 
+                title: t('genesis.error', 'Error Saving Skills'), 
                 description: error.message 
             });
             setLoading(false);
@@ -442,7 +440,7 @@ const GenesisQuest = ({ forceShowResult = false }) => {
                         {t('genesisQuest.onboarding_label', 'Impact Quest')}
                     </span>
                     <h1 className="text-xl sm:text-3xl md:text-4xl font-extrabold text-white drop-shadow-lg leading-tight">
-                       {t('genesisQuest.title', 'Discover Your Profile')}
+                       {t('genesisQuest.title', 'Discover Your Skills')}
                     </h1>
                 </motion.div>
             </div>

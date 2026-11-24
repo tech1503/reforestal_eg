@@ -1,0 +1,95 @@
+/* Bio-Digital gamification keyframes — Reforestal eG
+   Paleta: #1A1612 (humus) · #2E4F3E (micelio) · #A3C9A8 (brote) · #F4F1EA (cream) · #cf9c2a (oro) */
+
+@keyframes bioGlowBreath {
+  0%, 100% { box-shadow: 0 0 22px -6px rgba(163, 201, 168, 0.45), 0 0 60px -18px rgba(163, 201, 168, 0.35); }
+  50%      { box-shadow: 0 0 40px -6px rgba(163, 201, 168, 0.75), 0 0 90px -14px rgba(163, 201, 168, 0.5); }
+}
+.bio-glow-breath { animation: bioGlowBreath 2.6s ease-in-out infinite; }
+
+@keyframes bioGlowText {
+  0%, 100% { text-shadow: 0 0 18px rgba(163, 201, 168, 0.35), 0 0 46px rgba(163, 201, 168, 0.2); }
+  50%      { text-shadow: 0 0 30px rgba(163, 201, 168, 0.75), 0 0 70px rgba(163, 201, 168, 0.4); }
+}
+.bio-glow-text { animation: bioGlowText 2.6s ease-in-out infinite; }
+
+@keyframes bioShimmerSweep {
+  0%   { background-position: -150% 0; }
+  100% { background-position: 250% 0; }
+}
+.bio-shimmer {
+  background-image: linear-gradient(110deg, transparent 20%, rgba(244, 241, 234, 0.55) 42%, rgba(255, 255, 255, 0.9) 50%, rgba(244, 241, 234, 0.55) 58%, transparent 80%);
+  background-size: 220% 100%;
+  background-repeat: no-repeat;
+  animation: bioShimmerSweep 2.4s ease-in-out infinite;
+}
+
+@keyframes bioSheenSlide {
+  0%   { transform: translateX(-110%) skewX(-18deg); opacity: 0; }
+  18%  { opacity: 1; }
+  55%  { transform: translateX(240%) skewX(-18deg); opacity: 0; }
+  100% { transform: translateX(240%) skewX(-18deg); opacity: 0; }
+}
+.bio-bar { position: relative; overflow: hidden; }
+.bio-bar::after {
+  content: "";
+  position: absolute;
+  top: -20%;
+  bottom: -20%;
+  width: 42%;
+  background: linear-gradient(100deg, transparent, rgba(244, 241, 234, 0.55), transparent);
+  animation: bioSheenSlide 2.6s ease-in-out infinite;
+  pointer-events: none;
+}
+
+@keyframes bioRayMarch {
+  to { stroke-dashoffset: -56; }
+}
+.bio-ray {
+  stroke-dasharray: 7 21;
+  animation: bioRayMarch 1.15s linear infinite;
+  filter: drop-shadow(0 0 6px rgba(163, 201, 168, 0.9));
+}
+
+@keyframes bioRingCharge {
+  0%, 100% { stroke-opacity: 0.45; }
+  50%      { stroke-opacity: 1; }
+}
+.bio-ring-charge { animation: bioRingCharge 1.6s ease-in-out infinite; }
+
+@keyframes bioSproutGrow {
+  0%, 100% { transform: scale(1) rotate(0deg); }
+  30%      { transform: scale(1.18) rotate(-7deg); }
+  60%      { transform: scale(0.96) rotate(5deg); }
+}
+.bio-sprout-grow { animation: bioSproutGrow 2.4s ease-in-out infinite; transform-origin: 50% 90%; }
+
+@keyframes bioPulseDot {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(163, 201, 168, 0.55); }
+  50%      { box-shadow: 0 0 0 6px rgba(163, 201, 168, 0); }
+}
+.bio-pulse-dot { animation: bioPulseDot 1.8s ease-out infinite; }
+
+@keyframes bioFloatY {
+  0%, 100% { transform: translateY(0); }
+  50%      { transform: translateY(-5px); }
+}
+.bio-float { animation: bioFloatY 3.2s ease-in-out infinite; }
+
+.bio-lock-hover { transition: filter 0.25s ease; filter: drop-shadow(0 0 4px rgba(163, 201, 168, 0.35)); }
+.bio-lock-hover:hover { filter: drop-shadow(0 0 12px rgba(163, 201, 168, 0.8)); }
+
+@keyframes bioSparklePop {
+  0%, 100% { opacity: 0; transform: scale(0.4) rotate(0deg); }
+  50%      { opacity: 1; transform: scale(1.15) rotate(45deg); }
+}
+.bio-sparkle { animation: bioSparklePop 1.7s ease-in-out infinite; transform-origin: center; transform-box: fill-box; }
+
+
+
+@media (prefers-reduced-motion: reduce) {
+  .bio-glow-breath, .bio-glow-text, .bio-shimmer, .bio-bar::after, .bio-ray,
+  .bio-ring-charge, .bio-sprout-grow, .bio-pulse-dot, .bio-float, .bio-sparkle {
+    animation: none !important;
+  }
+}

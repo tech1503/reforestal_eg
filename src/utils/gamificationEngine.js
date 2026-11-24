@@ -1,6 +1,5 @@
 import { supabase } from '@/lib/customSupabaseClient';
 import { createNotification } from '@/utils/notificationUtils';
-import { emitImpactCredits } from '@/services/impactCreditService';
 
 /**
  * Gamification Engine - Version Final + i18n + RPG Engine
@@ -131,7 +130,11 @@ export async function executeGamificationAction(userId, systemBinding, options =
         }
 
         const displayTitle = action.action_title || action.title || action.name || 'Reward';
-        const sourceType = action.source_event || (isDynamic ? 'quest_completion' : 'gamification');
+
+        // Un canje que cobra puntos y entrega créditos debe resolverse en el servidor.
+        if (pointsCost > 0 && creditsToAward > 0) {
+            return { success: false, message: 'Reward redemption must be processed server-side.' };
+        }
 
         // Consumir puntos si hay cost (Pay-to-Unlock 50% LIFO)
         if (pointsCost > 0) {
@@ -141,24 +144,21 @@ export async function executeGamificationAction(userId, systemBinding, options =
             }
         }
 
-        // 1. Guardar Log
-        await logGamificationHistory(userId, action, creditsToAward, notes, isDynamic);
-        
-        // 2. Entregar Créditos (VERIFICADO: si falla, no se otorga visualmente)
-        let emitResult = null;
-        if (creditsToAward > 0) {
-            emitResult = await emitImpactCredits({ user_id: userId, amount: creditsToAward, source: sourceType, description: displayTitle });
-            if (!emitResult || !emitResult.success) {
-                console.error('[Gamification] emit_ic failed:', emitResult?.error || 'Unknown error');
-                return { success: false, message: emitResult?.error || 'Failed to emit Impact Credits via RPC' };
-            }
+        // 1. Guardar Log (los créditos se confirman cuando los emite el servidor)
+        await logGamificationHistory(userId, action, 0, notes, isDynamic);
+
+        // 2. La emisión de créditos es exclusiva del servidor.
+        //    El cliente no puede otorgar IC ni elegir el user_id.
+        const deferredCredits = creditsToAward > 0;
+        if (deferredCredits) {
+            console.warn('[Gamification] Client-side credit emission disabled; credits deferred to a server-side RPC.');
         }
-        
+
         // 3. Entregar Reputación 
         if (reputationToAward > 0) await awardReputationScore(userId, reputationToAward);
 
-        // 4. Notificar SOLO si todo fue exitoso
-        if (!preventNotification && emitResult?.success !== false) {
+        // 4. Notificar SOLO si no hay créditos pendientes de emisión
+        if (!preventNotification && !deferredCredits) {
             let titleKey = 'notifications.points_earned.title';
             let messageKey = reputationToAward > 0 
                 ? 'notifications.points_and_rep_earned.message' 
@@ -176,7 +176,8 @@ export async function executeGamificationAction(userId, systemBinding, options =
 
         return { 
             success: true, 
-            creditsAwarded: creditsToAward, 
+            creditsAwarded: 0,
+            deferredCredits: creditsToAward,
             reputationAwarded: reputationToAward,
             pointsConsumed: pointsCost,
             message: `Executed: ${displayTitle}` 

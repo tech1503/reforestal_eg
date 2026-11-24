@@ -2,6 +2,7 @@ import React from 'react';
 import ReactDOM from 'react-dom/client';
 import App from '@/App';
 import '@/index.css';
+import '@/styles/bio-digital.css';
 import { AuthProvider } from '@/contexts/SupabaseAuthContext';
 import { I18nProvider } from '@/contexts/I18nContext';
 import { FinancialProvider } from '@/contexts/FinancialContext';

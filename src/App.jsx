@@ -81,6 +81,10 @@ const AppContent = () => {
   const { loading, session, profile } = useAuth();
   const location = useLocation();
 
+  const isNewUserWithoutOnboarding = !!session?.user?.created_at
+    && (Date.now() - Date.parse(session.user.created_at)) < 7 * 24 * 60 * 60 * 1000
+    && (typeof window === 'undefined' || window.localStorage?.getItem('onboarding_completed') !== 'true');
+
   useGenesisSync();
   useEffect(() => { runDataIntegrityCheck(); }, []);
 
@@ -103,7 +107,7 @@ const AppContent = () => {
           
           {/* Dashboards con Rutas Protegidas */}
           <Route path="/admin/*" element={profile?.role === 'admin' ? <AdminDashboard /> : <Navigate to="/auth" />} />
-          <Route path="/dashboard/*" element={session ? <Dashboard /> : <Navigate to="/auth" />} />
+          <Route path="/dashboard/*" element={session ? (isNewUserWithoutOnboarding ? <Navigate to="/genesis-quest" replace /> : <Dashboard />) : <Navigate to="/auth" />} />
 
           {/* Ruta de Referidos Explícita (Para cuando se comparte como /ref/usuario) */}
           <Route path="/ref/:username" element={<ReferralHandler />} />

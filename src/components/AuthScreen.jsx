@@ -17,7 +17,7 @@ import { supabase } from '@/lib/customSupabaseClient';
 import logoDorado from '@/assets/icons/Logo-Reforestal-1.svg';
 
 const AuthScreen = () => {
-  const { signIn, signUp, signInWithGoogle, user, profile, handleAuthRedirect } = useAuth();
+  const { signIn, signUp, signInWithGoogle, user, profile, handleAuthRedirect, isOnboardingCompleted } = useAuth();
   const { toast } = useToast();
   const { t } = useTranslation();
   const navigate = useNavigate();
@@ -44,9 +44,13 @@ const AuthScreen = () => {
 
   useEffect(() => {
     if (user && profile) {
-      handleAuthRedirect(profile.role);
+      if (isOnboardingCompleted) {
+        navigate('/genesis-quest');
+      } else {
+        handleAuthRedirect(profile.role);
+      }
     }
-  }, [user, profile, handleAuthRedirect]);
+  }, [user, profile, isOnboardingCompleted, handleAuthRedirect, navigate]);
 
   // Validador de Apodo Genérico
   const validateAndSetNickname = async (val, setNickFn, setErrorFn, setCheckingFn) => {

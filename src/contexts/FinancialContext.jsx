@@ -23,6 +23,7 @@ export const FinancialProvider = ({ children }) => {
   const [matureBalance, setMatureBalance] = useState(0);      // Canasta Dorada (>=90 días) - calculada dinámicamente
   const [lifetimeScore, setLifetimeScore] = useState(0);  // Total impact credits earned
   const [landDollar, setLandDollar] = useState(null);
+  const [consolidatedDm2, setConsolidatedDm2] = useState(0);
   const [contributions, setContributions] = useState(null);
   const [pointBalance, setPointBalance] = useState(0); // Balance total de puntos (ic_ledger amount)
   const [loading, setLoading] = useState(true);
@@ -34,6 +35,7 @@ export const FinancialProvider = ({ children }) => {
       setMatureBalance(0);
       setLifetimeScore(0);
       setLandDollar(null);
+      setConsolidatedDm2(0);
       setContributions(null);
       setLoading(false);
       return;
@@ -109,6 +111,13 @@ export const FinancialProvider = ({ children }) => {
         .maybeSingle();
       setContributions(contrib);
 
+      const { data: sc } = await supabase
+        .from('share_conversions')
+        .select('shares_converted')
+        .eq('user_id', user.id);
+      const consolidated = (sc || []).reduce((s, r) => s + (Number(r.shares_converted) || 0), 0);
+      setConsolidatedDm2(consolidated);
+
       // Consultar vista financial_context_view para cestas verdes/doradas
       const { data: viewData } = await supabase
         .from('financial_context_view')
@@ -164,13 +173,14 @@ export const FinancialProvider = ({ children }) => {
     impactCredits: balance,
     lifetimeScore,
     landDollar,
+    consolidatedDm2,
     contributions,
     pointBalance,
     userTier,
     tierBenefits,
     loading: loading || tierLoading,
     refreshFinancials: fetchFinancialData
-  }), [balance, immatureBalance, matureBalance, lifetimeScore, landDollar, contributions, pointBalance, userTier, tierBenefits, loading, tierLoading, fetchFinancialData]);
+  }), [balance, immatureBalance, matureBalance, lifetimeScore, landDollar, consolidatedDm2, contributions, pointBalance, userTier, tierBenefits, loading, tierLoading, fetchFinancialData]);
 
   return <FinancialContext.Provider value={value}>{children}</FinancialContext.Provider>;
 };

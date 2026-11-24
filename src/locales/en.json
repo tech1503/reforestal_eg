@@ -619,11 +619,11 @@
     }
   },
   "genesisQuest": {
-    "title": "Discover Your Profile",
+    "title": "Discover Your Skills",
     "analyzing_answers": "Checking for results...",
     "onboarding_label": "Onboarding",
     "finish_quest": "Start Mission",
-    "profile_unlocked": "Profile Unlocked",
+    "profile_unlocked": "Skills Unlocked",
     "profiles.genesis": {
       "lena": {
         "title": "Verified Impact Partner",
@@ -646,19 +646,19 @@
     "result_modal_continue": "Continue",
     "next_step": "Next Step",
     "create_account_btn": "Create Your Account",
-    "save_profile_hint": "Save your profile and claim your Bonus Points.",
+    "save_profile_hint": "Save your skills and claim your Bonus Points.",
     "questions": [
       {
         "id": 1,
         "question": "What do you think is the most important foundation for an environmental protection project?",
         "options": [
           {
-            "type": "lena",
+            "type": "ambiente",
             "main": "Protected real, measurable square meters of jungle and biodiversity.",
             "dropdown": ""
           },
           {
-            "type": "markus",
+            "type": "colaboracion",
             "main": "Absolute financial transparency and a professional system.",
             "dropdown": ""
           }
@@ -669,12 +669,12 @@
         "question": "How would you prefer to engage with Reforestal?",
         "options": [
           {
-            "type": "markus",
+            "type": "colaboracion",
             "main": "I look at the hard facts and check whether the figures are reliable.",
             "dropdown": ""
           },
           {
-            "type": "david",
+            "type": "datos_solidos",
             "main": "I click my way through small challenges and have a chance to win something.",
             "dropdown": ""
           }
@@ -685,12 +685,12 @@
         "question": "When you look back in a year, what will you be most happy about?",
         "options": [
           {
-            "type": "lena",
+            "type": "ambiente",
             "main": "Biodiversity has returned to our property.",
             "dropdown": ""
           },
           {
-            "type": "david",
+            "type": "datos_solidos",
             "main": "To be part of a global, digital community that accomplishes a lot together.",
             "dropdown": ""
           }
@@ -699,11 +699,11 @@
     ]
   },
   "impactQuest": {
-    "title": "Discover Your Profile",
+    "title": "Discover Your Skills",
     "discovery_complete": "Discovery complete!",
-    "profile_unlocked": "Profile Unlocked!",
+    "profile_unlocked": "Skills Unlocked!",
     "generic_description": "Your answers help us personalize your experience and align our projects with your interests.",
-    "your_impact_focus": "Your profile",
+    "your_impact_focus": "Your skills",
     "invite_desc": "Complete our mission to discover how your interests align with our projects.",
     "start_quest": "Start Mission",
     "profiles": {
@@ -828,11 +828,11 @@
     }
   },
   "genesis": {
-    "profile_saved_locally": "Profile Saved Locally",
+    "profile_saved_locally": "Skills Saved Locally",
     "redirect_to_register": "Please register to save your progress.",
-    "profile_assigned": "Profile Assigned",
-    "error": "Error Saving Profile",
-    "save_profile_hint": "Save your profile and claim your Genesis Bonus Points.",
+    "profile_assigned": "Skills Assigned",
+    "error": "Error Saving Skills",
+    "save_profile_hint": "Save your skills and claim your Genesis Bonus Points.",
     "next_step": "Next Step",
     "required_action": "Action Required",
     "continue_dashboard": "Continue to Dashboard",

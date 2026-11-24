@@ -1,4 +1,5 @@
 import React from 'react';
+import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
 import { 
   LayoutDashboard,
@@ -14,6 +15,7 @@ import {
   Wallet
 } from 'lucide-react';
 import { useAuth } from '@/contexts/SupabaseAuthContext';
+import PillarXpBars from '@/components/ui/PillarXpBars';
 import { cn } from '@/lib/utils';
 import { useNavigate } from 'react-router-dom';
 import logoDorado from '@/assets/icons/Logo-Reforestal-1.svg';
@@ -35,6 +37,7 @@ const Sidebar = ({ activeSection, setActiveSection, isOpen, onClose, isPremium =
   const { t } = useTranslation();
   const { signOut } = useAuth();
   const navigate = useNavigate();
+  const shouldReduceMotion = useReducedMotion();
 
   const basePath = '/dashboard';
 
@@ -125,17 +128,25 @@ const Sidebar = ({ activeSection, setActiveSection, isOpen, onClose, isPremium =
     <>
       <GoldGradientSVG />
 
-      {isOpen && (
-        <div 
-            className="fixed inset-0 bg-black/50 z-30 md:hidden backdrop-blur-sm animate-in fade-in duration-200"
+      <AnimatePresence>
+        {isOpen && (
+          <motion.div
+            key="sidebar-backdrop"
+            className="fixed inset-0 bg-black/50 z-30 md:hidden backdrop-blur-sm"
             onClick={onClose}
-            aria-label="Close sidebar"
-        />
-      )}
+            aria-hidden="true"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={shouldReduceMotion ? { duration: 0.08 } : { duration: 0.25, ease: 'easeOut' }}
+          />
+        )}
+      </AnimatePresence>
 
-      <aside 
+      <aside
+        aria-label={t('navigation.menu', 'Navegación principal')}
         className={cn(
-            "fixed inset-y-0 left-0 z-40 w-64 transform transition-transform duration-300 ease-in-out bg-gradient-to-b from-[#063127] via-[#215141] to-[#5b8370] border-r border-white/10 md:relative md:translate-x-0 flex flex-col shadow-2xl md:shadow-none",
+            "fixed inset-y-0 left-0 z-40 w-64 transform transition-transform duration-300 ease-in-out motion-reduce:transition-none bg-gradient-to-b from-[#063127] via-[#215141] to-[#5b8370] border-r border-white/10 md:relative md:translate-x-0 flex flex-col shadow-2xl md:shadow-none",
             isOpen ? 'translate-x-0' : '-translate-x-full'
         )}
       >
@@ -144,16 +155,16 @@ const Sidebar = ({ activeSection, setActiveSection, isOpen, onClose, isPremium =
                <img src={logoDorado} alt={t('navigation.brand', 'Reforestal')} className="w-8 h-8" />
                <span className="font-bold text-lg text-white tracking-tight drop-shadow-sm">{t('navigation.brand', 'Reforestal')}</span>
           </div>
-          <button 
+          <button
             onClick={onClose}
-            className="md:hidden text-white/80 hover:bg-white/10 p-2 rounded-lg transition-colors duration-200"
+            className="md:hidden text-white/80 hover:bg-white/10 p-2 rounded-lg transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#fef1a7]"
             aria-label={t('common.close', 'Cerrar')}
           >
             <ChevronLeft className="w-5 h-5" />
           </button>
         </div>
 
-        <nav className="flex-1 overflow-y-auto py-6 px-3 space-y-2">
+        <nav className="flex-1 overflow-y-auto py-6 px-3 space-y-2" aria-label={t('navigation.menu', 'Navegación principal')}>
           {menuItems.map((item) => {
              const isActive = activeSection === item.id;
              const isLocked = item.locked;
@@ -161,10 +172,11 @@ const Sidebar = ({ activeSection, setActiveSection, isOpen, onClose, isPremium =
              
              return (
                 <button
-                   key={item.id}
-                   onClick={() => handleNavigation(item)}
-                   className={cn(
-                      "w-full flex items-center gap-3 px-3 py-3 rounded-lg transition-all duration-200 group relative overflow-hidden text-left",
+                    key={item.id}
+                    onClick={() => handleNavigation(item)}
+                    aria-current={isActive ? 'page' : undefined}
+                    className={cn(
+                       "w-full flex items-center gap-3 px-3 py-3 rounded-lg transition-all duration-200 motion-reduce:transition-none group relative overflow-hidden text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#fef1a7] focus-visible:ring-offset-2 focus-visible:ring-offset-[#063127]",
                       
                       // Estilos para ítems normales
                       isActive && !isHighlight && "bg-white/20 text-white font-bold shadow-md border border-white/30",
@@ -208,11 +220,15 @@ const Sidebar = ({ activeSection, setActiveSection, isOpen, onClose, isPremium =
           })}
         </nav>
 
+        {/*<div className="px-4 pb-2 pt-0">
+          <PillarXpBars />
+        </div>*/}
+
         <div className="p-4 border-t border-white/20 w-full bg-black/10 dark:bg-transparent">
-           <button
-              onClick={handleSignOut}
-              className="w-full flex items-center gap-3 px-3 py-2 rounded-lg text-white/90 hover:bg-red-500/20 hover:text-white transition-colors duration-200 font-medium"
-           >
+            <button
+               onClick={handleSignOut}
+               className="w-full flex items-center gap-3 px-3 py-2 rounded-lg text-white/90 hover:bg-red-500/20 hover:text-white transition-colors duration-200 motion-reduce:transition-none font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#fef1a7]"
+            >
               <LogOut 
                  size={18} 
                  className="drop-shadow-md"

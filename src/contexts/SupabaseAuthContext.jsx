@@ -44,6 +44,7 @@ export const AuthProvider = ({ children }) => {
   const [loading, setLoading] = useState(true);
   const [isPasswordRecovery, setIsPasswordRecovery] = useState(false);
   const [needsNickname, setNeedsNickname] = useState(false);
+  const [isOnboardingCompleted, setIsOnboardingCompleted] = useState(false);
   
   const mounted = useRef(true);
 
@@ -107,6 +108,12 @@ export const AuthProvider = ({ children }) => {
     else navigate('/dashboard');
   }, [navigate]);
 
+  const completeOnboarding = useCallback(async (userId) => {
+    const { data, error } = await supabase.rpc('complete_onboarding', { p_idempotency_key: `golden_hour_endowment:${userId}` });
+    if (error) throw error;
+    return data;
+  }, []);
+
   useEffect(() => {
     const checkSession = async () => {
       const { data: { session: currentSession } } = await supabase.auth.getSession();
@@ -116,6 +123,7 @@ export const AuthProvider = ({ children }) => {
           const currentProfile = await fetchProfile(currentSession.user.id);
           if (mounted.current) {
             setNeedsNickname(profileNeedsNickname(currentProfile));
+            setIsOnboardingCompleted(false);
           }
         } else {
           setNeedsNickname(false);
@@ -165,6 +173,17 @@ export const AuthProvider = ({ children }) => {
               }
           }
 
+          if (isFreshRegistration(currentSession.user)) {
+            try {
+              await completeOnboarding(currentSession.user.id);
+              if (mounted.current) {
+                setIsOnboardingCompleted(true);
+              }
+            } catch (error) {
+              console.error('Onboarding error:', error);
+            }
+          }
+
           if (mounted.current) {
             setNeedsNickname(profileNeedsNickname(refreshedProfile));
           }
@@ -174,6 +193,7 @@ export const AuthProvider = ({ children }) => {
           setProfile(null);
           setIsPasswordRecovery(false);
           setNeedsNickname(false);
+          setIsOnboardingCompleted(false);
         }
       }
     });
@@ -182,7 +202,7 @@ export const AuthProvider = ({ children }) => {
       mounted.current = false;
       subscription.unsubscribe();
     };
-  }, [fetchProfile]); 
+  }, [fetchProfile, completeOnboarding]); 
 
   const signUp = useCallback(async (email, password, displayName, nickname) => {
     const cleanNickname = (nickname || '').replace(/[^a-z0-9]/g, '').toLowerCase();
@@ -245,6 +265,8 @@ export const AuthProvider = ({ children }) => {
     loading,
     isPasswordRecovery,
     needsNickname,
+    isOnboardingCompleted,
+    completeOnboarding,
     signIn,
     signOut,
     handleAuthRedirect,
@@ -259,7 +281,7 @@ export const AuthProvider = ({ children }) => {
     sendPasswordResetEmail: (e) => supabase.auth.resetPasswordForEmail(e, { 
       redirectTo: `${window.location.origin}/update-password` 
     })
-  }), [session, profile, loading, isPasswordRecovery, needsNickname, signOut, handleAuthRedirect, fetchProfile, signUp, updateNickname]);
+  }), [session, profile, loading, isPasswordRecovery, needsNickname, isOnboardingCompleted, completeOnboarding, signOut, handleAuthRedirect, fetchProfile, signUp, updateNickname]);
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 };

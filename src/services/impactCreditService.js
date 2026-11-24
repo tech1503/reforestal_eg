@@ -8,68 +8,18 @@ import { supabase } from '@/lib/customSupabaseClient';
  */
 
 /**
- * Emits Impact Credits to a user with full source tracking and error handling
- * @param {Object} params - Emission parameters
- * @param {string} params.user_id - Target user ID
- * @param {number} params.amount - Amount of IC to emit
- * @param {string} params.source - Source identifier (e.g., 'quest_completion', 'mlm_direct', 'admin_grant')
- * @param {string} params.description - Human-readable description
- * @param {string} [params.related_support_level_id] - Optional support level reference
- * @returns {Promise<{success: boolean, data?: object, error?: string}>}
+ * Client-side emission is intentionally disabled.
+ * Impact Credits must be issued by server-side RPCs (claim_padrino_grade1,
+ * submit_mission_response, etc.) using a SECURITY DEFINER function and a
+ * mandatory idempotency key.
+ * @returns {Promise<{success: boolean, error: string}>}
  */
-export const emitImpactCredits = async ({ 
-  user_id, 
-  amount, 
-  source, 
-  description,
-  related_support_level_id = null 
-}) => {
-  try {
-    // Validation
-    if (!user_id || !amount || !source) {
-      return { 
-        success: false, 
-        error: 'Missing required parameters: user_id, amount, and source are required' 
-      };
-    }
-
-    if (amount <= 0) {
-      return { 
-        success: false, 
-        error: 'Amount must be greater than 0' 
-      };
-    }
-
-    // Call the new emit_ic RPC function
-    const { data, error } = await supabase.rpc('emit_ic', {
-      p_user_id: user_id,
-      p_amount: amount,
-      p_source: source,
-      p_metadata: { description: description || `Impact Credits from ${source}`, related_support_level_id, issued_by: 'frontend', tax_origin: 'SELF_REBATE' },
-      p_tax_origin: 'SELF_REBATE',
-      p_idempotency_key: null
-    });
-
-    if (error) {
-      console.error('Impact Credits emission error:', error);
-      return { 
-        success: false, 
-        error: error.message || 'Failed to emit Impact Credits' 
-      };
-    }
-
-    return { 
-      success: true, 
-      data: data || { user_id, amount, source, description, issued_date: new Date().toISOString() }
-    };
-
-  } catch (err) {
-    console.error('Unexpected error in emitImpactCredits:', err);
-    return { 
-      success: false, 
-      error: err.message || 'Unexpected error emitting Impact Credits' 
-    };
-  }
+export const emitImpactCredits = async () => {
+  console.warn('[ImpactCredits] Client-side emission disabled. Rewards must be issued by a server-side RPC.');
+  return {
+    success: false,
+    error: 'CLIENT_EMISSION_DISABLED'
+  };
 };
 
 /**

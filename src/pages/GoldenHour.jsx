@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { Link, useParams } from 'react-router-dom';
+import { Link, useParams, useNavigate } from 'react-router-dom';
 import { ArrowRight, Check, Leaf, ShieldCheck, Sparkles } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useAuth } from '@/contexts/SupabaseAuthContext';
@@ -40,6 +40,7 @@ const PHASE_CONTENT = {
 const GoldenHour = () => {
   const { slug } = useParams();
   const { user, loading: authLoading } = useAuth();
+  const navigate = useNavigate();
   const [phase, setPhase] = useState('scan');
 
   const refCode = useMemo(() => {
@@ -64,15 +65,22 @@ const GoldenHour = () => {
 
   useEffect(() => {
     if (phase === 'scan') {
-      const timer = window.setTimeout(() => setPhase('morph'), prefersReducedMotion ? 700 : 2600);
+      const timer = window.setTimeout(() => setPhase('morph'), prefersReducedMotion ? 700 : 10000);
       return () => window.clearTimeout(timer);
     }
     if (phase === 'morph') {
-      const timer = window.setTimeout(() => setPhase('ready'), prefersReducedMotion ? 700 : 3000);
+      const timer = window.setTimeout(() => setPhase('ready'), prefersReducedMotion ? 700 : 10000);
       return () => window.clearTimeout(timer);
     }
     return undefined;
   }, [phase, prefersReducedMotion]);
+
+  useEffect(() => {
+    if (authLoading || phase !== 'ready' || !user) return;
+    const target = localStorage.getItem('onboarding_completed') === 'true' ? '/dashboard' : '/genesis-quest';
+    const timer = window.setTimeout(() => navigate(target), prefersReducedMotion ? 400 : 1800);
+    return () => window.clearTimeout(timer);
+  }, [authLoading, phase, user, navigate, prefersReducedMotion]);
 
   const phaseIndex = PHASES.indexOf(phase);
   const content = PHASE_CONTENT[phase];
@@ -104,7 +112,7 @@ const GoldenHour = () => {
           <Link to="/" className="flex items-center gap-3">
             <img src={logoReforestal} alt="Reforestal" className="h-10 w-auto object-contain sm:h-12" />
             <span className="hidden text-[10px] font-semibold uppercase tracking-[0.3em] text-white/45 sm:block">
-              Myzel 3.0
+              Myzel
             </span>
           </Link>
           <div className="rounded-full border border-gold/25 bg-gold/10 px-3 py-1.5 text-[10px] font-bold uppercase tracking-[0.22em] text-gold backdrop-blur">
@@ -251,15 +259,18 @@ const GoldenHour = () => {
                   {phase === 'ready' ? (
                     <>
                       <Button
-                        asChild
                         variant="gold"
                         size="lg"
+                        onClick={() => {
+                          const target = user
+                            ? (localStorage.getItem('onboarding_completed') === 'true' ? '/dashboard' : '/genesis-quest')
+                            : '/auth';
+                          navigate(target);
+                        }}
                         className="group mt-5 w-full rounded-full px-8 text-base shadow-glow hover:shadow-glow-lg sm:w-auto"
                       >
-                        <Link to="/auth">
-                          Registrar mi semilla
-                          <ArrowRight className="ml-2 h-5 w-5 transition-transform group-hover:translate-x-1" />
-                        </Link>
+                        {user ? 'Continuar mi semilla' : 'Registrar mi semilla'}
+                        <ArrowRight className="ml-2 h-5 w-5 transition-transform group-hover:translate-x-1" />
                       </Button>
                       <p className="mt-3 text-[11px] text-white/35">
                         Guardamos tu código <span className="font-semibold text-white/60">{refCode || 'Land Dollar'}</span> en este dispositivo.
@@ -310,7 +321,7 @@ const GoldenHour = () => {
         </main>
 
         <footer className="flex flex-col items-center justify-between gap-2 border-t border-white/10 pt-5 text-[9px] uppercase tracking-[0.18em] text-white/30 sm:flex-row sm:text-[10px]">
-          <span>Reforestal eG · Myzel 3.0</span>
+          <span>Reforestal eG · Myzel</span>
           <span className="inline-flex items-center gap-2">
             <ShieldCheck className="h-3.5 w-3.5 text-gold/70" />
             Sin tarjeta. Sin barreras.

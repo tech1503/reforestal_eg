@@ -33,8 +33,7 @@ Dockerfile
 nginx-custom.conf
 
 # CARPETAS DE CONFIGURACIÓN
-*SYSTEM MIZEL
-SYSTEM MIZEL
+system-myzel-reforestal*
 
 # Archivos históricos / temporales (decisión: no se versionan)
 src/locales/*.bak

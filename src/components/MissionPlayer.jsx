@@ -10,10 +10,11 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Textarea } from '@/components/ui/textarea';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '@/components/ui/dialog';
 import { Loader2, ArrowLeft, ArrowRight, CheckCircle2, Trophy, Lightbulb, Zap, Check, SkipForward, Star, Shield, ExternalLink, Sparkles, Leaf, Instagram, Youtube, Info, PlayCircle, RefreshCw } from 'lucide-react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import ReactConfetti from 'react-confetti';
 import { useTranslation } from 'react-i18next';
 import { executeGamificationAction } from '@/utils/gamificationEngine';
+import RewardSplit from '@/components/mission/RewardSplit';
 import { cn } from '@/lib/utils';
 //import LeafBackground from '@/components/ui/LeafBackground';
 
@@ -172,8 +173,9 @@ const MissionPlayer = () => {
   
   const [currentStepIndex, setCurrentStepIndex] = useState(-1);
   const [stepAnswers, setStepAnswers] = useState({});
-  const [result, setResult] = useState(null); 
+  const [result, setResult] = useState(null);
   const [windowSize, setWindowSize] = useState({ width: window.innerWidth, height: window.innerHeight });
+  const shouldReduceMotion = useReducedMotion();
 
   const [accumulatedPenalty, setAccumulatedPenalty] = useState(0);
   const [penalizedSteps, setPenalizedSteps] = useState(new Set()); 
@@ -566,8 +568,8 @@ const MissionPlayer = () => {
     <div className="w-full flex flex-col items-center relative min-h-[90vh] font-sans pb-10">
       
       {/*<LeafBackground />*/}
-      
-      {result === 'success' && <ReactConfetti width={windowSize.width} height={windowSize.height} recycle={false} numberOfPieces={300} gravity={0.2} style={{ position: 'fixed', top: 0, left: 0, zIndex: 100 }} />}
+
+      {result === 'success' && !shouldReduceMotion && <ReactConfetti width={windowSize.width} height={windowSize.height} recycle={false} numberOfPieces={300} gravity={0.2} style={{ position: 'fixed', top: 0, left: 0, zIndex: 100 }} />}
 
       <div className="w-full max-w-3xl relative z-10 px-3 pt-4 md:pt-6">
         <AnimatePresence mode="wait">
@@ -667,12 +669,19 @@ const MissionPlayer = () => {
                             <span>{t('mission.step_x_of_y', { current: currentStepIndex + 1, total: mission.parsedSteps.length })}</span>
                             <span className="text-[#5b8370]">{Math.round(progressPercentage)}%</span>
                         </div>
-                        <div className="relative h-2 w-full bg-black/10 dark:bg-white/5 rounded-full overflow-hidden shadow-inner border border-white/10">
+                        <div
+                            className="relative h-2 w-full bg-black/10 dark:bg-white/5 rounded-full overflow-hidden shadow-inner border border-white/10"
+                            role="progressbar"
+                            aria-valuenow={Math.round(progressPercentage)}
+                            aria-valuemin={0}
+                            aria-valuemax={100}
+                            aria-label={t('mission.step_x_of_y', { current: currentStepIndex + 1, total: mission.parsedSteps.length })}
+                        >
                             <motion.div 
                                 className="absolute top-0 left-0 h-full bg-gradient-to-r from-[#063127] to-[#5b8370]"
                                 initial={{ width: `${currentStepIndex === 0 ? 0 : ((currentStepIndex) / mission.parsedSteps.length) * 100}%` }}
                                 animate={{ width: `${progressPercentage}%` }}
-                                transition={{ duration: 0.4, ease: "easeInOut" }}
+                                transition={{ duration: shouldReduceMotion ? 0 : 0.45, ease: [0.22, 1, 0.36, 1] }}
                             />
                         </div>
                     </div>
@@ -718,15 +727,17 @@ const MissionPlayer = () => {
                                                     };
 
                                                     return (
-                                                        <motion.div 
-                                                            whileHover={{ scale: 1.01 }}
-                                                            whileTap={{ scale: 0.98 }}
+                                                        <motion.button
+                                                            type="button"
+                                                            whileHover={shouldReduceMotion ? undefined : { scale: 1.01 }}
+                                                            whileTap={shouldReduceMotion ? undefined : { scale: 0.98 }}
                                                             key={idx}
-                                                            onClick={toggleOption} 
+                                                            onClick={toggleOption}
+                                                            aria-pressed={isSelected}
                                                             className={cn(
-                                                                "flex items-center p-3 md:p-4 rounded-xl border-2 cursor-pointer transition-all duration-200 group overflow-hidden relative",
-                                                                isSelected 
-                                                                    ? "border-[#5b8370] bg-[#5b8370]/10 shadow-sm" 
+                                                                "flex items-center w-full p-3 md:p-4 rounded-xl border-2 cursor-pointer transition-colors duration-200 group overflow-hidden relative text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#5b8370] focus-visible:ring-offset-2",
+                                                                isSelected
+                                                                    ? "border-[#5b8370] bg-[#5b8370]/10 shadow-sm"
                                                                     : "border-slate-200 dark:border-white/10 bg-white/5 hover:border-[#5b8370]/40"
                                                             )}
                                                         >
@@ -744,7 +755,7 @@ const MissionPlayer = () => {
                                                             )}>
                                                                 {opt}
                                                             </span>
-                                                        </motion.div>
+                                                        </motion.button>
                                                     );
                                                 })}
                                             </div>
@@ -759,13 +770,15 @@ const MissionPlayer = () => {
                                                 {[1,2,3,4,5].map(num => {
                                                     const isActive = stepAnswers[currentStepIndex] >= num;
                                                     return (
-                                                        <motion.button 
-                                                            whileHover={{ scale: 1.1, y: -2 }}
-                                                            whileTap={{ scale: 0.95 }}
-                                                            key={num} 
+                                                        <motion.button
+                                                            whileHover={shouldReduceMotion ? undefined : { scale: 1.1, y: -2 }}
+                                                            whileTap={shouldReduceMotion ? undefined : { scale: 0.95 }}
+                                                            key={num}
                                                             onClick={() => handleAnswerUpdate(num)}
+                                                            aria-pressed={isActive}
+                                                            aria-label={`${num} / 5`}
                                                             className={cn(
-                                                                "w-10 h-10 md:w-14 md:h-14 rounded-full flex flex-col items-center justify-center transition-colors shrink-0",
+                                                                "w-10 h-10 md:w-14 md:h-14 rounded-full flex flex-col items-center justify-center transition-colors shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#5b8370] focus-visible:ring-offset-2",
                                                                 isActive 
                                                                     ? "bg-[#5b8370] text-white shadow-md border-2 border-transparent" 
                                                                     : "bg-white/50 dark:bg-white/10 text-muted-foreground border-2 border-slate-200 dark:border-white/10 hover:bg-white"
@@ -841,7 +854,7 @@ const MissionPlayer = () => {
 
             {/* --- PANTALLA 3: RESULTADOS --- */}
             {result && (
-                <motion.div key="result" initial={{ scale: 0.95, opacity: 0, y: 30 }} animate={{ scale: 1, opacity: 1, y: 0 }} transition={{ type: "spring", bounce: 0.4 }} className="w-full">
+                <motion.div key="result" initial={{ scale: shouldReduceMotion ? 1 : 0.95, opacity: 0, y: shouldReduceMotion ? 0 : 30 }} animate={{ scale: 1, opacity: 1, y: 0 }} transition={shouldReduceMotion ? { duration: 0.15 } : { type: "spring", stiffness: 260, damping: 20 }} className="w-full">
                     <Card className="border border-white/20 shadow-2xl overflow-hidden rounded-3xl text-center bg-card/90 backdrop-blur-xl relative">
                         <div className="absolute inset-0 bg-gradient-to-b from-[#5b8370]/5 to-transparent pointer-events-none" />
                         
@@ -859,11 +872,9 @@ const MissionPlayer = () => {
                                         {mission.successMessage || t('mission.success_default', 'You have successfully completed this quest.')}
                                     </p>
                                     
-                                    <div className="flex flex-col items-center justify-center gap-3 pt-6">
+                                    <div className="flex flex-col items-center justify-center gap-3 pt-6 w-full">
+                                         <RewardSplit earnedCredits={earnedCredits} networkShare={networkShare} />
                                          <div className="flex justify-center gap-3 flex-wrap">
-                                            <div className="px-4 py-2 text-sm font-bold bg-[#5b8370]/10 text-[#063127] dark:text-[#c4d1c0] border border-[#5b8370]/20 rounded-lg shadow-sm flex items-center">
-                                                <Zap className="w-4 h-4 mr-1.5 fill-[#5b8370] text-[#5b8370]"/> +{earnedCredits} {t('rewards.bonus_points_short', 'BP')}
-                                            </div>
                                             {networkShare > 0 && (
                                                 <p className="text-[11px] text-muted-foreground font-medium w-full text-center">
                                                     {t('mission.myzel_split', 'Tu micelio recibe +{{points}} P adicionales (Grados 1 a 4).', { points: networkShare })}
@@ -875,7 +886,7 @@ const MissionPlayer = () => {
                                                 </div>
                                             )}
                                          </div>
-                                         
+
                                          {accumulatedPenalty > 0 && (
                                              <p className="text-xs text-red-500 font-semibold mt-1 text-center w-full bg-red-50 dark:bg-red-900/10 py-1.5 rounded-md border border-red-100 max-w-sm">
                                                 {t('mission.penalty_applied_credits', { amount: accumulatedPenalty, defaultValue: `Penalty applied: -${accumulatedPenalty} BP.` })}

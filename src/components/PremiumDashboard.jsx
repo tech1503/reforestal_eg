@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import { useAuth } from '@/contexts/SupabaseAuthContext';
 import { useFinancial } from '@/contexts/FinancialContext'; 
 import { useI18n } from '@/contexts/I18nContext';
@@ -11,11 +11,24 @@ import { Badge } from '@/components/ui/badge';
 import { Loader2, Trees, CreditCard, Leaf, Wallet, Coins, Lock, ShieldCheck, X, Clock, CheckCircle2, Zap, Calendar } from 'lucide-react';
 
 import LandDollarDisplay from '@/components/LandDollarDisplay';
+import AnimatedNumber from '@/components/ui/AnimatedNumber';
 import ReforestaProjectWidget from '@/components/ReforestaProjectWidget';
 import { supabase } from '@/lib/customSupabaseClient';
 import { formatNumber, formatCurrency } from '@/lib/utils';
 import { calculateDynamicCredits } from '@/utils/tierLogicUtils';
 import { format, differenceInDays } from 'date-fns';
+
+const EASE_ENTER = [0.22, 1, 0.36, 1];
+
+const staggerContainer = {
+  hidden: {},
+  visible: { transition: { staggerChildren: 0.09, delayChildren: 0.08 } },
+};
+
+const staggerItem = {
+  hidden: { opacity: 0, y: 28, scale: 0.94 },
+  visible: { opacity: 1, y: 0, scale: 1, transition: { type: 'spring', stiffness: 260, damping: 24 } },
+};
 
 const PremiumDashboard = () => {
   const { profile, user } = useAuth();
@@ -23,6 +36,7 @@ const PremiumDashboard = () => {
   const { t } = useTranslation(); 
   
   const { userTier, tierBenefits, impactCredits, landDollar, contributions, loading } = useFinancial();
+  const shouldReduceMotion = useReducedMotion();
   const [pioneerStatus, setPioneerStatus] = useState('pending');
   const [showWelcome, setShowWelcome] = useState(true);
   const [userBenefit, setUserBenefit] = useState(null); 
@@ -99,11 +113,11 @@ const PremiumDashboard = () => {
            <motion.div 
              initial={{ y: 20, opacity: 0, height: 0 }} 
              animate={{ y: 0, opacity: 1, height: 'auto' }} 
-             exit={{ opacity: 0, scale: 0.95, height: 0, marginTop: 0, marginBottom: 0 }} 
-             transition={{ duration: 0.4 }} 
-             className="relative overflow-hidden rounded-3xl shadow-premium p-10 bg-[#063127] border border-gold/30 text-white mb-8"
-           >
-              <button onClick={dismissWelcome} className="absolute top-5 right-5 z-20 p-2 bg-white/10 hover:bg-white/20 rounded-full text-white/70 hover:text-white transition-colors" title={t('common.close', 'Close')}>
+              exit={{ opacity: 0, scale: 0.95, height: 0, marginTop: 0, marginBottom: 0 }}
+              transition={shouldReduceMotion ? { duration: 0.15 } : { duration: 0.45, ease: EASE_ENTER }}
+              className="relative overflow-hidden rounded-3xl shadow-premium p-10 bg-[#063127] border border-gold/30 text-white mb-8"
+            >
+               <button onClick={dismissWelcome} className="absolute top-5 right-5 z-20 p-2 bg-white/10 hover:bg-white/20 rounded-full text-white/70 hover:text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold" title={t('common.close', 'Close')} aria-label={t('common.close', 'Close')}>
                  <X className="w-5 h-5" />
               </button>
 
@@ -130,10 +144,14 @@ const PremiumDashboard = () => {
                      </p>
                   </div>
                   
-                  <div className="bg-[#063127]/80 backdrop-blur-md border border-gold/50 p-6 rounded-2xl shadow-glow flex flex-col items-center min-w-[200px] transition-normal mt-4 md:mt-0">
-                     <div className="w-14 h-14 text-[#063127] bg-gradient-gold p-2 rounded-full mb-3 shadow-glow">
-                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className="w-full h-full"><path d="M3 20l5-10 4 6 5-8 4 12H3z" /><path d="M8 20c0-4 3-6 4-6s4 2 4 6" /></svg>
-                     </div>
+                   <div className="bg-[#063127]/80 backdrop-blur-md border border-gold/50 p-6 rounded-2xl shadow-glow flex flex-col items-center min-w-[200px] transition-normal mt-4 md:mt-0">
+                      <motion.div
+                        className="w-14 h-14 text-[#063127] bg-gradient-gold p-2 rounded-full mb-3 shadow-glow"
+                        animate={shouldReduceMotion ? undefined : { y: [0, -5, 0] }}
+                        transition={shouldReduceMotion ? undefined : { duration: 3.8, repeat: Infinity, ease: 'easeInOut' }}
+                      >
+                         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className="w-full h-full"><path d="M3 20l5-10 4 6 5-8 4 12H3z" /><path d="M8 20c0-4 3-6 4-6s4 2 4 6" /></svg>
+                      </motion.div>
                      <span className="text-xs text-gold uppercase font-bold tracking-widest mb-1">{t('dashboard.pioneer_status.current_tier')}</span>
                      <span className="text-3xl font-black text-gradient-gold text-center leading-tight drop-shadow-md">
                         {tierName}
@@ -144,32 +162,32 @@ const PremiumDashboard = () => {
          )}
        </AnimatePresence>
 
-       {/* FILA SUPERIOR REDISEÑADA: Todas las tarjetas con estilo Premium */}
-       <motion.div initial={{ y: 20, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: 0.3 }} className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 items-stretch">
-          
+        {/* FILA SUPERIOR: cascada stagger con físicas de spring */}
+        <motion.div variants={staggerContainer} initial="hidden" animate="visible" className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 items-stretch">
+
           {/* Tarjeta de Contribución Total */}
-          <StatCard 
-            icon={CreditCard} 
-            iconColor="text-[#063127]" 
-            bgColor="bg-gradient-gold shadow-glow" 
-            label={t('dashboard.premium.total_contribution')} 
-            value={formatCurrency(contributions?.contribution_amount)} 
-            highlight 
+          <StatCard
+            icon={CreditCard}
+            iconColor="text-[#063127]"
+            bgColor="bg-gradient-gold shadow-glow"
+            label={t('dashboard.premium.total_contribution')}
+            value={<AnimatedNumber value={Number(contributions?.contribution_amount) || 0} format={formatCurrency} />}
+            highlight
           />
-          
+
           {/* Reloj Contador (Centro) */}
           <PremiumCountdown benefitData={userBenefit} t={t} />
-          
+
           {/* Tarjeta de Bonos (Bonus Points) */}
-          <StatCard 
-            icon={Coins} 
-            iconColor="text-[#063127]" 
-            bgColor="bg-gradient-gold shadow-glow" 
-            label={t('dashboard.impact_credits')} 
-            value={formatNumber(impactCredits)} 
-            highlight 
+          <StatCard
+            icon={Coins}
+            iconColor="text-[#063127]"
+            bgColor="bg-gradient-gold shadow-glow"
+            label={t('dashboard.impact_credits')}
+            value={<AnimatedNumber value={Number(impactCredits) || 0} />}
+            highlight
           />
-       </motion.div>
+        </motion.div>
 
        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
           <div className="lg:col-span-2 space-y-6">
@@ -188,8 +206,14 @@ const PremiumDashboard = () => {
                       {displayBenefits.length === 0 ? (
                          <li className="p-6 text-center text-white/50">{t('dashboard.benefits.no_benefits', 'No benefits found.')}</li>
                       ) : (
-                         displayBenefits.map((b, i) => (
-                           <li key={i} className="flex items-start gap-4 p-5 hover:bg-white/5 transition-colors">
+                          displayBenefits.map((b, i) => (
+                            <motion.li
+                              key={i}
+                              initial={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, x: 22 }}
+                              animate={{ opacity: 1, x: 0 }}
+                              transition={shouldReduceMotion ? { duration: 0.12, delay: i * 0.05 } : { type: 'spring', stiffness: 300, damping: 26, delay: 0.3 + i * 0.07 }}
+                              className="flex items-start gap-4 p-5 hover:bg-white/5 transition-colors"
+                            >
                              <div className="mt-0.5 text-[#063127] bg-gradient-gold shadow-glow p-1.5 rounded-full shrink-0">
                                {b.id === 'dynamic_bp' ? <Zap className="w-4 h-4" /> : <CheckCircle2 className="w-4 h-4" />}
                              </div>
@@ -203,8 +227,8 @@ const PremiumDashboard = () => {
                                  </Badge>
                                )}
                              </div>
-                           </li>
-                         ))
+                            </motion.li>
+                          ))
                       )}
                    </ul>
                 </CardContent>
@@ -256,8 +280,16 @@ const PremiumDashboard = () => {
 // ==========================================
 // COMPONENTE: StatCard (Rediseño Premium)
 // ==========================================
-const StatCard = ({ icon: Icon, iconColor, bgColor, label, value }) => (
-  <Card variant="premium" className="group relative overflow-hidden bg-[#063127] border-gold/30 shadow-lg hover:shadow-glow transition-all flex flex-col justify-center h-full min-h-[160px]">
+const StatCard = ({ icon: Icon, iconColor, bgColor, label, value }) => {
+  const shouldReduceMotion = useReducedMotion();
+  return (
+  <motion.div
+    variants={shouldReduceMotion ? { hidden: { opacity: 0 }, visible: { opacity: 1, transition: { duration: 0.15 } } } : staggerItem}
+    whileHover={shouldReduceMotion ? undefined : { y: -9, scale: 1.05, transition: { type: 'spring', stiffness: 300, damping: 21 } }}
+    whileTap={shouldReduceMotion ? undefined : { scale: 0.97, transition: { type: 'spring', stiffness: 450, damping: 25 } }}
+    className="h-full"
+  >
+  <Card variant="premium" className="group relative overflow-hidden bg-gradient-to-br from-[#0d4030] via-[#063127] to-[#04241c] border border-gold/30 shadow-[0_18px_45px_-18px_rgba(6,49,39,0.6)] hover:border-[#A3C9A8]/55 hover:shadow-[0_30px_70px_-18px_rgba(6,49,39,0.65),0_0_40px_-12px_rgba(163,201,168,0.4)] transition-[border-color,box-shadow] duration-300 flex flex-col justify-center h-full min-h-[160px]">
      {/* Textura de fondo */}
      <div className="absolute inset-0 bg-[url('https://www.transparenttextures.com/patterns/carbon-fibre.png')] opacity-10 pointer-events-none" />
      
@@ -277,20 +309,23 @@ const StatCard = ({ icon: Icon, iconColor, bgColor, label, value }) => (
           </div>
        </div>
 
-       <div>
-          <p className="text-[10px] font-black text-gold uppercase tracking-[0.2em] mb-1 opacity-80">{label}</p>
-          <h3 className="text-3xl font-black text-white drop-shadow-md tracking-tight">
-            {value}
-          </h3>
-       </div>
-     </CardContent>
+        <div>
+           <p className="text-[10px] font-black text-gold uppercase tracking-[0.2em] mb-1 opacity-80">{label}</p>
+           <h3 className="text-3xl font-black text-white drop-shadow-md tracking-tight tabular-nums">
+             {value}
+           </h3>
+        </div>
+    </CardContent>
   </Card>
-);
+  </motion.div>
+  );
+};
 
 // ==========================================
 // COMPONENTE: PremiumCountdown (Mezcla Visual)
 // ==========================================
 const PremiumCountdown = ({ benefitData, t }) => {
+    const shouldReduceMotion = useReducedMotion();
     // Si no hay datos, mostramos una versión "Pendiente" con el mismo estilo
     if (!benefitData?.expires_at || !benefitData?.assigned_date) {
         return (
@@ -314,7 +349,7 @@ const PremiumCountdown = ({ benefitData, t }) => {
   
     if (daysRemaining === 0) {
       return (
-        <motion.div initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} className="h-full">
+        <motion.div variants={shouldReduceMotion ? { hidden: { opacity: 0 }, visible: { opacity: 1, transition: { duration: 0.15 } } } : staggerItem} className="h-full">
             <Card variant="soft" className="relative overflow-hidden border-l-4 border-l-red-500 bg-[#063127] shadow-lg border-red-500/20 h-full flex flex-col justify-center min-h-[160px]">
                 <div className="absolute inset-0 bg-[url('https://www.transparenttextures.com/patterns/carbon-fibre.png')] opacity-10 pointer-events-none" />
                 <CardContent className="pt-6">
@@ -328,7 +363,7 @@ const PremiumCountdown = ({ benefitData, t }) => {
     }
   
     return (
-        <motion.div initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} transition={{ delay: 0.4 }} className="h-full">
+        <motion.div variants={shouldReduceMotion ? { hidden: { opacity: 0 }, visible: { opacity: 1, transition: { duration: 0.15 } } } : staggerItem} className="h-full">
             <Card variant="premium" className="relative overflow-hidden bg-[#063127] border-gold/30 shadow-glow h-full flex flex-col justify-center min-h-[160px]">
                 {/* Textura e Icono de fondo */}
                 <div className="absolute inset-0 bg-[url('https://www.transparenttextures.com/patterns/carbon-fibre.png')] opacity-10 pointer-events-none" />
@@ -350,7 +385,7 @@ const PremiumCountdown = ({ benefitData, t }) => {
                     </div>
                     
                     <div className="flex items-baseline gap-2 mt-2">
-                        <span className="text-3xl font-black text-white drop-shadow-md">{daysRemaining}</span>
+                        <span className="text-3xl font-black text-white drop-shadow-md tabular-nums"><AnimatedNumber value={daysRemaining} /></span>
                         <span className="text-[10px] text-white/60 font-bold uppercase tracking-wider">
                             {t('dashboard.premium_countdown.days_remaining_end', 'días restantes')}
                         </span>
@@ -363,12 +398,14 @@ const PremiumCountdown = ({ benefitData, t }) => {
                     
                     {/* Barra de Progreso Inyectada */}
                     <div className="w-full bg-black/50 rounded-full h-1.5 border border-white/5 overflow-hidden shadow-inner mt-auto">
-                        <div 
-                            className="bg-gradient-to-r from-emerald-500 via-emerald-400 to-gold h-full rounded-full transition-all duration-1000 relative" 
-                            style={{ width: `${100 - percentage}%` }}
+                        <motion.div
+                            className="bg-gradient-to-r from-emerald-500 via-emerald-400 to-gold h-full rounded-full relative"
+                            initial={{ width: 0 }}
+                            animate={{ width: `${100 - percentage}%` }}
+                            transition={shouldReduceMotion ? { duration: 0 } : { type: 'spring', stiffness: 110, damping: 22, delay: 0.3 }}
                         >
                             <div className="absolute inset-0 bg-[url('https://www.transparenttextures.com/patterns/carbon-fibre.png')] opacity-30"></div>
-                        </div>
+                        </motion.div>
                     </div>
                 </CardContent>
             </Card>

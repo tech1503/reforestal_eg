@@ -653,12 +653,12 @@
         "question": "Was ist für dich das wichtigste Fundament für ein Umweltschutzprojekt?",
         "options": [
           {
-            "type": "lena",
+            "type": "ambiente",
             "main": "Geschützte, reale, messbare Quadratmeter Dschungel und Artenvielfalt.",
             "dropdown": ""
           },
           {
-            "type": "markus",
+            "type": "colaboracion",
             "main": "Absolute finanzielle Transparenz und ein professionelles System.",
             "dropdown": ""
           }
@@ -669,12 +669,12 @@
         "question": "Wie willst du dich lieber mit Reforestal beschäftigen?",
         "options": [
           {
-            "type": "markus",
+            "type": "colaboracion",
             "main": "Ich schaue mir klare Fakten an und überprüfe ob die Zahlen verlässlich sind.",
             "dropdown": ""
           },
           {
-            "type": "david",
+            "type": "datos_solidos",
             "main": "Ich klicke mich durch kleine Herausforderungen und kann dabei etwas gewinnen.",
             "dropdown": ""
           }
@@ -685,12 +685,12 @@
         "question": "Wenn du in einem Jahr zurückblickst, worüber freust du dich mehr?",
         "options": [
           {
-            "type": "lena",
+            "type": "ambiente",
             "main": "Artenvielfalt ist auf unsere Landflächen zurückgekehrt.",
             "dropdown": ""
           },
           {
-            "type": "david",
+            "type": "datos_solidos",
             "main": "Teil einer globalen, digitalen Community, zu sein, die gemeinsam viel bewegt.",
             "dropdown": ""
           }

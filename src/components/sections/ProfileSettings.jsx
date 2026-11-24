@@ -13,14 +13,80 @@ import { Loader2, User, Save, Sparkles, MapPin, Phone, Mail, Camera, Upload } fr
 //import { useNavigate } from 'react-router-dom';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
-import { motion } from 'framer-motion';
+import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import ImpactProfileProgress from '@/components/ui/ImpactProfileProgress';
+import { cn } from '@/lib/utils';
+
+const staggerContainer = {
+  hidden: {},
+  visible: { transition: { staggerChildren: 0.07, delayChildren: 0.1 } },
+};
+
+const staggerItem = {
+  hidden: { opacity: 0, y: 18 },
+  visible: { opacity: 1, y: 0, transition: { type: 'spring', stiffness: 320, damping: 26 } },
+};
+
+/* Campo con etiqueta flotante: estado React (isFocused/hasValue) + motion.label.
+   Sin variantes peer; 100% predecible. Asociación <label htmlFor> → accesible. */
+const FloatingField = ({ id, name, label, value, onChange, icon: Icon, required = false, type = 'text', autoComplete }) => {
+  const [focused, setFocused] = useState(false);
+  const lifted = focused || String(value ?? '').length > 0;
+
+  return (
+    <motion.div variants={staggerItem} className="relative">
+      <Input
+        id={id}
+        name={name}
+        type={type}
+        value={value}
+        onChange={onChange}
+        onFocus={() => setFocused(true)}
+        onBlur={() => setFocused(false)}
+        placeholder=" "
+        autoComplete={autoComplete}
+        required={required}
+        spellCheck={type === 'text'}
+        className={cn(
+          'h-12 pt-5 pb-1 bg-black/25 text-[#F4F1EA] placeholder:text-transparent transition-all duration-200',
+          focused
+            ? 'border-[#A3C9A8] shadow-[0_0_0_3px_rgba(163,201,168,0.28),0_0_42px_-8px_rgba(163,201,168,0.8)]'
+            : 'border-[#A3C9A8]/15 hover:border-[#A3C9A8]/35',
+          Icon && 'pl-10'
+        )}
+      />
+      {Icon && (
+        <Icon
+          aria-hidden="true"
+          className={cn(
+            'pointer-events-none absolute left-3 top-1/2 h-[18px] w-[18px] -translate-y-1/2 transition-colors duration-200',
+            focused ? 'text-[#A3C9A8]' : 'text-[#F4F1EA]/40'
+          )}
+        />
+      )}
+      <motion.label
+        htmlFor={id}
+        animate={lifted ? { y: -10, scale: 0.75, opacity: 1 } : { y: 0, scale: 1, opacity: 0.72 }}
+        transition={{ type: 'spring', stiffness: 420, damping: 28 }}
+        style={{ transformOrigin: 'left center' }}
+        className={cn(
+          'pointer-events-none absolute top-[14px] text-sm transition-colors duration-200',
+          Icon ? 'left-10' : 'left-3',
+          focused ? 'text-[#A3C9A8]' : 'text-[#F4F1EA]/60'
+        )}
+      >
+        {label}{required && <span className="text-red-500"> *</span>}
+      </motion.label>
+    </motion.div>
+  );
+};
 
 const ProfileSettings = () => {
     const { t } = useTranslation();
     const { profile, user, fetchProfile } = useAuth();
     const { refreshFinancials } = useFinancial(); 
     const { toast } = useToast();
+    const shouldReduceMotion = useReducedMotion();
     //const navigate = useNavigate();
     const [loading, setLoading] = useState(false);
     
@@ -174,20 +240,20 @@ const ProfileSettings = () => {
                 toast({
                     title: t('common.success'), 
                     description: `Profile updated! You earned +${result.creditsAwarded} Bonus Points.`, 
-                    className: "bg-card text-card-foreground border-gold/30"
+                    className: "bg-gradient-to-br from-[#0d4030] via-[#063127] to-[#04241c] text-[#F4F1EA] border-[#A3C9A8]/30"
                 });
             } else {
                 toast({
                     title: t('common.success'),
                     description: t('profile.toasts.success_desc', 'Profile updated successfully.'),
-                    className: "bg-card text-card-foreground border-gold/30"
+                    className: "bg-gradient-to-br from-[#0d4030] via-[#063127] to-[#04241c] text-[#F4F1EA] border-[#A3C9A8]/30"
                 });
             }
         } else {
             toast({
                     title: t('common.success'),
                     description: t('profile.toasts.success_desc', 'Profile updated successfully.'),
-                    className: "bg-card text-card-foreground border-gold/30"
+                    className: "bg-gradient-to-br from-[#0d4030] via-[#063127] to-[#04241c] text-[#F4F1EA] border-[#A3C9A8]/30"
                 });
             }
 
@@ -200,19 +266,35 @@ const ProfileSettings = () => {
     };
 
     return (
-        <div className="w-full pb-20">
+        <div className="w-full pb-20 min-h-screen relative overflow-hidden">
+          {/* Veladuras orgánicas sobre el fondo sage de la app */}
+          <div aria-hidden="true" className="pointer-events-none absolute inset-0">
+            <div className="absolute -top-24 -right-24 h-80 w-80 rounded-full bg-[#5b8370]/15 blur-3xl" />
+            <div className="absolute bottom-0 -left-24 h-80 w-80 rounded-full bg-[#cf9c2a]/10 blur-3xl" />
+          </div>
 
             {/* HERO BANNER */}
             <motion.div
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                className="relative w-full bg-card pb-32 pt-10 px-6 rounded-3xl shadow-lg border border-gold/30 mb-[-5rem] overflow-hidden"
+                initial={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: 24 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={shouldReduceMotion ? { duration: 0.15 } : { duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+                className="relative w-full bg-gradient-to-br from-[#0d4030] via-[#063127] to-[#04241c] pb-32 pt-10 px-6 rounded-3xl shadow-[0_25px_60px_-20px_rgba(6,49,39,0.6)] border border-[#A3C9A8]/25 mb-[-5rem] overflow-hidden"
             >
-                <div className="absolute top-0 right-0 -mt-10 -mr-10 h-64 w-64 rounded-full bg-gold/10 blur-3xl pointer-events-none" />
+                <motion.div
+                    aria-hidden="true"
+                    className="absolute top-0 right-0 -mt-10 -mr-10 h-64 w-64 rounded-full bg-[#A3C9A8]/10 blur-3xl pointer-events-none"
+                    animate={shouldReduceMotion ? undefined : { scale: [1, 1.12, 1], opacity: [0.35, 0.65, 0.35] }}
+                    transition={shouldReduceMotion ? undefined : { duration: 4.6, repeat: Infinity, ease: 'easeInOut' }}
+                />
                 <div className="absolute bottom-0 left-0 -mb-10 -ml-10 h-40 w-40 rounded-full bg-white/5 blur-2xl pointer-events-none" />
 
                 <div className="relative z-10 max-w-7xl mx-auto">
-                    <div className="flex flex-col gap-2">
+                    <motion.div
+                        className="flex flex-col gap-2"
+                        variants={staggerContainer}
+                        initial={shouldReduceMotion ? false : 'hidden'}
+                        animate="visible"
+                    >
                         {/*<Button
                             variant="ghost"
                             size="sm"
@@ -222,74 +304,114 @@ const ProfileSettings = () => {
                             <ArrowLeft className="w-4 h-4 mr-2" /> {t('common.back', 'Back')}
                         </Button> */}
 
-                        <div className="flex items-center gap-3">
+                        <motion.div variants={staggerItem} className="flex items-center gap-3">
                             <Badge className="bg-gradient-gold text-[#063127] border-none px-2 py-0.5 font-black text-xs shadow-glow">
                                 {t('navigation.settings', 'Settings')}
                             </Badge>
-                        </div>
-                        <h1 className="text-3xl md:text-4xl font-black text-white tracking-tight drop-shadow-md">
+                        </motion.div>
+                        <motion.h1 variants={staggerItem} className="text-3xl md:text-4xl font-black text-white tracking-tight drop-shadow-md">
                             {t('profile.title', 'Profile Settings')}
-                        </h1>
-                    </div>
+                        </motion.h1>
+                    </motion.div>
                 </div>
             </motion.div>
 
-            {/* TARJETA PRINCIPAL */}
+            {/* TARJETA PRINCIPAL — entra con spring */}
             <div className="max-w-7xl mx-auto px-2 relative z-20">
                 <motion.div
-                    initial={{ y: 20, opacity: 0 }}
-                    animate={{ y: 0, opacity: 1 }}
-                    transition={{ delay: 0.1 }}
+                    initial={shouldReduceMotion ? { opacity: 0 } : { y: 34, opacity: 0, scale: 0.97 }}
+                    animate={{ y: 0, opacity: 1, scale: 1 }}
+                    transition={shouldReduceMotion ? { duration: 0.15 } : { type: 'spring', stiffness: 200, damping: 26, delay: 0.12 }}
                 >
-                    <Card className="bg-card shadow-2xl border border-gold/20 rounded-2xl overflow-hidden min-h-[500px]">
+                    <Card className="bg-gradient-to-br from-[#0d4030] via-[#063127] to-[#04241c] shadow-[0_28px_65px_-22px_rgba(6,49,39,0.65)] border border-[#A3C9A8]/25 rounded-2xl overflow-hidden min-h-[500px]">
 
                         <div className="grid grid-cols-1 md:grid-cols-12 gap-0">
 
                             {/* COLUMNA IZQUIERDA (FOTO Y RESUMEN) */}
-                            <div className="md:col-span-5 lg:col-span-4 bg-black/20 p-8 flex flex-col items-center text-center border-b md:border-b-0 md:border-r border-gold/10 rounded-2xl md:rounded-r-none">
-                                
-                                {/* COMPONENTE DE SUBIDA DE FOTO */}
-                                <div className="relative group mt-4">
-                                    <div className="absolute -inset-1 bg-gradient-gold rounded-full blur opacity-30 group-hover:opacity-60 transition duration-500 shadow-glow"></div>
-                                    
-                                    <label htmlFor="avatar-upload" className="cursor-pointer block relative">
-                                        <Avatar className="w-40 h-40 border-[6px] border-card shadow-xl bg-white transition-transform group-hover:scale-105">
-                                            <AvatarImage src={avatarPreview} className="object-cover" />
-                                            <AvatarFallback className="bg-muted text-muted-foreground text-5xl font-bold">
-                                                {getInitials(formData.full_name)}
-                                            </AvatarFallback>
-                                        </Avatar>
+                            <motion.div
+                                variants={staggerContainer}
+                                initial={shouldReduceMotion ? false : 'hidden'}
+                                animate="visible"
+                                className="md:col-span-5 lg:col-span-4 bg-black/25 p-8 flex flex-col items-center text-center border-b md:border-b-0 md:border-r border-[#A3C9A8]/15 rounded-2xl md:rounded-r-none"
+                            >
 
-                                        <div className="absolute inset-0 rounded-full bg-black/40 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+                                {/* COMPONENTE DE SUBIDA DE FOTO — glow verde respirante detrás del avatar */}
+                                <motion.div variants={staggerItem} className="relative group mt-4">
+                                    <label htmlFor="avatar-upload" className="cursor-pointer block relative rounded-full focus-within:outline-none focus-within:ring-2 focus-within:ring-[#A3C9A8] focus-within:ring-offset-2 focus-within:ring-offset-[#04241c]">
+                                        {/* Aura viva: energía respirando en dos capas + anillos de energía orbitando */}
+                                        <motion.div
+                                            aria-hidden="true"
+                                            className="absolute -inset-6 rounded-full pointer-events-none"
+                                            style={{ background: 'radial-gradient(circle at 50% 45%, rgba(163,201,168,0.42) 0%, rgba(163,201,168,0.18) 45%, transparent 72%)', filter: 'blur(6px)' }}
+                                            animate={shouldReduceMotion ? { opacity: 0.9 } : { opacity: [0.5, 1, 0.5], scale: [0.94, 1.1, 0.94] }}
+                                            transition={shouldReduceMotion ? undefined : { duration: 3.6, repeat: Infinity, ease: 'easeInOut' }}
+                                        />
+                                        <motion.div
+                                            aria-hidden="true"
+                                            className="absolute -inset-3 rounded-full border-2 border-dashed border-[#A3C9A8]/35 pointer-events-none"
+                                            animate={shouldReduceMotion ? undefined : { rotate: 360 }}
+                                            transition={shouldReduceMotion ? undefined : { duration: 22, repeat: Infinity, ease: 'linear' }}
+                                        />
+                                        <motion.div
+                                            aria-hidden="true"
+                                            className="absolute -inset-1.5 rounded-full border border-[#cf9c2a]/45 pointer-events-none"
+                                            animate={shouldReduceMotion ? undefined : { rotate: -360 }}
+                                            transition={shouldReduceMotion ? undefined : { duration: 14, repeat: Infinity, ease: 'linear' }}
+                                            style={{ borderTopColor: 'rgba(254,241,167,0.95)', borderRightColor: 'transparent', borderBottomColor: 'transparent' }}
+                                        />
+                                        {/* Glow interior solicitado (respira con animate-pulse) */}
+                                        <div className="absolute inset-0 rounded-full bg-[#A3C9A8]/20 shadow-[0_0_30px_rgba(163,201,168,0.5)] animate-pulse pointer-events-none" />
+                                        <AnimatePresence mode="wait" initial={false}>
+                                            <motion.div
+                                                key={avatarPreview || 'fallback'}
+                                                initial={{ opacity: 0, scale: 0.9 }}
+                                                animate={{ opacity: 1, scale: 1 }}
+                                                transition={{ type: 'spring', stiffness: 320, damping: 22 }}
+                                            >
+                                                <motion.div
+                                                    animate={shouldReduceMotion ? undefined : { y: [0, -6, 0] }}
+                                                    transition={shouldReduceMotion ? undefined : { duration: 4.6, repeat: Infinity, ease: 'easeInOut' }}
+                                                >
+                                                    <Avatar className="w-40 h-40 border-[6px] border-[#04241c] shadow-[0_0_45px_-4px_rgba(163,201,168,0.6)] bg-black/30">
+                                                        <AvatarImage src={avatarPreview} className="object-cover" />
+                                                        <AvatarFallback className="bg-black/30 text-[#F4F1EA]/60 text-5xl font-bold">
+                                                            {getInitials(formData.full_name)}
+                                                        </AvatarFallback>
+                                                    </Avatar>
+                                                </motion.div>
+                                            </motion.div>
+                                        </AnimatePresence>
+
+                                        <div className="absolute inset-0 rounded-full bg-black/40 flex items-center justify-center opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 transition-opacity duration-300">
                                             <Camera className="w-10 h-10 text-white drop-shadow-md" />
                                         </div>
 
-                                        <div className="absolute bottom-2 right-2 bg-gradient-gold text-[#063127] p-2.5 rounded-full shadow-glow border-2 border-card hover:scale-110 transition-transform">
+                                        <div className="absolute bottom-2 right-2 bg-gradient-gold text-[#063127] p-2.5 rounded-full shadow-glow border-2 border-card transition-transform group-hover:scale-110">
                                             <Upload className="w-4 h-4" />
                                         </div>
                                     </label>
                                     
                                     {/* Input oculto */}
-                                    <input 
-                                        id="avatar-upload" 
-                                        type="file" 
-                                        accept="image/*" 
-                                        className="hidden" 
+                                    <input
+                                        id="avatar-upload"
+                                        type="file"
+                                        accept="image/*"
+                                        className="hidden"
                                         onChange={handleImageChange}
                                         disabled={loading}
                                     />
-                                </div>
+                                </motion.div>
 
-                                <p className="text-xs text-card-foreground/60 mt-4 font-medium">
+                                <motion.p variants={staggerItem} className="text-xs text-[#F4F1EA]/55 mt-4 font-medium">
                                     {t('profile.change_image_hint', 'Click image to change (Max 5MB)')}
-                                </p>
+                                </motion.p>
 
-                                <h2 className="text-xl font-bold text-card-foreground mt-6 mb-1">
+                                <motion.h2 variants={staggerItem} className="text-xl font-bold text-[#F4F1EA] mt-6 mb-1">
                                     {formData.full_name || t('profile.placeholders.name', 'Your Name')}
-                                </h2>
-                                <p className="text-card-foreground/70 text-sm mb-6 flex items-center justify-center gap-1">
+                                </motion.h2>
+                                <motion.p variants={staggerItem} className="text-[#F4F1EA]/65 text-sm mb-6 flex items-center justify-center gap-1">
                                     <Mail className="w-3 h-3" /> {formData.email}
-                                </p>
+                                </motion.p>
 
                                 <div className="flex flex-wrap gap-2 justify-center mb-6">
                                     {/*
@@ -313,134 +435,132 @@ const ProfileSettings = () => {
                                 </div>
 
                                 {/* AQUI ESTÁ EL NUEVO COMPONENTE DE BARRAS DE PROGRESO */}
-                                <div className="w-full mb-8 text-left">
+                                <motion.div variants={staggerItem} className="w-full mb-8 text-left">
                                     <ImpactProfileProgress profile={profile} />
-                                </div>
+                                </motion.div>
 
-                                {/* CONDICIONAL DEL PREMIO (Se oculta si ya fue reclamado) */}
+                                {/* CONDICIONAL DEL PREMIO (se anima al reclamarse) */}
+                                <AnimatePresence>
                                 {!rewardClaimed && (
-                                    <div className="mt-auto w-full bg-gold/5 border border-gold/20 rounded-xl p-4 text-left shadow-inner">
+                                    <motion.div
+                                        variants={staggerItem}
+                                        exit={{ opacity: 0, scale: 0.94, y: 10, transition: { duration: 0.28, ease: [0.4, 0, 1, 1] } }}
+                                        className="mt-auto w-full bg-gold/5 border border-gold/20 rounded-xl p-4 text-left shadow-inner"
+                                    >
                                         <div className="flex items-center gap-2 mb-2">
                                             <Sparkles className="w-4 h-4 text-gold" />
                                             <span className="text-xs font-bold text-gold uppercase tracking-wide">
                                                 {t('profile.gamification_card.tip_label', 'Reward')}
                                             </span>
                                         </div>
-                                        <p className="text-xs text-card-foreground/80 leading-relaxed">
+                                        <p className="text-xs text-[#F4F1EA]/80 leading-relaxed">
                                             {t('profile.gamification_card.reward_text', 'Update your profile details to earn bonus credits.')}
                                         </p>
-                                    </div>
+                                    </motion.div>
                                 )}
-                            </div>
+                                </AnimatePresence>
+                            </motion.div>
 
-                            {/* COLUMNA DERECHA: FORMULARIO */}
-                            <div className="md:col-span-7 lg:col-span-8 p-8 md:p-12 bg-card">
-                                <div className="flex items-center justify-between mb-8">
-                                    <h3 className="text-xl font-bold text-card-foreground flex items-center gap-2">
+                            {/* COLUMNA DERECHA: FORMULARIO — etiqueta flotante + foco luminoso */}
+                            <motion.div
+                                variants={staggerContainer}
+                                initial={shouldReduceMotion ? false : 'hidden'}
+                                animate="visible"
+                                className="md:col-span-7 lg:col-span-8 p-8 md:p-12 bg-white/[0.04]"
+                            >
+                                <motion.div variants={staggerItem} className="flex items-center justify-between mb-8">
+                                    <h3 className="text-xl font-bold text-[#F4F1EA] flex items-center gap-2">
                                         <User className="w-5 h-5 text-gold" />
                                         {t('profile.labels.edit_details', 'Edit Details')}
                                     </h3>
-                                </div>
+                                </motion.div>
 
-                                <form onSubmit={handleSubmit} className="space-y-6">
-                                    
+                                <form onSubmit={handleSubmit} className="space-y-6" aria-label={t('profile.labels.edit_details', 'Edit Details')}>
+
                                     {/* 1. INFORMACIÓN PERSONAL */}
                                     <div className="grid gap-6 md:grid-cols-2">
-                                        <div className="space-y-2">
-                                            <label className="text-sm font-semibold text-card-foreground">
-                                                {t('profile.labels.full_name', 'Full Name')} <span className="text-red-500">*</span>
-                                            </label>
-                                            <Input
-                                                name="full_name"
-                                                value={formData.full_name}
-                                                onChange={handleChange}
-                                                className="h-11 bg-background text-foreground focus-visible:ring-gold focus-visible:border-gold border-white/20"
-                                                placeholder={t('profile.placeholders.name', 'Your Name')}
-                                                required
-                                            />
-                                        </div>
-
-                                        <div className="space-y-2">
-                                            <label className="text-sm font-semibold text-card-foreground">
-                                                {t('profile.labels.phone', 'Phone Number')}
-                                            </label>
-                                            <div className="relative">
-                                                <Phone className="absolute left-3 top-3.5 h-4 w-4 text-muted-foreground" />
-                                                <Input
-                                                    name="phone"
-                                                    value={formData.phone}
-                                                    onChange={handleChange}
-                                                    className="h-11 pl-10 bg-background text-foreground focus-visible:ring-gold focus-visible:border-gold border-white/20"
-                                                    placeholder={t('profile.placeholders.phone', '+1 234 567 890')}
-                                                />
-                                            </div>
-                                        </div>
+                                        <FloatingField
+                                            id="profile-full-name"
+                                            name="full_name"
+                                            label={t('profile.labels.full_name', 'Full Name')}
+                                            required
+                                            value={formData.full_name}
+                                            onChange={handleChange}
+                                            autoComplete="name"
+                                        />
+                                        <FloatingField
+                                            id="profile-phone"
+                                            name="phone"
+                                            type="tel"
+                                            label={t('profile.labels.phone', 'Phone Number')}
+                                            icon={Phone}
+                                            value={formData.phone}
+                                            onChange={handleChange}
+                                            autoComplete="tel"
+                                        />
                                     </div>
 
                                     {/* 2. UBICACIÓN */}
                                     <div className="grid gap-6 md:grid-cols-2">
-                                        <div className="space-y-2">
-                                            <label className="text-sm font-semibold text-card-foreground">
-                                                {t('profile.labels.city', 'City')}
-                                            </label>
-                                            <div className="relative">
-                                                <MapPin className="absolute left-3 top-3.5 h-4 w-4 text-muted-foreground" />
-                                                <Input
-                                                    name="city"
-                                                    value={formData.city}
-                                                    onChange={handleChange}
-                                                    className="h-11 pl-10 bg-background text-foreground focus-visible:ring-gold focus-visible:border-gold border-white/20"
-                                                    placeholder={t('profile.placeholders.city', 'e.g. Berlin')}
-                                                />
-                                            </div>
-                                        </div>
-
-                                        <div className="space-y-2">
-                                            <label className="text-sm font-semibold text-card-foreground">
-                                                {t('profile.labels.country', 'Country')}
-                                            </label>
-                                            <Input
-                                                name="country"
-                                                value={formData.country}
-                                                onChange={handleChange}
-                                                className="h-11 bg-background text-foreground focus-visible:ring-gold focus-visible:border-gold border-white/20"
-                                                placeholder={t('profile.placeholders.country', 'e.g. Germany')}
-                                            />
-                                        </div>
+                                        <FloatingField
+                                            id="profile-city"
+                                            name="city"
+                                            label={t('profile.labels.city', 'City')}
+                                            icon={MapPin}
+                                            value={formData.city}
+                                            onChange={handleChange}
+                                            autoComplete="address-level2"
+                                        />
+                                        <FloatingField
+                                            id="profile-country"
+                                            name="country"
+                                            label={t('profile.labels.country', 'Country')}
+                                            value={formData.country}
+                                            onChange={handleChange}
+                                            autoComplete="country-name"
+                                        />
                                     </div>
 
                                     {/* 3. BIOGRAFÍA */}
-                                    <div className="space-y-2">
-                                        <label className="text-sm font-semibold text-card-foreground">
+                                    <motion.div variants={staggerItem} className="space-y-2">
+                                        <label htmlFor="profile-bio" className="text-sm font-semibold text-[#F4F1EA]">
                                             {t('profile.labels.bio', 'Bio')}
                                         </label>
                                         <Textarea
+                                            id="profile-bio"
                                             name="bio"
                                             value={formData.bio}
                                             onChange={handleChange}
-                                            className="resize-none min-h-[100px] bg-background text-foreground p-4 leading-relaxed border-white/20 focus-visible:ring-gold focus-visible:border-gold"
+                                            className="resize-none min-h-[100px] bg-black/25 text-[#F4F1EA] p-4 leading-relaxed border-[#A3C9A8]/15 placeholder:text-[#F4F1EA]/35 focus-visible:outline-none focus-visible:border-[#A3C9A8] focus-visible:ring-0 focus-visible:shadow-[0_0_0_3px_rgba(163,201,168,0.28),0_0_42px_-8px_rgba(163,201,168,0.8)]"
                                             placeholder={t('profile.placeholders.bio', 'Tell us about yourself...')}
                                             maxLength={500}
                                         />
                                         <div className="flex justify-end">
-                                            <span className="text-xs text-card-foreground/50 font-medium">
+                                            <span className="text-xs text-[#F4F1EA]/45 font-medium tabular-nums">
                                                 {formData.bio.length}/500 {t('profile.character_count', 'characters')}
                                             </span>
                                         </div>
-                                    </div>
+                                    </motion.div>
 
-                                    <div className="flex justify-end pt-4 border-t border-gold/10">
-                                        <Button
-                                            type="submit"
-                                            disabled={loading}
-                                            className="px-8 h-12 text-base font-black bg-gradient-gold text-white shadow-glow hover:scale-105 hover:opacity-90 transition-all rounded-xl border-none"
+                                    <motion.div variants={staggerItem} className="flex justify-end pt-4 border-t border-[#A3C9A8]/12">
+                                        <motion.div
+                                            whileHover={shouldReduceMotion ? undefined : { scale: 1.04 }}
+                                            whileTap={shouldReduceMotion ? undefined : { scale: 0.96 }}
+                                            transition={{ type: 'spring', stiffness: 420, damping: 20 }}
                                         >
-                                            {loading ? <Loader2 className="w-5 h-5 animate-spin mr-2" /> : <Save className="w-5 h-5 mr-2" />}
-                                            {loading ? t('profile.buttons.saving', 'Saving...') : t('profile.buttons.save', 'Save Changes')}
-                                        </Button>
-                                    </div>
+                                            <Button
+                                                type="submit"
+                                                disabled={loading}
+                                                aria-busy={loading}
+                                                className="px-8 h-12 text-base font-black bg-gradient-gold text-white shadow-glow transition-all rounded-xl border-none"
+                                            >
+                                                {loading ? <Loader2 className="w-5 h-5 animate-spin mr-2" /> : <Save className="w-5 h-5 mr-2" />}
+                                                {loading ? t('profile.buttons.saving', 'Saving...') : t('profile.buttons.save', 'Save Changes')}
+                                            </Button>
+                                        </motion.div>
+                                    </motion.div>
                                 </form>
-                            </div>
+                            </motion.div>
 
                         </div>
                     </Card>

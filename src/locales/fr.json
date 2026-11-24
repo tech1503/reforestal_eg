@@ -653,12 +653,12 @@
         "question": "Selon toi, quel est le fondement le plus important d'un projet de protection de l'environnement?",
         "options": [
           {
-            "type": "lena",
+            "type": "ambiente",
             "main": "Mètres carrés réels et quantifiables de jungle et de biodiversité préservés.",
             "dropdown": ""
           },
           {
-            "type": "markus",
+            "type": "colaboracion",
             "main": "Une transparence financière absolue et un système professionnel.",
             "dropdown": ""
           }
@@ -669,12 +669,12 @@
         "question": "Comment préfères-tu t'impliquer dans Reforestal?",
         "options": [
           {
-            "type": "markus",
+            "type": "colaboracion",
             "main": "J'examine les faits concrets et je vérifie si les chiffres sont fiables.",
             "dropdown": ""
           },
           {
-            "type": "david",
+            "type": "datos_solidos",
             "main": "Je relève de petits défis en cliquant et j'ai ainsi une chance de gagner quelque chose.",
             "dropdown": ""
           }
@@ -685,12 +685,12 @@
         "question": "Quand tu repenseras à cette année dans un an, qu'est-ce qui te fera le plus plaisir?",
         "options": [
           {
-            "type": "lena",
+            "type": "ambiente",
             "main": "La biodiversité est revenue sur notre terrain.",
             "dropdown": ""
           },
           {
-            "type": "david",
+            "type": "datos_solidos",
             "main": "Faire partie d'une communauté numérique mondiale qui, ensemble, fait bouger les choses.",
             "dropdown": ""
           }
