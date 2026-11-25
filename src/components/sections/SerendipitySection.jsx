@@ -14,6 +14,8 @@ import { buySerendipityTicket, fetchSerendipityTicketsMonth } from '@/services/p
 import {
   serendipityGate, SERENDIPITY_TICKET_PRICE_P, SERENDIPITY_BODEN_FIRST_DM2, SERENDIPITY_PIONEER_CAP_PER_MONTH, isPioneerCorridor,
 } from '@/utils/phase6WalletTruequeGovernance';
+import { useSystemConfig } from '@/contexts/SystemConfigContext';
+import { serendipityRules } from '@/utils/phase95SystemConfig';
 
 const SerendipitySection = () => {
   const { t } = useTranslation();
@@ -21,6 +23,12 @@ const SerendipitySection = () => {
   const { toast } = useToast();
   const { membershipStage, fixedDm2, pioneerHarvestedDm2, balance, refreshFinancials } = useFinancial();
   const shouldReduceMotion = useReducedMotion();
+  // Fase 9.5 — boleto, Boden-First y cap mensual en vivo desde sybil_and_entropy_rules
+  const { config } = useSystemConfig();
+  const serRules = serendipityRules(config);
+  const TICKET_P = serRules.ticketPriceP;
+  const MIN_DM2 = serRules.minDm2;
+  const CAP_MONTH = serRules.pioneerCapPerMonth;
 
   const [tickets, setTickets] = useState([]);
   const [buying, setBuying] = useState(false);
@@ -28,14 +36,14 @@ const SerendipitySection = () => {
 
   const stage = membershipStage || profile?.membership_stage || 'SEEDLING_PROSPECT';
   const dm2 = Number(fixedDm2) || 0;
-  const pioneer = isPioneerCorridor(pioneerHarvestedDm2);
+  const pioneer = isPioneerCorridor(pioneerHarvestedDm2, config);
 
   const gate = serendipityGate({
     membershipStage: stage,
     fixedDm2: dm2,
     pioneerHarvestedDm2,
     ticketsThisMonth: tickets.length,
-  });
+  }, config);
 
   const load = useCallback(async () => {
     if (!user?.id) return;
@@ -56,7 +64,7 @@ const SerendipitySection = () => {
       setCelebrate(true);
       toast({
         title: t('phase6.serendipity.ok_title', '¡Boleto Serendipity canjeado!'),
-        description: t('phase6.serendipity.ok_desc', '{{price}} P (LIFO) · participas en el sorteo mensual.', { price: SERENDIPITY_TICKET_PRICE_P }),
+        description: t('phase6.serendipity.ok_desc', '{{price}} P · participas en el sorteo mensual.', { price: TICKET_P }),
         className: 'bg-[#1A1612] border-[#A3C9A8]/40 text-[#F4F1EA]',
       });
       await load();
@@ -69,7 +77,7 @@ const SerendipitySection = () => {
     }
   };
 
-  const monthCap = pioneer ? SERENDIPITY_PIONEER_CAP_PER_MONTH : null;
+  const monthCap = pioneer ? CAP_MONTH : null;
   const usedPct = monthCap ? Math.min(100, (tickets.length / monthCap) * 100) : 0;
 
   const gateReason = useMemo(() => {
@@ -88,7 +96,7 @@ const SerendipitySection = () => {
           <Sparkles size={30} className="text-amber-500" /> {t('phase6.serendipity.title', 'Lotería Serendipity')}
         </h1>
         <p className="text-muted-foreground max-w-xl mx-auto">
-          {t('phase6.serendipity.subtitle', 'Canjea boletos a {{price}} P (LIFO). Regla Boden-First: primero suelo (≥ {{dm2}} dm² consolidados + verificación §15b GenG).', { price: SERENDIPITY_TICKET_PRICE_P, dm2: SERENDIPITY_BODEN_FIRST_DM2 })}
+          {t('phase6.serendipity.subtitle', 'Canjea boletos a {{price}} P. Regla Boden-First: primero suelo (≥ {{dm2}} dm² consolidados + verificación §15b GenG).', { price: TICKET_P, dm2: MIN_DM2 })}
         </p>
       </div>
 
@@ -101,15 +109,15 @@ const SerendipitySection = () => {
           </Badge>
         </div>
         <div className="flex items-center justify-between text-sm">
-          <span className="inline-flex items-center gap-1.5 font-bold"><Sprout size={14} className="text-[#2E4F3E] dark:text-[#A3C9A8]" /> {t('phase6.serendipity.boden', 'Suelo consolidado (Boden-First ≥ {{n}} dm²)', { n: SERENDIPITY_BODEN_FIRST_DM2 })}</span>
-          <span className={cn('font-black tabular-nums', dm2 >= SERENDIPITY_BODEN_FIRST_DM2 ? 'text-[#2E4F3E] dark:text-[#A3C9A8]' : 'text-amber-600 dark:text-amber-400')}>
+          <span className="inline-flex items-center gap-1.5 font-bold"><Sprout size={14} className="text-[#2E4F3E] dark:text-[#A3C9A8]" /> {t('phase6.serendipity.boden', 'Suelo consolidado (Boden-First ≥ {{n}} dm²)', { n: MIN_DM2 })}</span>
+          <span className={cn('font-black tabular-nums', dm2 >= MIN_DM2 ? 'text-[#2E4F3E] dark:text-[#A3C9A8]' : 'text-amber-600 dark:text-amber-400')}>
             {dm2} dm²
           </span>
         </div>
         {pioneer && (
           <div>
             <div className="flex items-center justify-between text-[11px] font-bold text-muted-foreground mb-1">
-              <span className="inline-flex items-center gap-1"><Info size={11} /> {t('phase6.serendipity.month_cap', 'Corredor Pionero: máx. {{cap}} boletos/mes', { cap: SERENDIPITY_PIONEER_CAP_PER_MONTH })}</span>
+              <span className="inline-flex items-center gap-1"><Info size={11} /> {t('phase6.serendipity.month_cap', 'Corredor Pionero: máx. {{cap}} boletos/mes', { cap: CAP_MONTH })}</span>
               <span className="tabular-nums">{tickets.length}/{monthCap}</span>
             </div>
             <Progress value={usedPct} className="h-2" indicatorClassName="bg-gradient-to-r from-[#8a5a0b] via-[#cf9c2a] to-[#fef1a7]" />
@@ -131,24 +139,24 @@ const SerendipitySection = () => {
           )}
         </AnimatePresence>
         <p className="text-[10px] font-black uppercase tracking-[0.25em] text-amber-600 dark:text-amber-400 mb-2">{t('phase6.serendipity.price_overline', 'Precio por boleto')}</p>
-        <p className="text-5xl font-black text-[#1A1612] dark:text-[#F4F1EA] tabular-nums mb-1">{SERENDIPITY_TICKET_PRICE_P} P</p>
+        <p className="text-5xl font-black text-[#1A1612] dark:text-[#F4F1EA] tabular-nums mb-1">{TICKET_P} P</p>
         <p className="text-xs text-muted-foreground mb-5">{t('phase6.serendipity.price_hint', 'Se descuentan vía LIFO de tu Cesta Verde · saldo actual: {{balance}} P', { balance: formatNumber(balance) })}</p>
 
         <Button
           onClick={handleBuy}
-          disabled={!gate.ok || buying || (Number(balance) || 0) < SERENDIPITY_TICKET_PRICE_P}
+          disabled={!gate.ok || buying || (Number(balance) || 0) < TICKET_P}
           className="font-black bg-gradient-gold text-[#1A1612] hover:brightness-110 disabled:opacity-50"
         >
           {buying ? <Loader2 size={15} className="mr-1.5 animate-spin" /> : <Ticket size={15} className="mr-1.5" />}
-          {t('phase6.serendipity.buy_cta', 'Canjear boleto · {{price}} P', { price: SERENDIPITY_TICKET_PRICE_P })}
+          {t('phase6.serendipity.buy_cta', 'Canjear boleto · {{price}} P', { price: TICKET_P })}
         </Button>
 
         {gateReason && (
           <p className="mt-3 inline-flex items-center gap-1.5 text-[11px] font-bold text-amber-600 dark:text-amber-400 rounded-lg border border-amber-500/30 bg-amber-50 dark:bg-amber-950/30 px-3 py-1.5">
             <Lock size={11} />
             {gateReason === 'VERIFIED_MEMBER_15GENG_REQUIRED' && t('phase6.serendipity.reason.verified', 'Verificación §15b GenG requerida')}
-            {gateReason.startsWith('BODEN_FIRST') && t('phase6.serendipity.reason.boden', 'Regla Boden-First: consolida primero ≥ 2 dm² de suelo')}
-            {gateReason.startsWith('MAX_2') && t('phase6.serendipity.reason.cap', 'Tope alcanzado: máx. 2 boletos/mes dentro del Corredor Pionero')}
+            {gateReason.startsWith('BODEN_FIRST') && t('phase6.serendipity.reason.boden', 'Regla Boden-First: consolida primero ≥ {{n}} dm² de suelo', { n: MIN_DM2 })}
+            {gateReason.startsWith('MAX_') && t('phase6.serendipity.reason.cap', 'Tope alcanzado: máx. {{cap}} boletos/mes dentro del Corredor Pionero', { cap: CAP_MONTH })}
           </p>
         )}
       </div>

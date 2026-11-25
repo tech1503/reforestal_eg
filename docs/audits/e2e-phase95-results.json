@@ -1,0 +1,104 @@
+{
+  "startedAt": "2026-11-25T22:12:10.461Z",
+  "base": "http://localhost:5399",
+  "routes": [
+    {
+      "route": "/",
+      "pageErrors": [],
+      "consoleErrors": [],
+      "blank": false,
+      "finalUrl": "http://localhost:5399/",
+      "textLen": 3100,
+      "ok": true
+    },
+    {
+      "route": "/golden-hour",
+      "pageErrors": [],
+      "consoleErrors": [],
+      "blank": false,
+      "finalUrl": "http://localhost:5399/golden-hour",
+      "textLen": 519,
+      "ok": true
+    },
+    {
+      "route": "/genesis-quest",
+      "pageErrors": [],
+      "consoleErrors": [],
+      "blank": false,
+      "finalUrl": "http://localhost:5399/genesis-quest",
+      "textLen": 670,
+      "ok": true
+    },
+    {
+      "route": "/auth",
+      "pageErrors": [],
+      "consoleErrors": [],
+      "blank": false,
+      "finalUrl": "http://localhost:5399/auth",
+      "textLen": 721,
+      "ok": true
+    },
+    {
+      "route": "/r/community",
+      "pageErrors": [],
+      "consoleErrors": [],
+      "blank": false,
+      "finalUrl": "http://localhost:5399/golden-hour/community",
+      "textLen": 505,
+      "ok": true
+    },
+    {
+      "route": "/",
+      "pageErrors": [],
+      "consoleErrors": [],
+      "blank": false,
+      "finalUrl": "http://localhost:5399/",
+      "textLen": 3100,
+      "ok": true
+    },
+    {
+      "route": "/golden-hour",
+      "pageErrors": [],
+      "consoleErrors": [],
+      "blank": false,
+      "finalUrl": "http://localhost:5399/golden-hour",
+      "textLen": 519,
+      "ok": true
+    },
+    {
+      "route": "/genesis-quest",
+      "pageErrors": [],
+      "consoleErrors": [],
+      "blank": false,
+      "finalUrl": "http://localhost:5399/genesis-quest",
+      "textLen": 652,
+      "ok": true
+    }
+  ],
+  "checks": {
+    "goldenHour_no_forms_count": 0,
+    "goldenHour_badge_dm2": true,
+    "goldenHour_sin_placeholders_crudos": true,
+    "goldenHour_escala_100_dm2": true,
+    "goldenHour_escala_10000_m2": true,
+    "goldenHour_cta_goes_to": "/genesis-quest",
+    "genesisQuest_buttons": 10,
+    "mobile_horizontal_overflow_px": 0
+  },
+  "pageErrors": [],
+  "consoleErrors": [],
+  "summary": {
+    "routes": 8,
+    "pageErrors": 0,
+    "consoleErrors": 0,
+    "blankScreens": 0,
+    "failedRoutes": [],
+    "goldenHour_sin_formularios": true,
+    "goldenHour_badge_dm2_vivo": true,
+    "goldenHour_escala_dinamica": true,
+    "goldenHour_cta": "/genesis-quest",
+    "mobile_overflow_px": 0,
+    "gate": "PASS ✅"
+  },
+  "finishedAt": "2026-11-25T22:12:46.983Z"
+}

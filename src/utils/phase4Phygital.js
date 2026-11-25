@@ -253,7 +253,7 @@ export const ANASTOMOSIS_LEVEL_REQUIRED = 4;   // Community Nivel >= 4
 export const ANASTOMOSIS_LEVEL_XP = 250;
 export const PAIR_COOLDOWN_DAYS = 30;          // Stammtisch-Refresh
 
-export const challengeRequired = (elapsedS) => Number(elapsedS) > ANASTOMOSIS_WINDOW_S;
+export const challengeRequired = (elapsedS, windowS = ANASTOMOSIS_WINDOW_S) => Number(elapsedS) > Number(windowS || ANASTOMOSIS_WINDOW_S);
 
 /** Escala 3 + 27: 1-3 apretones/mes, 4-30, 31+. */
 export const anastomosisScale = (monthCount) => {

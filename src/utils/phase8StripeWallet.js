@@ -12,6 +12,7 @@
  */
 import { SUBSCRIPTION_PLANS, dm2ToM2 } from '@/utils/phase6WalletTruequeGovernance';
 import { walletDisplayName, shortLinkFor } from '@/utils/phase4Phygital';
+import { getPlans, findPlan } from '@/utils/phase95SystemConfig';
 
 // ---------------------------------------------------------------
 // Stripe — constantes de liquidación (idénticas en la Edge Function)
@@ -43,19 +44,27 @@ export const stripeSettlement = (brutoEur) => {
 };
 
 // ---------------------------------------------------------------
-// Planes — m² directos por plan (1 / 4 / 15 / 30 m²)
+// Planes — m² directos por plan (desde subscription_plans vía config;
+// fallback: SUBSCRIPTION_PLANS solo para tests sin red)
 // ---------------------------------------------------------------
-/** dm²/mes que dispersa cada plan (sincronizado con SUBSCRIPTION_PLANS). */
-export const planDm2PerMonth = (planName) => {
+/** dm²/mes que dispersa cada plan (subscription_plans.direct_m2_monthly × dm2_per_m2). */
+export const planDm2PerMonth = (planName, cfg = null) => {
+  if (cfg) {
+    const p = findPlan(cfg, planName);
+    return p ? p.dm2PerMonth : null;
+  }
   const p = SUBSCRIPTION_PLANS.find((x) => x.plan === planName);
   return p ? p.dm2PerMonth : null;
 };
 
 /** m² directos del plan (Explorador/a 1 · Guardián/a 4 · Campeón/a 15 · Paladín/a 30). */
-export const planM2 = (planName) => {
-  const dm2 = planDm2PerMonth(planName);
-  return dm2 == null ? null : dm2ToM2(dm2);
+export const planM2 = (planName, cfg = null) => {
+  const dm2 = planDm2PerMonth(planName, cfg);
+  return dm2 == null ? null : dm2ToM2(dm2, cfg);
 };
+
+/** Lista viva de planes activos (subscription_plans) para la UI. */
+export const plansFromConfig = (cfg) => getPlans(cfg);
 
 // ---------------------------------------------------------------
 // create-stripe-checkout — payload y validación
@@ -70,7 +79,7 @@ export const isCheckoutMode = (m) => CHECKOUT_MODES.includes(m);
  */
 export const buildCheckoutPayload = ({
   mode, plan = null, productId = null, quantity = null, amountEur = null,
-  successUrl, cancelUrl, userId = 'anon',
+  successUrl, cancelUrl, userId = 'anon', cfg = null,
 }) => {
   if (!isCheckoutMode(mode)) throw new Error(`INVALID_MODE: ${mode}`);
   if (!successUrl || !cancelUrl) throw new Error('SUCCESS_CANCEL_URLS_REQUIRED');
@@ -84,7 +93,7 @@ export const buildCheckoutPayload = ({
     cancelUrl,
     idempotency_key: `stripe:${mode}:${userId}:${Date.now()}:${Math.random().toString(36).slice(2, 10)}`,
   };
-  if (mode === 'subscription' && !planDm2PerMonth(plan)) throw new Error('INVALID_PLAN');
+  if (mode === 'subscription' && !planDm2PerMonth(plan, cfg)) throw new Error('INVALID_PLAN');
   if (mode !== 'subscription' && !(payload.amountEur > 0)) throw new Error('AMOUNT_EUR_REQUIRED');
   if (mode === 'trueque_eur' && !productId) throw new Error('PRODUCT_ID_REQUIRED');
   return payload;

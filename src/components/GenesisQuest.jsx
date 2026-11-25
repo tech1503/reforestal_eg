@@ -14,7 +14,9 @@ import {
 } from "@/components/ui/dialog";
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '@/contexts/SupabaseAuthContext';
-import LanguageSwitcher from '@/components/ui/LanguageSwitcher'; 
+import { useSystemConfig } from '@/contexts/SystemConfigContext';
+import { ruleNum } from '@/utils/phase95SystemConfig';
+import LanguageSwitcher from '@/components/ui/LanguageSwitcher';
 
 const shuffleArray = (array) => {
   if (!array || !Array.isArray(array)) return [];
@@ -219,6 +221,8 @@ const GenesisQuest = ({ forceShowResult = false }) => {
   const { t } = useTranslation();
   const { toast } = useToast();
   const { user, fetchProfile } = useAuth();
+  // Fase 9.5 — recompensas del Día 1 leídas en vivo desde system_rules_config
+  const { config } = useSystemConfig();
   
   const tData = t('genesisQuest.questions', { returnObjects: true });
   const questData = Array.isArray(tData) ? tData : FALLBACK_QUESTIONS;
@@ -341,8 +345,11 @@ const GenesisQuest = ({ forceShowResult = false }) => {
 
             if (genesisError) throw genesisError;
 
+            const parked = Number(genesisResult?.parked_points ?? ruleNum(config, 'day1_genesis_quest_points', 15));
+            const baseXpA = Number(genesisResult?.base_xp_a ?? ruleNum(config, 'day1_genesis_base_xp_a', 20));
+            const choiceXp = Number(genesisResult?.choice_xp ?? ruleNum(config, 'day1_genesis_choice_xp', 5));
             const rewardMsg = genesisResult?.status === 'ok'
-                ? ` (+${genesisResult?.amount ?? 100} P${genesisResult?.parked_points ? ` + ${genesisResult.parked_points} P aparcados` : ''} · +20 XP A + 5 XP/pilar)`
+                ? ` (+${parked} P aparcados · +${baseXpA} XP A + ${choiceXp} XP/pilar)`
                 : '';
 
             toast({

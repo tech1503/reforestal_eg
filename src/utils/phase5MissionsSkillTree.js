@@ -6,12 +6,13 @@
  * El servidor (Supabase Staging) es siempre la fuente de verdad.
  */
 import { XP_LEVEL_THRESHOLDS, xpLevelFromXp, PILLAR_DB, PILLAR_FROM_DB } from '@/utils/phase4Phygital';
+import { xpThresholdsCfg } from '@/utils/phase95SystemConfig';
 
 export { XP_LEVEL_THRESHOLDS, xpLevelFromXp, PILLAR_DB, PILLAR_FROM_DB };
 
 // ---------------------------------------------------------------
 // Skill-Tree: 10 niveles (0 .. 3.300 XP) y bono único por nivel
-// (espejo de xp_level_thresholds.level_up_bonus_points)
+// (espejo de xp_level_thresholds.level_up_bonus_points; fallback para tests)
 // ---------------------------------------------------------------
 export const LEVEL_BONUS_POINTS = {
   1: 0, 2: 15, 3: 20, 4: 25, 5: 35, 6: 45, 7: 55, 8: 65, 9: 80, 10: 100,
@@ -24,10 +25,11 @@ export const PILLARS = {
 };
 
 /** Estado de un nodo del skill-tree para un pilar con xp acumulada. */
-export const skillNodeState = (xp) => {
-  const level = xpLevelFromXp(xp);
-  const cur = XP_LEVEL_THRESHOLDS.find((t) => t.level === level);
-  const next = XP_LEVEL_THRESHOLDS.find((t) => t.level === level + 1);
+export const skillNodeState = (xp, cfg = null) => {
+  const thresholds = cfg ? xpThresholdsCfg(cfg) : XP_LEVEL_THRESHOLDS.map((t) => ({ level: t.level, xp: t.xp, bonus: LEVEL_BONUS_POINTS[t.level] || 0 }));
+  const level = cfg ? thresholds.reduce((lvl, t) => (Number(xp) >= t.xp ? t.level : lvl), 1) : xpLevelFromXp(xp);
+  const cur = thresholds.find((t) => t.level === level);
+  const next = thresholds.find((t) => t.level === level + 1);
   const span = next ? next.xp - cur.xp : 0;
   const into = next ? xp - cur.xp : 0;
   return {
@@ -35,8 +37,8 @@ export const skillNodeState = (xp) => {
     xp,
     nextXp: next ? next.xp : null,
     progress: next && span > 0 ? Math.min(1, into / span) : 1,
-    levelUpBonus: LEVEL_BONUS_POINTS[level] || 0,
-    nextLevelUpBonus: next ? LEVEL_BONUS_POINTS[next.level] : null,
+    levelUpBonus: (cur?.bonus ?? LEVEL_BONUS_POINTS[level]) || 0,
+    nextLevelUpBonus: next ? (next.bonus ?? LEVEL_BONUS_POINTS[next.level] ?? 0) : null,
     maxed: !next,
   };
 };

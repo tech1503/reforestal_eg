@@ -2,7 +2,8 @@ import React, { useState, useEffect, Suspense, lazy } from 'react';
 import { motion } from 'framer-motion';
 import {
   LayoutDashboard, Users, Sprout, Wallet, ScrollText, Activity, X, Settings, Globe, Share2, Loader2, ClipboardCheck,
-  Bell, Shield, Landmark, Scroll, Lightbulb, Ban, ShoppingBag, Vote, Trophy, UserPlus, ChevronDown
+  Bell, Shield, Landmark, Scroll, Lightbulb, Ban, ShoppingBag, Vote, Trophy, UserPlus, ChevronDown,
+  SlidersHorizontal, CreditCard, QrCode
 } from 'lucide-react';
 import { useAuth } from '@/contexts/SupabaseAuthContext';
 import { Button } from '@/components/ui/button';
@@ -34,6 +35,11 @@ const Phase7Missions = lazy(() => import('@/components/admin/phase7/Phase7Missio
 // Fase 9 — Votaciones/Gobernanza y Catálogo Trueque (nuevos RPCs admin_*)
 const Phase9Governance = lazy(() => import('@/components/admin/phase9/Phase9Governance'));
 const Phase9Trueque = lazy(() => import('@/components/admin/phase9/Phase9Trueque'));
+// Fase 9.5 — Gobierno total database-driven (reglas, XP, planes, campañas QR)
+const Phase95Rules = lazy(() => import('@/components/admin/phase95/Phase95Rules'));
+const Phase95XpLevels = lazy(() => import('@/components/admin/phase95/Phase95XpLevels'));
+const Phase95Plans = lazy(() => import('@/components/admin/phase95/Phase95Plans'));
+const Phase95Campaigns = lazy(() => import('@/components/admin/phase95/Phase95Campaigns'));
 
 const AdminDashboard = () => {
   const [activeSection, setActiveSection] = useState('overview');
@@ -53,7 +59,7 @@ const AdminDashboard = () => {
 
   // Auto-Expand Logic
   useEffect(() => {
-    const coopSubItems = ['coop_financial', 'coop_socios', 'coop_cocreation', 'coop_pioneers', 'coop_sybil', 'coop_network', 'coop_missions', 'coop_governance', 'coop_trueque'];
+    const coopSubItems = ['coop_financial', 'coop_socios', 'coop_cocreation', 'coop_pioneers', 'coop_sybil', 'coop_network', 'coop_missions', 'coop_governance', 'coop_trueque', 'coop_rules', 'coop_xplevels', 'coop_plans', 'coop_campaigns'];
     if (coopSubItems.includes(activeSection)) setCoopExpanded(true);
     const settingsSubItems = ['validation', 'logs'];
     if (settingsSubItems.includes(activeSection)) setSettingsExpanded(true);
@@ -69,6 +75,10 @@ const AdminDashboard = () => {
     { id: 'coop_pioneers', label: t('phase7.tabs.pioneers', 'Pioneros'), icon: Trophy, component: Phase7Pioneers },
     { id: 'coop_sybil', label: t('phase7.tabs.sybil', 'Sybil & Eventos'), icon: Ban, component: Phase7Sybil },
     { id: 'coop_network', label: t('phase7.tabs.network', 'Myzel, Ledger & QR'), icon: Share2, component: Phase7NetworkLedger },
+    { id: 'coop_rules', label: t('phase9.tabs.rules', 'Reglas del sistema'), icon: SlidersHorizontal, component: Phase95Rules },
+    { id: 'coop_xplevels', label: t('phase9.tabs.xplevels', 'Niveles XP'), icon: Trophy, component: Phase95XpLevels },
+    { id: 'coop_plans', label: t('phase9.tabs.plans', 'Planes'), icon: CreditCard, component: Phase95Plans },
+    { id: 'coop_campaigns', label: t('phase9.tabs.campaigns', 'Campañas QR'), icon: QrCode, component: Phase95Campaigns },
   ];
 
   const menuItems = [

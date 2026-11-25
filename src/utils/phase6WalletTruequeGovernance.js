@@ -11,20 +11,26 @@
  *  - Planes cooperativos (m²/€) + Kündigungsbremse (50% inmaduros)
  *  - Trueque (prepaid_ld_credits, Wachssiegel) + Fondo de Padrinos
  *  - Gobernanza (Nivel D ≥ 4 votar / ≥ 5 proponer) + Serendipity (Boden-First)
+ *
+ * FASE 9.5: todas las funciones aceptan un parámetro opcional `cfg`
+ * (la config viva de `useSystemConfig()`); sin él usan las constantes
+ * de referencia de abajo, que existen solo como fallback aislado de tests.
  */
+import { ruleNum, gradeUnlockTable, serendipityRules } from '@/utils/phase95SystemConfig';
 
 // ---------------------------------------------------------------
 // Cartera de 3 cestas — constantes económicas (REQ-02/REQ-03)
+// (fallback para tests sin red; en producción vienen de system_rules_config)
 // ---------------------------------------------------------------
 export const DM2_PER_M2 = 100;            // 100 dm² = 1 m²
 export const POINTS_PER_DM2 = 100;        // 100 P = 1 dm²
 export const EUR_PER_DM2 = 0.01;          // 0,01 €/dm² (valor nominal)
 export const POINTS_PER_EUR = 10000;      // 1 € = 10.000 P
-export const MATURITY_DAYS = 90;          // maduración LIFO < 90 días
+export const MATURITY_DAYS = 90;          // maduración < 90 días
 export const SKR04_RESERVED_ACCOUNT = '3510'; // RESERVED_QUARTERLY → 2900
 
-export const dm2ToM2 = (dm2) => Number(dm2 || 0) / DM2_PER_M2;
-export const eurValueOfDm2 = (dm2) => Number(dm2 || 0) * EUR_PER_DM2;
+export const dm2ToM2 = (dm2, cfg) => Number(dm2 || 0) / (cfg ? ruleNum(cfg, 'dm2_per_m2', DM2_PER_M2) : DM2_PER_M2);
+export const eurValueOfDm2 = (dm2, cfg) => Number(dm2 || 0) * (cfg ? 1 / ruleNum(cfg, 'dm2_per_m2', DM2_PER_M2) : EUR_PER_DM2);
 
 // ---------------------------------------------------------------
 // Topes de transparencia
@@ -46,8 +52,8 @@ export const PIONEER_CORRIDOR_DM2 = 100;  // primeros 100 dm² sin espera de 90 
 export const VERIFIED_STAGE = 'VERIFIED_MEMBER_15GENG';
 export const SEEDLING_STAGE = 'SEEDLING_PROSPECT';
 
-export const isPioneerCorridor = (pioneerHarvestedDm2) =>
-  (Number(pioneerHarvestedDm2) || 0) < PIONEER_CORRIDOR_DM2;
+export const isPioneerCorridor = (pioneerHarvestedDm2, cfg) =>
+  (Number(pioneerHarvestedDm2) || 0) < (cfg ? ruleNum(cfg, 'pioneer_corridor_dm2_limit', PIONEER_CORRIDOR_DM2) : PIONEER_CORRIDOR_DM2);
 
 export const isVerifiedMember = (membershipStage) => membershipStage === VERIFIED_STAGE;
 
@@ -62,16 +68,18 @@ export const needsLegalGate = (membershipStage) => !isVerifiedMember(membershipS
  * Estado de la acción "🌱 Cosechar dm²".
  * @returns {{needsLegal:boolean, pioneer:boolean, canHarvest:boolean, reason:string|null, dm2Max:int}}
  */
-export const harvestGate = ({ membershipStage, pioneerHarvestedDm2 = 0, maturePoints = 0, totalPoints = 0, amountDm2 = 1, yearlyEurUsed = 0 }) => {
-  const pioneer = isPioneerCorridor(pioneerHarvestedDm2);
+export const harvestGate = ({ membershipStage, pioneerHarvestedDm2 = 0, maturePoints = 0, totalPoints = 0, amountDm2 = 1, yearlyEurUsed = 0 }, cfg = null) => {
+  const ppdm2 = cfg ? ruleNum(cfg, 'points_per_dm2', POINTS_PER_DM2) : POINTS_PER_DM2;
+  const capEur = cfg ? ruleNum(cfg, 'yearly_network_bounty_eur_cap', YEARLY_NETWORK_BOUNTY_CAP_EUR) : YEARLY_NETWORK_BOUNTY_CAP_EUR;
+  const pioneer = isPioneerCorridor(pioneerHarvestedDm2, cfg);
   const amount = Math.max(1, Math.floor(Number(amountDm2) || 1));
-  const costP = amount * POINTS_PER_DM2;
+  const costP = amount * ppdm2;
   // En el Corredor Pionero cualquier punto sirve (LIFO general); fuera de él,
-  // solo puntos maduros (>= 90 días)
+  // solo puntos maduros (>= días de maduración)
   const available = pioneer ? (Number(totalPoints) || 0) : (Number(maturePoints) || 0);
   const reasons = [];
   if (needsLegalGate(membershipStage)) reasons.push('LEGAL_GATE_15_15B_30GENG');
-  if (!taxShieldAllows(yearlyEurUsed, amount)) reasons.push('TAX_SHIELD_255EUR_YEAR_CAP_REACHED');
+  if (!taxShieldAllows(yearlyEurUsed, amount, capEur)) reasons.push('TAX_SHIELD_255EUR_YEAR_CAP_REACHED');
   if (available < costP) reasons.push('INSUFFICIENT_POINTS');
   return {
     needsLegal: needsLegalGate(membershipStage),
@@ -79,7 +87,7 @@ export const harvestGate = ({ membershipStage, pioneerHarvestedDm2 = 0, maturePo
     canHarvest: reasons.length === 0,
     reason: reasons[0] || null,
     costP,
-    dm2Max: Math.max(0, Math.floor(available / POINTS_PER_DM2)),
+    dm2Max: Math.max(0, Math.floor(available / ppdm2)),
   };
 };
 
@@ -122,23 +130,35 @@ export const UNLOCK_DAYS = 30;             // pase temporal 30 días
 export const GUARANTEE_MULTIPLIER = 1.5;  // Garantía Anti-Frustración 1,5×
 export const HARD_CAP_MULTIPLIER = 5;     // Tope de volumen 5×
 
-export const unlockPrice = (grade, hasActiveSubscription) => {
-  const g = GRADE_UNLOCK[grade];
+/** Tabla Dual-Unlocking viva desde grade_unlock_prices (fallback: GRADE_UNLOCK). */
+export const gradeUnlockCfg = (cfg) => {
+  if (!cfg) {
+    return {
+      grades: Object.fromEntries(Object.entries(GRADE_UNLOCK).map(([g, v]) => [Number(g), { ...v, discountPct: UNLOCK_DISCOUNT_PCT }])),
+      days: UNLOCK_DAYS, minGuaranteeMult: GUARANTEE_MULTIPLIER, hardCapMult: HARD_CAP_MULTIPLIER,
+    };
+  }
+  return gradeUnlockTable(cfg);
+};
+
+export const unlockPrice = (grade, hasActiveSubscription, cfg = null) => {
+  const g = gradeUnlockCfg(cfg).grades[grade];
   if (!g) return null;
   return hasActiveSubscription ? g.withSubscription : g.base;
 };
-export const guaranteeTarget = (pointsSpent) => Math.round(pointsSpent * GUARANTEE_MULTIPLIER);
-export const hardCapTarget = (pointsSpent) => pointsSpent * HARD_CAP_MULTIPLIER;
+export const guaranteeTarget = (pointsSpent, cfg = null) => Math.round(pointsSpent * gradeUnlockCfg(cfg).minGuaranteeMult);
+export const hardCapTarget = (pointsSpent, cfg = null) => Math.round(pointsSpent * gradeUnlockCfg(cfg).hardCapMult);
 export const guaranteeProgressPct = (pointsReceived, minGuaranteeTarget) =>
   minGuaranteeTarget > 0 ? Math.max(0, Math.min(100, Math.round((pointsReceived / minGuaranteeTarget) * 100))) : null;
 
 /** ¿Se puede desbloquear el grado respetando la cascada G2 → G3 → G4? */
-export const canUnlockGrade = ({ grade, levelC, openGrades, hasActiveSubscription }) => {
-  const g = GRADE_UNLOCK[grade];
+export const canUnlockGrade = ({ grade, levelC, openGrades, hasActiveSubscription }, cfg = null) => {
+  const g = gradeUnlockCfg(cfg).grades[grade];
   if (!g) return { ok: false, reason: 'GRADE_MUST_BE_2_3_4' };
   if (Number(levelC) < g.levelCRequired) return { ok: false, reason: 'LEVEL_REQUIREMENT_NOT_MET', needLevel: g.levelCRequired };
-  if (g.cascade && Number(openGrades) < g.cascade) return { ok: false, reason: 'CASCADE_REQUIRES_GRADE_' + g.cascade, needGrade: g.cascade };
-  return { ok: true, price: unlockPrice(grade, hasActiveSubscription) };
+  const cascade = grade >= 3 ? grade - 1 : null;
+  if (cascade && Number(openGrades) < cascade) return { ok: false, reason: 'CASCADE_REQUIRES_GRADE_' + cascade, needGrade: cascade };
+  return { ok: true, price: unlockPrice(grade, hasActiveSubscription, cfg) };
 };
 
 // ---------------------------------------------------------------
@@ -152,8 +172,8 @@ export const SUBSCRIPTION_PLANS = [
 ];
 
 /** Eficiencia m²/€ de cada plan (calculadora interactiva). */
-export const planEfficiency = (plan) => {
-  const m2 = dm2ToM2(plan.dm2PerMonth);
+export const planEfficiency = (plan, cfg = null) => {
+  const m2 = dm2ToM2(plan.dm2PerMonth, cfg);
   return {
     m2PerMonth: m2,
     m2PerEur: plan.priceMonthly > 0 ? m2 / plan.priceMonthly : 0,
@@ -161,13 +181,14 @@ export const planEfficiency = (plan) => {
 };
 
 /**
- * Kündigungsbremse: al cancelar, del saldo inmaduro (< 90 d) se conserva el
- * 50% y el otro 50% retorna al fondo comunitario (Topf B).
- * 100% de dm²/m², 100% de puntos maduros y 100% de XP se conservan siempre.
+ * Kündigungsbremse: al cancelar, del saldo inmaduro (< días de maduración) se
+ * conserva el % de la regla `subscription_cancel_unripe_keep_pct` (50 %) y el
+ * resto retorna al fondo comunitario. 100% de dm²/m², maduros y XP siempre.
  */
-export const kuendigungsbremse = (unripePoints) => {
+export const kuendigungsbremse = (unripePoints, cfg = null) => {
   const unripe = Math.max(0, Math.floor(Number(unripePoints) || 0));
-  const recycled = Math.floor(unripe * 0.5);
+  const keepPct = cfg ? ruleNum(cfg, 'subscription_cancel_unripe_keep_pct', 50) : 50;
+  const recycled = Math.floor(unripe * (100 - keepPct) / 100);
   return { unripeTotal: unripe, unripeKept: unripe - recycled, recycledToCommunity: recycled };
 };
 
@@ -226,14 +247,15 @@ export const SERENDIPITY_TICKET_PRICE_P = 50;
 export const SERENDIPITY_BODEN_FIRST_DM2 = 2;   // fixed_dm2 >= 2
 export const SERENDIPITY_PIONEER_CAP_PER_MONTH = 2; // máx. 2 boletos/mes en Corredor Pionero
 
-export const serendipityGate = ({ membershipStage, fixedDm2 = 0, pioneerHarvestedDm2 = 0, ticketsThisMonth = 0 }) => {
+export const serendipityGate = ({ membershipStage, fixedDm2 = 0, pioneerHarvestedDm2 = 0, ticketsThisMonth = 0 }, cfg = null) => {
+  const sr = cfg ? serendipityRules(cfg) : { minDm2: SERENDIPITY_BODEN_FIRST_DM2, pioneerCapPerMonth: SERENDIPITY_PIONEER_CAP_PER_MONTH };
   if (!isVerifiedMember(membershipStage)) return { ok: false, reason: 'VERIFIED_MEMBER_15GENG_REQUIRED' };
-  if ((Number(fixedDm2) || 0) < SERENDIPITY_BODEN_FIRST_DM2) return { ok: false, reason: 'BODEN_FIRST: need >= 2 dm2 consolidated' };
-  if (isPioneerCorridor(pioneerHarvestedDm2) && (Number(ticketsThisMonth) || 0) >= SERENDIPITY_PIONEER_CAP_PER_MONTH) {
-    return { ok: false, reason: 'MAX_2_TICKETS_PER_MONTH_IN_PIONEER_CORRIDOR' };
+  if ((Number(fixedDm2) || 0) < sr.minDm2) return { ok: false, reason: `BODEN_FIRST: need >= ${sr.minDm2} dm2 consolidated` };
+  if (isPioneerCorridor(pioneerHarvestedDm2, cfg) && (Number(ticketsThisMonth) || 0) >= sr.pioneerCapPerMonth) {
+    return { ok: false, reason: `MAX_${sr.pioneerCapPerMonth}_TICKETS_PER_MONTH_IN_PIONEER_CORRIDOR` };
   }
-  return { ok: true, remainingThisMonth: isPioneerCorridor(pioneerHarvestedDm2)
-    ? SERENDIPITY_PIONEER_CAP_PER_MONTH - (Number(ticketsThisMonth) || 0) : null };
+  return { ok: true, remainingThisMonth: isPioneerCorridor(pioneerHarvestedDm2, cfg)
+    ? sr.pioneerCapPerMonth - (Number(ticketsThisMonth) || 0) : null };
 };
 
 // ---------------------------------------------------------------

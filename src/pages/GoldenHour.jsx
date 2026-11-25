@@ -18,6 +18,8 @@ import { ArrowRight, Sparkles, LandPlot, Coins, HeartHandshake, Leaf } from 'luc
 import { Button } from '@/components/ui/button';
 import { resolveQrCode } from '@/services/phygitalService';
 import { PHYGITAL_COLORS, LAND_DOLLAR_ASPECT, normalizeQrCode, readAttribution, persistAttribution } from '@/utils/phase4Phygital';
+import { useSystemConfig } from '@/contexts/SystemConfigContext';
+import { ruleNum, pointsPerDm2, pointsPerM2, dm2PerM2, maturityDays } from '@/utils/phase95SystemConfig';
 import landDollarBaseImg from '@/assets/land-dolar-base1.webp';
 import soilImg from '@/assets/vegetacion-ref-arbol.webp';
 
@@ -65,8 +67,15 @@ const GoldenHour = () => {
   const { t } = useTranslation();
   const { slug } = useParams();
   const navigate = useNavigate();
+  // Fase 9.5 — cifras vivas desde Supabase (system_rules_config), sin hardcode
+  const { config } = useSystemConfig();
 
   const code = useMemo(() => normalizeQrCode(slug || ''), [slug]);
+  const reservedDm2 = ruleNum(config, 'day1_initial_reserved_dm2', 1);
+  const pPerDm2 = pointsPerDm2(config);
+  const pPerM2 = pointsPerM2(config);
+  const perM2 = dm2PerM2(config);
+  const matDays = maturityDays(config);
   const [resolved, setResolved] = useState(() => readAttribution()?.resolved || null);
   const [screen, setScreen] = useState(1);
   const [phase, setPhase] = useState('art'); // Pantalla 1: art -> soil
@@ -129,7 +138,7 @@ const GoldenHour = () => {
               <img src={soilImg} alt="Suelo vivo de Chakra amazónica" className={`gh-soil absolute inset-0 h-full w-full object-cover ${phase === 'art' ? 'opacity-0' : ''}`} />
               <div className="absolute inset-0 bg-gradient-to-t from-[#1A1612]/70 via-transparent to-[#1A1612]/30 pointer-events-none" />
               <span className="absolute left-3 top-3 rounded-full border border-[#F4F1EA]/25 bg-black/35 px-2.5 py-1 text-[9px] font-black uppercase tracking-[0.2em] text-[#F4F1EA]/85 backdrop-blur">IN SOIL WE TRUST</span>
-              <span className="absolute right-3 top-3 rounded-full border border-[#A3C9A8]/40 bg-[#1A1612]/55 px-2.5 py-1 text-[9px] font-black uppercase tracking-[0.2em] text-[#A3C9A8] backdrop-blur">1 dm²</span>
+              <span className="absolute right-3 top-3 rounded-full border border-[#A3C9A8]/40 bg-[#1A1612]/55 px-2.5 py-1 text-[9px] font-black uppercase tracking-[0.2em] text-[#A3C9A8] backdrop-blur">{reservedDm2} dm²</span>
             </div>
 
             {/* CTA principal → /genesis-quest (único paso con preguntas pre-registro) */}
@@ -149,10 +158,10 @@ const GoldenHour = () => {
     // Pantallas 2-5 — Explicación visual (sin preguntas): Land-Dollar, escala, bosque/Myzel, recompensas
     if (screen >= 2 && screen <= 5) {
       const spots = [
-        { title: t('goldenHour.explain1_title', '¿Qué es un Land-Dollar?'), body: t('goldenHour.explain1_body', 'Un regalo real: 1 dm² de bosque productivo en Ecuador, a tu nombre y sin compromiso.') },
-        { title: t('goldenHour.explain2_title', 'La escala física, simple'), body: t('goldenHour.explain2_body', '1 Punto = 1 cm² → 100 Puntos = 1 dm² → 10.000 Puntos = 1 m² de selva viva.') },
+        { title: t('goldenHour.explain1_title', '¿Qué es un Land-Dollar?'), body: t('goldenHour.explain1_body', 'Un regalo real: {{reservedDm2}} dm² de bosque productivo en Ecuador, a tu nombre y sin compromiso.', { reservedDm2 }) },
+        { title: t('goldenHour.explain2_title', 'La escala física, simple'), body: t('goldenHour.explain2_body', '1 Punto = 1 cm² → {{pointsPerDm2}} Puntos = 1 dm² → {{pointsPerM2}} Puntos = 1 m² de selva viva.', { pointsPerDm2: pPerDm2, pointsPerM2: pPerM2, dm2PerM2: perM2 }) },
         { title: t('goldenHour.explain3_title', 'Cómo crece tu bosque'), body: t('goldenHour.explain3_body', 'Tu aprendizaje y participación hacen crecer tu bosque y nutren a tus contactos en la red Myzel.') },
-        { title: t('goldenHour.explain4_title', 'Qué ganas al unirte'), body: t('goldenHour.explain4_body', 'Puntos que maduran en 90 días, XP en tres pilares y el Corredor Pionero: hasta tu primer m² cosechas de inmediato.') },
+        { title: t('goldenHour.explain4_title', 'Qué ganas al unirte'), body: t('goldenHour.explain4_body', 'Puntos que maduran en {{maturityDays}} días, XP en tres pilares y el Corredor Pionero: hasta tu primer m² cosechas de inmediato.', { maturityDays: matDays }) },
       ];
       const i = screen - 2;
       return (
@@ -182,7 +191,7 @@ const GoldenHour = () => {
             {t('goldenHour.final_title', '🌱 Tu suelo te espera')}
           </h1>
           <p className="mx-auto mt-3 max-w-md text-sm leading-relaxed text-[#F4F1EA]/70">
-            {t('goldenHour.explain2_body', '1 Punto = 1 cm² → 100 Puntos = 1 dm² → 10.000 Puntos = 1 m² de selva viva.')}
+            {t('goldenHour.explain2_body', '1 Punto = 1 cm² → {{pointsPerDm2}} Puntos = 1 dm² → {{pointsPerM2}} Puntos = 1 m² de selva viva.', { pointsPerDm2: pPerDm2, pointsPerM2: pPerM2, dm2PerM2: perM2 })}
           </p>
           <Button onClick={goQuest} className="mt-7 rounded-full bg-[#A3C9A8] px-8 py-5 text-sm font-black text-[#1A1612] hover:bg-[#F4F1EA]">
             {t('goldenHour.final_cta', 'Ir al Genesis Quest')}

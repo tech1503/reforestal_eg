@@ -19,8 +19,9 @@ import {
 } from '@/services/phase6Service';
 import {
   GRADE_UNLOCK, UNLOCK_DISCOUNT_PCT, UNLOCK_DAYS, GUARANTEE_MULTIPLIER, HARD_CAP_MULTIPLIER,
-  unlockPrice, guaranteeTarget, hardCapTarget, guaranteeProgressPct, canUnlockGrade,
+  unlockPrice, guaranteeTarget, hardCapTarget, guaranteeProgressPct, canUnlockGrade, gradeUnlockCfg,
 } from '@/utils/phase6WalletTruequeGovernance';
+import { useSystemConfig } from '@/contexts/SystemConfigContext';
 
 // ---------------------------------------------------------------
 // Grafo 2D SVG (zero WebGL): anillos concéntricos por grado 1-4
@@ -172,6 +173,13 @@ const ReferralSection = () => {
   const { t } = useTranslation();
   const { toast } = useToast();
   const { userTier, landDollar, loading: financialLoading, pillarLevels } = useFinancial();
+  // Fase 9.5 — precios/multiplicadores Dual-Unlocking en vivo desde grade_unlock_prices
+  const { config } = useSystemConfig();
+  const unlockCfg = gradeUnlockCfg(config);
+  const GRADE_TABLE = unlockCfg.grades;
+  const DAYS = unlockCfg.days;
+  const GMULT = unlockCfg.minGuaranteeMult;
+  const HMULT = unlockCfg.hardCapMult;
 
   const [graph, setGraph] = useState(null);
   const [graphLoading, setGraphLoading] = useState(true);
@@ -217,8 +225,8 @@ const ReferralSection = () => {
       const res = await unlockMyzelGradeLifo(grade);
       toast({
         title: t('phase6.myzel.unlock_toast_title', 'Grado {{g}} desbloqueado 30 días', { g: grade }),
-        description: t('phase6.myzel.unlock_toast_desc', '{{spent}} P gastados · garantía anti-frustración {{guarantee}} P (1,5×) · tope {{cap}} P (5×).', {
-          spent: res?.points_spent, guarantee: res?.min_guarantee_target, cap: res?.hard_cap_target,
+        description: t('phase6.myzel.unlock_toast_desc', '{{spent}} P gastados · garantía anti-frustración {{guarantee}} P ({{mult}}×) · tope {{cap}} P ({{capMult}}×).', {
+          spent: res?.points_spent, guarantee: res?.min_guarantee_target, cap: res?.hard_cap_target, mult: GMULT, capMult: HMULT,
         }),
         className: 'bg-[#1A1612] border-[#A3C9A8]/40 text-[#F4F1EA]',
       });
@@ -353,15 +361,15 @@ const ReferralSection = () => {
         <p id="dual-unlock" className="text-[10px] font-black uppercase tracking-[0.22em] text-[#5b8370] dark:text-[#A3C9A8] mb-1">{t('phase6.myzel.dual_overline', 'Fase 6 · Dual-Unlocking')}</p>
         <h3 className="text-xl font-extrabold text-[#1A1612] dark:text-[#F4F1EA] mb-1">{t('phase6.myzel.dual_title', 'Dos vías para abrir cada grado (cascada G2 → G3 → G4)')}</h3>
         <p className="text-xs text-muted-foreground mb-4">
-          {t('phase6.myzel.dual_sub', 'Vía 1: pase temporal de {{days}} días con puntos LIFO (-{{pct}}% con suscripción). Vía 2: apertura permanente con el plan Guardián/a, Campeón/a o Paladín/a.', { days: UNLOCK_DAYS, pct: UNLOCK_DISCOUNT_PCT })}
+          {t('phase6.myzel.dual_sub', 'Vía 1: pase temporal de {{days}} días con puntos (-{{pct}}% con suscripción). Vía 2: apertura permanente con el plan Guardián/a, Campeón/a o Paladín/a.', { days: DAYS, pct: UNLOCK_DISCOUNT_PCT })}
         </p>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           {[2, 3, 4].map((grade) => {
-            const g = GRADE_UNLOCK[grade];
+            const g = GRADE_TABLE[grade] || GRADE_UNLOCK[grade];
             const state = grades.find((x) => x.grade === grade) || { grade, open: false };
-            const price = unlockPrice(grade, hasActiveSubscription);
-            const check = canUnlockGrade({ grade, levelC, openGrades, hasActiveSubscription });
+            const price = unlockPrice(grade, hasActiveSubscription, config);
+            const check = canUnlockGrade({ grade, levelC, openGrades, hasActiveSubscription }, config);
             const isUnlocking = unlocking === grade;
             return (
               <div key={grade} className={cn('rounded-2xl border p-4 flex flex-col', state.open ? 'border-[#A3C9A8]/60 bg-[#A3C9A8]/5' : 'border-border bg-muted/20')}>
@@ -380,11 +388,11 @@ const ReferralSection = () => {
                 {state.open && state.via === 'points' && (
                   <div className="mt-3">
                     <div className="flex justify-between text-[10px] font-bold text-muted-foreground mb-1">
-                      <span>{t('phase6.myzel.guarantee_progress', 'Garantía 1,5×: {{got}}/{{target}} P', { got: state.points_received || 0, target: state.min_guarantee_target })}</span>
+                      <span>{t('phase6.myzel.guarantee_progress', 'Garantía {{mult}}×: {{got}}/{{target}} P', { got: state.points_received || 0, target: state.min_guarantee_target, mult: GMULT })}</span>
                       <span>{guaranteeProgressPct(state.points_received || 0, state.min_guarantee_target)}%</span>
                     </div>
                     <Progress value={guaranteeProgressPct(state.points_received || 0, state.min_guarantee_target) || 0} className="h-1.5" indicatorClassName="bg-gradient-to-r from-[#2E4F3E] to-[#A3C9A8]" />
-                    <p className="text-[9px] text-muted-foreground mt-1">{t('phase6.myzel.cap_note', 'Tope de volumen 5×: {{cap}} P · expira {{date}}', { cap: state.hard_cap_target, date: state.expires_at ? new Date(state.expires_at).toLocaleDateString() : '—' })}</p>
+                    <p className="text-[9px] text-muted-foreground mt-1">{t('phase6.myzel.cap_note', 'Tope de volumen {{mult}}×: {{cap}} P · expira {{date}}', { cap: state.hard_cap_target, date: state.expires_at ? new Date(state.expires_at).toLocaleDateString() : '—', mult: HMULT })}</p>
                   </div>
                 )}
 
@@ -393,12 +401,12 @@ const ReferralSection = () => {
                     <div className="mt-3 space-y-1.5 text-[11px]">
                       <p className="flex justify-between"><span className="text-muted-foreground">{t('phase6.myzel.price_base', 'Precio base')}</span><span className="font-black tabular-nums line-through text-muted-foreground/70">{g.base} P</span></p>
                       <p className="flex justify-between">
-                        <span className="text-muted-foreground">{t('phase6.myzel.price_sub', 'Con suscripción (-{{pct}}%)', { pct: UNLOCK_DISCOUNT_PCT })}</span>
+                        <span className="text-muted-foreground">{t('phase6.myzel.price_sub', 'Con suscripción (-{{pct}}%)', { pct: g.discountPct ?? UNLOCK_DISCOUNT_PCT })}</span>
                         <span className="font-black tabular-nums text-[#2E4F3E] dark:text-[#A3C9A8]">{g.withSubscription} P</span>
                       </p>
                       <p className="flex justify-between"><span className="text-muted-foreground">{t('phase6.myzel.level_needed', 'Nivel Community')}</span><span className="font-bold">{g.levelCRequired}</span></p>
-                      <p className="flex justify-between"><span className="text-muted-foreground">{t('phase6.myzel.guarantee', 'Garantía anti-frustración 1,5×')}</span><span className="font-bold tabular-nums">{guaranteeTarget(price)} P</span></p>
-                      <p className="flex justify-between"><span className="text-muted-foreground">{t('phase6.myzel.cap', 'Tope de volumen 5×')}</span><span className="font-bold tabular-nums">{hardCapTarget(price)} P</span></p>
+                      <p className="flex justify-between"><span className="text-muted-foreground">{t('phase6.myzel.guarantee', 'Garantía anti-frustración {{mult}}×', { mult: GMULT })}</span><span className="font-bold tabular-nums">{guaranteeTarget(price, config)} P</span></p>
+                      <p className="flex justify-between"><span className="text-muted-foreground">{t('phase6.myzel.cap', 'Tope de volumen {{mult}}×', { mult: HMULT })}</span><span className="font-bold tabular-nums">{hardCapTarget(price, config)} P</span></p>
                     </div>
                     <Button
                       onClick={() => handleUnlock(grade)}
@@ -407,7 +415,7 @@ const ReferralSection = () => {
                       className={cn('mt-3 w-full font-black text-xs', check.ok ? 'bg-gradient-to-b from-[#A3C9A8] to-[#2E4F3E] text-[#1A1612] hover:brightness-110' : 'opacity-60')}
                     >
                       {isUnlocking ? <Loader2 size={13} className="mr-1.5 animate-spin" /> : <Zap size={13} className="mr-1.5" />}
-                      {t('phase6.myzel.unlock_cta', 'Pase 30 d · {{price}} P', { price })}
+                      {t('phase6.myzel.unlock_cta', 'Pase {{days}} d · {{price}} P', { price, days: DAYS })}
                     </Button>
                     {!check.ok && (
                       <p className="mt-1.5 text-[9px] text-amber-600 dark:text-amber-400 font-semibold">

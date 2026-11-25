@@ -7,6 +7,7 @@ import '@/styles/motion25d.css';
 import { AuthProvider } from '@/contexts/SupabaseAuthContext';
 import { I18nProvider } from '@/contexts/I18nContext';
 import { FinancialProvider } from '@/contexts/FinancialContext';
+import { SystemConfigProvider } from '@/contexts/SystemConfigContext';
 import { ThemeProvider } from '@/contexts/ThemeContext';
 import { BrowserRouter as Router } from 'react-router-dom';
 import '@/i18n';
@@ -19,9 +20,11 @@ ReactDOM.createRoot(document.getElementById('root')).render(
       <AuthProvider>
         <I18nProvider>
           <FinancialProvider>
-            <GlobalErrorBoundary>
-              <App />
-            </GlobalErrorBoundary>
+            <SystemConfigProvider>
+              <GlobalErrorBoundary>
+                <App />
+              </GlobalErrorBoundary>
+            </SystemConfigProvider>
           </FinancialProvider>
         </I18nProvider>
       </AuthProvider>

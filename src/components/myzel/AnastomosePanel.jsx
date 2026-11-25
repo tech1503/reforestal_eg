@@ -21,18 +21,25 @@ import {
 import {
   ANASTOMOSIS_WINDOW_S, anastomosisScale, challengeRequired, shortLinkFor, normalizeQrCode,
 } from '@/utils/phase4Phygital';
+import { useSystemConfig } from '@/contexts/SystemConfigContext';
+import { anastomosisRules, anastomosisScaleCfg } from '@/utils/phase95SystemConfig';
 
 const AnastomosePanel = ({ initialPartnerId = null, initialPartnerCode = null, onClose = null }) => {
   const { t } = useTranslation();
   const { user, profile } = useAuth();
   const { toast } = useToast();
+  // Fase 9.5 — ventana TOTP, cooldown y escala 3+27 en vivo desde anastomose_rules
+  const { config } = useSystemConfig();
+  const anaRules = anastomosisRules(config);
+  const WINDOW_S = anaRules.windowS;
+  const COOLDOWN_DAYS = anaRules.cooldownDays;
 
   const myLink = shortLinkFor(profile?.nickname || profile?.referral_code || (user?.id ? user.id.slice(0, 8) : 'start'));
 
   const [partnerId, setPartnerId] = useState(initialPartnerId);
   const [partnerMeta, setPartnerMeta] = useState(null);
   const [pendingPair, setPendingPair] = useState(null); // { partnerId, scanInitiatedAt, initiatedByMe }
-  const [countdown, setCountdown] = useState(ANASTOMOSIS_WINDOW_S);
+  const [countdown, setCountdown] = useState(WINDOW_S);
   const [busy, setBusy] = useState(false);
   const [completed, setCompleted] = useState(null);
   const [challenge, setChallenge] = useState(null); // { question, options }
@@ -100,9 +107,9 @@ const AnastomosePanel = ({ initialPartnerId = null, initialPartnerCode = null, o
     if (!pendingPair?.scanInitiatedAt) return undefined;
     const tick = () => {
       const elapsed = (Date.now() - new Date(pendingPair.scanInitiatedAt).getTime()) / 1000;
-      const left = Math.max(0, Math.round(ANASTOMOSIS_WINDOW_S - elapsed));
+      const left = Math.max(0, Math.round(WINDOW_S - elapsed));
       setCountdown(left);
-      if (challengeRequired(elapsed) && !challenge && pendingPair.partnerId) {
+      if (challengeRequired(elapsed, WINDOW_S) && !challenge && pendingPair.partnerId) {
         // >60 s: pedir el reto de seguridad (3 opciones, sin respuesta correcta expuesta)
         getAnastomosisChallenge(pendingPair.partnerId)
           .then((c) => { if (c?.challenge_required) setChallenge({ question: c.question, options: c.options || [] }); })
@@ -124,7 +131,7 @@ const AnastomosePanel = ({ initialPartnerId = null, initialPartnerCode = null, o
       setChallenge(null);
       setCompleted(null);
       toast({
-        title: t('phygital.ana.initiated', '🤝 Solicitud enviada — ventana de 60 segundos'),
+        title: t('phygital.ana.initiated', '🤝 Solicitud enviada — ventana de {{windowS}} segundos', { windowS: WINDOW_S }),
         className: 'bg-[#1A1612] border-[#A3C9A8]/40 text-[#F4F1EA]',
       });
       await refreshBalance();
@@ -142,9 +149,9 @@ const AnastomosePanel = ({ initialPartnerId = null, initialPartnerCode = null, o
     setBusy(true);
     try {
       const elapsedS = (Date.now() - new Date(pendingPair.scanInitiatedAt).getTime()) / 1000;
-      const needChallenge = challengeRequired(elapsedS);
+      const needChallenge = challengeRequired(elapsedS, WINDOW_S);
       if (needChallenge && !challengeAnswer) {
-        toast({ variant: 'destructive', title: t('phygital.ana.challenge_needed', 'Elige una opción de seguridad'), description: t('phygital.ana.challenge_needed_desc', 'La ventana de 60 s expiró: confirma con la pregunta de seguridad.') });
+        toast({ variant: 'destructive', title: t('phygital.ana.challenge_needed', 'Elige una opción de seguridad'), description: t('phygital.ana.challenge_needed_desc', 'La ventana de {{windowS}} s expiró: confirma con la pregunta de seguridad.', { windowS: WINDOW_S }) });
         return;
       }
       const res = await confirmAnastomosis(pendingPair.partnerId, needChallenge ? challengeAnswer : null);
@@ -174,7 +181,7 @@ const AnastomosePanel = ({ initialPartnerId = null, initialPartnerCode = null, o
     } catch { /* clipboard no disponible */ }
   };
 
-  const scale = useMemo(() => anastomosisScale(balance.monthCount), [balance.monthCount]);
+  const scale = useMemo(() => anastomosisScaleCfg(config, balance.monthCount), [config, balance.monthCount]);
   const partnerName = partnerMeta ? (partnerMeta.nickname ? `@${partnerMeta.nickname}` : (partnerMeta.name || '').split(' ')[0] || 'par') : null;
 
   return (
@@ -191,7 +198,7 @@ const AnastomosePanel = ({ initialPartnerId = null, initialPartnerCode = null, o
         </div>
         <div>
           <h2 className="text-lg sm:text-xl font-black tracking-tight">{t('phygital.ana.title', '🤝 Myzel-Handschlag')}</h2>
-          <p className="text-[11px] text-[#F4F1EA]/60">{t('phygital.ana.subtitle', 'Conecta 1:1 con otro socio — ventana de 60 segundos')}</p>
+          <p className="text-[11px] text-[#F4F1EA]/60">{t('phygital.ana.subtitle', 'Conecta 1:1 con otro socio — ventana de {{windowS}} segundos', { windowS: WINDOW_S })}</p>
         </div>
       </div>
 
@@ -241,7 +248,7 @@ const AnastomosePanel = ({ initialPartnerId = null, initialPartnerCode = null, o
           className="inline-flex items-center gap-1.5 rounded-xl bg-[#A3C9A8] px-4 text-sm font-black text-[#1A1612] hover:bg-[#F4F1EA] disabled:opacity-50"
         >
           {busy ? <Loader2 className="w-4 h-4 animate-spin" /> : <HeartHandshake className="w-4 h-4" />}
-          {t('phygital.ana.initiate', 'Iniciar (60 s)')}
+          {t('phygital.ana.initiate', 'Iniciar ({{windowS}} s)', { windowS: WINDOW_S })}
         </button>
       </div>
 
@@ -301,7 +308,7 @@ const AnastomosePanel = ({ initialPartnerId = null, initialPartnerCode = null, o
             <p className="text-sm font-black">{t('phygital.ana.done_title', '¡Raíces entrelazadas! Luminosidad 100%.')}</p>
             <p className="text-xs text-[#F4F1EA]/70">
               {t('phygital.ana.done_body', '+{{p}} P para ti · +{{np}} P para tu par · +{{xp}} XP C', { p: completed.actor_points ?? 0, np: completed.network_points ?? 0, xp: completed.xp_c ?? 0 })}
-              {completed.cooldown_active ? ` · ${t('phygital.ana.cooldown', 'pair-cooldown 30 días activo')}` : ''}
+              {completed.cooldown_active ? ` · ${t('phygital.ana.cooldown', 'pair-cooldown {{days}} días activo', { days: COOLDOWN_DAYS })}` : ''}
             </p>
           </div>
         </div>
@@ -317,9 +324,9 @@ const AnastomosePanel = ({ initialPartnerId = null, initialPartnerCode = null, o
         </p>
         <div className="mt-2 grid grid-cols-3 gap-2 text-center text-[11px]">
           {[
-            { tier: '1-3', p: '+10 P', xp: '+25 XP C' },
-            { tier: '4-30', p: '+2 P', xp: '+10 XP C' },
-            { tier: '31+', p: '+0 P', xp: '+5 XP C' },
+            { tier: `1-${anaRules.tier1.maxCount}`, p: `+${anaRules.tier1.points} P`, xp: `+${anaRules.tier1.xpC} XP C` },
+            { tier: `${anaRules.tier1.maxCount + 1}-${anaRules.tier2.maxCount}`, p: `+${anaRules.tier2.points} P`, xp: `+${anaRules.tier2.xpC} XP C` },
+            { tier: `${anaRules.tier2.maxCount + 1}+`, p: `+0 P`, xp: `+${anaRules.tier3.xpC} XP C` },
           ].map((row) => (
             <div key={row.tier} className={`rounded-lg border px-2 py-2 ${scale.tier === row.tier ? 'border-[#A3C9A8]/60 bg-[#A3C9A8]/10' : 'border-white/10 bg-black/20 opacity-70'}`}>
               <p className="font-black text-[#A3C9A8]">{row.tier}</p>
@@ -330,7 +337,7 @@ const AnastomosePanel = ({ initialPartnerId = null, initialPartnerCode = null, o
         </div>
         {balance.cooldowns.length > 0 && (
           <p className="mt-2 text-[11px] text-amber-200/80">
-            {t('phygital.ana.cooldown_note', 'Stammtisch-Refresh: cooldown de 30 días activo con {{n}} par(es).', { n: balance.cooldowns.length })}
+            {t('phygital.ana.cooldown_note', 'Stammtisch-Refresh: cooldown de {{days}} días activo con {{n}} par(es).', { n: balance.cooldowns.length, days: COOLDOWN_DAYS })}
           </p>
         )}
       </div>

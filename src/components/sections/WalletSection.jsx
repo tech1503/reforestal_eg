@@ -37,16 +37,13 @@ import AnastomosePanel from '@/components/myzel/AnastomosePanel';
 import LegalGateModal from '@/components/modals/LegalGateModal';
 import { HeartHandshake } from 'lucide-react';
 import { harvestMatureDm2, fetchQuarterlyReservedDm2 } from '@/services/phase6Service';
+import { useSystemConfig } from '@/contexts/SystemConfigContext';
 import {
-  DM2_PER_M2,
-  POINTS_PER_DM2,
-  EUR_PER_DM2,
-  MONTHLY_EFFORT_CAP,
-  YEARLY_NETWORK_BOUNTY_CAP_EUR,
-  PIONEER_CORRIDOR_DM2,
+  pointsPerDm2, dm2PerM2, eurPerDm2, maturityDays,
+  monthlyEffortCap, yearlyBountyCapEur, pioneerCorridorLimit, dm2ToM2cfg, eurValueOfDm2cfg,
+} from '@/utils/phase95SystemConfig';
+import {
   SKR04_RESERVED_ACCOUNT,
-  dm2ToM2,
-  eurValueOfDm2,
   effortUsagePct,
   taxShieldAllows,
   harvestGate,
@@ -123,8 +120,18 @@ export default function WalletSection() {
   const totalPoints = Number(balance) || 0;
   const mature = Number(matureBalance) || 0;
   const immature = Number(immatureBalance) || 0;
-  const pioneer = isPioneerCorridor(pioneerHarvestedDm2);
-  const pioneerRemaining = Math.max(0, PIONEER_CORRIDOR_DM2 - (Number(pioneerHarvestedDm2) || 0));
+  // Fase 9.5 — umbrales y equivalencias en vivo desde system_rules_config
+  const { config } = useSystemConfig();
+  const ppdm2 = pointsPerDm2(config);
+  const perM2 = dm2PerM2(config);
+  const eurDm2 = eurPerDm2(config);
+  const matDays = maturityDays(config);
+  const monthCap = monthlyEffortCap(config);
+  const yearCap = yearlyBountyCapEur(config);
+  const pioneerLimit = pioneerCorridorLimit(config);
+  const yearCapEur = new Intl.NumberFormat(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(yearCap);
+  const pioneer = isPioneerCorridor(pioneerHarvestedDm2, config);
+  const pioneerRemaining = Math.max(0, pioneerLimit - (Number(pioneerHarvestedDm2) || 0));
 
   const gate = harvestGate({
     membershipStage: stage,
@@ -133,7 +140,7 @@ export default function WalletSection() {
     totalPoints,
     amountDm2: harvestAmount,
     yearlyEurUsed: yearlyNetworkBountyEurUsed,
-  });
+  }, config);
 
   const dm2Harvestable = gate.dm2Max;
 
@@ -200,7 +207,7 @@ export default function WalletSection() {
 
     const fetchLots = async () => {
       try {
-        const { data, error } = await supabase.rpc('wallet_lifo_lots', { p_user_id: user.id, p_maturity_days: 90 });
+        const { data, error } = await supabase.rpc('wallet_lifo_lots', { p_user_id: user.id, p_maturity_days: matDays });
         if (error) throw error;
         if (mounted) { setLots(Array.isArray(data) ? data : []); setLotsError(false); }
       } catch (err) {
@@ -231,9 +238,9 @@ export default function WalletSection() {
 
   const immatureLots = useMemo(() => lots.filter((l) => !l.is_mature).slice(0, 4), [lots]);
 
-  const effortPct = effortUsagePct(monthlyEffortPointsUsed, monthlyEffortCap || MONTHLY_EFFORT_CAP);
+  const effortPct = effortUsagePct(monthlyEffortPointsUsed, monthlyEffortCap || monthCap);
   const bountyUsed = Number(yearlyNetworkBountyEurUsed) || 0;
-  const bountyCap = Number(yearlyNetworkBountyCapEur) || YEARLY_NETWORK_BOUNTY_CAP_EUR;
+  const bountyCap = Number(yearlyNetworkBountyCapEur) || yearCap;
   const bountyPct = Math.max(0, Math.min(100, (bountyUsed / bountyCap) * 100));
 
   return (
@@ -298,9 +305,9 @@ export default function WalletSection() {
             </p>
             <p className="text-xs font-medium opacity-70 mt-1.5">
               {t('phase6.wallet.soil_m2', '= {{m2}} m² · valor nominal {{eur}}/dm² · ≈ {{eurTotal}}', {
-                m2: dm2ToM2(consolidatedDm2).toFixed(2),
-                eur: formatEur(EUR_PER_DM2),
-                eurTotal: formatEur(eurValueOfDm2(consolidatedDm2)),
+                m2: dm2ToM2cfg(consolidatedDm2, config).toFixed(2),
+                eur: formatEur(eurDm2),
+                eurTotal: formatEur(eurValueOfDm2cfg(consolidatedDm2, config)),
               })}
             </p>
           </div>
@@ -313,12 +320,12 @@ export default function WalletSection() {
               <span className="text-xl font-black">{reservedDm2} <span className="text-sm font-bold">dm²</span></span>
             </div>
             <p className="text-[11px] leading-snug opacity-70 mt-1">
-              {t('phase6.wallet.soil_reserved_hint', 'Cuotas cosechadas pendientes del corte trimestral: RESERVED_QUARTERLY (cuenta SKR 04 3510 → 2900). 100 dm² = 1 m².')}
+              {t('phase6.wallet.soil_reserved_hint', 'Cuotas cosechadas pendientes del corte trimestral. {{dm2PerM2}} dm² = 1 m².', { dm2PerM2: perM2 })}
             </p>
           </div>
 
           <p className="text-[10px] leading-snug opacity-60 mt-auto pt-3 border-t border-[#1A1612]/10 dark:border-white/10">
-            {t('phase6.wallet.soil_geng', 'Las cosechas §15b GenG (100 P = 1 dm²) se registran en share_conversions y se formalizan trimestralmente en el Libro de Socios (§ 30 Abs. 2 GenG).')}
+            {t('phase6.wallet.soil_geng', 'Las cosechas §15b GenG ({{pointsPerDm2}} P = 1 dm²) se registran en el libro de socios y se formalizan trimestralmente (§ 30 Abs. 2 GenG).', { pointsPerDm2: ppdm2 })}
           </p>
         </section>
 
@@ -329,7 +336,7 @@ export default function WalletSection() {
         >
           <div className="flex items-center justify-between gap-2">
             <p id="panel-verde" className="text-[10px] font-black uppercase tracking-[0.22em] text-[#A3C9A8] inline-flex items-center gap-1.5">
-              <Leaf size={13} /> {t('phase6.wallet.panel_immature', '2a · Cesta Verde — Inmaduros < 90 d')}
+              <Leaf size={13} /> {t('phase6.wallet.panel_immature', '2a · Cesta Verde — Inmaduros < {{maturityDays}} d', { maturityDays: matDays })}
             </p>
             <span
               className="relative inline-flex"
@@ -346,7 +353,7 @@ export default function WalletSection() {
                 aria-expanded={lifoTipOpen}
               >
                 <Info size={11} strokeWidth={2.6} />
-                &lt; 90 {t('phase6.wallet.days', 'días')}
+                &lt; {matDays} {t('phase6.wallet.days', 'días')}
               </button>
               <AnimatePresence>
                 {lifoTipOpen && (
@@ -363,7 +370,7 @@ export default function WalletSection() {
                       {t('phase6.wallet.lifo_tooltip_title', 'Estos puntos están madurando')}
                     </span>
                     <span className="mt-1.5 block text-[11px] leading-snug text-[#F4F1EA]/85">
-                      {t('phase6.wallet.lifo_tooltip_body', 'Cada lote inmaduro cumple 90 días antes de pasar a la Cesta Dorada. Cualquier gasto extrae primero los lotes más recientes (LIFO).')}
+                      {t('phase6.wallet.lifo_tooltip_body', 'Cada lote inmaduro cumple {{maturityDays}} días antes de pasar a la Cesta Dorada. Cualquier gasto extrae primero los lotes más recientes.', { maturityDays: matDays })}
                     </span>
                   </motion.span>
                 )}
@@ -407,7 +414,7 @@ export default function WalletSection() {
             )}
             {immatureLots.map((lot, idx) => {
               const daysLeft = Number(lot.days_to_maturity) || 0;
-              const progress = Math.max(0, Math.min(100, ((90 - daysLeft) / 90) * 100));
+              const progress = Math.max(0, Math.min(100, ((matDays - daysLeft) / matDays) * 100));
               return (
                 <div key={lot.lot_id ?? idx} className="lot-card rounded-xl bg-black/25 border border-[#A3C9A8]/15 px-3 py-2.5 transition-colors duration-300 hover:border-[#A3C9A8]/40">
                   <div className="flex items-center justify-between gap-2 text-[11px]">
@@ -440,7 +447,7 @@ export default function WalletSection() {
           </div>
 
           <p className="text-[10px] leading-snug text-[#F4F1EA]/55 mt-3 pt-3 border-t border-white/5">
-            {t('phase6.wallet.lifo_note', 'Consumo estricto LIFO: cualquier gasto digital extrae los lotes más recientes (días 1–89); los lotes antiguos conservan su maduración.')}
+            {t('phase6.wallet.lifo_note', 'Cualquier gasto digital extrae los lotes más recientes (días 1–{{maturityLastDay}}); los lotes antiguos conservan su maduración.', { maturityLastDay: Math.max(1, matDays - 1) })}
           </p>
         </section>
 
@@ -460,7 +467,7 @@ export default function WalletSection() {
           />
           <div className="flex items-center justify-between relative">
             <p id="panel-dorada" className="text-[10px] font-black uppercase tracking-[0.22em] text-amber-300 inline-flex items-center gap-1.5">
-              <Coins size={13} /> {t('phase6.wallet.panel_mature', '2b · Cesta Dorada — Listos ≥ 90 d')}
+              <Coins size={13} /> {t('phase6.wallet.panel_mature', '2b · Cesta Dorada — Listos ≥ {{maturityDays}} d', { maturityDays: matDays })}
             </p>
             {dm2Harvestable >= 1 ? (
               <span className="inline-flex items-center gap-1.5 rounded-full border border-[#A3C9A8]/50 bg-[#A3C9A8]/15 py-1 pl-1.5 pr-2.5 text-[9px] font-black uppercase tracking-wider text-[#A3C9A8]">
@@ -468,7 +475,7 @@ export default function WalletSection() {
                 {t('phase6.wallet.harvest_ready', 'listo para cosechar')}
               </span>
             ) : (
-              <span className="text-[10px] font-bold uppercase tracking-wider text-amber-200/70">≥ 90 {t('phase6.wallet.days', 'días')}</span>
+              <span className="text-[10px] font-bold uppercase tracking-wider text-amber-200/70">≥ {matDays} {t('phase6.wallet.days', 'días')}</span>
             )}
           </div>
 
@@ -478,14 +485,14 @@ export default function WalletSection() {
           </p>
           <p className="text-[11px] text-amber-100/60 mt-1 relative">
             {pioneer
-              ? t('phase6.wallet.mature_hint_pioneer', 'Puntos listos (≥ 90 d). En el Corredor Pionero también valen los inmaduros: 0 días de espera.')
-              : t('phase6.wallet.mature_hint', 'Puntos con maduración completa (≥ 90 d). Los únicos convertibles fuera del Corredor Pionero.')}
+              ? t('phase6.wallet.mature_hint_pioneer', 'Puntos listos (≥ {{maturityDays}} d). En el Corredor Pionero también valen los inmaduros: 0 días de espera.', { maturityDays: matDays })
+              : t('phase6.wallet.mature_hint', 'Puntos con maduración completa (≥ {{maturityDays}} d). Los únicos convertibles fuera del Corredor Pionero.', { maturityDays: matDays })}
           </p>
 
           {/* Selector de cantidad + acción 🌱 Cosechar */}
           <div className="mt-4 rounded-xl border border-amber-400/20 bg-black/30 px-4 py-3 relative">
             <div className="flex items-center justify-between gap-3">
-              <span className="text-[11px] text-amber-200/80 font-semibold">{t('phase6.wallet.harvest_amount', 'Cantidad a cosechar (1 dm² = 100 P, mín. 1)')}</span>
+              <span className="text-[11px] text-amber-200/80 font-semibold">{t('phase6.wallet.harvest_amount', 'Cantidad a cosechar (1 dm² = {{pointsPerDm2}} P, mín. 1)', { pointsPerDm2: ppdm2 })}</span>
               <div className="flex items-center gap-2">
                 <Button
                   type="button" variant="outline" size="icon"
@@ -509,7 +516,7 @@ export default function WalletSection() {
               </div>
             </div>
             <p className="text-[10px] text-amber-100/55 mt-1.5">
-              {t('phase6.wallet.harvest_cost', 'Coste: {{points}} P · máximo cosechable ahora: {{max}} dm²', { points: formatNumber(harvestAmount * POINTS_PER_DM2), max: dm2Harvestable })}
+              {t('phase6.wallet.harvest_cost', 'Coste: {{points}} P · máximo cosechable ahora: {{max}} dm²', { points: formatNumber(harvestAmount * ppdm2), max: dm2Harvestable })}
             </p>
           </div>
 
@@ -550,7 +557,7 @@ export default function WalletSection() {
           <div className="rounded-xl border border-border bg-muted/30 px-4 py-3">
             <div className="flex items-center justify-between text-[11px] font-bold">
               <span>{t('phase6.wallet.effort_cap', 'Tope mensual de esfuerzo')}</span>
-              <span className="tabular-nums">{formatNumber(monthlyEffortPointsUsed)} / {monthlyEffortCap || MONTHLY_EFFORT_CAP} P</span>
+              <span className="tabular-nums">{formatNumber(monthlyEffortPointsUsed)} / {monthlyEffortCap || monthCap} P</span>
             </div>
             <Progress value={effortPct} className="h-2 mt-2" indicatorClassName="bg-gradient-to-r from-[#2E4F3E] to-[#A3C9A8]" />
             <p className="text-[10px] text-muted-foreground mt-1.5">{t('phase6.wallet.effort_hint', 'Puntos de esfuerzo (misiones, check-in, votos…) del mes en curso.')}</p>
@@ -562,7 +569,7 @@ export default function WalletSection() {
             </div>
             <Progress value={bountyPct} className="h-2 mt-2" indicatorClassName="bg-gradient-to-r from-[#8a5a0b] via-[#cf9c2a] to-[#fef1a7]" />
             <p className="text-[10px] text-muted-foreground mt-1.5">
-              {t('phase6.wallet.tax_shield_hint', 'SELF_REBATE (§ 22 KStG) ilimitado y libre de impuestos · NETWORK_BOUNTY con tope anual de 255,00 €. ¿Cabe esta cosecha? {{ok}}', { ok: taxShieldAllows(bountyUsed, harvestAmount) ? t('common.yes', 'sí') : t('common.no', 'no') })}
+              {t('phase6.wallet.tax_shield_hint', 'Reembolso personal (§ 22 KStG) ilimitado y libre de impuestos · bono de red con tope anual de {{yearCapEur}} €. ¿Cabe esta cosecha? {{ok}}', { ok: taxShieldAllows(bountyUsed, harvestAmount, yearCap) ? t('common.yes', 'sí') : t('common.no', 'no'), yearCapEur })}
             </p>
           </div>
         </div>
@@ -651,12 +658,12 @@ export default function WalletSection() {
               <LandPlot size={18} /> {t('phase6.wallet.harvest_title', 'Cosecha de suelo §15b GenG')}
             </DialogTitle>
             <DialogDescription>
-              {t('phase6.wallet.harvest_desc', 'Canjear 100 P por 1 dm² de suelo real. Declaración §15b GenG confirmada:')}
+              {t('phase6.wallet.harvest_desc', 'Canjear {{pointsPerDm2}} P por 1 dm² de suelo real. Declaración §15b GenG confirmada:', { pointsPerDm2: ppdm2 })}
             </DialogDescription>
           </DialogHeader>
           <ol className="text-sm space-y-3 list-none">
             {[
-              t('phase6.wallet.harvest_step1', 'Cantidad seleccionada: {{dm2}} dm² = {{points}} P (tienes {{mature}} P maduros{{pioneer}}).', { dm2: harvestAmount, points: formatNumber(harvestAmount * POINTS_PER_DM2), mature: formatNumber(mature), pioneer: pioneer ? ' · Corredor Pionero: también valen inmaduros' : '' }),
+              t('phase6.wallet.harvest_step1', 'Cantidad seleccionada: {{dm2}} dm² = {{points}} P (tienes {{mature}} P maduros{{pioneer}}).', { dm2: harvestAmount, points: formatNumber(harvestAmount * ppdm2), mature: formatNumber(mature), pioneer: pioneer ? ' · Corredor Pionero: también valen inmaduros' : '' }),
               t('phase6.wallet.harvest_step2', 'Declaración §15b GenG ya aceptada (miembro verificado): la cosecha se ejecuta vía harvest_mature_dm2.'),
               t('phase6.wallet.harvest_step3', 'La reserva trimestral (SKR 04 · 3510 RESERVED_QUARTERLY) se formaliza en el Libro de Socios (§ 30 Abs. 2 GenG).'),
               t('phase6.wallet.harvest_step4', 'El decímetro queda inscrito a tu nombre en el registro cooperativo e imputado a Pastaza (Ecuador).'),

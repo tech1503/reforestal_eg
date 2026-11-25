@@ -21,6 +21,8 @@ import {
 import {
   buildCheckoutPayload, parseCheckoutResult, planM2,
 } from '@/utils/phase8StripeWallet';
+import { useSystemConfig } from '@/contexts/SystemConfigContext';
+import { getPlans, cancelKeepPct, maturityDays } from '@/utils/phase95SystemConfig';
 import { cn, formatNumber } from '@/lib/utils';
 
 const PLAN_META = {
@@ -38,6 +40,10 @@ const SubscriptionSection = () => {
   const { toast } = useToast();
   const { membershipStage, immatureBalance, refreshFinancials } = useFinancial();
   const shouldReduceMotion = useReducedMotion();
+  // Fase 9.5 — planes y freno de cancelación en vivo desde subscription_plans + system_rules_config
+  const { config } = useSystemConfig();
+  const keepPct = cancelKeepPct(config);
+  const matDays = maturityDays(config);
 
   const [activeSub, setActiveSub] = useState(null);
   const [legalOpen, setLegalOpen] = useState(false);
@@ -78,7 +84,12 @@ const SubscriptionSection = () => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [user?.id]);
 
-  const plans = useMemo(() => SUBSCRIPTION_PLANS.map((p) => ({ ...p, ...PLAN_META[p.id], eff: planEfficiency(p) })), []);
+  const plans = useMemo(() => {
+    // Planes desde BD (subscription_plans); fallback solo si aún no cargó la config
+    const live = getPlans(config);
+    const list = live.length ? live : SUBSCRIPTION_PLANS;
+    return list.map((p) => ({ ...p, ...PLAN_META[p.id], eff: planEfficiency(p, config) }));
+  }, [config]);
 
   const handleSelectPlan = (plan) => {
     // Compuerta legal: sin verificación §§15/15b GenG no hay suscripción de pago
@@ -102,6 +113,7 @@ const SubscriptionSection = () => {
         successUrl: `${window.location.origin}/dashboard/subscription?checkout=success`,
         cancelUrl: `${window.location.origin}/dashboard/subscription?checkout=cancel`,
         userId: user?.id || 'anon',
+        cfg: config,
       });
       const res = await createStripeCheckout(payload);
       if (res?.configured === false || res?.checkoutAvailable === false) {
@@ -147,7 +159,7 @@ const SubscriptionSection = () => {
     }
   };
 
-  const brake = kuendigungsbremse(immatureBalance);
+  const brake = kuendigungsbremse(immatureBalance, config);
 
   return (
     <div className="space-y-8 pb-10">
@@ -217,7 +229,7 @@ const SubscriptionSection = () => {
                   <div className="rounded-xl bg-muted/50 border border-border px-3 py-2.5 mb-4">
                     <p className="text-[10px] font-black uppercase tracking-wider text-muted-foreground mb-1">{t('phase6.subs.efficiency', 'Eficiencia del plan')}</p>
                     <p className="text-sm font-black text-[#1A1612] dark:text-[#F4F1EA] tabular-nums">
-                      +{plan.dm2PerMonth} dm² = {planM2(plan.plan)} m²/mes (directos)
+                      +{plan.dm2PerMonth} dm² = {planM2(plan.plan, config) ?? plan.m2PerMonth} m²/mes (directos)
                     </p>
                     <p className="text-sm font-black text-[#2E4F3E] dark:text-[#A3C9A8] tabular-nums">
                       {plan.eff.m2PerEur.toFixed(3)} m²/€
@@ -283,7 +295,7 @@ const SubscriptionSection = () => {
         <div className="bg-muted/40 border border-border rounded-2xl p-6 backdrop-blur-sm">
           <h3 className="text-lg font-black text-[#1A1612] dark:text-[#F4F1EA] mb-2 flex items-center justify-center gap-2"><Sparkles className="w-5 h-5 text-amber-500" /> {t('phase6.subs.model_title', 'Modelo cooperativo Myzel 3.0')}</h3>
           <p className="text-sm text-muted-foreground leading-relaxed">
-            {t('phase6.subs.model_desc', 'Sin barrera de entrada: la Cesta Verde (inmaduros) permite explorar gratis. El pago activa grados y m² reales. Al cancelar, se conservan el 100% de dm²/m², 100% de puntos maduros y 100% de XP; de los inmaduros, el 50% (el otro 50% vuelve al fondo comunitario).')}
+            {t('phase6.subs.model_desc', 'Sin barrera de entrada: la Cesta Verde (inmaduros) permite explorar gratis. El pago activa grados y m² reales. Al cancelar, se conservan el 100% de dm²/m², 100% de puntos maduros y 100% de XP; de los inmaduros, el {{keepPct}}% (el resto vuelve al fondo comunitario).', { keepPct })}
           </p>
         </div>
       </div>
@@ -306,9 +318,9 @@ const SubscriptionSection = () => {
           {brakeResult ? (
             <div className="rounded-xl border border-[#A3C9A8]/40 bg-[#A3C9A8]/10 p-4 text-sm space-y-1.5">
               <p className="font-black text-[#2E4F3E] dark:text-[#A3C9A8]">{t('phase6.subs.brake_done', 'Suscripción cancelada. Resumen exacto:')}</p>
-              <p>✅ {t('phase6.subs.brake_keep_all', '100% de dm²/m², 100% de puntos maduros (≥ 90 d) y 100% de XP — conservados de por vida.')}</p>
-              <p>🌱 {t('phase6.subs.brake_keep_half', 'Puntos inmaduros conservados (50%): {{kept}} P', { kept: formatNumber(brakeResult.unripe_kept) })}</p>
-              <p>♻️ {t('phase6.subs.brake_recycled', 'Puntos inmaduros al fondo comunitario Topf B (50%): {{rec}} P', { rec: formatNumber(brakeResult.unripe_recycled_to_topf_b) })}</p>
+              <p>✅ {t('phase6.subs.brake_keep_all', '100% de dm²/m², 100% de puntos maduros (≥ {{maturityDays}} d) y 100% de XP — conservados de por vida.', { maturityDays: matDays })}</p>
+              <p>🌱 {t('phase6.subs.brake_keep_half', 'Puntos inmaduros conservados ({{keepPct}}%): {{kept}} P', { kept: formatNumber(brakeResult.unripe_kept), keepPct })}</p>
+              <p>♻️ {t('phase6.subs.brake_recycled', 'Puntos inmaduros al fondo comunitario ({{keepPct}}% reciclado): {{rec}} P', { rec: formatNumber(brakeResult.unripe_recycled_to_topf_b), keepPct: 100 - keepPct })}</p>
             </div>
           ) : (
             <div className="space-y-3 text-sm">
@@ -316,14 +328,14 @@ const SubscriptionSection = () => {
                 <p className="font-black text-emerald-800 dark:text-emerald-300 text-xs uppercase tracking-wider mb-1.5">{t('phase6.subs.brake_kept', 'Se conserva de por vida')}</p>
                 <ul className="space-y-1 text-emerald-900 dark:text-emerald-200">
                   <li>✅ 100% de dm² / m² consolidados</li>
-                  <li>✅ 100% de puntos maduros (≥ 90 días)</li>
+                  <li>✅ 100% de puntos maduros (≥ {matDays} días)</li>
                   <li>✅ 100% de XP (pilares A/D/C)</li>
-                  <li>🌱 50% de los puntos inmaduros actuales: <b className="tabular-nums">{formatNumber(brake.unripeKept)} P</b></li>
+                  <li>🌱 {keepPct}% de los puntos inmaduros actuales: <b className="tabular-nums">{formatNumber(brake.unripeKept)} P</b></li>
                 </ul>
               </div>
               <div className="rounded-xl border border-amber-500/30 bg-amber-50 dark:bg-amber-950/30 p-4">
-                <p className="font-black text-amber-800 dark:text-amber-300 text-xs uppercase tracking-wider mb-1.5">{t('phase6.subs.brake_lost', 'Vuelve al fondo comunitario (Topf B)')}</p>
-                <p className="text-amber-900 dark:text-amber-200">♻️ 50% de los puntos inmaduros (&lt; 90 d): <b className="tabular-nums">{formatNumber(brake.recycledToCommunity)} P</b> (de {formatNumber(brake.unripeTotal)} P inmaduros)</p>
+                <p className="font-black text-amber-800 dark:text-amber-300 text-xs uppercase tracking-wider mb-1.5">{t('phase6.subs.brake_lost', 'Vuelve al fondo comunitario')}</p>
+                <p className="text-amber-900 dark:text-amber-200">♻️ {100 - keepPct}% de los puntos inmaduros (&lt; {matDays} d): <b className="tabular-nums">{formatNumber(brake.recycledToCommunity)} P</b> (de {formatNumber(brake.unripeTotal)} P inmaduros)</p>
               </div>
             </div>
           )}

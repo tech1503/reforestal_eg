@@ -11,6 +11,8 @@ import PillarIcon from '@/components/icons/PillarIcons';
 import {
   PILLARS, XP_LEVEL_THRESHOLDS, skillNodeState, levelCapability,
 } from '@/utils/phase5MissionsSkillTree';
+import { useSystemConfig } from '@/contexts/SystemConfigContext';
+import { xpThresholdsCfg } from '@/utils/phase95SystemConfig';
 import plan1 from '@/assets/Plan1.png';
 import plan2 from '@/assets/Plan2.png';
 import plan3 from '@/assets/Plan3.png';
@@ -46,6 +48,10 @@ const SkillTreeSection = () => {
   const { t } = useTranslation();
   const { user } = useAuth();
   const shouldReduceMotion = useReducedMotion();
+  // Fase 9.5 — umbrales XP y bonos en vivo desde xp_level_thresholds
+  const { config } = useSystemConfig();
+  const thresholds = xpThresholdsCfg(config);
+  const maxXp = thresholds.length ? thresholds[thresholds.length - 1].xp : 3300;
   const [xpByPillar, setXpByPillar] = useState({ A: 0, D: 0, C: 0 });
   const [loading, setLoading] = useState(true);
 
@@ -76,9 +82,9 @@ const SkillTreeSection = () => {
 
   const pillarStates = useMemo(() => {
     const out = {};
-    for (const p of PILLAR_ORDER) out[p] = skillNodeState(xpByPillar[p] || 0);
+    for (const p of PILLAR_ORDER) out[p] = skillNodeState(xpByPillar[p] || 0, config);
     return out;
-  }, [xpByPillar]);
+  }, [xpByPillar, config]);
 
   if (loading) return <div className="h-64 flex justify-center items-center"><Loader2 className="w-10 h-10 animate-spin text-gold" /></div>;
 
@@ -92,7 +98,7 @@ const SkillTreeSection = () => {
           </div>
           <div>
             <h2 className="text-xl md:text-2xl font-bold text-foreground">{t('phase5.skilltree.title', 'Skill-Tree del Micelio')}</h2>
-            <p className="text-xs md:text-sm text-muted-foreground">{t('phase5.skilltree.subtitle', '3 pilares · 10 niveles (0 → 3.300 XP) · bono único por nivel · capacidades reales')}</p>
+            <p className="text-xs md:text-sm text-muted-foreground">{t('phase5.skilltree.subtitle', '3 pilares · 10 niveles (0 → {{maxXp}} XP) · bono único por nivel · capacidades reales', { maxXp })}</p>
           </div>
         </div>
 
@@ -143,7 +149,7 @@ const SkillTreeSection = () => {
 
                 {/* Nodos de los 10 niveles */}
                 <div className="flex flex-wrap justify-center gap-1.5 mb-3">
-                  {XP_LEVEL_THRESHOLDS.map((th) => {
+                  {thresholds.map((th) => {
                     const reached = st.level >= th.level;
                     return (
                       <motion.div
