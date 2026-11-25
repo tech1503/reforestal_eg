@@ -20,6 +20,10 @@ import WalletSection from '@/components/sections/WalletSection';
 import QuestsSection from '@/components/sections/QuestsSection';
 import SkillTreeSection from '@/components/sections/SkillTreeSection';
 import FieldPioneerSection from '@/components/sections/FieldPioneerSection';
+// Fase 6 — Trueque, Gobernanza y Lotería Serendipity
+import TruequeSection from '@/components/sections/TruequeSection';
+import GovernanceSection from '@/components/sections/GovernanceSection';
+import SerendipitySection from '@/components/sections/SerendipitySection';
 import PremiumDashboard from '@/components/PremiumDashboard';
 import ProfileSettings from '@/components/sections/ProfileSettings';
 
@@ -44,6 +48,9 @@ const Dashboard = () => {
       if (path.includes('/myzel')) return 'myzel';
       if (path.includes('/wallet')) return 'wallet';
       if (path.includes('/exchange')) return 'exchange';
+      if (path.includes('/trueque')) return 'trueque';
+      if (path.includes('/governance')) return 'governance';
+      if (path.includes('/serendipity')) return 'serendipity';
       if (path.includes('/founding_members') || path.includes('/pioneer')) return 'founding_members';
       if (path.includes('/subscription')) return 'subscription';
       return 'dashboard';
@@ -123,6 +130,10 @@ const Dashboard = () => {
                   <Route path="skilltree" element={<SkillTreeSection />} />
                   <Route path="field-pioneer" element={<FieldPioneerSection />} />
                   <Route path="subscription" element={<SubscriptionSection />} />
+                  {/* Fase 6 — Trueque, Gobernanza y Serendipity */}
+                  <Route path="trueque" element={<TruequeSection />} />
+                  <Route path="governance" element={<GovernanceSection />} />
+                  <Route path="serendipity" element={<SerendipitySection />} />
 
                   
                   <Route path="mission/:id" element={<MissionPlayer />} />

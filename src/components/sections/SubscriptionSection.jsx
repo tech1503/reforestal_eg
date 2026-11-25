@@ -1,185 +1,305 @@
-import React, { useState } from 'react';
-import { motion } from 'framer-motion';
+import React, { useEffect, useMemo, useState } from 'react';
+import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
-import { Check, Crown, Shield, Zap, Leaf, Sparkles, ChevronRight, Star, Lock } from 'lucide-react';
+import { Check, Crown, Shield, Zap, Leaf, Sparkles, ChevronRight, Star, Lock, Scale, PauseCircle, AlertTriangle, Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent } from '@/components/ui/card';
-import { Switch } from '@/components/ui/switch';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '@/components/ui/dialog';
+import { useAuth } from '@/contexts/SupabaseAuthContext';
+import { useFinancial } from '@/contexts/FinancialContext';
+import { useToast } from '@/components/ui/use-toast';
+import LegalGateModal from '@/components/modals/LegalGateModal';
+import {
+  activateSubscription, cancelSubscriptionWithBrake, fetchActiveSubscription,
+} from '@/services/phase6Service';
+import {
+  SUBSCRIPTION_PLANS, planEfficiency, kuendierungsbremse, needsLegalGate, dm2ToM2, formatEur,
+} from '@/utils/phase6WalletTruequeGovernance';
+import { cn, formatNumber } from '@/lib/utils';
+
+const PLAN_META = {
+  explorador: { icon: Leaf, color: 'from-emerald-500 to-teal-400', bg: 'bg-emerald-950/40', border: 'border-emerald-400/20', text: 'text-emerald-300' },
+  guardian: { icon: Shield, color: 'from-blue-500 to-indigo-400', bg: 'bg-blue-950/40', border: 'border-blue-400/20', text: 'text-blue-300', featured: true },
+  campeon: { icon: Zap, color: 'from-violet-500 to-fuchsia-400', bg: 'bg-violet-950/40', border: 'border-violet-400/20', text: 'text-violet-300' },
+  paladin: { icon: Crown, color: 'from-amber-400 to-rose-400', bg: 'bg-amber-950/40', border: 'border-amber-400/20', text: 'text-amber-300' },
+};
+
+const EASE_EXIT = [0.4, 0, 1, 1];
 
 const SubscriptionSection = () => {
   const { t } = useTranslation();
-  const [isAnnual, setIsAnnual] = useState(false);
+  const { user, profile } = useAuth();
+  const { toast } = useToast();
+  const { membershipStage, immatureBalance, refreshFinancials } = useFinancial();
+  const shouldReduceMotion = useReducedMotion();
 
-  const plans = [
-    {
-      id: 'explorador',
-      name: 'Explorador/a',
-      priceMonthly: 4.99,
-      priceAnnual: 49.90,
-      area: '1 m²',
-      grades: '1º Grado desbloqueado',
-      icon: Leaf,
-      color: 'from-emerald-500 to-teal-400',
-      bg: 'bg-emerald-950/40',
-      border: 'border-emerald-400/20',
-      text: 'text-emerald-300',
-    },
-    {
-      id: 'guardian',
-      name: 'Guardián/a',
-      priceMonthly: 14.99,
-      priceAnnual: 149.90,
-      area: '4 m²',
-      grades: '1.er y 2º Grado desbloqueados',
-      icon: Shield,
-      color: 'from-blue-500 to-indigo-400',
-      bg: 'bg-blue-950/40',
-      border: 'border-blue-400/20',
-      text: 'text-blue-300',
-      featured: true,
-    },
-    {
-      id: 'campeon',
-      name: 'Campeón/a',
-      priceMonthly: 49.99,
-      priceAnnual: 499.90,
-      area: '15 m²',
-      grades: '1.er a 3º Grado desbloqueados',
-      icon: Zap,
-      color: 'from-violet-500 to-fuchsia-400',
-      bg: 'bg-violet-950/40',
-      border: 'border-violet-400/20',
-      text: 'text-violet-300',
-    },
-    {
-      id: 'paladin',
-      name: 'Paladín/a',
-      priceMonthly: 97.99,
-      priceAnnual: 979.90,
-      area: '30 m²',
-      grades: 'Los 4 Grados desbloqueados',
-      icon: Crown,
-      color: 'from-amber-400 to-rose-400',
-      bg: 'bg-amber-950/40',
-      border: 'border-amber-400/20',
-      text: 'text-amber-300',
-    },
-  ];
+  const [activeSub, setActiveSub] = useState(null);
+  const [legalOpen, setLegalOpen] = useState(false);
+  const [pendingPlan, setPendingPlan] = useState(null);
+  const [activating, setActivating] = useState(null);
+  const [brakeOpen, setBrakeOpen] = useState(false);
+  const [brakeResult, setBrakeResult] = useState(null);
+  const [cancelling, setCancelling] = useState(false);
+
+  const stage = membershipStage || profile?.membership_stage || 'SEEDLING_PROSPECT';
+
+  useEffect(() => {
+    if (!user?.id) return;
+    fetchActiveSubscription(user.id).then(setActiveSub).catch(() => setActiveSub(null));
+  }, [user?.id]);
+
+  const plans = useMemo(() => SUBSCRIPTION_PLANS.map((p) => ({ ...p, ...PLAN_META[p.id], eff: planEfficiency(p) })), []);
+
+  const handleSelectPlan = (plan) => {
+    // Compuerta legal: sin verificación §§15/15b GenG no hay suscripción de pago
+    if (needsLegalGate(stage)) {
+      setPendingPlan(plan);
+      setLegalOpen(true);
+      return;
+    }
+    void doActivate(plan);
+  };
+
+  const doActivate = async (plan) => {
+    if (activating) return;
+    setActivating(plan.id);
+    try {
+      const res = await activateSubscription(plan.plan);
+      toast({
+        title: t('phase6.subs.activated_title', 'Suscripción activada: {{plan}}', { plan: plan.plan }),
+        description: t('phase6.subs.activated_desc', 'Grados abiertos: {{n}}/4 · +{{m2}} m²/mes ({{dm2}} dm²).', { n: res?.open_grades, m2: dm2ToM2(plan.dm2PerMonth), dm2: plan.dm2PerMonth }),
+        className: 'bg-[#1A1612] border-[#A3C9A8]/40 text-[#F4F1EA]',
+      });
+      setActiveSub({ plan_type: plan.plan, status: 'active' });
+      if (typeof refreshFinancials === 'function') await refreshFinancials();
+    } catch (err) {
+      toast({ variant: 'destructive', title: t('phase6.subs.activate_error', 'No se pudo activar'), description: err?.message || String(err) });
+    } finally {
+      setActivating(null);
+    }
+  };
+
+  const handleLegalVerified = async () => {
+    setLegalOpen(false);
+    if (typeof refreshFinancials === 'function') await refreshFinancials();
+    if (pendingPlan) {
+      const p = pendingPlan;
+      setPendingPlan(null);
+      await doActivate(p);
+    }
+  };
+
+  const handleCancel = async () => {
+    if (cancelling) return;
+    setCancelling(true);
+    try {
+      const res = await cancelSubscriptionWithBrake(activeSub?.id || null);
+      setBrakeResult(res);
+      setActiveSub(null);
+      if (typeof refreshFinancials === 'function') await refreshFinancials();
+    } catch (err) {
+      toast({ variant: 'destructive', title: t('phase6.subs.cancel_error', 'Error al cancelar'), description: err?.message || String(err) });
+    } finally {
+      setCancelling(false);
+    }
+  };
+
+  const brake = kuendigungsbremse(immatureBalance);
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-[#063127] via-[#0a2e1f] to-[#063127] text-white font-sans">
+    <div className="space-y-8 pb-10">
       {/* Header */}
-      <div className="relative overflow-hidden">
-        <div className="absolute inset-0 bg-[url('https://www.transparenttextures.com/patterns/carbon-fibre.png')] opacity-10 pointer-events-none" />
-        <div className="max-w-6xl mx-auto px-6 py-16 md:py-24 text-center relative z-10">
-          <motion.div initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6 }}>
-            <Badge className="bg-gradient-to-r from-amber-500/20 to-rose-500/20 text-amber-300 border-amber-400/30 mb-6 font-black text-xs tracking-[0.2em] uppercase px-4 py-1.5 shadow-glow">{t('subscription.badge', 'Myzel 3.0 — Freemium')}</Badge>
-            <h1 className="text-4xl md:text-6xl font-extrabold tracking-tight mb-4 text-transparent bg-clip-text bg-gradient-to-b from-white via-[#c2d2c1] to-amber-300 drop-shadow-sm">
-              {t('subscription.title', 'Suscripción Freemium')}
-            </h1>
-            <p className="text-lg md:text-xl text-[#c2d2c1]/80 max-w-2xl mx-auto font-light leading-relaxed">
-              {t('subscription.subtitle', 'Elige tu nivel de impacto. Cada plan desbloquea m² reales, grados de misión y acceso al ecosistema Micelio.')}
-            </p>
-          </motion.div>
-        </div>
+      <div className="text-center">
+        <Badge className="bg-gradient-to-r from-amber-500/20 to-rose-500/20 text-amber-700 dark:text-amber-300 border-amber-400/30 mb-4 font-black text-xs tracking-[0.2em] uppercase px-4 py-1.5">
+          {t('phase6.subs.badge', 'Fase 6 · Suscripciones cooperativas oficiales')}
+        </Badge>
+        <h1 className="text-3xl md:text-5xl font-extrabold tracking-tight mb-3 text-[#1A1612] dark:text-[#F4F1EA]">
+          {t('phase6.subs.title', 'Planes cooperativos — calculadora m²/€')}
+        </h1>
+        <p className="text-muted-foreground max-w-2xl mx-auto">
+          {t('phase6.subs.subtitle', 'Cada plan suma suelo real (dm²/m²) y abre grados del micelio. Activa tras completar la verificación §§ 15/15b GenG.')}
+        </p>
       </div>
 
-      {/* Toggle mensual / anual */}
-      <div className="max-w-6xl mx-auto px-6 -mt-8 mb-12 relative z-10">
-        <div className="bg-[#063127]/80 backdrop-blur-xl border border-white/10 rounded-2xl p-6 md:p-8 shadow-2xl flex flex-col md:flex-row items-center justify-between gap-6">
+      {/* Suscripción activa + freno */}
+      {activeSub && (
+        <div className="rounded-2xl border border-[#A3C9A8]/50 bg-[#A3C9A8]/10 p-5 flex flex-wrap items-center justify-between gap-4">
           <div>
-            <h2 className="text-xl font-black text-white mb-1">{t('subscription.billing_cycle_title', 'Selecciona tu ciclo de facturación')}</h2>
-            <p className="text-sm text-white/50">{t('subscription.billing_cycle_desc', 'Ahorra hasta un 20% con pago anual. Cambia el interruptor para ver precios.')}</p>
+            <p className="text-[10px] font-black uppercase tracking-[0.2em] text-[#2E4F3E] dark:text-[#A3C9A8]">{t('phase6.subs.current', 'Tu suscripción activa')}</p>
+            <p className="text-xl font-black text-[#1A1612] dark:text-[#F4F1EA]">{activeSub.plan_type} · {t('common.active', 'activa')}</p>
           </div>
-          <div className="flex items-center gap-4 bg-white/5 rounded-xl px-4 py-2 border border-white/10">
-            <span className={`text-sm font-bold transition-colors ${!isAnnual ? 'text-white' : 'text-white/40'}`}>{t('subscription.cycle.monthly', 'Mensual')}</span>
-            <Switch
-              checked={isAnnual}
-              onCheckedChange={setIsAnnual}
-              className="data-[state=checked]:bg-gradient-to-r data-[state=checked]:from-amber-400 data-[state=checked]:to-rose-400 h-6 w-11"
-            />
-            <span className={`text-sm font-bold transition-colors ${isAnnual ? 'text-amber-300' : 'text-white/40'}`}>{t('subscription.cycle.annual', 'Anual')}</span>
-          </div>
+          <Button
+            variant="outline"
+            onClick={() => { setBrakeResult(null); setBrakeOpen(true); }}
+            className="border-red-400/40 text-red-600 dark:text-red-400 font-black hover:bg-red-500/10"
+          >
+            <PauseCircle size={15} className="mr-1.5" /> {t('phase6.subs.cancel_cta', 'Cancelar (Kündigungsbremse)')}
+          </Button>
         </div>
-      </div>
+      )}
 
-      {/* Plans Grid */}
-      <div className="max-w-6xl mx-auto px-6 pb-24">
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 items-start auto-rows-min">
-          {plans.map((plan, idx) => (
+      {/* Plans Grid + calculadora m²/€ */}
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 items-start auto-rows-min">
+        {plans.map((plan, idx) => {
+          const isCurrent = activeSub?.plan_type === plan.plan;
+          return (
             <motion.div
               key={plan.id}
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.4, delay: idx * 0.1 }}
+              transition={shouldReduceMotion ? { duration: 0.1 } : { duration: 0.4, delay: idx * 0.1 }}
             >
-              <Card className={`relative overflow-hidden h-full flex flex-col ${plan.featured ? 'border-amber-400/40 shadow-glow ring-1 ring-amber-400/20' : `border-white/10 shadow-lg hover:border-white/20`} bg-gradient-to-b ${plan.bg} backdrop-blur-sm transition-all hover:-translate-y-1`}>
+              <Card className={cn(
+                'relative overflow-hidden h-full flex flex-col bg-card backdrop-blur-sm transition-all hover:-translate-y-1',
+                plan.featured ? 'border-amber-400/40 shadow-glow ring-1 ring-amber-400/20' : 'border-border shadow-lg hover:border-[#A3C9A8]/40',
+                isCurrent && 'ring-2 ring-[#A3C9A8]'
+              )}>
                 {plan.featured && (
                   <div className="absolute top-0 right-0 bg-gradient-to-l from-amber-400 to-rose-400 text-[#063127] text-[10px] font-black px-3 py-1 rounded-bl-xl shadow-glow z-10 flex items-center gap-1">
-                    <Star className="w-3 h-3" /> {t('subscription.most_popular', 'MÁS POPULAR')}
+                    <Star className="w-3 h-3" /> {t('phase6.subs.most_popular', 'MÁS POPULAR')}
                   </div>
                 )}
                 <CardContent className="p-6 md:p-7 flex-1 flex flex-col">
-                  <div className={`w-12 h-12 rounded-2xl bg-gradient-to-br ${plan.color} flex items-center justify-center shadow-glow mb-4`}>
+                  <div className={cn('w-12 h-12 rounded-2xl bg-gradient-to-br flex items-center justify-center shadow-glow mb-4', plan.color)}>
                     <plan.icon className="w-6 h-6 text-white" />
                   </div>
-                  <h3 className={`text-2xl font-black mb-1 ${plan.text}`}>{plan.name}</h3>
+                  <h3 className={cn('text-2xl font-black mb-1', plan.text)}>{plan.plan}</h3>
                   <div className="flex items-baseline gap-2 mb-1">
-                    <span className="text-3xl font-black text-white tracking-tight">€{isAnnual ? plan.priceAnnual.toFixed(2) : plan.priceMonthly.toFixed(2)}</span>
-                    <span className="text-sm text-white/50 font-medium">{isAnnual ? '/año' : '/mes'}</span>
+                    <span className="text-3xl font-black text-[#1A1612] dark:text-white tracking-tight">€{plan.priceMonthly.toFixed(2)}</span>
+                    <span className="text-sm text-muted-foreground font-medium">/mes</span>
                   </div>
-                  {isAnnual && (
-                    <div className="text-xs text-amber-300 font-medium mb-4">Ahorra €{(plan.priceMonthly * 12 - plan.priceAnnual).toFixed(2)} al año</div>
-                  )}
+
+                  {/* Calculadora m²/€ */}
+                  <div className="rounded-xl bg-muted/50 border border-border px-3 py-2.5 mb-4">
+                    <p className="text-[10px] font-black uppercase tracking-wider text-muted-foreground mb-1">{t('phase6.subs.efficiency', 'Eficiencia del plan')}</p>
+                    <p className="text-sm font-black text-[#1A1612] dark:text-[#F4F1EA] tabular-nums">
+                      +{plan.dm2PerMonth} dm² = {plan.eff.m2PerMonth.toFixed(1)} m²/mes
+                    </p>
+                    <p className="text-sm font-black text-[#2E4F3E] dark:text-[#A3C9A8] tabular-nums">
+                      {plan.eff.m2PerEur.toFixed(3)} m²/€
+                    </p>
+                  </div>
 
                   <div className="space-y-3 mb-6 flex-1">
-                    <div className="flex items-center gap-3 bg-white/5 rounded-xl px-3 py-2.5 border border-white/10">
-                      <Leaf className="w-4 h-4 text-emerald-300 shrink-0" />
-                      <span className="text-sm font-medium text-white">{plan.area} directo</span>
+                    <div className="flex items-center gap-3 bg-muted/40 rounded-xl px-3 py-2.5 border border-border">
+                      <Lock className={cn('w-4 h-4 shrink-0', plan.text)} />
+                      <span className="text-sm font-medium text-[#1A1612] dark:text-white">
+                        {t('phase6.subs.grades_open', 'Grados 1–{{n}} abiertos', { n: plan.grades })}
+                      </span>
                     </div>
-                    <div className="flex items-center gap-3 bg-white/5 rounded-xl px-3 py-2.5 border border-white/10">
-                      <Lock className={`w-4 h-4 shrink-0 ${plan.id === 'explorador' ? 'text-emerald-300' : plan.id === 'guardian' ? 'text-blue-300' : plan.id === 'campeon' ? 'text-violet-300' : 'text-amber-300'}`} />
-                      <span className="text-sm font-medium text-white">{plan.grades}</span>
+                    <div className="flex items-center gap-3 bg-muted/40 rounded-xl px-3 py-2.5 border border-border">
+                      <Leaf className="w-4 h-4 text-emerald-600 dark:text-emerald-300 shrink-0" />
+                      <span className="text-sm font-medium text-[#1A1612] dark:text-white">
+                        {t('phase6.subs.ld_per_period', '{{n}} Land-Dollars {{period}}', { n: plan.ldPerPeriod, period: t(`phase6.subs.period.${plan.ldPeriod}`, plan.ldPeriod) })}
+                      </span>
                     </div>
                     <ul className="space-y-2 pt-2">
                       {[
-                        'Acceso a misiones de la categoría desbloqueada',
-                        'Puntos inmaduros (Canasta Verde) con LIFO',
-                        'Seguimiento de impacto y certificación Land Dollar',
-                        'Soporte de la comunidad Reforestal eG',
+                        t('phase6.subs.feat1', 'Acceso a misiones de los grados desbloqueados'),
+                        t('phase6.subs.feat2', 'Puntos inmaduros (Cesta Verde) con LIFO'),
+                        t('phase6.subs.feat3', 'Precio -20% en pases de grado (Dual-Unlocking)'),
+                        t('phase6.subs.feat4', 'Seguimiento de impacto y certificación Land-Dollar'),
                       ].map((feat, i) => (
-                        <li key={i} className="flex items-start gap-2 text-sm text-white/80">
-                          <Check className="w-4 h-4 text-amber-300 shrink-0 mt-0.5" />
-                          <span>{t('subscription.plans.' + plan.id + '.feature_' + (i + 1), feat)}</span>
+                        <li key={i} className="flex items-start gap-2 text-sm text-muted-foreground">
+                          <Check className="w-4 h-4 text-amber-500 shrink-0 mt-0.5" />
+                          <span>{feat}</span>
                         </li>
                       ))}
                     </ul>
                   </div>
 
                   <Button
-                    onClick={() => {
-                      // Simulación de selección sin bloque de pago
-                      alert(`Plan seleccionado: ${plan.name} — €${isAnnual ? plan.priceAnnual.toFixed(2) : plan.priceMonthly.toFixed(2)} / ${isAnnual ? 'año' : 'mes'}. El paso de pago se conectará en Fase 3.`);
-                    }}
-                    className={`w-full h-12 font-black rounded-xl text-base shadow-glow transition-all active:scale-[0.98] ${plan.featured ? 'bg-gradient-to-r from-amber-400 to-rose-400 text-[#063127] hover:brightness-110' : 'bg-white/10 text-white border border-white/20 hover:bg-white/15 hover:border-white/40'}`}
+                    onClick={() => handleSelectPlan(plan)}
+                    disabled={isCurrent || activating === plan.id}
+                    className={cn(
+                      'w-full h-12 font-black rounded-xl text-base shadow-glow transition-all active:scale-[0.98]',
+                      plan.featured
+                        ? 'bg-gradient-to-r from-amber-400 to-rose-400 text-[#063127] hover:brightness-110'
+                        : 'bg-[#2E4F3E] text-[#F4F1EA] hover:bg-[#A3C9A8] hover:text-[#1A1612]',
+                      isCurrent && 'opacity-70'
+                    )}
                   >
-                    {t('subscription.select_plan', 'Seleccionar Plan')} <ChevronRight className="w-4 h-4 ml-1" />
+                    {activating === plan.id ? <Loader2 className="w-4 h-4 mr-1 animate-spin" /> : needsLegalGate(stage) ? <Scale className="w-4 h-4 mr-1" /> : null}
+                    {isCurrent
+                      ? t('phase6.subs.current_plan', 'Plan activo')
+                      : needsLegalGate(stage)
+                        ? t('phase6.subs.verify_first', 'Verificar §§15/15b primero')
+                        : t('phase6.subs.select_plan', 'Activar {{plan}}', { plan: plan.plan })}
+                    {!isCurrent && <ChevronRight className="w-4 h-4 ml-1" />}
                   </Button>
                 </CardContent>
               </Card>
             </motion.div>
-          ))}
-        </div>
+          );
+        })}
       </div>
 
       {/* Footer info */}
-      <div className="max-w-4xl mx-auto px-6 pb-12 text-center">
-        <div className="bg-white/5 border border-white/10 rounded-2xl p-6 backdrop-blur-sm">
-          <h3 className="text-lg font-black text-white mb-2 flex items-center justify-center gap-2"><Sparkles className="w-5 h-5 text-amber-300" /> {t('subscription.model_title', 'Modelo Freemium Myzel 3.0')}</h3>
-          <p className="text-sm text-white/60 leading-relaxed">{t('subscription.model_desc', 'Todos los planes incluyen acceso base a misiones. El pago activa los grados desbloqueados y aumenta los m² protegidos directos. No hay barrera de entrada: puedes explorar con la Canasta Verde (Inmadura) antes de comprometerte.')}</p>
+      <div className="max-w-4xl mx-auto text-center">
+        <div className="bg-muted/40 border border-border rounded-2xl p-6 backdrop-blur-sm">
+          <h3 className="text-lg font-black text-[#1A1612] dark:text-[#F4F1EA] mb-2 flex items-center justify-center gap-2"><Sparkles className="w-5 h-5 text-amber-500" /> {t('phase6.subs.model_title', 'Modelo cooperativo Myzel 3.0')}</h3>
+          <p className="text-sm text-muted-foreground leading-relaxed">
+            {t('phase6.subs.model_desc', 'Sin barrera de entrada: la Cesta Verde (inmaduros) permite explorar gratis. El pago activa grados y m² reales. Al cancelar, se conservan el 100% de dm²/m², 100% de puntos maduros y 100% de XP; de los inmaduros, el 50% (el otro 50% vuelve al fondo comunitario).')}
+          </p>
         </div>
       </div>
+
+      {/* Modal Legal §§15/15b antes de suscripción de pago */}
+      <LegalGateModal open={legalOpen} onClose={() => { setLegalOpen(false); setPendingPlan(null); }} onVerified={handleLegalVerified} context="subscription" />
+
+      {/* Kündigungsbremse */}
+      <Dialog open={brakeOpen} onOpenChange={setBrakeOpen}>
+        <DialogContent className="max-w-lg">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <AlertTriangle size={18} className="text-amber-500" /> {t('phase6.subs.brake_title', 'Kündigungsbremse — cancelar suscripción')}
+            </DialogTitle>
+            <DialogDescription>
+              {t('phase6.subs.brake_desc', 'Transparencia total antes de cancelar: esto es exactamente lo que se conserva y lo que vuelve al fondo comunitario.')}
+            </DialogDescription>
+          </DialogHeader>
+
+          {brakeResult ? (
+            <div className="rounded-xl border border-[#A3C9A8]/40 bg-[#A3C9A8]/10 p-4 text-sm space-y-1.5">
+              <p className="font-black text-[#2E4F3E] dark:text-[#A3C9A8]">{t('phase6.subs.brake_done', 'Suscripción cancelada. Resumen exacto:')}</p>
+              <p>✅ {t('phase6.subs.brake_keep_all', '100% de dm²/m², 100% de puntos maduros (≥ 90 d) y 100% de XP — conservados de por vida.')}</p>
+              <p>🌱 {t('phase6.subs.brake_keep_half', 'Puntos inmaduros conservados (50%): {{kept}} P', { kept: formatNumber(brakeResult.unripe_kept) })}</p>
+              <p>♻️ {t('phase6.subs.brake_recycled', 'Puntos inmaduros al fondo comunitario Topf B (50%): {{rec}} P', { rec: formatNumber(brakeResult.unripe_recycled_to_topf_b) })}</p>
+            </div>
+          ) : (
+            <div className="space-y-3 text-sm">
+              <div className="rounded-xl border border-emerald-500/30 bg-emerald-50 dark:bg-emerald-950/30 p-4">
+                <p className="font-black text-emerald-800 dark:text-emerald-300 text-xs uppercase tracking-wider mb-1.5">{t('phase6.subs.brake_kept', 'Se conserva de por vida')}</p>
+                <ul className="space-y-1 text-emerald-900 dark:text-emerald-200">
+                  <li>✅ 100% de dm² / m² consolidados</li>
+                  <li>✅ 100% de puntos maduros (≥ 90 días)</li>
+                  <li>✅ 100% de XP (pilares A/D/C)</li>
+                  <li>🌱 50% de los puntos inmaduros actuales: <b className="tabular-nums">{formatNumber(brake.unripeKept)} P</b></li>
+                </ul>
+              </div>
+              <div className="rounded-xl border border-amber-500/30 bg-amber-50 dark:bg-amber-950/30 p-4">
+                <p className="font-black text-amber-800 dark:text-amber-300 text-xs uppercase tracking-wider mb-1.5">{t('phase6.subs.brake_lost', 'Vuelve al fondo comunitario (Topf B)')}</p>
+                <p className="text-amber-900 dark:text-amber-200">♻️ 50% de los puntos inmaduros (&lt; 90 d): <b className="tabular-nums">{formatNumber(brake.recycledToCommunity)} P</b> (de {formatNumber(brake.unripeTotal)} P inmaduros)</p>
+              </div>
+            </div>
+          )}
+
+          <DialogFooter className="flex-col-reverse sm:flex-row gap-2">
+            {!brakeResult && (
+              <Button variant="outline" onClick={() => setBrakeOpen(false)}>{t('phase6.subs.brake_keep_sub', 'Mantener suscripción')}</Button>
+            )}
+            {brakeResult ? (
+              <Button onClick={() => setBrakeOpen(false)} className="bg-[#2E4F3E] text-[#F4F1EA] font-black">{t('common.close', 'Cerrar')}</Button>
+            ) : (
+              <Button onClick={handleCancel} disabled={cancelling} className="bg-red-600 hover:bg-red-700 text-white font-black">
+                {cancelling ? <Loader2 size={15} className="mr-1.5 animate-spin" /> : <PauseCircle size={15} className="mr-1.5" />}
+                {t('phase6.subs.brake_confirm', 'Confirmar cancelación (freno aplicado)')}
+              </Button>
+            )}
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 };

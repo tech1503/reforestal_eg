@@ -1,0 +1,289 @@
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { motion } from 'framer-motion';
+import { useTranslation } from 'react-i18next';
+import { ShoppingBag, Coins, Gift, TreePine, Award, Leaf, Lock, Loader2, HelpingHand, ShieldCheck, Sparkles, Package } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { Badge } from '@/components/ui/badge';
+import { Card, CardContent } from '@/components/ui/card';
+import { useAuth } from '@/contexts/SupabaseAuthContext';
+import { useFinancial } from '@/contexts/FinancialContext';
+import { useToast } from '@/components/ui/use-toast';
+import { formatNumber, cn } from '@/lib/utils';
+import {
+  fetchTruequeProducts, purchaseTruequeItem, donateToSponsorPool, fetchMyPurchases,
+} from '@/services/phase6Service';
+import {
+  canBuyTrueque, truequeCost, ldPointsPerBill, donationRequiresLevel, donationPointsValid,
+  DONATION_POINTS_MIN, WAX_SEAL_TIERS, formatEur,
+} from '@/utils/phase6WalletTruequeGovernance';
+
+const CATEGORY_META = {
+  amazonas: { icon: TreePine, labelKey: 'phase6.trueque.cat.amazonas' },
+  merch: { icon: Award, labelKey: 'phase6.trueque.cat.merch' },
+  land_dollar: { icon: Coins, labelKey: 'phase6.trueque.cat.land_dollar' },
+  seguridad: { icon: ShieldCheck, labelKey: 'phase6.trueque.cat.physical' },
+  all: { icon: Gift, labelKey: 'phase6.trueque.cat.all' },
+};
+
+const KIND_LABEL = {
+  AMAZON: 'phase6.trueque.kind.amazon',
+  LD_PHYSICAL: 'phase6.trueque.kind.ld_physical',
+  LD_WAX: 'phase6.trueque.kind.ld_wax',
+  PHYSICAL: 'phase6.trueque.kind.physical',
+};
+
+const TruequeSection = () => {
+  const { t } = useTranslation();
+  const { user, profile } = useAuth();
+  const { toast } = useToast();
+  const { membershipStage, prepaidLdCredits, pillarLevels, balance, refreshFinancials } = useFinancial();
+
+  const [products, setProducts] = useState([]);
+  const [purchases, setPurchases] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [buying, setBuying] = useState(null);
+  const [category, setCategory] = useState('all');
+  const [donating, setDonating] = useState(false);
+  const [donationMode, setDonationMode] = useState('points'); // 'points' | 'eur'
+
+  const stage = membershipStage || profile?.membership_stage || 'SEEDLING_PROSPECT';
+  const waxTier = profile?.wax_seal_privilege_tier || 'NONE';
+  const levelC = Number(pillarLevels?.C) || 1;
+
+  const load = useCallback(async () => {
+    if (!user?.id) return;
+    setLoading(true);
+    try {
+      const [prods, myPurchases] = await Promise.all([
+        fetchTruequeProducts().catch(() => []),
+        fetchMyPurchases(user.id).catch(() => []),
+      ]);
+      setProducts(prods);
+      setPurchases(myPurchases);
+    } finally {
+      setLoading(false);
+    }
+  }, [user?.id]);
+
+  useEffect(() => { load(); }, [load]);
+
+  const handleBuy = async (product) => {
+    if (buying) return;
+    const gate = canBuyTrueque({ product, membershipStage: stage, waxSealTier: waxTier });
+    if (!gate.ok) {
+      toast({ variant: 'destructive', title: t('phase6.trueque.buy_blocked', 'Compra bloqueada'), description: t(`phase6.trueque.reason.${gate.reason}`, gate.reason) });
+      return;
+    }
+    setBuying(product.id);
+    try {
+      const res = await purchaseTruequeItem(product.id, 1);
+      toast({
+        title: t('phase6.trueque.buy_ok_title', '¡Trueque completado!'),
+        description: t('phase6.trueque.buy_ok_desc', '{{points}} P (LIFO) gastados{{bills}}. {{eur}} de tasa EUR enviado al micelio (cashflow 90/10).', {
+          points: res?.points_spent, bills: res?.ld_bills_credited ? ` · +${res.ld_bills_credited} Land-Dollars prepagados` : '', eur: formatEur(res?.eur_fee_charged || 0),
+        }),
+        className: 'bg-[#1A1612] border-[#A3C9A8]/40 text-[#F4F1EA]',
+      });
+      await load();
+      if (typeof refreshFinancials === 'function') await refreshFinancials();
+    } catch (err) {
+      toast({ variant: 'destructive', title: t('phase6.trueque.buy_error', 'Error en el trueque'), description: err?.message || String(err) });
+    } finally {
+      setBuying(null);
+    }
+  };
+
+  const handleDonate = async () => {
+    if (donating) return;
+    if (donationMode === 'points' && !donationPointsValid(DONATION_POINTS_MIN)) return;
+    if (donationMode === 'points' && !donationRequiresLevel(levelC)) {
+      toast({ variant: 'destructive', title: t('phase6.trueque.donate_blocked', 'Nivel insuficiente'), description: t('phase6.trueque.donate_need_c2', 'La aportación en puntos exige Nivel Community ≥ 2.') });
+      return;
+    }
+    setDonating(true);
+    try {
+      const res = await donateToSponsorPool(
+        donationMode === 'eur' ? { eurAmount: 10 } : { pointsAmount: DONATION_POINTS_MIN }
+      );
+      toast({
+        title: t('phase6.trueque.donate_ok_title', '¡Aportación al Fondo Comunitario de Padrinos!'),
+        description: res?.mode === 'eur'
+          ? t('phase6.trueque.donate_ok_eur', '50/50: {{dm2}} dm² al fondo + 50% en puntos al instante (SELF_REBATE) + 30 XP C/dm².', { dm2: res?.dm2_to_pool })
+          : t('phase6.trueque.donate_ok_points', '{{dm2}} dm² al fondo vía LIFO + 25 XP C.', { dm2: res?.dm2_to_pool }),
+        className: 'bg-[#1A1612] border-[#A3C9A8]/40 text-[#F4F1EA]',
+      });
+      if (typeof refreshFinancials === 'function') await refreshFinancials();
+    } catch (err) {
+      toast({ variant: 'destructive', title: t('phase6.trueque.donate_error', 'Error en la donación'), description: err?.message || String(err) });
+    } finally {
+      setDonating(false);
+    }
+  };
+
+  const categories = useMemo(() => {
+    const cats = new Set(products.map((p) => p.category).filter(Boolean));
+    return ['all', ...cats];
+  }, [products]);
+
+  const visible = useMemo(
+    () => products.filter((p) => category === 'all' || p.category === category),
+    [products, category]
+  );
+
+  return (
+    <div className="space-y-8 pb-10">
+      <div className="text-center">
+        <Badge className="bg-gradient-to-r from-amber-500/20 to-rose-500/20 text-amber-700 dark:text-amber-300 border-amber-400/30 mb-4 font-black text-xs tracking-[0.2em] uppercase px-4 py-1.5">
+          {t('phase6.trueque.badge', 'Fase 6 · Espacio Trueque')}
+        </Badge>
+        <h1 className="text-3xl md:text-5xl font-extrabold tracking-tight mb-3 text-[#1A1612] dark:text-[#F4F1EA]">
+          {t('phase6.trueque.title', 'Trueque — chakras amazónicas, Land-Dollars físicos y Fondo de Padrinos')}
+        </h1>
+        <p className="text-muted-foreground max-w-2xl mx-auto">
+          {t('phase6.trueque.subtitle', 'Compra con puntos LIFO (Cesta Verde). Pull de Land-Dollars: {{per_bill}} P por billete + tasa EUR. Tu saldo prepagado: {{credits}} LD.', { per_bill: ldPointsPerBill, credits: prepaidLdCredits ?? 0 })}
+        </p>
+      </div>
+
+      {/* Categorías */}
+      <div className="flex flex-wrap justify-center gap-2" role="group" aria-label={t('phase6.trueque.cats_aria', 'Categorías del trueque')}>
+        {categories.map((c) => {
+          const meta = CATEGORY_META[c] || CATEGORY_META.all;
+          const Icon = meta.icon;
+          return (
+            <button
+              key={c}
+              type="button"
+              onClick={() => setCategory(c)}
+              aria-pressed={category === c}
+              className={cn(
+                'inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-black border transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#A3C9A8]',
+                category === c ? 'bg-[#2E4F3E] text-[#F4F1EA] border-[#2E4F3E]' : 'bg-card text-muted-foreground border-border hover:border-[#A3C9A8]/50'
+              )}
+            >
+              <Icon size={13} /> {t(meta.labelKey, c)}
+            </button>
+          );
+        })}
+      </div>
+
+      {/* Catálogo */}
+      {loading ? (
+        <div className="flex justify-center py-16 text-muted-foreground"><Loader2 className="animate-spin mr-2" /> {t('common.loading', 'Cargando…')}</div>
+      ) : (
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+          {visible.map((p) => {
+            const gate = canBuyTrueque({ product: p, membershipStage: stage, waxSealTier: waxTier });
+            const cost = truequeCost(p, 1);
+            return (
+              <motion.div key={p.id} initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }}>
+                <Card className={cn('h-full flex flex-col bg-card', p.wax_seal ? 'border-[#cf9c2a]/50 shadow-glow' : 'border-border')}>
+                  <CardContent className="p-5 flex-1 flex flex-col">
+                    <div className="flex items-start justify-between gap-2 mb-2">
+                      <h3 className="font-black text-[#1A1612] dark:text-[#F4F1EA] leading-snug">{p.name}</h3>
+                      {p.wax_seal && (
+                        <Badge className="bg-gradient-gold text-[#1A1612] border-0 text-[9px] font-black shrink-0">
+                          <Sparkles size={10} className="mr-0.5" /> Wachssiegel
+                        </Badge>
+                      )}
+                    </div>
+                    <p className="text-xs text-muted-foreground leading-relaxed mb-3 flex-1">{p.description}</p>
+
+                    <div className="space-y-1 text-[11px] mb-3">
+                      <p className="flex justify-between"><span className="text-muted-foreground">{t('phase6.trueque.kind', 'Tipo')}</span><span className="font-bold">{t(KIND_LABEL[p.kind] || KIND_LABEL.AMAZON, p.kind)}</span></p>
+                      <p className="flex justify-between"><span className="text-muted-foreground">{t('phase6.trueque.price_points', 'Precio en puntos')}</span><span className="font-black tabular-nums">{formatNumber(p.price_points)} P</span></p>
+                      {cost.eurFee > 0 && (
+                        <p className="flex justify-between"><span className="text-muted-foreground">{t('phase6.trueque.eur_fee', 'Tasa EUR (envío/impresión)')}</span><span className="font-bold tabular-nums">{formatEur(cost.eurFee)}</span></p>
+                      )}
+                      {cost.ldBills > 0 && (
+                        <p className="flex justify-between"><span className="text-muted-foreground">{t('phase6.trueque.ld_bills', 'Land-Dollars prepagados')}</span><span className="font-black tabular-nums text-[#2E4F3E] dark:text-[#A3C9A8]">+{cost.ldBills} LD</span></p>
+                      )}
+                    </div>
+
+                    {!gate.ok && (
+                      <p className="mb-2 inline-flex items-center gap-1 text-[10px] font-bold text-amber-600 dark:text-amber-400 rounded-lg border border-amber-500/30 bg-amber-50 dark:bg-amber-950/30 px-2 py-1.5">
+                        <Lock size={10} />
+                        {gate.reason === 'WAX_SEAL_PRIVILEGE_REQUIRED'
+                          ? t('phase6.trueque.wax_needed', 'Requiere sello de cera: {{tiers}} (certificación Feld-Pionier). Tu nivel: {{tier}}', { tiers: WAX_SEAL_TIERS.join(' / '), tier: waxTier })
+                          : t('phase6.trueque.verified_needed', 'Requiere membresía verificada §15b GenG')}
+                      </p>
+                    )}
+
+                    <Button
+                      onClick={() => handleBuy(p)}
+                      disabled={!gate.ok || buying === p.id || (Number(balance) || 0) < cost.points}
+                      className="w-full font-black bg-gradient-to-b from-[#A3C9A8] to-[#2E4F3E] text-[#1A1612] hover:brightness-110 disabled:opacity-50"
+                    >
+                      {buying === p.id ? <Loader2 size={14} className="mr-1.5 animate-spin" /> : <ShoppingBag size={14} className="mr-1.5" />}
+                      {t('phase6.trueque.buy_cta', 'Truequear · {{points}} P', { points: formatNumber(cost.points) })}
+                    </Button>
+                  </CardContent>
+                </Card>
+              </motion.div>
+            );
+          })}
+          {visible.length === 0 && (
+            <p className="col-span-full text-center text-sm text-muted-foreground py-10">{t('phase6.trueque.empty', 'No hay productos en esta categoría.')}</p>
+          )}
+        </div>
+      )}
+
+      {/* Tarjeta de Aporte al Fondo Comunitario de Padrinos */}
+      <section aria-labelledby="donate-pool" className="rounded-2xl border border-[#cf9c2a]/40 bg-gradient-to-br from-amber-50 to-transparent dark:from-amber-950/30 dark:to-transparent p-5 md:p-6 shadow-sm">
+        <div className="flex items-center gap-2 mb-1">
+          <HelpingHand size={18} className="text-amber-600 dark:text-amber-400" />
+          <h2 id="donate-pool" className="text-xl font-extrabold text-[#1A1612] dark:text-[#F4F1EA]">
+            {t('phase6.trueque.donate_title', 'Tarjeta de Aporte al Fondo Comunitario de Padrinos')}
+          </h2>
+        </div>
+        <p className="text-xs text-muted-foreground mb-4 max-w-2xl">
+          {t('phase6.trueque.donate_desc', 'Cada aporte financia el siguiente Land-Dollar de un nuevo socio (Stop-Loss FIFO). Elige modo: 50/50 en EUR (50% al fondo + 50% en puntos al instante, SELF_REBATE, +30 XP C por dm²) o {{min}} P vía LIFO (requiere Nivel Community ≥ 2, +25 XP C).', { min: DONATION_POINTS_MIN })}
+        </p>
+        <div className="flex flex-wrap items-center gap-3">
+          <div className="flex rounded-xl border border-border overflow-hidden" role="group" aria-label={t('phase6.trueque.donate_mode', 'Modo de donación')}>
+            {[
+              { id: 'eur', label: t('phase6.trueque.mode_eur', '10 € · 50/50') },
+              { id: 'points', label: t('phase6.trueque.mode_points', '100 P · LIFO') },
+            ].map((m) => (
+              <button
+                key={m.id}
+                type="button"
+                onClick={() => setDonationMode(m.id)}
+                aria-pressed={donationMode === m.id}
+                className={cn('px-4 py-2 text-xs font-black transition-colors', donationMode === m.id ? 'bg-[#2E4F3E] text-[#F4F1EA]' : 'bg-card text-muted-foreground hover:bg-muted')}
+              >
+                {m.label}
+              </button>
+            ))}
+          </div>
+          <Button onClick={handleDonate} disabled={donating} className="font-black bg-gradient-gold text-[#1A1612] hover:brightness-110">
+            {donating ? <Loader2 size={14} className="mr-1.5 animate-spin" /> : <Package size={14} className="mr-1.5" />}
+            {t('phase6.trueque.donate_cta', 'Aportar al fondo de padrinos')}
+          </Button>
+          {donationMode === 'points' && !donationRequiresLevel(levelC) && (
+            <span className="text-[10px] font-bold text-amber-600 dark:text-amber-400 inline-flex items-center gap-1">
+              <Lock size={10} /> {t('phase6.trueque.donate_need_c2', 'Nivel Community ≥ 2 requerido (tienes {{n}})', { n: levelC })}
+            </span>
+          )}
+        </div>
+      </section>
+
+      {/* Mis compras */}
+      {purchases.length > 0 && (
+        <section aria-labelledby="my-purchases" className="rounded-2xl border border-border bg-card p-5 shadow-sm">
+          <h2 id="my-purchases" className="text-lg font-extrabold text-[#1A1612] dark:text-[#F4F1EA] mb-3">{t('phase6.trueque.my_purchases', 'Mis trueques')}</h2>
+          <ul className="divide-y divide-border text-xs">
+            {purchases.map((p) => (
+              <li key={p.id} className="py-2.5 flex items-center justify-between gap-3">
+                <span className="font-semibold">{p.product_id?.slice(0, 8)}…</span>
+                <span className="text-muted-foreground tabular-nums">{formatNumber(p.credits_spent)} P × {p.quantity}</span>
+                <Badge variant="outline" className="text-[9px]">{p.status}</Badge>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+    </div>
+  );
+};
+
+export default TruequeSection;

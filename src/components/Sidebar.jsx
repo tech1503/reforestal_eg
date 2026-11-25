@@ -14,7 +14,10 @@ import {
   User,
   Wallet,
   Network,
-  ShieldCheck
+  ShieldCheck,
+  ShoppingBag,
+  Scale,
+  Ticket
 } from 'lucide-react';
 import { useAuth } from '@/contexts/SupabaseAuthContext';
 import PillarXpBars from '@/components/ui/PillarXpBars';
@@ -84,13 +87,37 @@ const Sidebar = ({ activeSection, setActiveSection, isOpen, onClose, isPremium =
       href: `${basePath}/myzel`,
       translationKey: 'navigation.myzel'
     },
-    { 
-      id: 'exchange', 
-      label: t('navigation.exchange'), 
-      icon: ShoppingCart, 
+    {
+      id: 'exchange',
+      label: t('navigation.exchange'),
+      icon: ShoppingCart,
       locked: false,
       href: `${basePath}/exchange`,
       translationKey: 'navigation.exchange'
+    },
+    {
+      id: 'trueque',
+      label: t('navigation.trueque', 'Trueque'),
+      icon: ShoppingBag,
+      locked: false,
+      href: `${basePath}/trueque`,
+      translationKey: 'navigation.trueque'
+    },
+    {
+      id: 'governance',
+      label: t('navigation.governance', 'Gobernanza'),
+      icon: Scale,
+      locked: false,
+      href: `${basePath}/governance`,
+      translationKey: 'navigation.governance'
+    },
+    {
+      id: 'serendipity',
+      label: t('navigation.serendipity', 'Serendipity'),
+      icon: Ticket,
+      locked: false,
+      href: `${basePath}/serendipity`,
+      translationKey: 'navigation.serendipity'
     },
     {
       id: 'quests',
