@@ -2409,5 +2409,31 @@
       "toggle": "umschalten",
       "total": "Missionen gesamt"
     }
+  },
+  "phase8": {
+    "checkout_success_title": "Zahlung von Stripe bestätigt",
+    "checkout_success_desc": "Der verifizierte Webhook hat die Zahlung bestätigt: Plan aktiviert, m² verteilt und Cashflow 90/10 mit dem realen Nettobetrag ausgeführt.",
+    "checkout_cancel_title": "Checkout abgebrochen",
+    "checkout_cancel_desc": "Es wurde keine Zahlung vorgenommen. Du kannst es jederzeit erneut versuchen.",
+    "trueque_success_desc": "Der Webhook hat die LIFO-Punkte und die EUR-Zahlung liquidiert (Netto-Cashflow 90/10).",
+    "stripe_not_configured": "Stripe-Zahlungsweg in dieser Umgebung noch nicht konfiguriert",
+    "stripe_not_configured_desc": "Bitte STRIPE_SECRET_KEY und STRIPE_WEBHOOK_SECRET in den Supabase-Edge-Functions hinterlegen, um reale Zahlungen zu ermöglichen.",
+    "trueque": {
+      "pay_eur_stripe": "Tausch · {{points}} P + {{eur}} mit Stripe"
+    },
+    "subs": {
+      "pay_stripe": "Mit Stripe zahlen · {{plan}}"
+    },
+    "stripe_guide_title": "Stripe-Gateway in dieser Umgebung noch nicht konfiguriert",
+    "stripe_guide_desc": "Aus Sicherheitsgründen wird ohne verifizierten Stripe-Webhook kein Zahlungsplan aktiviert. Konfiguriere die Schlüssel — dann ist die Zahlung real und idempotent (80 % netto).",
+    "pass_apple_cta": "Zu Apple Wallet hinzufügen",
+    "pass_google_cta": "Zu Google Wallet hinzufügen",
+    "pass_not_configured": "Die nativen Zertifikate (APPLE_PASS_CERT_PEM / GOOGLE_WALLET_SERVICE_ACCOUNT) sind noch nicht geladen: Nutze den PNG-Download 15×6,4 cm unten.",
+    "pass_manifest_only": "Pass im Manifest-Modus",
+    "pass_manifest_only_desc": "Das signierte Manifest wurde erzeugt; die hochauflösende PNG-Karte steht unten zum Download bereit.",
+    "pass_apple_ok": ".pkpass heruntergeladen — öffnen, um ihn zu Apple Wallet hinzuzufügen.",
+    "pass_google_ok": "Google Wallet wird geöffnet — Karte auf dem Handy speichern.",
+    "pass_provider_unavailable": "Für diesen Anbieter ist noch kein Zertifikat konfiguriert; probiere den anderen oder lade das PNG herunter.",
+    "pass_error": "Pass konnte nicht erstellt werden"
   }
 }

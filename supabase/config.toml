@@ -427,3 +427,16 @@ enabled = true
 # formatted with uppercase keywords, indent 2, max width 180, trailing commas,
 # and column/key alignment. Set to "null" to emit raw, unformatted SQL.
 # format_options = "{\"keywordCase\":\"upper\",\"indent\":2,\"maxWidth\":180,\"commaStyle\":\"trailing\"}"
+
+# ------------------------------------------------------------
+# FASE 8 — Edge Functions: el webhook de Stripe y el cron de
+# mantenimiento se llaman SIN JWT de Supabase (firma Stripe /
+# CRON_SECRET en el header), por eso verify_jwt = false.
+# Las funciones de usuario (create-stripe-checkout,
+# generate-wallet-pass) mantienen verify_jwt = true (JWT Supabase).
+# ------------------------------------------------------------
+[functions.stripe-webhook]
+verify_jwt = false
+
+[functions.run-maintenance-crons]
+verify_jwt = false

@@ -2409,5 +2409,31 @@
       "toggle": "toggle",
       "total": "Total missions"
     }
+  },
+  "phase8": {
+    "checkout_success_title": "Payment confirmed by Stripe",
+    "checkout_success_desc": "The verified webhook confirmed the payment: plan activated, m² distributed and 90/10 cashflow executed with the real net amount.",
+    "checkout_cancel_title": "Checkout cancelled",
+    "checkout_cancel_desc": "No charge was made. You can retry anytime.",
+    "trueque_success_desc": "The webhook settled the LIFO points and the EUR payment (net 90/10 cashflow).",
+    "stripe_not_configured": "Stripe gateway not yet configured in this environment",
+    "stripe_not_configured_desc": "Set STRIPE_SECRET_KEY and STRIPE_WEBHOOK_SECRET in the Supabase Edge Functions to enable real payments.",
+    "trueque": {
+      "pay_eur_stripe": "Barter · {{points}} P + {{eur}} with Stripe"
+    },
+    "subs": {
+      "pay_stripe": "Pay with Stripe · {{plan}}"
+    },
+    "stripe_guide_title": "Stripe gateway not yet configured in this environment",
+    "stripe_guide_desc": "For security, no payment plan is activated without a verified Stripe webhook. Configure the keys and payment will be real and idempotent (80 % net).",
+    "pass_apple_cta": "Add to Apple Wallet",
+    "pass_google_cta": "Add to Google Wallet",
+    "pass_not_configured": "Native certificates (APPLE_PASS_CERT_PEM / GOOGLE_WALLET_SERVICE_ACCOUNT) are not loaded yet: use the 15×6.4 cm PNG download below.",
+    "pass_manifest_only": "Pass in manifest mode",
+    "pass_manifest_only_desc": "The signed manifest was generated; the high-resolution PNG card is ready to download below.",
+    "pass_apple_ok": ".pkpass downloaded — open it to add it to Apple Wallet.",
+    "pass_google_ok": "Opening Google Wallet — save the card on your phone.",
+    "pass_provider_unavailable": "This provider has no certificate configured yet; try the other one or download the PNG.",
+    "pass_error": "Could not generate the pass"
   }
 }

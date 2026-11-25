@@ -2502,5 +2502,31 @@
       "toggle": "activar/desactivar",
       "total": "Misiones en total"
     }
+  },
+  "phase8": {
+    "checkout_success_title": "Pago confirmado por Stripe",
+    "checkout_success_desc": "El webhook verificado confirmó el pago: plan activado, m² dispersados y cashflow 90/10 ejecutado con el neto real.",
+    "checkout_cancel_title": "Checkout cancelado",
+    "checkout_cancel_desc": "No se realizó ningún cobro. Puedes reintentar cuando quieras.",
+    "trueque_success_desc": "El webhook liquidó los puntos LIFO y el pago EUR (cashflow neto 90/10).",
+    "stripe_not_configured": "Pasarela Stripe aún no configurada en este entorno",
+    "stripe_not_configured_desc": "Configura STRIPE_SECRET_KEY y STRIPE_WEBHOOK_SECRET en las Edge Functions de Supabase para habilitar cobros reales.",
+    "trueque": {
+      "pay_eur_stripe": "Truequear · {{points}} P + {{eur}} con Stripe"
+    },
+    "subs": {
+      "pay_stripe": "Pagar con Stripe · {{plan}}"
+    },
+    "stripe_guide_title": "Pasarela Stripe aún no configurada en este entorno",
+    "stripe_guide_desc": "Por seguridad, ningún plan de pago se activa sin un webhook verificado de Stripe. Configura las claves y el pago será real e idempotente (80 % neto).",
+    "pass_apple_cta": "Añadir a Apple Wallet",
+    "pass_google_cta": "Añadir a Google Wallet",
+    "pass_not_configured": "Los certificados nativos (APPLE_PASS_CERT_PEM / GOOGLE_WALLET_SERVICE_ACCOUNT) aún no están cargados: usa la descarga PNG 15×6,4 cm de abajo.",
+    "pass_manifest_only": "Pase en modo manifiesto",
+    "pass_manifest_only_desc": "Se generó el manifiesto firmado; la tarjeta PNG de alta resolución está lista para descargar abajo.",
+    "pass_apple_ok": ".pkpass descargado — ábrelo para añadirlo a Apple Wallet.",
+    "pass_google_ok": "Abriendo Google Wallet — guarda la tarjeta en tu móvil.",
+    "pass_provider_unavailable": "Este proveedor aún no tiene certificado configurado; prueba el otro o descarga el PNG.",
+    "pass_error": "No se pudo generar el pase"
   }
 }

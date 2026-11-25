@@ -2409,5 +2409,31 @@
       "toggle": "activer/désactiver",
       "total": "Missions au total"
     }
+  },
+  "phase8": {
+    "checkout_success_title": "Paiement confirmé par Stripe",
+    "checkout_success_desc": "Le webhook vérifié a confirmé le paiement : plan activé, m² distribués et cashflow 90/10 exécuté avec le montant net réel.",
+    "checkout_cancel_title": "Checkout annulé",
+    "checkout_cancel_desc": "Aucun prélèvement effectué. Vous pouvez réessayer à tout moment.",
+    "trueque_success_desc": "Le webhook a liquidé les points LIFO et le paiement EUR (cashflow net 90/10).",
+    "stripe_not_configured": "Passerelle Stripe pas encore configurée dans cet environnement",
+    "stripe_not_configured_desc": "Définissez STRIPE_SECRET_KEY et STRIPE_WEBHOOK_SECRET dans les Edge Functions Supabase pour activer les paiements réels.",
+    "trueque": {
+      "pay_eur_stripe": "Troquer · {{points}} P + {{eur}} avec Stripe"
+    },
+    "subs": {
+      "pay_stripe": "Payer avec Stripe · {{plan}}"
+    },
+    "stripe_guide_title": "Passerelle Stripe pas encore configurée dans cet environnement",
+    "stripe_guide_desc": "Par sécurité, aucun plan de paiement n’est activé sans webhook Stripe vérifié. Configurez les clés : le paiement sera réel et idempotent (80 % net).",
+    "pass_apple_cta": "Ajouter à Apple Wallet",
+    "pass_google_cta": "Ajouter à Google Wallet",
+    "pass_not_configured": "Les certificats natifs (APPLE_PASS_CERT_PEM / GOOGLE_WALLET_SERVICE_ACCOUNT) ne sont pas encore chargés : utilisez le téléchargement PNG 15×6,4 cm ci-dessous.",
+    "pass_manifest_only": "Pass en mode manifeste",
+    "pass_manifest_only_desc": "Le manifeste signé a été généré ; la carte PNG haute résolution est prête à télécharger ci-dessous.",
+    "pass_apple_ok": ".pkpass téléchargé — ouvrez-le pour l’ajouter à Apple Wallet.",
+    "pass_google_ok": "Ouverture de Google Wallet — enregistrez la carte sur votre téléphone.",
+    "pass_provider_unavailable": "Ce fournisseur n’a pas encore de certificat configuré ; essayez l’autre ou téléchargez le PNG.",
+    "pass_error": "Impossible de générer le pass"
   }
 }

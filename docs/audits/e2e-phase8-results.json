@@ -1,0 +1,278 @@
+{
+  "startedAt": "2026-11-25T17:04:36.734Z",
+  "base": "http://localhost:5274",
+  "routes": [
+    {
+      "route": "/",
+      "pageErrors": [],
+      "consoleErrors": [],
+      "blank": false,
+      "finalUrl": "http://localhost:5274/",
+      "httpOk": true,
+      "textLen": 3084,
+      "redirectedToAuth": false,
+      "ok": true
+    },
+    {
+      "route": "/r/start",
+      "pageErrors": [],
+      "consoleErrors": [],
+      "blank": false,
+      "finalUrl": "http://localhost:5274/golden-hour/start",
+      "httpOk": true,
+      "textLen": 531,
+      "redirectedToAuth": false,
+      "ok": true
+    },
+    {
+      "route": "/r/community",
+      "pageErrors": [],
+      "consoleErrors": [],
+      "blank": false,
+      "finalUrl": "http://localhost:5274/golden-hour/community",
+      "httpOk": true,
+      "textLen": 508,
+      "redirectedToAuth": false,
+      "ok": true
+    },
+    {
+      "route": "/golden-hour",
+      "pageErrors": [],
+      "consoleErrors": [
+        "Blocked call to navigator.vibrate because user hasn't tapped on the frame or any embedded frame yet: https://www.chromestatus.com/feature/5644273861001216."
+      ],
+      "blank": false,
+      "finalUrl": "http://localhost:5274/golden-hour",
+      "httpOk": true,
+      "textLen": 508,
+      "redirectedToAuth": false,
+      "ok": true
+    },
+    {
+      "route": "/auth",
+      "pageErrors": [],
+      "consoleErrors": [],
+      "blank": false,
+      "finalUrl": "http://localhost:5274/auth",
+      "httpOk": true,
+      "textLen": 721,
+      "redirectedToAuth": true,
+      "ok": true
+    },
+    {
+      "route": "/impressum",
+      "pageErrors": [],
+      "consoleErrors": [],
+      "blank": false,
+      "finalUrl": "http://localhost:5274/impressum",
+      "httpOk": true,
+      "textLen": 1049,
+      "redirectedToAuth": false,
+      "ok": true
+    },
+    {
+      "route": "/dashboard",
+      "pageErrors": [],
+      "consoleErrors": [],
+      "blank": false,
+      "finalUrl": "http://localhost:5274/dashboard",
+      "httpOk": true,
+      "textLen": 389,
+      "redirectedToAuth": false,
+      "ok": true
+    },
+    {
+      "route": "/dashboard/wallet",
+      "pageErrors": [],
+      "consoleErrors": [
+        "Failed to load resource: the server responded with a status of 403 ()",
+        "Fetch error from https://zbpdmynzossclbkoisgx.supabase.co/rest/v1/user_xp?select=pillar%2Cxp&user_id=eq.c98e1737-a787-4eac-bc3e-fd24c88861b7: {\"code\":\"42501\",\"details\":null,\"hint\":\"Grant the required privileges to the current role with: GRANT SELECT ON public.user_xp TO authenticated;\",\"message\":\"pe"
+      ],
+      "blank": false,
+      "finalUrl": "http://localhost:5274/dashboard/wallet",
+      "httpOk": true,
+      "textLen": 2562,
+      "redirectedToAuth": false,
+      "ok": true
+    },
+    {
+      "route": "/dashboard/subscription",
+      "pageErrors": [],
+      "consoleErrors": [
+        "Failed to load resource: the server responded with a status of 403 ()",
+        "Fetch error from https://zbpdmynzossclbkoisgx.supabase.co/rest/v1/user_xp?select=pillar%2Cxp&user_id=eq.c98e1737-a787-4eac-bc3e-fd24c88861b7: {\"code\":\"42501\",\"details\":null,\"hint\":\"Grant the required privileges to the current role with: GRANT SELECT ON public.user_xp TO authenticated;\",\"message\":\"pe"
+      ],
+      "blank": false,
+      "finalUrl": "http://localhost:5274/dashboard/subscription",
+      "httpOk": true,
+      "textLen": 2464,
+      "redirectedToAuth": false,
+      "ok": true
+    },
+    {
+      "route": "/dashboard/subscriptions",
+      "pageErrors": [],
+      "consoleErrors": [
+        "Failed to load resource: the server responded with a status of 403 ()",
+        "Fetch error from https://zbpdmynzossclbkoisgx.supabase.co/rest/v1/user_xp?select=pillar%2Cxp&user_id=eq.c98e1737-a787-4eac-bc3e-fd24c88861b7: {\"code\":\"42501\",\"details\":null,\"hint\":\"Grant the required privileges to the current role with: GRANT SELECT ON public.user_xp TO authenticated;\",\"message\":\"pe",
+        "Failed to load resource: the server responded with a status of 403 ()",
+        "Fetch error from https://zbpdmynzossclbkoisgx.supabase.co/rest/v1/user_xp?select=pillar%2Cxp&user_id=eq.c98e1737-a787-4eac-bc3e-fd24c88861b7: {\"code\":\"42501\",\"details\":null,\"hint\":\"Grant the required privileges to the current role with: GRANT SELECT ON public.user_xp TO authenticated;\",\"message\":\"pe"
+      ],
+      "blank": false,
+      "finalUrl": "http://localhost:5274/dashboard/subscriptions",
+      "httpOk": true,
+      "textLen": 2616,
+      "redirectedToAuth": false,
+      "ok": true
+    },
+    {
+      "route": "/dashboard/trueque",
+      "pageErrors": [],
+      "consoleErrors": [
+        "Failed to load resource: the server responded with a status of 403 ()",
+        "Fetch error from https://zbpdmynzossclbkoisgx.supabase.co/rest/v1/user_xp?select=pillar%2Cxp&user_id=eq.c98e1737-a787-4eac-bc3e-fd24c88861b7: {\"code\":\"42501\",\"details\":null,\"hint\":\"Grant the required privileges to the current role with: GRANT SELECT ON public.user_xp TO authenticated;\",\"message\":\"pe"
+      ],
+      "blank": false,
+      "finalUrl": "http://localhost:5274/dashboard/trueque",
+      "httpOk": true,
+      "textLen": 3660,
+      "redirectedToAuth": false,
+      "ok": true
+    },
+    {
+      "route": "/dashboard/quests",
+      "pageErrors": [],
+      "consoleErrors": [
+        "Failed to load resource: the server responded with a status of 403 ()",
+        "Fetch error from https://zbpdmynzossclbkoisgx.supabase.co/rest/v1/user_xp?select=pillar%2Cxp&user_id=eq.c98e1737-a787-4eac-bc3e-fd24c88861b7: {\"code\":\"42501\",\"details\":null,\"hint\":\"Grant the required privileges to the current role with: GRANT SELECT ON public.user_xp TO authenticated;\",\"message\":\"pe"
+      ],
+      "blank": false,
+      "finalUrl": "http://localhost:5274/dashboard/quests",
+      "httpOk": true,
+      "textLen": 6113,
+      "redirectedToAuth": false,
+      "ok": true
+    },
+    {
+      "route": "/dashboard/skilltree",
+      "pageErrors": [],
+      "consoleErrors": [
+        "Failed to load resource: the server responded with a status of 403 ()",
+        "Fetch error from https://zbpdmynzossclbkoisgx.supabase.co/rest/v1/user_xp?select=pillar%2Cxp&user_id=eq.c98e1737-a787-4eac-bc3e-fd24c88861b7: {\"code\":\"42501\",\"details\":null,\"hint\":\"Grant the required privileges to the current role with: GRANT SELECT ON public.user_xp TO authenticated;\",\"message\":\"pe",
+        "Failed to load resource: the server responded with a status of 403 ()",
+        "Fetch error from https://zbpdmynzossclbkoisgx.supabase.co/rest/v1/user_xp?select=pillar%2Cxp&user_id=eq.c98e1737-a787-4eac-bc3e-fd24c88861b7: {\"code\":\"42501\",\"details\":null,\"hint\":\"Grant the required privileges to the current role with: GRANT SELECT ON public.user_xp TO authenticated;\",\"message\":\"pe"
+      ],
+      "blank": false,
+      "finalUrl": "http://localhost:5274/dashboard/skilltree",
+      "httpOk": true,
+      "textLen": 1066,
+      "redirectedToAuth": false,
+      "ok": true
+    },
+    {
+      "route": "/dashboard/field-pioneer",
+      "pageErrors": [],
+      "consoleErrors": [
+        "Failed to load resource: the server responded with a status of 403 ()",
+        "Fetch error from https://zbpdmynzossclbkoisgx.supabase.co/rest/v1/user_xp?select=pillar%2Cxp&user_id=eq.c98e1737-a787-4eac-bc3e-fd24c88861b7: {\"code\":\"42501\",\"details\":null,\"hint\":\"Grant the required privileges to the current role with: GRANT SELECT ON public.user_xp TO authenticated;\",\"message\":\"pe",
+        "Failed to load resource: the server responded with a status of 403 ()",
+        "Fetch error from https://zbpdmynzossclbkoisgx.supabase.co/rest/v1/user_xp?select=pillar%2Cxp&user_id=eq.c98e1737-a787-4eac-bc3e-fd24c88861b7: {\"code\":\"42501\",\"details\":null,\"hint\":\"Grant the required privileges to the current role with: GRANT SELECT ON public.user_xp TO authenticated;\",\"message\":\"pe"
+      ],
+      "blank": false,
+      "finalUrl": "http://localhost:5274/dashboard/field-pioneer",
+      "httpOk": true,
+      "textLen": 870,
+      "redirectedToAuth": false,
+      "ok": true
+    },
+    {
+      "route": "/dashboard/governance",
+      "pageErrors": [],
+      "consoleErrors": [
+        "Failed to load resource: the server responded with a status of 403 ()",
+        "Fetch error from https://zbpdmynzossclbkoisgx.supabase.co/rest/v1/user_xp?select=pillar%2Cxp&user_id=eq.c98e1737-a787-4eac-bc3e-fd24c88861b7: {\"code\":\"42501\",\"details\":null,\"hint\":\"Grant the required privileges to the current role with: GRANT SELECT ON public.user_xp TO authenticated;\",\"message\":\"pe"
+      ],
+      "blank": false,
+      "finalUrl": "http://localhost:5274/dashboard/governance",
+      "httpOk": true,
+      "textLen": 1078,
+      "redirectedToAuth": false,
+      "ok": true
+    },
+    {
+      "route": "/dashboard/serendipity",
+      "pageErrors": [],
+      "consoleErrors": [
+        "Failed to load resource: the server responded with a status of 403 ()",
+        "Fetch error from https://zbpdmynzossclbkoisgx.supabase.co/rest/v1/user_xp?select=pillar%2Cxp&user_id=eq.c98e1737-a787-4eac-bc3e-fd24c88861b7: {\"code\":\"42501\",\"details\":null,\"hint\":\"Grant the required privileges to the current role with: GRANT SELECT ON public.user_xp TO authenticated;\",\"message\":\"pe"
+      ],
+      "blank": false,
+      "finalUrl": "http://localhost:5274/dashboard/serendipity",
+      "httpOk": true,
+      "textLen": 1190,
+      "redirectedToAuth": false,
+      "ok": true
+    },
+    {
+      "route": "/admin",
+      "pageErrors": [],
+      "consoleErrors": [
+        "Failed to load resource: the server responded with a status of 403 ()",
+        "Fetch error from https://zbpdmynzossclbkoisgx.supabase.co/rest/v1/user_xp?select=pillar%2Cxp&user_id=eq.c98e1737-a787-4eac-bc3e-fd24c88861b7: {\"code\":\"42501\",\"details\":null,\"hint\":\"Grant the required privileges to the current role with: GRANT SELECT ON public.user_xp TO authenticated;\",\"message\":\"pe",
+        "Failed to load resource: the server responded with a status of 403 ()",
+        "Fetch error from https://zbpdmynzossclbkoisgx.supabase.co/rest/v1/user_xp?select=pillar%2Cxp&user_id=eq.c98e1737-a787-4eac-bc3e-fd24c88861b7: {\"code\":\"42501\",\"details\":null,\"hint\":\"Grant the required privileges to the current role with: GRANT SELECT ON public.user_xp TO authenticated;\",\"message\":\"pe"
+      ],
+      "blank": false,
+      "finalUrl": "http://localhost:5274/dashboard",
+      "httpOk": true,
+      "textLen": 2616,
+      "redirectedToAuth": false,
+      "ok": true
+    }
+  ],
+  "pageErrors": [],
+  "consoleErrors": [
+    "/golden-hour: Blocked call to navigator.vibrate because user hasn't tapped on the frame or any embedded frame yet: https://www.chromestatus.com/feature/5644273861001216.",
+    "/dashboard/wallet: Failed to load resource: the server responded with a status of 403 ()",
+    "/dashboard/wallet: Fetch error from https://zbpdmynzossclbkoisgx.supabase.co/rest/v1/user_xp?select=pillar%2Cxp&user_id=eq.c98e1737-a787-4eac-bc3e-fd24c88861b7: {\"code\":\"42501\",\"details\":null,\"hint\":\"Grant the required privileges to the current role with: GRANT SELECT ON public.user_xp TO authenticated;\",\"message\":\"pe",
+    "/dashboard/subscription: Failed to load resource: the server responded with a status of 403 ()",
+    "/dashboard/subscription: Fetch error from https://zbpdmynzossclbkoisgx.supabase.co/rest/v1/user_xp?select=pillar%2Cxp&user_id=eq.c98e1737-a787-4eac-bc3e-fd24c88861b7: {\"code\":\"42501\",\"details\":null,\"hint\":\"Grant the required privileges to the current role with: GRANT SELECT ON public.user_xp TO authenticated;\",\"message\":\"pe",
+    "/dashboard/subscriptions: Failed to load resource: the server responded with a status of 403 ()",
+    "/dashboard/subscriptions: Fetch error from https://zbpdmynzossclbkoisgx.supabase.co/rest/v1/user_xp?select=pillar%2Cxp&user_id=eq.c98e1737-a787-4eac-bc3e-fd24c88861b7: {\"code\":\"42501\",\"details\":null,\"hint\":\"Grant the required privileges to the current role with: GRANT SELECT ON public.user_xp TO authenticated;\",\"message\":\"pe",
+    "/dashboard/subscriptions: Failed to load resource: the server responded with a status of 403 ()",
+    "/dashboard/subscriptions: Fetch error from https://zbpdmynzossclbkoisgx.supabase.co/rest/v1/user_xp?select=pillar%2Cxp&user_id=eq.c98e1737-a787-4eac-bc3e-fd24c88861b7: {\"code\":\"42501\",\"details\":null,\"hint\":\"Grant the required privileges to the current role with: GRANT SELECT ON public.user_xp TO authenticated;\",\"message\":\"pe",
+    "/dashboard/trueque: Failed to load resource: the server responded with a status of 403 ()",
+    "/dashboard/trueque: Fetch error from https://zbpdmynzossclbkoisgx.supabase.co/rest/v1/user_xp?select=pillar%2Cxp&user_id=eq.c98e1737-a787-4eac-bc3e-fd24c88861b7: {\"code\":\"42501\",\"details\":null,\"hint\":\"Grant the required privileges to the current role with: GRANT SELECT ON public.user_xp TO authenticated;\",\"message\":\"pe",
+    "/dashboard/quests: Failed to load resource: the server responded with a status of 403 ()",
+    "/dashboard/quests: Fetch error from https://zbpdmynzossclbkoisgx.supabase.co/rest/v1/user_xp?select=pillar%2Cxp&user_id=eq.c98e1737-a787-4eac-bc3e-fd24c88861b7: {\"code\":\"42501\",\"details\":null,\"hint\":\"Grant the required privileges to the current role with: GRANT SELECT ON public.user_xp TO authenticated;\",\"message\":\"pe",
+    "/dashboard/skilltree: Failed to load resource: the server responded with a status of 403 ()",
+    "/dashboard/skilltree: Fetch error from https://zbpdmynzossclbkoisgx.supabase.co/rest/v1/user_xp?select=pillar%2Cxp&user_id=eq.c98e1737-a787-4eac-bc3e-fd24c88861b7: {\"code\":\"42501\",\"details\":null,\"hint\":\"Grant the required privileges to the current role with: GRANT SELECT ON public.user_xp TO authenticated;\",\"message\":\"pe",
+    "/dashboard/skilltree: Failed to load resource: the server responded with a status of 403 ()",
+    "/dashboard/skilltree: Fetch error from https://zbpdmynzossclbkoisgx.supabase.co/rest/v1/user_xp?select=pillar%2Cxp&user_id=eq.c98e1737-a787-4eac-bc3e-fd24c88861b7: {\"code\":\"42501\",\"details\":null,\"hint\":\"Grant the required privileges to the current role with: GRANT SELECT ON public.user_xp TO authenticated;\",\"message\":\"pe",
+    "/dashboard/field-pioneer: Failed to load resource: the server responded with a status of 403 ()",
+    "/dashboard/field-pioneer: Fetch error from https://zbpdmynzossclbkoisgx.supabase.co/rest/v1/user_xp?select=pillar%2Cxp&user_id=eq.c98e1737-a787-4eac-bc3e-fd24c88861b7: {\"code\":\"42501\",\"details\":null,\"hint\":\"Grant the required privileges to the current role with: GRANT SELECT ON public.user_xp TO authenticated;\",\"message\":\"pe",
+    "/dashboard/field-pioneer: Failed to load resource: the server responded with a status of 403 ()",
+    "/dashboard/field-pioneer: Fetch error from https://zbpdmynzossclbkoisgx.supabase.co/rest/v1/user_xp?select=pillar%2Cxp&user_id=eq.c98e1737-a787-4eac-bc3e-fd24c88861b7: {\"code\":\"42501\",\"details\":null,\"hint\":\"Grant the required privileges to the current role with: GRANT SELECT ON public.user_xp TO authenticated;\",\"message\":\"pe",
+    "/dashboard/governance: Failed to load resource: the server responded with a status of 403 ()",
+    "/dashboard/governance: Fetch error from https://zbpdmynzossclbkoisgx.supabase.co/rest/v1/user_xp?select=pillar%2Cxp&user_id=eq.c98e1737-a787-4eac-bc3e-fd24c88861b7: {\"code\":\"42501\",\"details\":null,\"hint\":\"Grant the required privileges to the current role with: GRANT SELECT ON public.user_xp TO authenticated;\",\"message\":\"pe",
+    "/dashboard/serendipity: Failed to load resource: the server responded with a status of 403 ()",
+    "/dashboard/serendipity: Fetch error from https://zbpdmynzossclbkoisgx.supabase.co/rest/v1/user_xp?select=pillar%2Cxp&user_id=eq.c98e1737-a787-4eac-bc3e-fd24c88861b7: {\"code\":\"42501\",\"details\":null,\"hint\":\"Grant the required privileges to the current role with: GRANT SELECT ON public.user_xp TO authenticated;\",\"message\":\"pe",
+    "/admin: Failed to load resource: the server responded with a status of 403 ()",
+    "/admin: Fetch error from https://zbpdmynzossclbkoisgx.supabase.co/rest/v1/user_xp?select=pillar%2Cxp&user_id=eq.c98e1737-a787-4eac-bc3e-fd24c88861b7: {\"code\":\"42501\",\"details\":null,\"hint\":\"Grant the required privileges to the current role with: GRANT SELECT ON public.user_xp TO authenticated;\",\"message\":\"pe",
+    "/admin: Failed to load resource: the server responded with a status of 403 ()",
+    "/admin: Fetch error from https://zbpdmynzossclbkoisgx.supabase.co/rest/v1/user_xp?select=pillar%2Cxp&user_id=eq.c98e1737-a787-4eac-bc3e-fd24c88861b7: {\"code\":\"42501\",\"details\":null,\"hint\":\"Grant the required privileges to the current role with: GRANT SELECT ON public.user_xp TO authenticated;\",\"message\":\"pe"
+  ],
+  "summary": {
+    "routes": 17,
+    "authed": true,
+    "pageErrors": 0,
+    "blankScreens": 0,
+    "consoleErrors": 29,
+    "failedRoutes": [],
+    "gate": "PASS ✅"
+  },
+  "goldenHour": {
+    "crossfade_2_34_1": "presente (2.34 / 1)"
+  },
+  "finishedAt": "2026-11-25T17:05:26.090Z"
+}

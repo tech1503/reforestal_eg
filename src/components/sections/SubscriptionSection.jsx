@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
-import { Check, Crown, Shield, Zap, Leaf, Sparkles, ChevronRight, Star, Lock, Scale, PauseCircle, AlertTriangle, Loader2 } from 'lucide-react';
+import { Check, Crown, Shield, Zap, Leaf, Sparkles, ChevronRight, Star, Lock, Scale, PauseCircle, AlertTriangle, Loader2, CreditCard, Wallet } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent } from '@/components/ui/card';
@@ -11,11 +11,15 @@ import { useFinancial } from '@/contexts/FinancialContext';
 import { useToast } from '@/components/ui/use-toast';
 import LegalGateModal from '@/components/modals/LegalGateModal';
 import {
-  activateSubscription, cancelSubscriptionWithBrake, fetchActiveSubscription,
+  cancelSubscriptionWithBrake, fetchActiveSubscription,
 } from '@/services/phase6Service';
+import { createStripeCheckout } from '@/services/phase8Service';
 import {
-  SUBSCRIPTION_PLANS, planEfficiency, kuendierungsbremse, needsLegalGate, dm2ToM2, formatEur,
+  SUBSCRIPTION_PLANS, planEfficiency, kuendigungsbremse, needsLegalGate, formatEur,
 } from '@/utils/phase6WalletTruequeGovernance';
+import {
+  buildCheckoutPayload, parseCheckoutResult, planM2,
+} from '@/utils/phase8StripeWallet';
 import { cn, formatNumber } from '@/lib/utils';
 
 const PLAN_META = {
@@ -41,12 +45,36 @@ const SubscriptionSection = () => {
   const [brakeOpen, setBrakeOpen] = useState(false);
   const [brakeResult, setBrakeResult] = useState(null);
   const [cancelling, setCancelling] = useState(false);
+  const [stripeGuideOpen, setStripeGuideOpen] = useState(false);
+  const [stripeGuide, setStripeGuide] = useState([]);
 
   const stage = membershipStage || profile?.membership_stage || 'SEEDLING_PROSPECT';
 
   useEffect(() => {
     if (!user?.id) return;
     fetchActiveSubscription(user.id).then(setActiveSub).catch(() => setActiveSub(null));
+  }, [user?.id]);
+
+  // Fase 8 — confirmación post-checkout (?checkout=success|cancel)
+  useEffect(() => {
+    const result = parseCheckoutResult(window.location.search);
+    if (!result) return;
+    window.history.replaceState({}, '', window.location.pathname);
+    if (result === 'success') {
+      toast({
+        title: t('phase8.checkout_success_title', 'Pago confirmado por Stripe'),
+        description: t('phase8.checkout_success_desc', 'El webhook verificó el pago: plan activado, m² dispersados y cashflow 90/10 ejecutado con el neto real.'),
+        className: 'bg-[#1A1612] border-[#A3C9A8]/40 text-[#F4F1EA]',
+      });
+      if (user?.id) fetchActiveSubscription(user.id).then(setActiveSub).catch(() => {});
+      if (typeof refreshFinancials === 'function') void refreshFinancials();
+    } else {
+      toast({
+        title: t('phase8.checkout_cancel_title', 'Checkout cancelado'),
+        description: t('phase8.checkout_cancel_desc', 'No se realizó ningún cobro. Puedes reintentar cuando quieras.'),
+      });
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [user?.id]);
 
   const plans = useMemo(() => SUBSCRIPTION_PLANS.map((p) => ({ ...p, ...PLAN_META[p.id], eff: planEfficiency(p) })), []);
@@ -61,18 +89,31 @@ const SubscriptionSection = () => {
     void doActivate(plan);
   };
 
+  // Fase 8 — el pago real va por Stripe Checkout; el webhook verificado activa el plan
   const doActivate = async (plan) => {
     if (activating) return;
     setActivating(plan.id);
     try {
-      const res = await activateSubscription(plan.plan);
-      toast({
-        title: t('phase6.subs.activated_title', 'Suscripción activada: {{plan}}', { plan: plan.plan }),
-        description: t('phase6.subs.activated_desc', 'Grados abiertos: {{n}}/4 · +{{m2}} m²/mes ({{dm2}} dm²).', { n: res?.open_grades, m2: dm2ToM2(plan.dm2PerMonth), dm2: plan.dm2PerMonth }),
-        className: 'bg-[#1A1612] border-[#A3C9A8]/40 text-[#F4F1EA]',
+      const payload = buildCheckoutPayload({
+        mode: 'subscription',
+        plan: plan.plan,
+        amountEur: plan.priceMonthly,
+        successUrl: `${window.location.origin}/dashboard/subscription?checkout=success`,
+        cancelUrl: `${window.location.origin}/dashboard/subscription?checkout=cancel`,
+        userId: user?.id || 'anon',
       });
-      setActiveSub({ plan_type: plan.plan, status: 'active' });
-      if (typeof refreshFinancials === 'function') await refreshFinancials();
+      const res = await createStripeCheckout(payload);
+      if (res?.configured === false || res?.checkoutAvailable === false) {
+        // Stripe aún no configurado en el entorno: guía clara, sin pagos falsos
+        setStripeGuide(Array.isArray(res?.guide) ? res.guide : []);
+        setStripeGuideOpen(true);
+        return;
+      }
+      if (res?.url) {
+        window.location.href = res.url; // redirección a Stripe Checkout
+        return;
+      }
+      throw new Error('CHECKOUT_URL_MISSING');
     } catch (err) {
       toast({ variant: 'destructive', title: t('phase6.subs.activate_error', 'No se pudo activar'), description: err?.message || String(err) });
     } finally {
@@ -174,7 +215,7 @@ const SubscriptionSection = () => {
                   <div className="rounded-xl bg-muted/50 border border-border px-3 py-2.5 mb-4">
                     <p className="text-[10px] font-black uppercase tracking-wider text-muted-foreground mb-1">{t('phase6.subs.efficiency', 'Eficiencia del plan')}</p>
                     <p className="text-sm font-black text-[#1A1612] dark:text-[#F4F1EA] tabular-nums">
-                      +{plan.dm2PerMonth} dm² = {plan.eff.m2PerMonth.toFixed(1)} m²/mes
+                      +{plan.dm2PerMonth} dm² = {planM2(plan.plan)} m²/mes (directos)
                     </p>
                     <p className="text-sm font-black text-[#2E4F3E] dark:text-[#A3C9A8] tabular-nums">
                       {plan.eff.m2PerEur.toFixed(3)} m²/€
@@ -220,12 +261,12 @@ const SubscriptionSection = () => {
                       isCurrent && 'opacity-70'
                     )}
                   >
-                    {activating === plan.id ? <Loader2 className="w-4 h-4 mr-1 animate-spin" /> : needsLegalGate(stage) ? <Scale className="w-4 h-4 mr-1" /> : null}
+                    {activating === plan.id ? <Loader2 className="w-4 h-4 mr-1 animate-spin" /> : needsLegalGate(stage) ? <Scale className="w-4 h-4 mr-1" /> : <CreditCard className="w-4 h-4 mr-1" />}
                     {isCurrent
                       ? t('phase6.subs.current_plan', 'Plan activo')
                       : needsLegalGate(stage)
                         ? t('phase6.subs.verify_first', 'Verificar §§15/15b primero')
-                        : t('phase6.subs.select_plan', 'Activar {{plan}}', { plan: plan.plan })}
+                        : t('phase8.subs.pay_stripe', 'Pagar con Stripe · {{plan}}', { plan: plan.plan })}
                     {!isCurrent && <ChevronRight className="w-4 h-4 ml-1" />}
                   </Button>
                 </CardContent>
@@ -297,6 +338,30 @@ const SubscriptionSection = () => {
                 {t('phase6.subs.brake_confirm', 'Confirmar cancelación (freno aplicado)')}
               </Button>
             )}
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* Fase 8 — Guía de configuración de Stripe cuando aún no hay claves */}
+      <Dialog open={stripeGuideOpen} onOpenChange={setStripeGuideOpen}>
+        <DialogContent className="max-w-lg">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <Wallet size={18} className="text-[#635BFF]" /> {t('phase8.stripe_guide_title', 'Pasarela Stripe aún no configurada en este entorno')}
+            </DialogTitle>
+            <DialogDescription>
+              {t('phase8.stripe_guide_desc', 'Por seguridad, ningún plan de pago se activa sin un webhook verificado de Stripe. Configura las claves y el pago será real e idempotente (80 % neto).')}
+            </DialogDescription>
+          </DialogHeader>
+          <ol className="space-y-2 text-sm text-muted-foreground list-decimal list-inside">
+            {(stripeGuide.length ? stripeGuide : [
+              'Añade STRIPE_SECRET_KEY en los secretos de las Edge Functions de Supabase.',
+              'Añade STRIPE_WEBHOOK_SECRET y registra el endpoint stripe-webhook.',
+              'Vuelve a pulsar «Pagar con Stripe».',
+            ]).map((step, i) => <li key={i}>{step}</li>)}
+          </ol>
+          <DialogFooter>
+            <Button onClick={() => setStripeGuideOpen(false)} className="bg-[#2E4F3E] text-[#F4F1EA] font-black">{t('common.close', 'Cerrar')}</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>

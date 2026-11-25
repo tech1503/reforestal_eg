@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { motion } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
-import { ShoppingBag, Coins, Gift, TreePine, Award, Leaf, Lock, Loader2, HelpingHand, ShieldCheck, Sparkles, Package } from 'lucide-react';
+import { ShoppingBag, Coins, Gift, TreePine, Award, Leaf, Lock, Loader2, HelpingHand, ShieldCheck, Sparkles, Package, CreditCard } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent } from '@/components/ui/card';
@@ -12,10 +12,12 @@ import { formatNumber, cn } from '@/lib/utils';
 import {
   fetchTruequeProducts, purchaseTruequeItem, donateToSponsorPool, fetchMyPurchases,
 } from '@/services/phase6Service';
+import { createStripeCheckout } from '@/services/phase8Service';
 import {
   canBuyTrueque, truequeCost, ldPointsPerBill, donationRequiresLevel, donationPointsValid,
   DONATION_POINTS_MIN, WAX_SEAL_TIERS, formatEur,
 } from '@/utils/phase6WalletTruequeGovernance';
+import { buildCheckoutPayload, parseCheckoutResult } from '@/utils/phase8StripeWallet';
 
 const CATEGORY_META = {
   amazonas: { icon: TreePine, labelKey: 'phase6.trueque.cat.amazonas' },
@@ -45,6 +47,7 @@ const TruequeSection = () => {
   const [category, setCategory] = useState('all');
   const [donating, setDonating] = useState(false);
   const [donationMode, setDonationMode] = useState('points'); // 'points' | 'eur'
+  const [checkoutBusy, setCheckoutBusy] = useState(null); // product id o 'donate'
 
   const stage = membershipStage || profile?.membership_stage || 'SEEDLING_PROSPECT';
   const waxTier = profile?.wax_seal_privilege_tier || 'NONE';
@@ -66,6 +69,67 @@ const TruequeSection = () => {
   }, [user?.id]);
 
   useEffect(() => { load(); }, [load]);
+
+  // Fase 8 — confirmación post-checkout (?checkout=success|cancel)
+  useEffect(() => {
+    const result = parseCheckoutResult(window.location.search);
+    if (!result) return;
+    window.history.replaceState({}, '', window.location.pathname);
+    if (result === 'success') {
+      toast({
+        title: t('phase8.checkout_success_title', 'Pago confirmado por Stripe'),
+        description: t('phase8.trueque_success_desc', 'El webhook liquidó los puntos LIFO y el pago EUR (cashflow neto 90/10).'),
+        className: 'bg-[#1A1612] border-[#A3C9A8]/40 text-[#F4F1EA]',
+      });
+      void load();
+      if (typeof refreshFinancials === 'function') void refreshFinancials();
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // Fase 8 — pago EUR vía Stripe Checkout (webhook verificado liquida el pedido)
+  const startStripeCheckout = async ({ mode, productId = null, quantity = 1, amountEur, busyKey }) => {
+    if (checkoutBusy) return;
+    setCheckoutBusy(busyKey);
+    try {
+      const payload = buildCheckoutPayload({
+        mode,
+        productId,
+        quantity,
+        amountEur,
+        successUrl: `${window.location.origin}/dashboard/trueque?checkout=success`,
+        cancelUrl: `${window.location.origin}/dashboard/trueque?checkout=cancel`,
+        userId: user?.id || 'anon',
+      });
+      const res = await createStripeCheckout(payload);
+      if (res?.configured === false || res?.checkoutAvailable === false) {
+        toast({
+          title: t('phase8.stripe_not_configured', 'Pasarela Stripe aún no configurada'),
+          description: t('phase8.stripe_not_configured_desc', 'Configura STRIPE_SECRET_KEY y STRIPE_WEBHOOK_SECRET en las Edge Functions de Supabase para habilitar cobros reales.'),
+        });
+        return;
+      }
+      if (res?.url) { window.location.href = res.url; return; }
+      throw new Error('CHECKOUT_URL_MISSING');
+    } catch (err) {
+      toast({ variant: 'destructive', title: t('phase6.trueque.buy_error', 'Error en el trueque'), description: err?.message || String(err) });
+    } finally {
+      setCheckoutBusy(null);
+    }
+  };
+
+  // Producto con tasa EUR → el pago EUR va por Stripe (trueque_eur)
+  const handleBuyStripe = (product) => {
+    const gate = canBuyTrueque({ product, membershipStage: stage, waxSealTier: waxTier });
+    if (!gate.ok) {
+      toast({ variant: 'destructive', title: t('phase6.trueque.buy_blocked', 'Compra bloqueada'), description: t(`phase6.trueque.reason.${gate.reason}`, gate.reason) });
+      return;
+    }
+    void startStripeCheckout({
+      mode: 'trueque_eur', productId: product.id, quantity: 1,
+      amountEur: Number(product.eur_fee) || 0, busyKey: product.id,
+    });
+  };
 
   const handleBuy = async (product) => {
     if (buying) return;
@@ -100,16 +164,22 @@ const TruequeSection = () => {
       toast({ variant: 'destructive', title: t('phase6.trueque.donate_blocked', 'Nivel insuficiente'), description: t('phase6.trueque.donate_need_c2', 'La aportación en puntos exige Nivel Community ≥ 2.') });
       return;
     }
+    // Fase 8 — modo EUR: cobro real vía Stripe (sponsor_pool_eur 50/50)
+    if (donationMode === 'eur') {
+      setDonating(true);
+      try {
+        await startStripeCheckout({ mode: 'sponsor_pool_eur', amountEur: 10, busyKey: 'donate' });
+      } finally {
+        setDonating(false);
+      }
+      return;
+    }
     setDonating(true);
     try {
-      const res = await donateToSponsorPool(
-        donationMode === 'eur' ? { eurAmount: 10 } : { pointsAmount: DONATION_POINTS_MIN }
-      );
+      const res = await donateToSponsorPool({ pointsAmount: DONATION_POINTS_MIN });
       toast({
         title: t('phase6.trueque.donate_ok_title', '¡Aportación al Fondo Comunitario de Padrinos!'),
-        description: res?.mode === 'eur'
-          ? t('phase6.trueque.donate_ok_eur', '50/50: {{dm2}} dm² al fondo + 50% en puntos al instante (SELF_REBATE) + 30 XP C/dm².', { dm2: res?.dm2_to_pool })
-          : t('phase6.trueque.donate_ok_points', '{{dm2}} dm² al fondo vía LIFO + 25 XP C.', { dm2: res?.dm2_to_pool }),
+        description: t('phase6.trueque.donate_ok_points', '{{dm2}} dm² al fondo vía LIFO + 25 XP C.', { dm2: res?.dm2_to_pool }),
         className: 'bg-[#1A1612] border-[#A3C9A8]/40 text-[#F4F1EA]',
       });
       if (typeof refreshFinancials === 'function') await refreshFinancials();
@@ -208,14 +278,26 @@ const TruequeSection = () => {
                       </p>
                     )}
 
-                    <Button
-                      onClick={() => handleBuy(p)}
-                      disabled={!gate.ok || buying === p.id || (Number(balance) || 0) < cost.points}
-                      className="w-full font-black bg-gradient-to-b from-[#A3C9A8] to-[#2E4F3E] text-[#1A1612] hover:brightness-110 disabled:opacity-50"
-                    >
-                      {buying === p.id ? <Loader2 size={14} className="mr-1.5 animate-spin" /> : <ShoppingBag size={14} className="mr-1.5" />}
-                      {t('phase6.trueque.buy_cta', 'Truequear · {{points}} P', { points: formatNumber(cost.points) })}
-                    </Button>
+                    {cost.eurFee > 0 ? (
+                      // Fase 8 — tasa EUR cobrada por Stripe (webhook liquida puntos LIFO + EUR)
+                      <Button
+                        onClick={() => handleBuyStripe(p)}
+                        disabled={!gate.ok || checkoutBusy === p.id || (Number(balance) || 0) < cost.points}
+                        className="w-full font-black bg-gradient-to-b from-[#635BFF] to-[#4640c9] text-white hover:brightness-110 disabled:opacity-50"
+                      >
+                        {checkoutBusy === p.id ? <Loader2 size={14} className="mr-1.5 animate-spin" /> : <CreditCard size={14} className="mr-1.5" />}
+                        {t('phase8.trueque.pay_eur_stripe', 'Truequear · {{points}} P + {{eur}} con Stripe', { points: formatNumber(cost.points), eur: formatEur(cost.eurFee) })}
+                      </Button>
+                    ) : (
+                      <Button
+                        onClick={() => handleBuy(p)}
+                        disabled={!gate.ok || buying === p.id || (Number(balance) || 0) < cost.points}
+                        className="w-full font-black bg-gradient-to-b from-[#A3C9A8] to-[#2E4F3E] text-[#1A1612] hover:brightness-110 disabled:opacity-50"
+                      >
+                        {buying === p.id ? <Loader2 size={14} className="mr-1.5 animate-spin" /> : <ShoppingBag size={14} className="mr-1.5" />}
+                        {t('phase6.trueque.buy_cta', 'Truequear · {{points}} P', { points: formatNumber(cost.points) })}
+                      </Button>
+                    )}
                   </CardContent>
                 </Card>
               </motion.div>
@@ -241,7 +323,7 @@ const TruequeSection = () => {
         <div className="flex flex-wrap items-center gap-3">
           <div className="flex rounded-xl border border-border overflow-hidden" role="group" aria-label={t('phase6.trueque.donate_mode', 'Modo de donación')}>
             {[
-              { id: 'eur', label: t('phase6.trueque.mode_eur', '10 € · 50/50') },
+              { id: 'eur', label: t('phase6.trueque.mode_eur', '10 € · 50/50 · Stripe') },
               { id: 'points', label: t('phase6.trueque.mode_points', '100 P · LIFO') },
             ].map((m) => (
               <button

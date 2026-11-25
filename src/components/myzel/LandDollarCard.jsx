@@ -17,11 +17,12 @@ import React, { useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { QRCodeSVG } from 'qrcode.react';
 import html2canvas from 'html2canvas';
-import { Share2, MessageCircle, Send, Copy, Download, Banknote, ShieldCheck, CheckCircle2, Lock } from 'lucide-react';
+import { Share2, MessageCircle, Send, Copy, Download, Banknote, ShieldCheck, CheckCircle2, Lock, Wallet, Loader2 } from 'lucide-react';
 import { useAuth } from '@/contexts/SupabaseAuthContext';
 import { useFinancial } from '@/contexts/FinancialContext';
 import { useToast } from '@/components/ui/use-toast';
 import { updatePersonalLdCap, updateWalletDisplayNameMode } from '@/services/phygitalService';
+import { generateWalletPass } from '@/services/phase8Service';
 import {
   LAND_DOLLAR_ASPECT, STOP_LOSS_STEPS, stopLossCascade,
   shortLinkFor, buildShareTargets, walletDisplayName, WALLET_NAME_MODES,
@@ -50,6 +51,8 @@ const LandDollarCard = () => {
   const [saving, setSaving] = useState(false);
   const [claimOpen, setClaimOpen] = useState(false);
   const [downloading, setDownloading] = useState(false);
+  const [passBusy, setPassBusy] = useState(null); // 'APPLE' | 'GOOGLE' | null
+  const [passNote, setPassNote] = useState(null);
   const cardRef = useRef(null);
 
   const cascadeMode = useMemo(
@@ -103,6 +106,44 @@ const LandDollarCard = () => {
       if (typeof refreshFinancials === 'function') await refreshFinancials();
     } catch (err) {
       console.warn('[LandDollarCard] name mode:', err?.message || err);
+    }
+  };
+
+  // Fase 8 — pase nativo Apple Wallet (.pkpass) / Google Wallet (URL firmada)
+  const handleWalletPass = async (provider) => {
+    if (passBusy) return;
+    setPassBusy(provider);
+    try {
+      const res = await generateWalletPass();
+      if (res?.configured === false || (!res?.apple?.available && !res?.google?.available)) {
+        setPassNote(t('phase8.pass_not_configured', 'Los certificados nativos (APPLE_PASS_CERT_PEM / GOOGLE_WALLET_SERVICE_ACCOUNT) aún no están cargados: usa la descarga PNG 15×6,4 cm de abajo.'));
+        toast({
+          title: t('phase8.pass_manifest_only', 'Pase en modo manifiesto'),
+          description: t('phase8.pass_manifest_only_desc', 'Se generó el manifiesto firmado; la tarjeta PNG de alta resolución está lista para descargar.'),
+        });
+        return;
+      }
+      if (provider === 'APPLE' && res?.apple?.available && res.apple.pkpassBase64) {
+        const bin = atob(res.apple.pkpassBase64);
+        const bytes = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+        const blob = new Blob([bytes], { type: 'application/vnd.apple.pkpass' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = res.apple.filename || `Reforestal-LandDollar-${code || 'rfrst'}.pkpass`;
+        a.click();
+        URL.revokeObjectURL(a.href);
+        setPassNote(t('phase8.pass_apple_ok', 'Pase .pkpass descargado — ábrelo para añadirlo a Apple Wallet.'));
+      } else if (provider === 'GOOGLE' && res?.google?.available && res.google.saveUrl) {
+        window.open(res.google.saveUrl, '_blank', 'noopener,noreferrer');
+        setPassNote(t('phase8.pass_google_ok', 'Abriendo Google Wallet — guarda la tarjeta en tu móvil.'));
+      } else {
+        setPassNote(t('phase8.pass_provider_unavailable', 'Este proveedor aún no tiene certificado configurado; prueba el otro o descarga el PNG.'));
+      }
+    } catch (err) {
+      toast({ variant: 'destructive', title: t('phase8.pass_error', 'No se pudo generar el pase'), description: err?.message || String(err) });
+    } finally {
+      setPassBusy(null);
     }
   };
 
@@ -215,15 +256,33 @@ const LandDollarCard = () => {
         <div className="mt-3 flex flex-wrap items-center gap-2">
           <button
             type="button"
+            onClick={() => handleWalletPass('APPLE')}
+            disabled={!!passBusy}
+            className="inline-flex items-center gap-1.5 rounded-full bg-[#1A1612] px-4 py-2 text-xs font-black text-[#F4F1EA] hover:bg-[#2E4F3E] disabled:opacity-50"
+          >
+            {passBusy === 'APPLE' ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Wallet className="w-3.5 h-3.5" />}
+            {t('phase8.pass_apple_cta', 'Añadir a Apple Wallet')}
+          </button>
+          <button
+            type="button"
+            onClick={() => handleWalletPass('GOOGLE')}
+            disabled={!!passBusy}
+            className="inline-flex items-center gap-1.5 rounded-full border border-[#2E4F3E] px-4 py-2 text-xs font-black text-[#2E4F3E] hover:bg-[#A3C9A8]/20 dark:text-[#A3C9A8] disabled:opacity-50"
+          >
+            {passBusy === 'GOOGLE' ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Wallet className="w-3.5 h-3.5" />}
+            {t('phase8.pass_google_cta', 'Añadir a Google Wallet')}
+          </button>
+          <button
+            type="button"
             onClick={handleDownloadPng}
             disabled={downloading}
-            className="inline-flex items-center gap-1.5 rounded-full bg-[#1A1612] px-4 py-2 text-xs font-black text-[#F4F1EA] hover:bg-[#2E4F3E] disabled:opacity-50"
+            className="inline-flex items-center gap-1.5 rounded-full bg-[#2E4F3E] px-4 py-2 text-xs font-black text-[#F4F1EA] hover:bg-[#1A1612] disabled:opacity-50"
           >
             <Download className="w-3.5 h-3.5" />
             {downloading ? t('phygital.card.generating', 'Generando…') : t('phygital.card.png_cta', 'Descargar PNG 15×6,4 cm')}
           </button>
           <p className="text-[10px] text-muted-foreground">
-            {t('phygital.card.pass_note', 'Lista para guardar/imprimir. .pkpass / Google Wallet Pass se activan con los certificados de producción.')}
+            {passNote || t('phygital.card.pass_note', 'Lista para guardar/imprimir. .pkpass / Google Wallet Pass se activan con los certificados de producción.')}
           </p>
         </div>
       </div>
