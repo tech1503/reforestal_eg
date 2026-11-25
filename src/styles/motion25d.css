@@ -1,0 +1,102 @@
+/**
+ * Fase 5 — Motion 2.5D (CSS 3D ligero, GPU-accelerated, sin motores WebGL/3D).
+ * Todo usa transform/opacity para 60 fps en móviles.
+ */
+
+/* --- Inclinación 2.5D en tarjetas clave (Land-Dollar, Credencial, nodos) --- */
+.tilt-scene {
+  perspective: 1000px;
+  transform-style: preserve-3d;
+}
+.tilt-card {
+  transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) translateZ(0);
+  transition: transform 0.18s ease-out, box-shadow 0.3s ease;
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+.tilt-card .tilt-layer {
+  transform: translateZ(var(--tz, 24px));
+  transform-style: preserve-3d;
+}
+@media (prefers-reduced-motion: reduce) {
+  .tilt-card { transform: none !important; transition: none !important; }
+}
+
+/* --- Barras de progreso elásticas --- */
+.progress-elastic {
+  transition: width 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.progress-elastic-fill {
+  background-image: linear-gradient(90deg, var(--brand-pine), var(--brand-moss), var(--brand-emerald));
+  background-size: 200% 100%;
+  animation: progress-shine 2.4s linear infinite;
+}
+@keyframes progress-shine {
+  from { background-position: 0% 0; }
+  to { background-position: 200% 0; }
+}
+
+/* --- Partículas / destellos al ganar puntos o subir de nivel --- */
+.sparkle {
+  position: absolute;
+  width: 6px;
+  height: 6px;
+  border-radius: 9999px;
+  background: var(--brand-gold-light);
+  box-shadow: 0 0 8px 2px rgba(254, 241, 167, 0.8);
+  pointer-events: none;
+  animation: sparkle-burst 0.9s ease-out forwards;
+}
+@keyframes sparkle-burst {
+  0% { transform: translate(0, 0) scale(0.4); opacity: 1; }
+  100% { transform: translate(var(--sx, 0px), var(--sy, -46px)) scale(1.4); opacity: 0; }
+}
+
+/* --- Anillo circular SVG de progreso (reguladores 100%) --- */
+.ring-track { stroke: hsl(var(--muted) / 0.35); }
+.ring-fill {
+  transition: stroke-dashoffset 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+  stroke-linecap: round;
+}
+
+/* --- Sello de lacre (Wachssiegel): relieve metálico/cera --- */
+.wax-seal {
+  filter: drop-shadow(0 6px 14px rgba(115, 75, 7, 0.45)) drop-shadow(0 1px 2px rgba(0, 0, 0, 0.4));
+  transition: transform 0.25s ease;
+}
+.wax-seal:hover { transform: scale(1.05) rotate(-3deg); }
+.wax-seal-inner {
+  filter: inset 0 2px 4px rgba(255, 255, 255, 0.35), inset 0 -3px 6px rgba(91, 59, 4, 0.55);
+}
+
+/* --- Pulso dorado para hitos (100 puntos, nivel up) --- */
+.pulse-gold-ring {
+  animation: pulse-gold-ring 2.2s ease-in-out infinite;
+}
+@keyframes pulse-gold-ring {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(197, 155, 39, 0.45); }
+  50% { box-shadow: 0 0 0 12px rgba(197, 155, 39, 0); }
+}
+
+/* --- Conexiones de micelio iluminadas (skill-tree) --- */
+.myzel-link {
+  stroke: hsl(var(--muted) / 0.25);
+  stroke-width: 2;
+  fill: none;
+  transition: stroke 0.4s ease, filter 0.4s ease;
+}
+.myzel-link.lit {
+  stroke: var(--brand-emerald);
+  filter: drop-shadow(0 0 6px rgba(23, 162, 119, 0.7));
+}
+
+/* --- Flotación suave para nodos botánicos --- */
+.float-slow { animation: float-slow 4s ease-in-out infinite; }
+@keyframes float-slow {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-6px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sparkle, .pulse-gold-ring, .float-slow, .progress-elastic-fill { animation: none !important; }
+}

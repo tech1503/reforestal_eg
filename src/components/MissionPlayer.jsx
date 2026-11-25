@@ -9,12 +9,14 @@ import { Badge } from '@/components/ui/badge';
 import { Card, CardContent } from '@/components/ui/card';
 import { Textarea } from '@/components/ui/textarea';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '@/components/ui/dialog';
-import { Loader2, ArrowLeft, ArrowRight, CheckCircle2, Trophy, Lightbulb, Zap, Check, SkipForward, Star, Shield, ExternalLink, Sparkles, Leaf, Instagram, Youtube, Info, PlayCircle, RefreshCw } from 'lucide-react';
+import { Loader2, ArrowLeft, ArrowRight, CheckCircle2, Trophy, Lightbulb, Zap, Check, SkipForward, Star, Shield, ExternalLink, Sparkles, Leaf, Instagram, Youtube, Info, PlayCircle, RefreshCw, History } from 'lucide-react';
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import ReactConfetti from 'react-confetti';
 import { useTranslation } from 'react-i18next';
 import { executeGamificationAction } from '@/utils/gamificationEngine';
 import RewardSplit from '@/components/mission/RewardSplit';
+import CircularRegulator from '@/components/mission/CircularRegulator';
+import { isRegulatorValid, textLengthOk, MIN_COCREATION_CHARS } from '@/utils/phase5MissionsSkillTree';
 import { cn } from '@/lib/utils';
 //import LeafBackground from '@/components/ui/LeafBackground';
 
@@ -80,6 +82,8 @@ const initialAnswerFor = (step) => {
 const isRegulator = (uiType) => uiType === 'percent_regulator' || uiType === 'circular_slider';
 const isStarBarometer = (uiType) => uiType === 'star_barometer' || uiType === 'scale_5';
 
+const normalizePoles = (poles = []) => poles.map((p) => (typeof p === 'string' ? p : p.pole));
+
 const ResourceAllocator = ({ poles, values, onChange }) => {
     const { t } = useTranslation();
     const totalAllocated = Object.values(values).reduce((a, b) => a + b, 0);
@@ -127,33 +131,43 @@ const ResourceAllocator = ({ poles, values, onChange }) => {
     );
 };
 
-const TwoPhaseText = ({ value, onChange }) => {
+const TwoPhaseText = ({ value, onChange, minChars = MIN_COCREATION_CHARS }) => {
     const { t } = useTranslation();
     const data = value && typeof value === 'object' ? value : { phase1: '', phase2: '' };
+    const totalChars = String(data.phase1 || '').trim().length + String(data.phase2 || '').trim().length;
+    const ok = totalChars >= minChars;
 
     return (
-        <div className="space-y-4 bg-card/60 backdrop-blur-xl p-4 lg:p-6 rounded-xl border border-white/10 shadow-sm">
-            <div className="flex items-center gap-2 mb-1">
+        <div className="space-y-4 bg-card/60 backdrop-blur-xl p-4 lg:p-6 rounded-xl border border-border shadow-sm">
+            <div className="flex items-center justify-between mb-1">
                 <Badge className="bg-[#5b8370]/15 text-[#5b8370] border border-[#5b8370]/30">
                     {t('mission.phase_1', 'Phase 1')}
                 </Badge>
+                <span className={cn("text-[10px] font-bold tabular-nums", ok ? "text-[#17a277]" : "text-muted-foreground")}>
+                    {totalChars}/{minChars} {t('phase5.blocks.chars', 'caracteres')}
+                </span>
             </div>
             <Textarea
                 placeholder={t('mission.phase1_placeholder', 'Describe what you observe or experience (Phase 1)...')}
                 value={data.phase1 || ''}
                 onChange={(e) => onChange({ ...data, phase1: e.target.value })}
-                className="relative min-h-[100px] text-sm p-4 rounded-xl bg-white/50 dark:bg-black/40 border-2 border-slate-200 dark:border-white/10 focus-visible:border-[#5b8370] focus-visible:ring-[#5b8370]/20 shadow-inner resize-none font-medium"
+                className="relative min-h-[100px] text-sm p-4 rounded-xl bg-background/60 border-2 border-border focus-visible:border-[#5b8370] focus-visible:ring-[#5b8370]/20 shadow-inner resize-none font-medium"
             />
-            <div className="flex items-center gap-2">
+            <div className="flex items-center justify-between">
                 <Badge className="bg-[#c4d1c0]/20 text-[#063127] dark:text-[#c4d1c0] border border-[#5b8370]/30">
                     {t('mission.phase_2', 'Phase 2')}
                 </Badge>
+                {/* Bono de Innovación Aplicada (+50 a +100 P) si la cooperativa implementa la idea */}
+                <span className="text-[10px] font-bold text-gold flex items-center gap-1">
+                    <Sparkles className="w-3 h-3" />
+                    {t('phase5.blocks.innovation_bonus', 'Bono de Innovación Aplicada +50 a +100 P posible')}
+                </span>
             </div>
             <Textarea
                 placeholder={t('mission.phase2_placeholder', 'Write your proposal or commitment (Phase 2)...')}
                 value={data.phase2 || ''}
                 onChange={(e) => onChange({ ...data, phase2: e.target.value })}
-                className="relative min-h-[100px] text-sm p-4 rounded-xl bg-white/50 dark:bg-black/40 border-2 border-slate-200 dark:border-white/10 focus-visible:border-[#5b8370] focus-visible:ring-[#5b8370]/20 shadow-inner resize-none font-medium"
+                className="relative min-h-[100px] text-sm p-4 rounded-xl bg-background/60 border-2 border-border focus-visible:border-[#5b8370] focus-visible:ring-[#5b8370]/20 shadow-inner resize-none font-medium"
             />
         </div>
     );
@@ -183,6 +197,11 @@ const MissionPlayer = () => {
   const [networkShare, setNetworkShare] = useState(0);
 
   const [isRestartModalOpen, setIsRestartModalOpen] = useState(false);
+
+  // Fase 5 — Modo Archivo Vivo: editar respuestas de una misión ya completada
+  // vía update_mission_opinion (sin repetir puntos ni XP).
+  const [archiveMode, setArchiveMode] = useState(false);
+  const [existingResponse, setExistingResponse] = useState(null);
 
   useEffect(() => {
     const handleResize = () => setWindowSize({ width: window.innerWidth, height: window.innerHeight });
@@ -248,13 +267,16 @@ const MissionPlayer = () => {
       }
 
       const { data: existing } = await supabase.from('user_quest_responses')
-        .select('id, review_status')
+        .select('id, review_status, response_data')
         .eq('user_id', user.id).eq('mission_id', id)
         .in('review_status', ['auto_approved', 'approved', 'pending'])
         .limit(1)
         .maybeSingle();
 
-      if (existing) setResult('already_completed');
+      if (existing) {
+        setResult('already_completed');
+        setExistingResponse(existing.response_data || null);
+      }
 
       const lang = i18n.language ? i18n.language.split('-')[0] : 'en';
       
@@ -370,12 +392,13 @@ const MissionPlayer = () => {
            if (currentStep.ui_type === 'multiple_choice' && (!answer || answer.length === 0)) isValid = false;
            if (isRegulator(currentStep.ui_type)) {
                const total = Object.values(answer || {}).reduce((a,b)=>a+b, 0);
-               if (total !== 100) isValid = false;
+               if (!isRegulatorValid(answer || {})) isValid = false; // Fase 5: suma exacta 100% (lineal y circular)
            }
            if (currentStep.ui_type === 'two_phase_text') {
-               if (!answer || !String(answer.phase1 || '').trim() || !String(answer.phase2 || '').trim()) isValid = false;
+               const _p1 = String(answer?.phase1 || '').trim(); const _p2 = String(answer?.phase2 || '').trim(); const _min = Number(currentStep.min_chars) || MIN_COCREATION_CHARS; if (!_p1 || !_p2 || (_p1.length + _p2.length) < _min) isValid = false; // Fase 5: 2 fases + mín. 15 caracteres
            }
-           if (typeof answer === 'string' && !answer.trim() && !isRegulator(currentStep.ui_type) && currentStep.ui_type !== 'two_phase_text') isValid = false;
+           if (currentStep.ui_type === 'free_text') { const _min = Number(currentStep.min_chars) || 0; if (!String(answer || '').trim() || (_min > 0 && !textLengthOk(answer, _min))) isValid = false; }
+       if (typeof answer === 'string' && !answer.trim() && !isRegulator(currentStep.ui_type) && currentStep.ui_type !== 'two_phase_text' && currentStep.ui_type !== 'free_text') isValid = false;
 
           if (!isValid) {
               toast({ variant: "destructive", title: t('common.error'), description: t('common.required_field', "This field is required.") });
@@ -479,9 +502,43 @@ const MissionPlayer = () => {
       }
   };
 
+  // Fase 5 — Archivo Vivo: abre la misión ya completada para editar sliders/estrellas
+  const openArchiveMode = () => {
+      if (!mission || !existingResponse) return;
+      const answers = {};
+      mission.parsedSteps.forEach((step, idx) => {
+          const saved = existingResponse?.[String(idx)] ?? existingResponse?.[idx];
+          answers[idx] = saved !== undefined && saved !== null ? saved : initialAnswerFor(step);
+      });
+      setStepAnswers(answers);
+      setArchiveMode(true);
+      setResult(null);
+      setCurrentStepIndex(0);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
   const handleFinalSubmit = async () => {
     setSubmitting(true);
     try {
+        // Fase 5 — Modo Archivo Vivo: update_mission_opinion NO acredita puntos ni XP
+        // (el cambio queda en opinion_shift_log para análisis sociológico).
+        if (archiveMode) {
+            const { data: upd, error: updError } = await supabase.rpc('update_mission_opinion', {
+                p_mission_id: mission.id,
+                p_new_response: stepAnswers
+            });
+            if (updError) throw updError;
+            toast({
+                title: t('phase5.archive.saved_title', 'Opinión actualizada'),
+                description: t('phase5.archive.saved_desc', 'Tu perfil de opinión se actualizó (opinion_shift_log). No se otorgan puntos ni XP otra vez.'),
+                className: "bg-[#063127] text-white"
+            });
+            setArchiveMode(false);
+            setResult('already_completed');
+            setExistingResponse(stepAnswers);
+            await refreshFinancials();
+            return;
+        }
         // El servidor valida las respuestas y decide la recompensa.
         // El navegador no envía ni fija créditos.
         const { data: rpcData, error: rpcError } = await supabase.rpc('submit_mission_response', {
@@ -664,6 +721,14 @@ const MissionPlayer = () => {
                     className="w-full"
                 >
                     {/* Progress Bar Top */}
+                    {archiveMode && (
+                        <div className="mb-4 px-2">
+                            <div className="flex items-start gap-2 p-3 rounded-xl border border-[#5b8370]/30 bg-[#5b8370]/10 text-[#063127] dark:text-[#c4d1c0] text-xs font-semibold">
+                                <History className="w-4 h-4 mt-0.5 shrink-0 text-[#5b8370]" />
+                                {t('phase5.archive.banner', 'Modo Archivo Vivo: puedes ajustar reguladores y estrellas. Se registra en opinion_shift_log tu cambio de opinión — sin nuevos puntos ni XP.')}
+                            </div>
+                        </div>
+                    )}
                     <div className="mb-4 px-2">
                         <div className="flex justify-between text-[10px] font-bold text-muted-foreground mb-1.5 uppercase tracking-wider">
                             <span>{t('mission.step_x_of_y', { current: currentStepIndex + 1, total: mission.parsedSteps.length })}</span>
@@ -761,8 +826,13 @@ const MissionPlayer = () => {
                                             </div>
                                         )}
 
-                                        {isRegulator(currentStep.ui_type) && (
-                                            <ResourceAllocator poles={currentStep.poles || []} values={stepAnswers[currentStepIndex] || {}} onChange={handleAnswerUpdate} />
+                                        {isRegulator(currentStep.ui_type) && currentStep.ui_type === 'circular_slider' && (
+                                            // Fase 5: reguladores circulares SVG (anillos) — suma exacta 100%
+                                            <CircularRegulator poles={normalizePoles(currentStep.poles || [])} values={stepAnswers[currentStepIndex] || {}} onChange={handleAnswerUpdate} />
+                                        )}
+
+                                        {isRegulator(currentStep.ui_type) && currentStep.ui_type !== 'circular_slider' && (
+                                            <ResourceAllocator poles={normalizePoles(currentStep.poles || [])} values={stepAnswers[currentStepIndex] || {}} onChange={handleAnswerUpdate} />
                                         )}
 
                                         {isStarBarometer(currentStep.ui_type) && (
@@ -796,17 +866,23 @@ const MissionPlayer = () => {
                                             <TwoPhaseText
                                                 value={stepAnswers[currentStepIndex] || { phase1: '', phase2: '' }}
                                                 onChange={handleAnswerUpdate}
+                                                minChars={Number(currentStep.min_chars) || MIN_COCREATION_CHARS}
                                             />
                                         )}
 
                                         {currentStep.ui_type === 'free_text' && (
                                             <div className="relative group">
-                                                <Textarea 
-                                                    placeholder={t('mission.write_answer', "Write your detailed answer here...")} 
+                                                <Textarea
+                                                    placeholder={t('mission.write_answer', "Write your detailed answer here...")}
                                                     value={stepAnswers[currentStepIndex] || ''}
                                                     onChange={(e) => handleAnswerUpdate(e.target.value)}
-                                                    className="relative min-h-[120px] text-sm p-4 rounded-xl bg-white/50 dark:bg-black/40 border-2 border-slate-200 dark:border-white/10 focus-visible:border-[#5b8370] focus-visible:ring-[#5b8370]/20 shadow-inner resize-none font-medium"
+                                                    className="relative min-h-[120px] text-sm p-4 rounded-xl bg-background/60 border-2 border-border focus-visible:border-[#5b8370] focus-visible:ring-[#5b8370]/20 shadow-inner resize-none font-medium"
                                                 />
+                                                {Number(currentStep.min_chars) > 0 && (
+                                                    <span className={cn("absolute bottom-2 right-3 text-[10px] font-bold tabular-nums", textLengthOk(stepAnswers[currentStepIndex], currentStep.min_chars) ? "text-[#17a277]" : "text-muted-foreground")}>
+                                                        {String(stepAnswers[currentStepIndex] || '').trim().length}/{currentStep.min_chars}
+                                                    </span>
+                                                )}
                                             </div>
                                         )}
                                     </div>
@@ -825,7 +901,7 @@ const MissionPlayer = () => {
                                         <RefreshCw className="w-4 h-4 mr-1.5" /> {t('common.restart', 'Restart')}
                                     </Button>
                                     
-                                    {mission.allow_skip && !result && (
+                                    {mission.allow_skip && !result && !archiveMode && (
                                         <Button variant="outline" onClick={handleSkipMission} className="border-red-500/30 text-red-500 hover:bg-red-500/10 text-xs font-bold h-10 px-3 rounded-md flex-1 sm:flex-none">
                                             {t('mission.skip_mission', 'Skip')} <SkipForward className="w-3 h-3 ml-1.5"/>
                                         </Button>
@@ -840,7 +916,9 @@ const MissionPlayer = () => {
                                 >
                                     {submitting ? <Loader2 className="w-4 h-4 animate-spin"/> : (
                                         <span className="flex items-center">
-                                            {isLastStep ? t('mission.complete_btn', 'Complete') : t('mission.next_btn', 'Next')} 
+                                            {archiveMode
+                                                ? (isLastStep ? t('phase5.archive.save', 'Guardar opinión') : t('mission.next_btn', 'Next'))
+                                                : (isLastStep ? t('mission.complete_btn', 'Complete') : t('mission.next_btn', 'Next'))}
                                             {isLastStep ? <Trophy className="ml-2 w-4 h-4"/> : <ArrowRight className="ml-2 w-4 h-4"/>}
                                         </span>
                                     )}
@@ -915,6 +993,15 @@ const MissionPlayer = () => {
                                     </div>
                                     <h2 className="text-2xl md:text-3xl font-black text-[#063127] dark:text-white tracking-tight">{t('mission.already_completed_title', 'Already Completed')}</h2>
                                     <p className="text-sm md:text-base text-muted-foreground font-medium max-w-xl mx-auto">{t('mission.already_completed_desc', 'You have already earned the rewards for this mission.')}</p>
+                                    {/* Fase 5 — Archivo Vivo */}
+                                    <Button
+                                        variant="outline"
+                                        onClick={openArchiveMode}
+                                        className="mt-2 border-[#5b8370]/40 text-[#063127] dark:text-[#c4d1c0] hover:bg-[#5b8370]/10 font-bold rounded-xl"
+                                    >
+                                        <History className="w-4 h-4 mr-2" />
+                                        {t('phase5.archive.open', 'Abrir archivo vivo (editar opinión sin repetir puntos)')}
+                                    </Button>
                                 </div>
                             )}
 

@@ -45,7 +45,9 @@
     "get_started": "Commencer",
     "profile": "Profil",
     "settings": "Paramètres",
-    "logout": "Se déconnecter"
+    "logout": "Se déconnecter",
+    "skilltree": "Skill-Tree",
+    "field_pioneer": "Pionnier de champ D2D"
   },
   "myzel": {
     "title": "Mon Réseau / Myzel",
@@ -1917,5 +1919,120 @@
     "cap_d": "Accès formel de récolte GenG",
     "cap_c": "Land-Dollar numérique personnel",
     "final_cta": "Aller à mon myzel"
+  },
+  "phase5": {
+    "subtitle": "Catalogue 30 jours · Vagues 2–4 · Skill-Tree · Jalons",
+    "tab_waves": "Vagues 30 jours",
+    "theme": {
+      "appearance": "Apparence",
+      "appearance_desc": "Clair ou sombre — enregistré sur cet appareil.",
+      "to_dark": "Passer en mode sombre",
+      "to_light": "Passer en mode clair",
+      "light": "Clair",
+      "dark": "Sombre"
+    },
+    "pillars": {
+      "A": "Environnement & Impact [A]",
+      "D": "Données & Faits [D]",
+      "C": "Communauté & Mycélium [C]"
+    },
+    "capabilities": {
+      "map_pastaza": "Carte / couche satellite de Pastaza débloquée",
+      "anastomosis": "Anastomose (poignée numérique) débloquée",
+      "transparency": "Tableau de transparence débloqué",
+      "field_pioneer": "Module pionnier de champ débloqué"
+    },
+    "blocks": {
+      "regulator_circular": "Régulateurs circulaires — total exact 100 %",
+      "chars": "caractères",
+      "innovation_bonus": "Bonus d’Innovation Appliquée +50 à +100 P possible",
+      "validation": "Vérifie le bloc : régulateurs à 100 % exacts et textes de 15 caractères min."
+    },
+    "archive": {
+      "open": "Ouvrir l’archive vivante (modifier l’opinion sans rajouter de points)",
+      "banner": "Mode archive vivante : régulateurs et étoiles ajustables. Consigné dans opinion_shift_log — sans nouveaux points ni XP.",
+      "save": "Enregistrer l’opinion",
+      "saved_title": "Opinion mise à jour",
+      "saved_desc": "Ton profil d’opinion a été mis à jour (opinion_shift_log). Aucun point ni XP attribués une seconde fois."
+    },
+    "wave2": {
+      "title": "Vague 2 · Niveau 2 — « toujours 2 ouvertes »",
+      "badge": "sans attente ni coût",
+      "empty": "Termine les missions du Jour 1 pour ouvrir la Vague 2."
+    },
+    "wave3": {
+      "title": "Vague 3 · Niveau 3",
+      "badge": "Cooldown 3–4 jours vs. buy-in 8 P LIFO"
+    },
+    "wave4": {
+      "title": "Vague 4 · Niveau 4 — Quêtes approfondies I–IV",
+      "badge": "Buy-in 5–10 P → 25 P bruts / +50 XP"
+    },
+    "catalog": {
+      "title": "Catalogue complémentaire"
+    },
+    "hito": {
+      "badge": "Jalon 100 points",
+      "desc": "Choisis l’une des 3 voies de ton énergie — sans pression, changeable plus tard.",
+      "path_harvest": "🌱 Récolter 1 dm² maintenant",
+      "path_gift": "🎁 Offrir un Land-Dollar (100 P)",
+      "path_save": "🔓 Garder l’énergie pour le niveau 3"
+    },
+    "cooldown": {
+      "wait": "Attente gratuite : ~{{hours}} h",
+      "hint": "Avec un abonnement dès 4,99 €/mois, toutes les missions sont ouvertes sans attente.",
+      "locked": "Cooldown (~{{hours}} h)"
+    },
+    "buyin": {
+      "button": "Débloquer maintenant pour {{cost}} P (LIFO)",
+      "unlocked_title": "Mission débloquée",
+      "unlocked_desc": "Tu paies {{cost}} P (LIFO, 100 % au pot B). Net : +{{net}} P.",
+      "play_unlocked": "▶ Jouer (débloquée)",
+      "subscription_title": "Abonnement actif",
+      "subscription_desc": "Avec ton abonnement, toutes les missions sont ouvertes sans attente ni coût."
+    },
+    "checkin": {
+      "card_title": "Check-in hebdomadaire de champ — Pastaza",
+      "card_desc": "1× tous les {{days}} jours : +{{a}} P acteur, +{{m}} P mycélium, +{{xp}} XP A — ta parcelle guérit à 100 %.",
+      "button": "Check-in de la semaine",
+      "next": "Disponible le {{date}}",
+      "title": "🌿 Check-in de champ enregistré",
+      "desc": "+{{a}} P acteur, +{{m}} P mycélium, +{{xp}} XP A. Ton nœud brille à 100 %."
+    },
+    "skilltree": {
+      "title": "Skill-Tree du mycélium",
+      "subtitle": "3 piliers · 10 niveaux (0 → 3 300 XP) · bonus unique par niveau · capacités réelles",
+      "bonus": "bonus de niveau",
+      "maxed": "Niveau max",
+      "map_pastaza": "Carte / couche satellite de Pastaza débloquée (niveau A ≥ 3)"
+    },
+    "d2d": {
+      "title": "Pionnier de champ / Deutsche Naturwertberatung",
+      "subtitle": "Micro-certification D2D · Credential numérique · Sceau de cire · Filtre de 30 s",
+      "locked_desc": "Débloqué au niveau ≥ {{level}} (120 XP au total). Actuellement : niveau {{level}}.",
+      "kodex_title": "La Quête du Code d’honneur",
+      "kodex_55": "Règles de la vente directe",
+      "banned": "Interdit",
+      "filter_hint": "Script de filtre de 30 secondes avec 2 questions oui/non.",
+      "kodex_done": "Code d’honneur terminé (+15 P, +30 XP C)",
+      "kodex_start": "Commencer la Quête du Code d’honneur (D2D.0)",
+      "kodex_missing": "La mission D2D.0 n’est pas encore dans le catalogue.",
+      "certify_button": "Me certifier comme pionnier de champ",
+      "certify_locked": "Nécessite niveau ≥ {{level}} + Code d’honneur",
+      "certified": "Certifié",
+      "certified_title": "🌿 Pionnier de champ certifié",
+      "certified_desc": "Credential Naturwertberater/in activé. Niveau du sceau de cire : {{tier}}",
+      "wax_tier": "Privilège de Sceau de Cire (édition sceau de cire)",
+      "tier_full": "FULL_PRIVILEGE",
+      "tier_trial": "TRIAL_LVL3",
+      "tier_hint": "FULL_PRIVILEGE au niveau ≥ 4 avec taux de scan ≥ 40 %, ou niveau ≥ 6.",
+      "credential_title": "Credential numérique officiel",
+      "credential_locked": "Credential verrouillé",
+      "credential_hint": "Émis lors de la certification (niveau ≥ 3 + Code d’honneur)",
+      "filter_title": "Script de filtre de 30 secondes",
+      "filter_q1": "Puis-je parler de « prix/profit » ? (Oui/Non)",
+      "filter_q2": "Le certificat de sol est-il un contingent citoyen ? (Oui/Non)",
+      "filter_ok": "Filtre réussi : jamais « prix/profit », toujours « certificat de sol scellé / contingent citoyen »."
+    }
   }
 }

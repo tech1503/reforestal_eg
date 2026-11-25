@@ -15,6 +15,7 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import ImpactProfileProgress from '@/components/ui/ImpactProfileProgress';
+import ThemeSwitcher from '@/components/ThemeSwitcher';
 import { cn } from '@/lib/utils';
 
 const staggerContainer = {
@@ -540,6 +541,15 @@ const ProfileSettings = () => {
                                                 {formData.bio.length}/500 {t('profile.character_count', 'characters')}
                                             </span>
                                         </div>
+                                    </motion.div>
+
+                                    {/* 4. APARIENCIA — selector Dark/Light (Fase 5) */}
+                                    <motion.div variants={staggerItem} className="flex items-center justify-between gap-3 pt-4 border-t border-[#A3C9A8]/12">
+                                        <div>
+                                            <p className="text-sm font-semibold text-[#F4F1EA]">{t('phase5.theme.appearance', 'Apariencia')}</p>
+                                            <p className="text-xs text-[#F4F1EA]/50">{t('phase5.theme.appearance_desc', 'Modo claro u oscuro — se guarda en este dispositivo.')}</p>
+                                        </div>
+                                        <ThemeSwitcher showLabel className="border border-[#A3C9A8]/25 bg-black/25 text-[#F4F1EA] rounded-xl h-10 px-3" />
                                     </motion.div>
 
                                     <motion.div variants={staggerItem} className="flex justify-end pt-4 border-t border-[#A3C9A8]/12">

@@ -1,5 +1,9 @@
 // @refresh reset
+// Fase 5: la lógica pura vive en src/utils/theme.js (testeable); aquí solo el provider.
 import React, { createContext, useContext, useEffect, useState } from 'react';
+import {
+  resolveInitialTheme, applyThemeClass, persistTheme, nextTheme, THEMES,
+} from '@/utils/theme';
 
 const ThemeContext = createContext({
   theme: 'light',
@@ -9,31 +13,26 @@ const ThemeContext = createContext({
 
 export const ThemeProvider = ({ children }) => {
   const [theme, setTheme] = useState(() => {
-    // Check localStorage first, then system preference
-    if (typeof window !== 'undefined') {
-      const savedTheme = localStorage.getItem('reforestal-theme');
-      if (savedTheme) return savedTheme;
-      
-      if (window.matchMedia('(prefers-color-scheme: dark)').matches) {
-        return 'dark';
-      }
-    }
-    return 'light';
+    if (typeof window === 'undefined') return 'light';
+    return resolveInitialTheme({
+      storage: window.localStorage,
+      prefersDark: window.matchMedia?.('(prefers-color-scheme: dark)')?.matches,
+    });
   });
 
   useEffect(() => {
+    if (typeof window === 'undefined') return;
     const root = window.document.documentElement;
-    root.classList.remove('light', 'dark');
-    root.classList.add(theme);
-    localStorage.setItem('reforestal-theme', theme);
+    applyThemeClass(root, theme);
+    persistTheme(window.localStorage, theme);
   }, [theme]);
 
   const toggleTheme = () => {
-    setTheme((prev) => (prev === 'light' ? 'dark' : 'light'));
+    setTheme((prev) => nextTheme(prev));
   };
 
   return (
-    <ThemeContext.Provider value={{ theme, setTheme, toggleTheme }}>
+    <ThemeContext.Provider value={{ theme, setTheme, toggleTheme, themes: THEMES }}>
       {children}
     </ThemeContext.Provider>
   );

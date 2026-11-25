@@ -178,7 +178,7 @@ const AnastomosePanel = ({ initialPartnerId = null, initialPartnerCode = null, o
   const partnerName = partnerMeta ? (partnerMeta.nickname ? `@${partnerMeta.nickname}` : (partnerMeta.name || '').split(' ')[0] || 'par') : null;
 
   return (
-    <div className="w-full max-w-lg rounded-3xl border border-[#2E4F3E] bg-[#1A1612] p-5 sm:p-7 text-[#F4F1EA] shadow-[0_30px_80px_rgba(0,0,0,0.6)] relative max-h-[92vh] overflow-y-auto">
+    <div className="w-full max-w-lg rounded-3xl border border-[#4E614E] dark:border-[#2E4F3E] bg-[#243524] dark:bg-[#1A1612] p-5 sm:p-7 text-[#F4F1EA] shadow-[0_30px_80px_rgba(0,0,0,0.6)] relative max-h-[92vh] overflow-y-auto">
       {onClose && (
         <button type="button" onClick={onClose} aria-label={t('common.close', 'Cerrar')} className="absolute right-4 top-4 rounded-full p-1.5 text-[#F4F1EA]/50 hover:bg-white/10 hover:text-[#F4F1EA]">
           <X className="w-5 h-5" />

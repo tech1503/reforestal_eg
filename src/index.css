@@ -7,55 +7,115 @@
 @layer base {
   :root {
     /* --- MODO CLARO (Light Mode) --- */
-    --background: 109 20% 96%; 
-    --foreground: 166 78% 11%; 
-    --card: 166 50% 19%; 
-    --card-foreground: 0 0% 100%; 
+    --background: 109 20% 96%;
+    --foreground: 166 78% 11%;
+    --card: 166 50% 19%;
+    --card-foreground: 0 0% 100%;
     --popover: 0 0% 100%;
     --popover-foreground: 166 78% 11%;
-    --primary: 166 78% 11%; 
-    --primary-foreground: 109 17% 95%; 
-    --secondary: 109 17% 79%; 
-    --secondary-foreground: 166 78% 11%; 
+    --primary: 166 78% 11%;
+    --primary-foreground: 109 17% 95%;
+    --secondary: 109 17% 79%;
+    --secondary-foreground: 166 78% 11%;
     --muted: 109 17% 85%;
-    --muted-foreground: 152 18% 44%; 
-    
+    --muted-foreground: 152 18% 44%;
+
     /* Oro Sólido */
-    --accent: 43 65% 46%; 
+    --accent: 43 65% 46%;
     --accent-foreground: 166 78% 11%;
 
     --destructive: 0 84.2% 60.2%;
     --destructive-foreground: 0 0% 98%;
-    --border: 109 17% 79%; 
+    --border: 109 17% 79%;
     --input: 109 17% 85%;
-    --ring: 166 78% 11%; 
+    --ring: 166 78% 11%;
     --radius: 0.75rem;
+
+    /* --- TOKENS DE MARCA Reforestal eG (herencia: NO se reemplazan) --- */
+    --brand-primary: #022402;
+    --brand-primary-deep: #011101;
+    --brand-forest: #243524;
+    --brand-pine: #063127;
+    --brand-moss: #5b8370;
+    --brand-olive: #4E614E;
+    --brand-gold: #C59B27;
+    --brand-gold-light: #FEF1A7;
+    --brand-gold-mid: #cf9c2a;
+    --brand-gold-dark: #8F6B19;
+    --brand-gold-deep: #734b07;
+    --brand-emerald: #17a277;
+    --brand-mint: #82c6ba;
+    --brand-sage: #cdd090;
+    --brand-light: #EDEDED;
+    --brand-mist: #c4d1c0;
+    --brand-gradient-hero: linear-gradient(135deg, #022402 0%, #243524 45%, #4E614E 100%);
+    --brand-gradient-gold: linear-gradient(to bottom, #734b07 0%, #cf9c2a 25%, #fef1a7 50%, #cf9c2a 75%, #734b07 100%);
+    --brand-gradient-gold-radial: radial-gradient(circle at center, #fef1a7 0%, #cf9c2a 40%, #734b07 100%);
+
+    /* Superficies premium — modo claro (cálido, luminoso, WCAG AA) */
+    --surface: 48 33% 97%;
+    --surface-2: 96 20% 93%;
+    --glass-bg: 0 0% 100% / 0.72;
+    --glass-border: 166 30% 20% / 0.10;
+    --glow-gold: 0 0 24px rgba(197, 155, 39, 0.35);
+    --shadow-card: 0 2px 10px rgba(2, 36, 2, 0.08), 0 12px 32px rgba(2, 36, 2, 0.10);
+    --shadow-card-hover: 0 6px 18px rgba(2, 36, 2, 0.12), 0 20px 48px rgba(2, 36, 2, 0.16);
   }
 
   .dark {
     /* --- MODO OSCURO --- */
-    --background: 166 78% 11%; 
-    --foreground: 109 17% 85%; 
-    --card: 166 50% 19%; 
-    --card-foreground: 0 0% 100%; 
+    --background: 166 78% 11%;
+    --foreground: 109 17% 85%;
+    --card: 166 50% 19%;
+    --card-foreground: 0 0% 100%;
     --popover: 166 50% 19%;
     --popover-foreground: 0 0% 100%;
-    --primary: 152 18% 44%; 
-    --primary-foreground: 0 0% 100%; 
-    --secondary: 166 40% 25%; 
-    --secondary-foreground: 109 17% 85%; 
+    --primary: 152 18% 44%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 166 40% 25%;
+    --secondary-foreground: 109 17% 85%;
     --muted: 166 40% 25%;
-    --muted-foreground: 109 17% 80%; 
-    
+    --muted-foreground: 109 17% 80%;
+
     /* Oro Sólido Oscuro */
     --accent: 43 65% 46%;
     --accent-foreground: 166 78% 11%;
 
     --destructive: 0 62% 50%;
     --destructive-foreground: 0 0% 100%;
-    --border: 152 18% 35%; 
+    --border: 152 18% 35%;
     --input: 166 78% 20%;
-    --ring: 152 18% 44%; 
+    --ring: 152 18% 44%;
+
+    /* --- TOKENS DE MARCA (idénticos en ambos modos: la identidad no cambia) --- */
+    --brand-primary: #022402;
+    --brand-primary-deep: #011101;
+    --brand-forest: #243524;
+    --brand-pine: #063127;
+    --brand-moss: #5b8370;
+    --brand-olive: #4E614E;
+    --brand-gold: #C59B27;
+    --brand-gold-light: #FEF1A7;
+    --brand-gold-mid: #cf9c2a;
+    --brand-gold-dark: #8F6B19;
+    --brand-gold-deep: #734b07;
+    --brand-emerald: #17a277;
+    --brand-mint: #82c6ba;
+    --brand-sage: #cdd090;
+    --brand-light: #EDEDED;
+    --brand-mist: #c4d1c0;
+    --brand-gradient-hero: linear-gradient(160deg, #011101 0%, #063127 55%, #17a277 130%);
+    --brand-gradient-gold: linear-gradient(to bottom, #734b07 0%, #cf9c2a 25%, #fef1a7 50%, #cf9c2a 75%, #734b07 100%);
+    --brand-gradient-gold-radial: radial-gradient(circle at center, #fef1a7 0%, #cf9c2a 40%, #734b07 100%);
+
+    /* Superficies premium — modo oscuro (profundo orgánico, glass limpio, bordes luminosos) */
+    --surface: 166 70% 8%;
+    --surface-2: 160 55% 12%;
+    --glass-bg: 166 60% 10% / 0.55;
+    --glass-border: 152 30% 60% / 0.16;
+    --glow-gold: 0 0 28px rgba(197, 155, 39, 0.45);
+    --shadow-card: 0 2px 12px rgba(0, 0, 0, 0.35), 0 0 0 1px rgba(130, 198, 186, 0.08);
+    --shadow-card-hover: 0 8px 24px rgba(0, 0, 0, 0.45), 0 0 32px rgba(23, 162, 119, 0.12);
   }
 }
 
@@ -124,4 +184,34 @@
   .card-premium {
     @apply bg-card/90 backdrop-blur-md border border-border/50 rounded-2xl shadow-xl transition-all hover:border-primary/50;
   }
+
+  /* --- Fase 5: superficies premium Dark/Light sobre los tokens de marca --- */
+  .surface-premium {
+    background: hsl(var(--surface));
+    color: hsl(var(--foreground));
+  }
+
+  .glass-card {
+    background: hsl(var(--glass-bg));
+    border: 1px solid hsl(var(--glass-border));
+    @apply backdrop-blur-xl rounded-2xl;
+    box-shadow: var(--shadow-card);
+  }
+
+  .glass-card-hover {
+    transition: box-shadow 0.3s ease, transform 0.3s ease, border-color 0.3s ease;
+  }
+  .glass-card-hover:hover {
+    box-shadow: var(--shadow-card-hover);
+    border-color: hsl(var(--accent) / 0.45);
+  }
+
+  .bg-gradient-hero-brand { background-image: var(--brand-gradient-hero); }
+  .bg-gradient-gold-brand { background-image: var(--brand-gradient-gold); }
+  .bg-gradient-gold-radial-brand { background-image: var(--brand-gradient-gold-radial); }
+  .text-brand-gold { color: var(--brand-gold); }
+  .text-brand-gold-light { color: var(--brand-gold-light); }
+  .text-brand-mist { color: var(--brand-mist); }
+  .border-brand-gold { border-color: var(--brand-gold); }
+  .shadow-glow-brand { box-shadow: var(--glow-gold); }
 }

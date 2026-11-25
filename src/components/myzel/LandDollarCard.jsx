@@ -125,7 +125,7 @@ const LandDollarCard = () => {
 
   if (!unlocked) {
     return (
-      <section className="rounded-2xl border border-dashed border-[#2E4F3E] bg-[#1A1612]/40 p-6 text-center">
+      <section className="rounded-2xl border border-dashed border-[#2E4F3E] dark:border-[#2E4F3E] border-[#4E614E] bg-[#1A1612]/40 dark:bg-[#1A1612]/40 bg-[#243524]/30 p-6 text-center">
         <Lock className="mx-auto w-6 h-6 text-[#A3C9A8]/70" />
         <p className="mt-2 text-sm font-bold text-[#1A1612] dark:text-[#F4F1EA]">
           {t('phygital.card.locked_title', 'Tu Land-Dollar digital se desbloquea en Community Nivel 2 (40 XP)')}
@@ -144,7 +144,7 @@ const LandDollarCard = () => {
         <div className="absolute -inset-3 rounded-[1.8rem] bg-[#A3C9A8]/10 blur-xl pointer-events-none" aria-hidden="true" />
         <div
           ref={cardRef}
-          className="relative overflow-hidden rounded-2xl border border-[#A3C9A8]/50 bg-gradient-to-br from-[#1A1612] via-[#2E4F3E] to-[#1A1612] p-4 text-[#F4F1EA] shadow-[0_20px_60px_rgba(0,0,0,0.45)]"
+          className="tilt-card relative overflow-hidden rounded-2xl border border-[#A3C9A8]/50 bg-gradient-to-br from-[#1A1612] via-[#2E4F3E] to-[#1A1612] dark:from-[#1A1612] dark:via-[#2E4F3E] dark:to-[#1A1612] from-[#243524] via-[#4E614E] to-[#243524] p-4 text-[#F4F1EA] shadow-[0_20px_60px_rgba(0,0,0,0.45)]"
           style={{ aspectRatio: `${LAND_DOLLAR_ASPECT} / 1` }}
         >
           <div className="flex h-full items-center gap-4">

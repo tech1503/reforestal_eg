@@ -45,7 +45,9 @@
     "get_started": "Get Started",
     "profile": "Profile",
     "settings": "Settings",
-    "logout": "Sign Out"
+    "logout": "Sign Out",
+    "skilltree": "Skill-Tree",
+    "field_pioneer": "D2D Field Pioneer"
   },
   "myzel": {
     "title": "My Red / Myzel",
@@ -1917,5 +1919,120 @@
     "cap_d": "Formal GenG harvest access",
     "cap_c": "Personal Digital Land-Dollar",
     "final_cta": "Go to my myzel"
+  },
+  "phase5": {
+    "subtitle": "30-day catalog · Waves 2–4 · Skill-Tree · Milestones",
+    "tab_waves": "Waves 30 days",
+    "theme": {
+      "appearance": "Appearance",
+      "appearance_desc": "Light or dark — saved on this device.",
+      "to_dark": "Switch to dark mode",
+      "to_light": "Switch to light mode",
+      "light": "Light",
+      "dark": "Dark"
+    },
+    "pillars": {
+      "A": "Environment & Impact [A]",
+      "D": "Data & Facts [D]",
+      "C": "Community & Myzel [C]"
+    },
+    "capabilities": {
+      "map_pastaza": "Pastaza map / satellite layer unlocked",
+      "anastomosis": "Anastomosis (digital handshake) unlocked",
+      "transparency": "Transparency dashboard unlocked",
+      "field_pioneer": "Field pioneer module unlocked"
+    },
+    "blocks": {
+      "regulator_circular": "Circular regulators — exact sum 100%",
+      "chars": "characters",
+      "innovation_bonus": "Applied Innovation Bonus +50 to +100 P possible",
+      "validation": "Check the block: regulators at exactly 100% and texts with at least 15 characters."
+    },
+    "archive": {
+      "open": "Open living archive (edit opinion without repeating points)",
+      "banner": "Living archive mode: you can adjust regulators and stars. Logged in opinion_shift_log — no new points or XP.",
+      "save": "Save opinion",
+      "saved_title": "Opinion updated",
+      "saved_desc": "Your opinion profile was updated (opinion_shift_log). No points or XP awarded again."
+    },
+    "wave2": {
+      "title": "Wave 2 · Level 2 — \"Always 2 open\"",
+      "badge": "no waiting, no cost",
+      "empty": "Finish the Day-1 missions to open Wave 2."
+    },
+    "wave3": {
+      "title": "Wave 3 · Level 3",
+      "badge": "Cooldown 3–4 days vs. 8 P LIFO buy-in"
+    },
+    "wave4": {
+      "title": "Wave 4 · Level 4 — Deep Quests I–IV",
+      "badge": "Buy-in 5–10 P → 25 P gross / +50 XP"
+    },
+    "catalog": {
+      "title": "Complementary catalog"
+    },
+    "hito": {
+      "badge": "100-point milestone",
+      "desc": "Choose one of the 3 paths of your energy — no pressure, you can switch later.",
+      "path_harvest": "🌱 Harvest 1 dm² now",
+      "path_gift": "🎁 Gift a Land-Dollar (100 P)",
+      "path_save": "🔓 Save energy for Level 3"
+    },
+    "cooldown": {
+      "wait": "Free wait: ~{{hours}} h",
+      "hint": "With a subscription from €4.99/mo all missions are open — no waiting.",
+      "locked": "Cooldown (~{{hours}} h)"
+    },
+    "buyin": {
+      "button": "Unlock now for {{cost}} P (LIFO)",
+      "unlocked_title": "Mission unlocked",
+      "unlocked_desc": "You pay {{cost}} P (LIFO, 100% to pot B). Net: +{{net}} P.",
+      "play_unlocked": "▶ Play (unlocked)",
+      "subscription_title": "Active subscription",
+      "subscription_desc": "With your subscription all missions are open without waiting or cost."
+    },
+    "checkin": {
+      "card_title": "Weekly field check-in — Pastaza",
+      "card_desc": "1× every {{days}} days: +{{a}} P actor, +{{m}} P myzel, +{{xp}} XP A — your plot heals to 100%.",
+      "button": "This week’s check-in",
+      "next": "Available on {{date}}",
+      "title": "🌿 Field check-in registered",
+      "desc": "+{{a}} P actor, +{{m}} P myzel, +{{xp}} XP A. Your node glows at 100%."
+    },
+    "skilltree": {
+      "title": "Myzel Skill-Tree",
+      "subtitle": "3 pillars · 10 levels (0 → 3,300 XP) · one-time level bonus · real capabilities",
+      "bonus": "level bonus",
+      "maxed": "Max level",
+      "map_pastaza": "Pastaza map / satellite layer unlocked (Level A ≥ 3)"
+    },
+    "d2d": {
+      "title": "Field Pioneer / Deutsche Naturwertberatung",
+      "subtitle": "D2D micro-certification · Digital credential · Wax seal · 30-second filter",
+      "locked_desc": "Unlocks at Level ≥ {{level}} (120 XP total). Now: Level {{level}}.",
+      "kodex_title": "The Code of Honour Quest",
+      "kodex_55": "Direct-sales rules",
+      "banned": "Forbidden",
+      "filter_hint": "30-second filter script with 2 yes/no questions.",
+      "kodex_done": "Code of Honour completed (+15 P, +30 XP C)",
+      "kodex_start": "Start The Code of Honour Quest (D2D.0)",
+      "kodex_missing": "Mission D2D.0 is not seeded in the catalog yet.",
+      "certify_button": "Certify as Field Pioneer",
+      "certify_locked": "Requires Level ≥ {{level}} + Code of Honour",
+      "certified": "Certified",
+      "certified_title": "🌿 Field Pioneer certified",
+      "certified_desc": "Naturwertberater/in credential activated. Wax seal tier: {{tier}}",
+      "wax_tier": "Wax Seal Privilege (Wax Seal Edition)",
+      "tier_full": "FULL_PRIVILEGE",
+      "tier_trial": "TRIAL_LVL3",
+      "tier_hint": "FULL_PRIVILEGE at Level ≥ 4 with scan rate ≥ 40%, or Level ≥ 6.",
+      "credential_title": "Official digital credential",
+      "credential_locked": "Credential locked",
+      "credential_hint": "Issued when you certify (Level ≥ 3 + Code of Honour)",
+      "filter_title": "30-second filter script",
+      "filter_q1": "May I speak of \"price/profit\"? (Yes/No)",
+      "filter_q2": "Is the soil certificate a citizen quota? (Yes/No)",
+      "filter_ok": "Filter passed: never \"price/profit\", always \"sealed soil certificate / citizen quota\"."
+    }
   }
 }

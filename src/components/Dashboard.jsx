@@ -18,6 +18,8 @@ import ExchangeSection from '@/components/sections/ExchangeSection';
 import SubscriptionSection from '@/components/sections/SubscriptionSection';
 import WalletSection from '@/components/sections/WalletSection';
 import QuestsSection from '@/components/sections/QuestsSection';
+import SkillTreeSection from '@/components/sections/SkillTreeSection';
+import FieldPioneerSection from '@/components/sections/FieldPioneerSection';
 import PremiumDashboard from '@/components/PremiumDashboard';
 import ProfileSettings from '@/components/sections/ProfileSettings';
 
@@ -37,6 +39,8 @@ const Dashboard = () => {
       const path = location.pathname;
       if (path.includes('/profile')) return 'profile';
       if (path.includes('/quests') || path.includes('/mission/')) return 'quests';
+      if (path.includes('/skilltree')) return 'skilltree';
+      if (path.includes('/field-pioneer')) return 'field_pioneer';
       if (path.includes('/myzel')) return 'myzel';
       if (path.includes('/wallet')) return 'wallet';
       if (path.includes('/exchange')) return 'exchange';
@@ -115,6 +119,9 @@ const Dashboard = () => {
                   
                   {/*<Route path="quests" element={<QuestsSection isReadOnly={!isPremium} />} />*/}
                   <Route path="quests" element={<QuestsSection />} />
+                  {/* Fase 5 — Skill-Tree 2.5D y módulo D2D Feld-Pionier */}
+                  <Route path="skilltree" element={<SkillTreeSection />} />
+                  <Route path="field-pioneer" element={<FieldPioneerSection />} />
                   <Route path="subscription" element={<SubscriptionSection />} />
 
                   

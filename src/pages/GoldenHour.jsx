@@ -12,7 +12,7 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useParams, useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
-import { ArrowRight, CheckCircle2, Loader2, Sparkles, Star, Leaf, HeartHandshake, LandPlot, Coins, Share2 } from 'lucide-react';
+import { ArrowRight, CheckCircle2, Loader2, Sparkles, Star, Leaf, HeartHandshake, LandPlot, Coins, Share2, Mail } from 'lucide-react';
 import { supabase } from '@/lib/customSupabaseClient';
 import { useAuth } from '@/contexts/SupabaseAuthContext';
 import { useToast } from '@/components/ui/use-toast';
@@ -171,6 +171,8 @@ const GoldenHour = () => {
   const [missionAnswers, setMissionAnswers] = useState({});
   const [submitting, setSubmitting] = useState(false);
   const [symbiose, setSymbiose] = useState(false);
+  // Fase 5 — Paso 3: aviso elegante inline cuando el entorno exige verificación de email
+  const [emailPending, setEmailPending] = useState(false);
 
   // Pantalla 5 — formulario de cuenta
   const [form, setForm] = useState({ name: '', nickname: '', email: '', password: '', magicLink: false });
@@ -286,6 +288,7 @@ const GoldenHour = () => {
         uid = signUpRes?.user?.id || signUpRes?.session?.user?.id || null;
         // Si staging exige verificación de email, no hay sesión todavía: transparente
         if (!uid) {
+          setEmailPending(true);
           toast({
             title: t('goldenHour.verify_email', '🌱 Casi listo — confirma tu email'),
             description: t('goldenHour.verify_email_desc', 'Te enviamos un enlace de verificación. Al confirmarlo, enraizamos tu 1 dm².'),
@@ -579,6 +582,23 @@ const GoldenHour = () => {
                 {t('goldenHour.account_cta', 'Asegurar mi cuenta y enraizar 1 dm²')}
               </Button>
             </form>
+
+            {/* Fase 5 — Paso 3: aviso claro y elegante de verificación de correo antes de liberar puntos */}
+            {emailPending && (
+              <motion.div
+                initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}
+                role="status"
+                className="mt-4 flex items-start gap-3 rounded-2xl border border-gold/40 bg-gradient-gold-brand/15 p-4"
+              >
+                <Mail className="h-6 w-6 shrink-0 text-gold mt-0.5" />
+                <div>
+                  <p className="text-sm font-black text-[#FEF1A7]">{t('goldenHour.verify_email', '🌱 Casi listo — confirma tu email')}</p>
+                  <p className="text-xs text-[#F4F1EA]/75 mt-0.5 leading-relaxed">
+                    {t('goldenHour.verify_email_inline', 'Este entorno requiere verificación de correo antes de liberar los primeros puntos. Revisa tu bandeja: al confirmar el enlace, enraizamos tu 1 dm² automáticamente (sin repetir el paso).')}
+                  </p>
+                </div>
+              </motion.div>
+            )}
 
             {symbiose && (
               <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="mt-4 flex items-center gap-3 rounded-2xl border border-[#A3C9A8]/50 bg-[#2E4F3E]/50 p-4">

@@ -45,7 +45,9 @@
     "get_started": "Loslegen",
     "profile": "Profil",
     "settings": "Einstellungen",
-    "logout": "Abmelden"
+    "logout": "Abmelden",
+    "skilltree": "Skill-Tree",
+    "field_pioneer": "Feld-Pionier D2D"
   },
   "myzel": {
     "title": "Mein Netz / Myzel",
@@ -1917,5 +1919,120 @@
     "cap_d": "Formaler GenG-Erntezugang",
     "cap_c": "Persönlicher digitaler Land-Dollar",
     "final_cta": "Zu meinem Myzel"
+  },
+  "phase5": {
+    "subtitle": "30-Tage-Katalog · Wellen 2–4 · Skill-Tree · Meilensteine",
+    "tab_waves": "Wellen 30 Tage",
+    "theme": {
+      "appearance": "Darstellung",
+      "appearance_desc": "Hell oder dunkel — wird auf diesem Gerät gespeichert.",
+      "to_dark": "Zum dunklen Modus wechseln",
+      "to_light": "Zum hellen Modus wechseln",
+      "light": "Hell",
+      "dark": "Dunkel"
+    },
+    "pillars": {
+      "A": "Umweltschutz & Impact [A]",
+      "D": "Daten & Fakten [D]",
+      "C": "Community & Myzel [C]"
+    },
+    "capabilities": {
+      "map_pastaza": "Karten-/Satellitenansicht von Pastaza freigeschaltet",
+      "anastomosis": "Anastomose (digitaler Handschlag) freigeschaltet",
+      "transparency": "Transparenz-Dashboard freigeschaltet",
+      "field_pioneer": "Feld-Pionier-Modul freigeschaltet"
+    },
+    "blocks": {
+      "regulator_circular": "Kreis-Regler — exakte Summe 100%",
+      "chars": "Zeichen",
+      "innovation_bonus": "Applied-Innovation-Bonus +50 bis +100 P möglich",
+      "validation": "Bitte prüfe den Block: Regler exakt auf 100% und Texte mit mind. 15 Zeichen."
+    },
+    "archive": {
+      "open": "Lebensarchiv öffnen (Meinung bearbeiten, keine erneuten Punkte)",
+      "banner": "Lebensarchiv-Modus: Regler und Sterne anpassbar. Wird in opinion_shift_log erfasst — keine neuen Punkte/XP.",
+      "save": "Meinung speichern",
+      "saved_title": "Meinung aktualisiert",
+      "saved_desc": "Dein Meinungsprofil wurde aktualisiert (opinion_shift_log). Keine erneute Punkte-/XP-Vergabe."
+    },
+    "wave2": {
+      "title": "Welle 2 · Level 2 — „Immer 2 offen“",
+      "badge": "ohne Wartezeit, ohne Kosten",
+      "empty": "Schließe die Tag-1-Missionen ab, um Welle 2 zu öffnen."
+    },
+    "wave3": {
+      "title": "Welle 3 · Level 3",
+      "badge": "Cooldown 3–4 Tage vs. Buy-in 8 P LIFO"
+    },
+    "wave4": {
+      "title": "Welle 4 · Level 4 — Vertiefungs-Quests I–IV",
+      "badge": "Buy-in 5–10 P → 25 P brutto / +50 XP"
+    },
+    "catalog": {
+      "title": "Ergänzungskatalog"
+    },
+    "hito": {
+      "badge": "Meilenstein 100 Punkte",
+      "desc": "Wähle einen der 3 Wege deiner Energie — ohne Druck, später wechselbar.",
+      "path_harvest": "🌱 1 dm² jetzt ernten",
+      "path_gift": "🎁 Land-Dollar verschenken (100 P)",
+      "path_save": "🔓 Energie für Level 3 sparen"
+    },
+    "cooldown": {
+      "wait": "Kostenlos warten: ~{{hours}} Std.",
+      "hint": "Mit Abo ab 4,99 €/Monat sind alle Missionen sofort offen — ohne Wartezeit.",
+      "locked": "Cooldown (~{{hours}} Std.)"
+    },
+    "buyin": {
+      "button": "Jetzt freischalten für {{cost}} P (LIFO)",
+      "unlocked_title": "Mission freigeschaltet",
+      "unlocked_desc": "Du zahlst {{cost}} P (LIFO, 100 % in Topf B). Netto: +{{net}} P.",
+      "play_unlocked": "▶ Spielen (freigeschaltet)",
+      "subscription_title": "Aktives Abo",
+      "subscription_desc": "Mit deinem Abo sind alle Missionen ohne Wartezeit und Kosten offen."
+    },
+    "checkin": {
+      "card_title": "Wöchentliches Feld-Check-in — Pastaza",
+      "card_desc": "1× alle {{days}} Tage: +{{a}} P Akteur, +{{m}} P Myzel, +{{xp}} XP A — deine Parzelle heilt auf 100 %.",
+      "button": "Check-in dieser Woche",
+      "next": "Verfügbar am {{date}}",
+      "title": "🌿 Feld-Check-in erfasst",
+      "desc": "+{{a}} P Akteur, +{{m}} P Myzel, +{{xp}} XP A. Dein Knoten leuchtet zu 100 %."
+    },
+    "skilltree": {
+      "title": "Myzel-Skill-Tree",
+      "subtitle": "3 Säulen · 10 Level (0 → 3.300 XP) · einmaliger Level-Bonus · reale Fähigkeiten",
+      "bonus": "Level-Bonus",
+      "maxed": "Maximalstufe",
+      "map_pastaza": "Karte / Satellitenansicht von Pastaza freigeschaltet (Level A ≥ 3)"
+    },
+    "d2d": {
+      "title": "Feld-Pionier / Deutsche Naturwertberatung",
+      "subtitle": "D2D-Mikrozertifizierung · Digitale Credential · Wachssiegel · 30-Sekunden-Filter",
+      "locked_desc": "Wird ab Level ≥ {{level}} (120 XP gesamt) freigeschaltet. Aktuell: Level {{level}}.",
+      "kodex_title": "Der Ehrenkodex-Quest",
+      "kodex_55": "Regeln des Vertriebs",
+      "banned": "Verboten",
+      "filter_hint": "30-Sekunden-Filter-Skript mit 2 Ja/Nein-Fragen.",
+      "kodex_done": "Ehrenkodex abgeschlossen (+15 P, +30 XP C)",
+      "kodex_start": "Der Ehrenkodex-Quest starten (D2D.0)",
+      "kodex_missing": "Mission D2D.0 ist noch nicht im Katalog.",
+      "certify_button": "Als Feld-Pionier zertifizieren",
+      "certify_locked": "Benötigt Level ≥ {{level}} + Ehrenkodex",
+      "certified": "Zertifiziert",
+      "certified_title": "🌿 Feld-Pionier zertifiziert",
+      "certified_desc": "Naturwertberater/in-Credential aktiviert. Wachssiegel-Tier: {{tier}}",
+      "wax_tier": "Wachssiegel-Privileg (Wachssiegel-Edition)",
+      "tier_full": "FULL_PRIVILEGE",
+      "tier_trial": "TRIAL_LVL3",
+      "tier_hint": "FULL_PRIVILEGE ab Level ≥ 4 mit Scan-Rate ≥ 40 %, oder Level ≥ 6.",
+      "credential_title": "Offizielle digitale Credential",
+      "credential_locked": "Credential gesperrt",
+      "credential_hint": "Wird bei der Zertifizierung ausgestellt (Level ≥ 3 + Ehrenkodex)",
+      "filter_title": "30-Sekunden-Filter-Skript",
+      "filter_q1": "Darf ich von „Preis/Gewinn“ sprechen? (Ja/Nein)",
+      "filter_q2": "Ist das Boden-Zertifikat ein Bürger-Kontingent? (Ja/Nein)",
+      "filter_ok": "Filter bestanden: nie „Preis/Gewinn“, immer „versiegeltes Boden-Zertifikat / Bürger-Kontingent“."
+    }
   }
 }

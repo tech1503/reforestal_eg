@@ -12,7 +12,9 @@ import {
   Star,
   Lock,
   User,
-  Wallet
+  Wallet,
+  Network,
+  ShieldCheck
 } from 'lucide-react';
 import { useAuth } from '@/contexts/SupabaseAuthContext';
 import PillarXpBars from '@/components/ui/PillarXpBars';
@@ -90,13 +92,29 @@ const Sidebar = ({ activeSection, setActiveSection, isOpen, onClose, isPremium =
       href: `${basePath}/exchange`,
       translationKey: 'navigation.exchange'
     },
-    { 
-      id: 'quests', 
-      label: t('navigation.quests'), 
-      icon: Award, 
+    {
+      id: 'quests',
+      label: t('navigation.quests'),
+      icon: Award,
       locked: false,
       href: `${basePath}/quests`,
       translationKey: 'navigation.quests'
+    },
+    {
+      id: 'skilltree',
+      label: t('navigation.skilltree', 'Skill-Tree'),
+      icon: Network,
+      locked: false,
+      href: `${basePath}/skilltree`,
+      translationKey: 'navigation.skilltree'
+    },
+    {
+      id: 'field_pioneer',
+      label: t('navigation.field_pioneer', 'Feld-Pionier D2D'),
+      icon: ShieldCheck,
+      locked: false,
+      href: `${basePath}/field-pioneer`,
+      translationKey: 'navigation.field_pioneer'
     },
     { 
       id: 'founding_members', 

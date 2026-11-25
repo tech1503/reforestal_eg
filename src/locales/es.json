@@ -45,7 +45,9 @@
     "get_started": "Comenzar",
     "profile": "Perfil",
     "settings": "Configuración",
-    "logout": "Cerrar Sesión"
+    "logout": "Cerrar Sesión",
+    "skilltree": "Skill-Tree",
+    "field_pioneer": "Pionero de campo D2D"
   },
   "myzel": {
     "title": "Mi Red / Myzel",
@@ -2010,5 +2012,120 @@
     "cap_d": "Acceso formal de cosecha GenG",
     "cap_c": "Land-Dollar Digital Personal",
     "final_cta": "Ir a mi micelio"
+  },
+  "phase5": {
+    "subtitle": "Catálogo de 30 días · Olas 2–4 · Skill-Tree · Hitos",
+    "tab_waves": "Olas 30 días",
+    "theme": {
+      "appearance": "Apariencia",
+      "appearance_desc": "Claro u oscuro — se guarda en este dispositivo.",
+      "to_dark": "Cambiar a modo oscuro",
+      "to_light": "Cambiar a modo claro",
+      "light": "Claro",
+      "dark": "Oscuro"
+    },
+    "pillars": {
+      "A": "Medioambiente e impacto [A]",
+      "D": "Datos y hechos [D]",
+      "C": "Comunidad y micelio [C]"
+    },
+    "capabilities": {
+      "map_pastaza": "Mapa / vista satelital de Pastaza desbloqueado",
+      "anastomosis": "Anastomosis (apretón digital) desbloqueada",
+      "transparency": "Panel de transparencia desbloqueado",
+      "field_pioneer": "Módulo Feld-Pionier desbloqueado"
+    },
+    "blocks": {
+      "regulator_circular": "Reguladores circulares — suma exacta 100%",
+      "chars": "caracteres",
+      "innovation_bonus": "Bono de Innovación Aplicada +50 a +100 P posible",
+      "validation": "Revisa el bloque: reguladores al 100% exactos y textos con mínimo 15 caracteres."
+    },
+    "archive": {
+      "open": "Abrir archivo vivo (editar opinión sin repetir puntos)",
+      "banner": "Modo Archivo Vivo: puedes ajustar reguladores y estrellas. Se registra en opinion_shift_log — sin nuevos puntos ni XP.",
+      "save": "Guardar opinión",
+      "saved_title": "Opinión actualizada",
+      "saved_desc": "Tu perfil de opinión se actualizó (opinion_shift_log). No se otorgan puntos ni XP otra vez."
+    },
+    "wave2": {
+      "title": "Ola 2 · Nivel 2 — \"Siempre 2 abiertas\"",
+      "badge": "sin espera ni costo",
+      "empty": "Completa las misiones del Día 1 para abrir la Ola 2."
+    },
+    "wave3": {
+      "title": "Ola 3 · Nivel 3",
+      "badge": "Cooldown 3–4 días vs. Buy-in 8 P LIFO"
+    },
+    "wave4": {
+      "title": "Ola 4 · Nivel 4 — Quests profundas I–IV",
+      "badge": "Buy-in 5–10 P → 25 P brutos / +50 XP"
+    },
+    "catalog": {
+      "title": "Catálogo complementario"
+    },
+    "hito": {
+      "badge": "Hito 100 puntos",
+      "desc": "Elige uno de los 3 caminos de tu energía — sin presión, puedes cambiar después.",
+      "path_harvest": "🌱 Cosechar 1 dm² ahora",
+      "path_gift": "🎁 Regalar Land-Dollar (100 P)",
+      "path_save": "🔓 Guardar energía para el Nivel 3"
+    },
+    "cooldown": {
+      "wait": "Espera gratuita: ~{{hours}} h",
+      "hint": "Con suscripción desde 4,99 €/mes todas las misiones están abiertas sin espera.",
+      "locked": "En cooldown (~{{hours}} h)"
+    },
+    "buyin": {
+      "button": "Desbloquear ahora por {{cost}} P (LIFO)",
+      "unlocked_title": "Misión desbloqueada",
+      "unlocked_desc": "Pagas {{cost}} P (LIFO, 100 % al Topf B). Neto: +{{net}} P.",
+      "play_unlocked": "▶ Jugar (desbloqueada)",
+      "subscription_title": "Suscripción activa",
+      "subscription_desc": "Con tu suscripción todas las misiones están abiertas sin espera ni costo."
+    },
+    "checkin": {
+      "card_title": "Check-in semanal de campo — Pastaza",
+      "card_desc": "1× cada {{days}} días: +{{a}} P actor, +{{m}} P micelio, +{{xp}} XP A — tu parcela cura al 100 %.",
+      "button": "Check-in de esta semana",
+      "next": "Disponible el {{date}}",
+      "title": "🌿 Check-in de campo registrado",
+      "desc": "+{{a}} P actor, +{{m}} P micelio, +{{xp}} XP A. Tu nodo brilla al 100 %."
+    },
+    "skilltree": {
+      "title": "Skill-Tree del micelio",
+      "subtitle": "3 pilares · 10 niveles (0 → 3.300 XP) · bono único por nivel · capacidades reales",
+      "bonus": "bono de nivel",
+      "maxed": "Nivel máximo",
+      "map_pastaza": "Mapa / capa satelital de Pastaza desbloqueada (Nivel A ≥ 3)"
+    },
+    "d2d": {
+      "title": "Feld-Pionier / Deutsche Naturwertberatung",
+      "subtitle": "Micro-certificación D2D · Credencial digital · Sello de lacre · Filtro de 30 s",
+      "locked_desc": "Se revela en Nivel ≥ {{level}} (120 XP totales). Ahora: Nivel {{level}}.",
+      "kodex_title": "La Quest del Código de Honor",
+      "kodex_55": "Reglas de la venta directa",
+      "banned": "Prohibido",
+      "filter_hint": "Guion de filtro de 30 segundos con 2 preguntas Sí/No.",
+      "kodex_done": "Código de Honor completado (+15 P, +30 XP C)",
+      "kodex_start": "Comenzar Der Ehrenkodex-Quest (D2D.0)",
+      "kodex_missing": "La misión D2D.0 aún no está en el catálogo.",
+      "certify_button": "Certificarme como Pionero de campo",
+      "certify_locked": "Requiere Nivel ≥ {{level}} + Código de Honor",
+      "certified": "Certificado",
+      "certified_title": "🌿 Pionero de campo certificado",
+      "certified_desc": "Credencial Naturwertberater/in activada. Nivel de sello de cera: {{tier}}",
+      "wax_tier": "Privilegio de Sello de Lacre (Wachssiegel-Edition)",
+      "tier_full": "FULL_PRIVILEGE",
+      "tier_trial": "TRIAL_LVL3",
+      "tier_hint": "FULL_PRIVILEGE con Nivel ≥ 4 y tasa de escaneo ≥ 40 %, o Nivel ≥ 6.",
+      "credential_title": "Credencial digital oficial",
+      "credential_locked": "Credencial bloqueada",
+      "credential_hint": "Se emite al certificarte (Nivel ≥ 3 + Código de Honor)",
+      "filter_title": "Guion de filtro de 30 segundos",
+      "filter_q1": "¿Puedo hablar de \"precio/ganancia\"? (Sí/No)",
+      "filter_q2": "¿El certificado de suelo es un contingente ciudadano? (Sí/No)",
+      "filter_ok": "Filtro superado: nunca \"precio/ganancia\", siempre \"certificado de suelo sellado / contingente ciudadano\"."
+    }
   }
 }
