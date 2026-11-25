@@ -2304,5 +2304,110 @@
       },
       "my_tickets": "Mes tickets ce mois ({{n}})"
     }
+  },
+  "phase7": {
+    "title": "Conseil d'Administration Coopératif",
+    "subtitle": "Moniteur financier, Livre des Sociétaires § 30 GenG, Co-Création, Pionniers, pare-feu Sybil, réseau Myzel et missions",
+    "tabs": {
+      "financial": "Moniteur Financier & Solvabilité",
+      "socios": "Livre des Sociétaires § 30 GenG",
+      "cocreation": "Co-Création",
+      "pioneers": "Pionniers terra utopia/Startnext",
+      "sybil": "Pare-feu Sybil & Événements",
+      "network": "Myzel, Ledger & QR",
+      "missions": "Missions"
+    },
+    "common": {
+      "refresh": "Actualiser",
+      "loading": "Chargement…",
+      "error": "Erreur",
+      "success": "Terminé",
+      "confirm": "Confirmer",
+      "cancel": "Annuler",
+      "run": "Exécuter",
+      "export_csv": "Exporter CSV (légal § 30 GenG)",
+      "approve": "Approuver",
+      "reject": "Rejeter",
+      "grant": "Accorder",
+      "revoke": "Révoquer",
+      "save": "Enregistrer",
+      "empty": "Aucune entrée"
+    },
+    "financial": {
+      "title": "Moniteur Financier & Solvabilité (Topf A / Topf B, pool FIFO)",
+      "topf_a": "Topf A (P)",
+      "topf_b": "Topf B (P)",
+      "recycled_lifo": "Recyclé (LIFO, P)",
+      "obligations": "Récolte en attente 3510 (dm² / €)",
+      "deficit": "Déficit (règle des 80 %)",
+      "solvency": "Feu de solvabilité",
+      "green": "VERT — 0 € de déficit",
+      "amber": "AMBRE — Topf B couvre le déficit",
+      "red": "ROUGE — déficit non couvert",
+      "pool_lots": "Lots du pool",
+      "pool_shares_remaining": "Parts restantes",
+      "lot1": "Lot n° 1",
+      "reassign_title": "Réattribuer le lot n° 1",
+      "reassign_label": "E-mail du nouveau titulaire",
+      "reassign_button": "Réattribuer (audité)",
+      "crons_title": "Exécuter les crons de maintenance manuellement",
+      "cron_entropy": "Entropie douce mensuelle",
+      "cron_rollback": "Roll-back 90+14 jours",
+      "cron_echoes": "Libérer les échos Sybil",
+      "cron_all": "Tous les crons",
+      "cron_log": "Journal des crons (admin_cron_runs)"
+    },
+    "socios": {
+      "title": "Livre des Sociétaires & Clôture Trimestrielle (§ 30 GenG)",
+      "quarter": "Trimestre",
+      "approve_batch": "Approuver le trimestre collectivement (3510 → 2900)",
+      "dm2": "dm²",
+      "legal_name": "Nom légal",
+      "identity_hash": "Hash d'identité",
+      "status_reserved": "RESERVED_QUARTERLY",
+      "status_approved": "APPROVED_30GENG"
+    },
+    "cocreation": {
+      "title": "Co-Création & Innovation appliquée",
+      "award": "Récompenser",
+      "points": "Points (50–100 P)",
+      "note": "Note admin",
+      "awarded": "récompensée (+50 P myzèle, +50 XP C)",
+      "idea": "Idée"
+    },
+    "pioneers": {
+      "title": "Pionniers historiques (terra utopia / Startnext)",
+      "platform": "Plateforme",
+      "amount": "Montant",
+      "months": "Mois de badge pionnier",
+      "note": "Note admin"
+    },
+    "sybil": {
+      "title": "Pare-feu Sybil & Whitelist d'événements (12 h)",
+      "fingerprint": "IP / empreinte",
+      "label": "Label (événement)",
+      "hours": "Heures (12 par défaut)",
+      "active": "Active",
+      "expires": "expire",
+      "echoes": "Échos en attente (PENDING_GERMINATION)",
+      "rate_limits": "Rate-limits Sybil"
+    },
+    "network": {
+      "title": "Réseau Myzel (4 degrés), Ledger IC et Campagnes QR",
+      "self_rebate": "SELF_REBATE",
+      "network_bounty": "NETWORK_BOUNTY",
+      "campaigns": "Campagnes (rfr.st/[slug])",
+      "slug": "Slug",
+      "link": "Lien",
+      "graph": "Graphe Myzel 2D (vos 4 degrés)"
+    },
+    "missions": {
+      "title": "Gestionnaire de Missions (genesis_missions)",
+      "active": "active",
+      "inactive": "inactive",
+      "wave": "Vague",
+      "toggle": "activer/désactiver",
+      "total": "Missions au total"
+    }
   }
 }

@@ -2,7 +2,7 @@ import React, { useState, useEffect, Suspense, lazy } from 'react';
 import { motion } from 'framer-motion';
 import {
   LayoutDashboard, Users, Sprout, Wallet, Gamepad2, ScrollText, Database, Activity, X, Settings, Globe, Share2, Layers, LineChart, Loader2, ClipboardCheck,
-  FlaskConical, CheckSquare, Search, ChevronDown, UserPlus, Award, ListChecks, Trophy, Bell, Shield, QrCode
+  FlaskConical, CheckSquare, Search, ChevronDown, UserPlus, Award, ListChecks, Trophy, Bell, Shield, QrCode, Landmark, Scroll, Lightbulb, Ban
 } from 'lucide-react';
 import { useAuth } from '@/contexts/SupabaseAuthContext';
 import { Button } from '@/components/ui/button';
@@ -15,11 +15,9 @@ import LanguageSwitcher from '@/components/ui/LanguageSwitcher';
 const AdminOverview = lazy(() => import('@/components/admin/AdminOverview'));
 const UserManagement = lazy(() => import('@/components/admin/UserManagement'));
 const CommunityManagement = lazy(() => import('@/components/admin/CommunityManagement'));
-const VestingManagement = lazy(() => import('@/components/admin/VestingManagement'));
 const FinancialsManagement = lazy(() => import('@/components/admin/FinancialsManagement'));
 const ContentManagement = lazy(() => import('@/components/admin/ContentManagement'));
 const SystemLogs = lazy(() => import('@/components/admin/SystemLogs'));
-const MlmManagement = lazy(() => import('@/components/admin/MlmManagement'));
 const TierManagement = lazy(() => import('@/components/admin/TierManagement'));
 const AnalyticsDashboard = lazy(() => import('@/components/admin/AnalyticsDashboard'));
 const SystemValidationReport = lazy(() => import('@/components/admin/SystemValidationReport'));
@@ -39,12 +37,22 @@ const GamificationManagement = lazy(() => import('@/components/admin/Gamificatio
 const AdminNotificationCenter = lazy(() => import('@/components/admin/AdminNotificationCenter'));
 const DynamicLinkGenerator = lazy(() => import('@/components/admin/DynamicLinkGenerator'));
 
+// FASE 7 — Panel de Administración Cooperativo (7 módulos operativos reales)
+const Phase7FinancialMonitor = lazy(() => import('@/components/admin/phase7/Phase7FinancialMonitor'));
+const Phase7SociosBatch = lazy(() => import('@/components/admin/phase7/Phase7SociosBatch'));
+const Phase7Cocreation = lazy(() => import('@/components/admin/phase7/Phase7Cocreation'));
+const Phase7Pioneers = lazy(() => import('@/components/admin/phase7/Phase7Pioneers'));
+const Phase7Sybil = lazy(() => import('@/components/admin/phase7/Phase7Sybil'));
+const Phase7NetworkLedger = lazy(() => import('@/components/admin/phase7/Phase7NetworkLedger'));
+const Phase7Missions = lazy(() => import('@/components/admin/phase7/Phase7Missions'));
+
 const AdminDashboard = () => {
   const [activeSection, setActiveSection] = useState('overview');
   const [sidebarOpen, setSidebarOpen] = useState(true);
   const [settingsExpanded, setSettingsExpanded] = useState(false);
   const [gamificationExpanded, setGamificationExpanded] = useState(false);
   const [pioneerExpanded, setPioneerExpanded] = useState(false);
+  const [coopExpanded, setCoopExpanded] = useState(true);
 
   const { signOut, profile, loading } = useAuth();
   const navigate = useNavigate();
@@ -66,7 +74,20 @@ const AdminDashboard = () => {
 
     const pioneerSubItems = ['founding_eval', 'founding_ranking'];
     if (pioneerSubItems.includes(activeSection)) setPioneerExpanded(true);
+
+    const coopSubItems = ['coop_financial', 'coop_socios', 'coop_cocreation', 'coop_pioneers', 'coop_sybil', 'coop_network', 'coop_missions'];
+    if (coopSubItems.includes(activeSection)) setCoopExpanded(true);
   }, [activeSection]);
+
+  const coopItems = [
+    { id: 'coop_financial', label: t('phase7.tabs.financial', 'Finanzmonitor'), icon: Landmark, component: Phase7FinancialMonitor },
+    { id: 'coop_socios', label: t('phase7.tabs.socios', 'Socios § 30 GenG'), icon: Scroll, component: Phase7SociosBatch },
+    { id: 'coop_cocreation', label: t('phase7.tabs.cocreation', 'Co-Creación'), icon: Lightbulb, component: Phase7Cocreation },
+    { id: 'coop_pioneers', label: t('phase7.tabs.pioneers', 'Pioneros'), icon: Trophy, component: Phase7Pioneers },
+    { id: 'coop_sybil', label: t('phase7.tabs.sybil', 'Sybil & Eventos'), icon: Ban, component: Phase7Sybil },
+    { id: 'coop_network', label: t('phase7.tabs.network', 'Myzel, Ledger & QR'), icon: Share2, component: Phase7NetworkLedger },
+    { id: 'coop_missions', label: t('phase7.tabs.missions', 'Misiones'), icon: Sprout, component: Phase7Missions },
+  ];
 
   const menuItems = [
     { id: 'overview', label: t('admin.overview', 'Overview'), icon: LayoutDashboard, component: AdminOverview },
@@ -96,13 +117,21 @@ const AdminDashboard = () => {
         { id: 'quest_moderation', label: t('admin.quest_moderation', 'Quest Moderation'), icon: Shield, component: AdminQuestReview }
       ]
     },
+    {
+      id: 'coop_group',
+      label: t('phase7.title', 'Verwaltungsrat'),
+      icon: Shield,
+      state: [coopExpanded, setCoopExpanded],
+      children: coopItems
+    },
     { id: 'users', label: t('admin.user_management', 'Users'), icon: Users, component: UserManagement },
     { id: 'community', label: t('admin.communityy', 'Community'), icon: Globe, component: CommunityManagement },
     { id: 'financials', label: t('admin.financials.title', 'Financials'), icon: Wallet, component: FinancialsManagement },
     { id: 'dynamic_links', label: t('admin.dynamicLinks.menu', 'QR Dinámico'), icon: QrCode, component: DynamicLinkGenerator },
     { id: 'tiers', label: t('admin.data.tier', 'Tiers'), icon: Layers, component: TierManagement },
-    { id: 'myzel', label: t('admin.myzel', 'Myzel Network'), icon: Share2, component: MlmManagement },
-    { id: 'vesting', label: t('admin.vesting', 'Vesting'), icon: ScrollText, component: VestingManagement },
+    // Fase 7: restos legacy de MlmManagement/VestingManagement sustituidos por la vista pura Myzel/Ledger/QR
+    { id: 'myzel', label: t('admin.myzel', 'Myzel Network'), icon: Share2, component: Phase7NetworkLedger },
+    { id: 'vesting', label: t('admin.vesting', 'Vesting'), icon: ScrollText, component: Phase7NetworkLedger },
     { id: 'content', label: t('admin.content', 'Content'), icon: FlaskConical, component: ContentManagement },
     {
       id: 'settings_group',

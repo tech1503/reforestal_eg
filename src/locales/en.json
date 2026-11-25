@@ -2304,5 +2304,110 @@
       },
       "my_tickets": "My tickets this month ({{n}})"
     }
+  },
+  "phase7": {
+    "title": "Cooperative Admin Council",
+    "subtitle": "Financial monitor, Members' Book § 30 GenG, Co-Creation, Pioneers, Sybil firewall, Myzel network and missions",
+    "tabs": {
+      "financial": "Financial Monitor & Solvency",
+      "socios": "Members' Book § 30 GenG",
+      "cocreation": "Co-Creation",
+      "pioneers": "Pioneers terra utopia/Startnext",
+      "sybil": "Sybil Firewall & Events",
+      "network": "Myzel, Ledger & QR",
+      "missions": "Missions"
+    },
+    "common": {
+      "refresh": "Refresh",
+      "loading": "Loading…",
+      "error": "Error",
+      "success": "Done",
+      "confirm": "Confirm",
+      "cancel": "Cancel",
+      "run": "Run",
+      "export_csv": "Export CSV (legal § 30 GenG)",
+      "approve": "Approve",
+      "reject": "Reject",
+      "grant": "Grant",
+      "revoke": "Revoke",
+      "save": "Save",
+      "empty": "No entries"
+    },
+    "financial": {
+      "title": "Financial Monitor & Solvency (Topf A / Topf B, FIFO pool)",
+      "topf_a": "Topf A (P)",
+      "topf_b": "Topf B (P)",
+      "recycled_lifo": "Recycled (LIFO, P)",
+      "obligations": "Pending harvest 3510 (dm² / €)",
+      "deficit": "Deficit (80% net rule)",
+      "solvency": "Solvency traffic light",
+      "green": "GREEN — 0 € deficit",
+      "amber": "AMBER — Topf B covers deficit",
+      "red": "RED — uncovered deficit",
+      "pool_lots": "Pool batches",
+      "pool_shares_remaining": "Shares remaining",
+      "lot1": "Batch #1",
+      "reassign_title": "Reassign Batch #1",
+      "reassign_label": "Email of new holder",
+      "reassign_button": "Reassign (audited)",
+      "crons_title": "Run maintenance crons manually",
+      "cron_entropy": "Monthly soft entropy",
+      "cron_rollback": "Roll-back 90+14 days",
+      "cron_echoes": "Release Sybil echoes",
+      "cron_all": "All crons",
+      "cron_log": "Cron log (admin_cron_runs)"
+    },
+    "socios": {
+      "title": "Members' Book & Quarterly Close (§ 30 GenG)",
+      "quarter": "Quarter",
+      "approve_batch": "Approve quarter collectively (3510 → 2900)",
+      "dm2": "dm²",
+      "legal_name": "Legal name",
+      "identity_hash": "Identity hash",
+      "status_reserved": "RESERVED_QUARTERLY",
+      "status_approved": "APPROVED_30GENG"
+    },
+    "cocreation": {
+      "title": "Co-Creation & Applied Innovation",
+      "award": "Award",
+      "points": "Points (50–100 P)",
+      "note": "Admin note",
+      "awarded": "awarded (+50 P myzel, +50 XP C)",
+      "idea": "Idea"
+    },
+    "pioneers": {
+      "title": "Historical Pioneers (terra utopia / Startnext)",
+      "platform": "Platform",
+      "amount": "Amount",
+      "months": "Pioneer badge months",
+      "note": "Admin note"
+    },
+    "sybil": {
+      "title": "Sybil Firewall & Event Whitelist (12 h)",
+      "fingerprint": "IP / fingerprint",
+      "label": "Label (event)",
+      "hours": "Hours (default 12)",
+      "active": "Active",
+      "expires": "expires",
+      "echoes": "Pending echoes (PENDING_GERMINATION)",
+      "rate_limits": "Sybil rate limits"
+    },
+    "network": {
+      "title": "Myzel Network (4 degrees), IC Ledger & QR campaigns",
+      "self_rebate": "SELF_REBATE",
+      "network_bounty": "NETWORK_BOUNTY",
+      "campaigns": "Campaigns (rfr.st/[slug])",
+      "slug": "Slug",
+      "link": "Link",
+      "graph": "Myzel 2D graph (your 4 degrees)"
+    },
+    "missions": {
+      "title": "Mission Manager (genesis_missions)",
+      "active": "active",
+      "inactive": "inactive",
+      "wave": "Wave",
+      "toggle": "toggle",
+      "total": "Total missions"
+    }
   }
 }

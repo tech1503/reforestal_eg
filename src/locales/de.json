@@ -2304,5 +2304,110 @@
       },
       "my_tickets": "Meine Lose diesen Monat ({{n}})"
     }
+  },
+  "phase7": {
+    "title": "Cooperativer Verwaltungsrat",
+    "subtitle": "Finanzmonitor, Socios-Buch § 30 GenG, Co-Creación, Pioniere, Sybil-Schutz, Myzel-Netzwerk und Missionen",
+    "tabs": {
+      "financial": "Finanzmonitor & Solvenz",
+      "socios": "Socios-Buch § 30 GenG",
+      "cocreation": "Co-Creación",
+      "pioneers": "Pioniere terra utopia/Startnext",
+      "sybil": "Sybil-Firewall & Events",
+      "network": "Myzel, Ledger & QR",
+      "missions": "Missionen"
+    },
+    "common": {
+      "refresh": "Aktualisieren",
+      "loading": "Lädt…",
+      "error": "Fehler",
+      "success": "Erledigt",
+      "confirm": "Bestätigen",
+      "cancel": "Abbrechen",
+      "run": "Ausführen",
+      "export_csv": "CSV exportieren (legal § 30 GenG)",
+      "approve": "Genehmigen",
+      "reject": "Ablehnen",
+      "grant": "Freischalten",
+      "revoke": "Widerrufen",
+      "save": "Speichern",
+      "empty": "Keine Einträge"
+    },
+    "financial": {
+      "title": "Finanzmonitor & Solvenz (Topf A / Topf B, FIFO-Fonds)",
+      "topf_a": "Topf A (P)",
+      "topf_b": "Topf B (P)",
+      "recycled_lifo": "Recycelt (LIFO, P)",
+      "obligations": "Offene Cosecha 3510 (dm² / €)",
+      "deficit": "Defizit (80%-Regel)",
+      "solvency": "Solvenz-Ampel",
+      "green": "GRÜN — 0 € Defizit",
+      "amber": "GELB — Topf B deckt Defizit",
+      "red": "ROT — Defizit ungedeckt",
+      "pool_lots": "Lotes im Fonds",
+      "pool_shares_remaining": "Cuotas restantes",
+      "lot1": "Lote #1",
+      "reassign_title": "Lote #1 neu zuweisen",
+      "reassign_label": "E-Mail des neuen Titulars",
+      "reassign_button": "Neu zuweisen (auditiert)",
+      "crons_title": "Wartungs-Crons manuell ausführen",
+      "cron_entropy": "Entropía suave mensual",
+      "cron_rollback": "Roll-Back 90+14 Tage",
+      "cron_echoes": "Ecos Sybil liberados",
+      "cron_all": "Alle Crons",
+      "cron_log": "Cron-Log (admin_cron_runs)"
+    },
+    "socios": {
+      "title": "Socios-Buch & Quartalsabschluss (§ 30 GenG)",
+      "quarter": "Quartal",
+      "approve_batch": "Quartal kollektiv genehmigen (3510 → 2900)",
+      "dm2": "dm²",
+      "legal_name": "Name legal",
+      "identity_hash": "Identitäts-Hash",
+      "status_reserved": "RESERVED_QUARTERLY",
+      "status_approved": "APPROVED_30GENG"
+    },
+    "cocreation": {
+      "title": "Co-Creación e Innovación aplicada",
+      "award": "Prämieren",
+      "points": "Punkte (50–100 P)",
+      "note": "Admin-Notiz",
+      "awarded": "prämiert (+50 P Myzel, +50 XP C)",
+      "idea": "Idee"
+    },
+    "pioneers": {
+      "title": "Historische Pioniere (terra utopia / Startnext)",
+      "platform": "Plattform",
+      "amount": "Betrag",
+      "months": "Monate Pionier-Badge",
+      "note": "Admin-Notiz"
+    },
+    "sybil": {
+      "title": "Sybil-Firewall & Event-Whitelist (12 h)",
+      "fingerprint": "IP / Fingerprint",
+      "label": "Label (Event)",
+      "hours": "Stunden (Standard 12)",
+      "active": "Aktiv",
+      "expires": "läuft ab",
+      "echoes": "Ecos pendientes (PENDING_GERMINATION)",
+      "rate_limits": "Sybil-Rate-Limits"
+    },
+    "network": {
+      "title": "Myzel-Netzwerk (4 Grade), IC-Ledger & QR-Kampagnen",
+      "self_rebate": "SELF_REBATE",
+      "network_bounty": "NETWORK_BOUNTY",
+      "campaigns": "Kampagnen (rfr.st/[slug])",
+      "slug": "Slug",
+      "link": "Link",
+      "graph": "Myzel-Graph 2D (eigene 4 Grade)"
+    },
+    "missions": {
+      "title": "Missions-Manager (genesis_missions)",
+      "active": "aktiv",
+      "inactive": "inaktiv",
+      "wave": "Welle",
+      "toggle": "umschalten",
+      "total": "Missionen gesamt"
+    }
   }
 }
