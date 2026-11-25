@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import SectionIntro from '@/components/sections/SectionIntro';
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import { Users, Gift, TrendingUp, Loader2, Lock, Unlock, Zap, Sparkles, Radio } from 'lucide-react';
 import { useAuth } from '@/contexts/SupabaseAuthContext';
@@ -240,6 +241,7 @@ const ReferralSection = () => {
 
   return (
     <div className="space-y-8 pb-10">
+      <SectionIntro id="myzel" />
       <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="text-center">
         <h2 className="text-3xl font-bold text-[#053127] dark:text-[#c2d2c1] mb-3">{t('phase6.myzel.title', 'Mi Micelio — Grafo 2D & Dual-Unlocking')}</h2>
         {userTier && <span className="inline-block px-3 py-1 rounded-full text-xs font-semibold bg-[#5b8370]/10 text-[#5b8370] border border-[#5b8370]/20">{userTier.name}</span>}

@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import SectionIntro from '@/components/sections/SectionIntro';
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
 import { Ticket, Sprout, Lock, Loader2, Sparkles, ShieldCheck, Info } from 'lucide-react';
@@ -78,6 +79,7 @@ const SerendipitySection = () => {
 
   return (
     <div className="space-y-8 pb-10 max-w-3xl mx-auto">
+      <SectionIntro id="serendipity" />
       <div className="text-center">
         <Badge className="bg-gradient-to-r from-amber-500/20 to-rose-500/20 text-amber-700 dark:text-amber-300 border-amber-400/30 mb-4 font-black text-xs tracking-[0.2em] uppercase px-4 py-1.5">
           {t('phase6.serendipity.badge', 'Fase 6 · Lotería Serendipity')}

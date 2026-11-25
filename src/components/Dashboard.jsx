@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { useNavigate, useLocation, Routes, Route } from 'react-router-dom';
+import { useNavigate, useLocation, Routes, Route, Navigate } from 'react-router-dom';
 import { AnimatePresence } from 'framer-motion';
 import { useAuth } from '@/contexts/SupabaseAuthContext';
 import { useI18n } from '@/contexts/I18nContext';
@@ -14,7 +14,6 @@ import ImpactCreditsHistoryModal from '@/components/modals/ImpactCreditsHistoryM
 import DashboardSection from '@/components/sections/DashboardSection';
 import FoundingMembersSection from '@/components/sections/FoundingMembersSection';
 import ReferralSection from '@/components/sections/ReferralSection';
-import ExchangeSection from '@/components/sections/ExchangeSection';
 import SubscriptionSection from '@/components/sections/SubscriptionSection';
 import WalletSection from '@/components/sections/WalletSection';
 import QuestsSection from '@/components/sections/QuestsSection';
@@ -47,8 +46,7 @@ const Dashboard = () => {
       if (path.includes('/field-pioneer')) return 'field_pioneer';
       if (path.includes('/myzel')) return 'myzel';
       if (path.includes('/wallet')) return 'wallet';
-      if (path.includes('/exchange')) return 'exchange';
-      if (path.includes('/trueque')) return 'trueque';
+      if (path.includes('/exchange') || path.includes('/trueque')) return 'trueque';
       if (path.includes('/governance')) return 'governance';
       if (path.includes('/serendipity')) return 'serendipity';
       if (path.includes('/founding_members') || path.includes('/pioneer')) return 'founding_members';
@@ -78,9 +76,7 @@ const Dashboard = () => {
   );
 
   // Freemium (Fase 4/5): solo `user_premium` ve el dashboard premium.
-  // Los usuarios legacy (`startnext_user`) quedan normalizados a `user`
-  // en SupabaseAuthContext, por lo que ven el dashboard básico hasta
-  // su migración manual.
+  // Los roles legacy quedan normalizados en SupabaseAuthContext.
   const isPremium = profile?.role === 'user_premium';
 
   return (
@@ -122,8 +118,9 @@ const Dashboard = () => {
                   
                   <Route path="myzel" element={<ReferralSection />} />
                   <Route path="wallet" element={<WalletSection />} />
-                  <Route path="exchange" element={<ExchangeSection isReadOnly={!isPremium} />} />
-                  
+                  {/* Fase 9: Exchange/Canje unificado en Trueque (Mercado Comunitario) */}
+                  <Route path="exchange" element={<Navigate to="/dashboard/trueque" replace />} />
+
                   {/*<Route path="quests" element={<QuestsSection isReadOnly={!isPremium} />} />*/}
                   <Route path="quests" element={<QuestsSection />} />
                   {/* Fase 5 — Skill-Tree 2.5D y módulo D2D Feld-Pionier */}

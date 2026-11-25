@@ -17,6 +17,7 @@
     "preview": "vite preview",
     "test": "vitest run",
     "audit:esm": "node tools/audit-esm-imports.mjs",
+    "audit:i18n": "node tools/audit-i18n.mjs",
     "test:watch": "vitest",
     "analyze": "source-map-explorer 'dist/assets/*.js'",
     "translate": "node scripts/auto-translate.js"

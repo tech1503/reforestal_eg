@@ -2,7 +2,7 @@ import { supabase } from '@/lib/customSupabaseClient';
 
 /**
  * Myzel 3.0 — Capa de acceso a datos sobre contratos vivos únicamente.
- * Prohibido usar tablas legacy (referrals, Beneficios/Startnext,
+ * Prohibido usar tablas legacy (referrals, Beneficios legacy,
  * reforestal_credits_ledger, reforestal_user_balances, quest_completions):
  * aisladas y marcadas DEPRECATED en Fase 3.
  */

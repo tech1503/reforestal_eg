@@ -77,7 +77,7 @@ const Phase7Pioneers = () => {
       </div>
       <Card className="border-brand-gold/25 bg-card/80 backdrop-blur-sm">
         <CardHeader>
-          <CardTitle className="text-base">terra utopia / Startnext</CardTitle>
+          <CardTitle className="text-base">{t('phase7.pioneers.card_title', 'pioneer_legacy_claims')}</CardTitle>
           <CardDescription>pioneer_legacy_claims</CardDescription>
         </CardHeader>
         <CardContent>

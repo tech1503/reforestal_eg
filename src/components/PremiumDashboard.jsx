@@ -333,7 +333,7 @@ const PremiumCountdown = ({ benefitData, t }) => {
                 icon={Wallet} 
                 iconColor="text-[#063127]" 
                 bgColor="bg-gradient-gold" 
-                label={t('dashboard.land_dollar.title', 'Acceso Premium')} 
+                label={t('dashboard.land_dollar.title.simple', 'Tu Land-Dollar')} 
                 value={t('dashboard.premium.pending', 'Pendiente')}
             />
         );
@@ -376,7 +376,7 @@ const PremiumCountdown = ({ benefitData, t }) => {
                         <div className="flex items-center gap-2">
                             <ShieldCheck className="w-5 h-5 text-gold" />
                             <h3 className="text-[10px] font-black text-transparent bg-clip-text bg-gradient-to-r from-gold to-yellow-200 uppercase tracking-[0.15em]">
-                                {t('dashboard.land_dollar.title', 'Acceso Premium')}
+                                {t('dashboard.land_dollar.title.simple', 'Tu Land-Dollar')}
                             </h3>
                         </div>
                         <Badge className="bg-emerald-500/20 text-emerald-400 border border-emerald-500/50 text-[9px] px-2 py-0 uppercase font-bold">

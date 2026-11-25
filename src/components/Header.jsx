@@ -31,7 +31,9 @@ const Header = ({ activeSection }) => {
     if (activeSection === 'founding_members') return t('navigation.founding_pioneer');
     if (activeSection === 'myzel') return t('navigation.myzel');
     if (activeSection === 'wallet') return t('navigation.wallet');
-    if (activeSection === 'exchange') return t('navigation.exchange');
+    if (activeSection === 'trueque' || activeSection === 'exchange') return t('navigation.trueque', 'Mercado Comunitario');
+    if (activeSection === 'governance') return t('navigation.governance', 'Gobernanza');
+    if (activeSection === 'serendipity') return t('navigation.serendipity', 'Serendipity');
     if (activeSection === 'quests') return t('navigation.quests');
     return t('dashboard.title');
   };

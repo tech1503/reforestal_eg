@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import SectionIntro from '@/components/sections/SectionIntro';
 import { useTranslation } from 'react-i18next';
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import { useNavigate } from 'react-router-dom';
@@ -109,6 +110,7 @@ const FieldPioneerSection = () => {
   return (
     <div className="relative w-full overflow-hidden rounded-3xl shadow-sm bg-card border border-border">
       <div className="p-5 md:p-8 space-y-6">
+        <SectionIntro id="field_pioneer" />
         {/* Cabecera */}
         <div className="flex items-center gap-3">
           <div className="p-2.5 bg-gradient-gold-brand shadow-glow-brand rounded-xl text-[#063127]">

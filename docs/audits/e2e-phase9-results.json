@@ -1,0 +1,239 @@
+{
+  "startedAt": "2026-11-25T20:54:09.631Z",
+  "base": "http://localhost:5299",
+  "routes": [
+    {
+      "route": "/",
+      "pageErrors": [],
+      "consoleErrors": [],
+      "blank": false,
+      "finalUrl": "http://localhost:5299/",
+      "textLen": 3100,
+      "ok": true
+    },
+    {
+      "route": "/golden-hour",
+      "pageErrors": [],
+      "consoleErrors": [],
+      "blank": false,
+      "finalUrl": "http://localhost:5299/golden-hour",
+      "textLen": 519,
+      "ok": true
+    },
+    {
+      "route": "/genesis-quest",
+      "pageErrors": [],
+      "consoleErrors": [],
+      "blank": false,
+      "finalUrl": "http://localhost:5299/genesis-quest",
+      "textLen": 670,
+      "ok": true
+    },
+    {
+      "route": "/auth",
+      "pageErrors": [],
+      "consoleErrors": [],
+      "blank": false,
+      "finalUrl": "http://localhost:5299/auth",
+      "textLen": 721,
+      "ok": true
+    },
+    {
+      "route": "/r/community",
+      "pageErrors": [],
+      "consoleErrors": [],
+      "blank": false,
+      "finalUrl": "http://localhost:5299/golden-hour/community",
+      "textLen": 505,
+      "ok": true
+    },
+    {
+      "route": "/dashboard",
+      "pageErrors": [],
+      "consoleErrors": [],
+      "blank": false,
+      "finalUrl": "http://localhost:5299/dashboard",
+      "textLen": 2764,
+      "ok": true
+    },
+    {
+      "route": "/dashboard/wallet",
+      "pageErrors": [],
+      "consoleErrors": [],
+      "blank": false,
+      "finalUrl": "http://localhost:5299/dashboard/wallet",
+      "textLen": 2676,
+      "ok": true
+    },
+    {
+      "route": "/dashboard/myzel",
+      "pageErrors": [],
+      "consoleErrors": [],
+      "blank": false,
+      "finalUrl": "http://localhost:5299/dashboard/myzel",
+      "textLen": 2650,
+      "ok": true
+    },
+    {
+      "route": "/dashboard/quests",
+      "pageErrors": [],
+      "consoleErrors": [],
+      "blank": false,
+      "finalUrl": "http://localhost:5299/dashboard/quests",
+      "textLen": 6149,
+      "ok": true
+    },
+    {
+      "route": "/dashboard/trueque",
+      "pageErrors": [],
+      "consoleErrors": [],
+      "blank": false,
+      "finalUrl": "http://localhost:5299/dashboard/trueque",
+      "textLen": 3480,
+      "ok": true
+    },
+    {
+      "route": "/dashboard/governance",
+      "pageErrors": [],
+      "consoleErrors": [],
+      "blank": false,
+      "finalUrl": "http://localhost:5299/dashboard/governance",
+      "textLen": 1111,
+      "ok": true
+    },
+    {
+      "route": "/dashboard/serendipity",
+      "pageErrors": [],
+      "consoleErrors": [],
+      "blank": false,
+      "finalUrl": "http://localhost:5299/dashboard/serendipity",
+      "textLen": 1239,
+      "ok": true
+    },
+    {
+      "route": "/dashboard/subscription",
+      "pageErrors": [],
+      "consoleErrors": [],
+      "blank": false,
+      "finalUrl": "http://localhost:5299/dashboard/subscription",
+      "textLen": 2512,
+      "ok": true
+    },
+    {
+      "route": "/dashboard/skilltree",
+      "pageErrors": [],
+      "consoleErrors": [],
+      "blank": false,
+      "finalUrl": "http://localhost:5299/dashboard/skilltree",
+      "textLen": 1098,
+      "ok": true
+    },
+    {
+      "route": "/dashboard/field-pioneer",
+      "pageErrors": [],
+      "consoleErrors": [],
+      "blank": false,
+      "finalUrl": "http://localhost:5299/dashboard/field-pioneer",
+      "textLen": 874,
+      "ok": true
+    },
+    {
+      "route": "/dashboard/exchange",
+      "pageErrors": [],
+      "consoleErrors": [],
+      "blank": false,
+      "finalUrl": "http://localhost:5299/dashboard/trueque",
+      "textLen": 3480,
+      "ok": true
+    },
+    {
+      "route": "/admin",
+      "pageErrors": [],
+      "consoleErrors": [],
+      "blank": false,
+      "finalUrl": "http://localhost:5299/dashboard",
+      "textLen": 2764,
+      "ok": true
+    },
+    {
+      "route": "/",
+      "pageErrors": [],
+      "consoleErrors": [],
+      "blank": false,
+      "finalUrl": "http://localhost:5299/",
+      "textLen": 3100,
+      "ok": true
+    },
+    {
+      "route": "/golden-hour",
+      "pageErrors": [],
+      "consoleErrors": [],
+      "blank": false,
+      "finalUrl": "http://localhost:5299/golden-hour",
+      "textLen": 519,
+      "ok": true
+    },
+    {
+      "route": "/genesis-quest",
+      "pageErrors": [],
+      "consoleErrors": [],
+      "blank": false,
+      "finalUrl": "http://localhost:5299/genesis-quest",
+      "textLen": 652,
+      "ok": true
+    },
+    {
+      "route": "/dashboard",
+      "pageErrors": [],
+      "consoleErrors": [],
+      "blank": false,
+      "finalUrl": "http://localhost:5299/dashboard",
+      "textLen": 2719,
+      "ok": true
+    },
+    {
+      "route": "/dashboard/trueque",
+      "pageErrors": [],
+      "consoleErrors": [],
+      "blank": false,
+      "finalUrl": "http://localhost:5299/dashboard/trueque",
+      "textLen": 3435,
+      "ok": true
+    }
+  ],
+  "checks": {
+    "goldenHour_no_forms": {
+      "form": 0,
+      "input": 0,
+      "textarea": 0,
+      "select": 0,
+      "checkbox": 0
+    },
+    "goldenHour_2_34_1": "2.34 / 1",
+    "goldenHour_cta_goes_to": "/genesis-quest",
+    "genesisQuest_buttons": 10,
+    "exchange_redirects_to_trueque": true,
+    "trueque_images": 6,
+    "trueque_jargon_visible": false,
+    "trueque_has_intro": true,
+    "dashboard_startnext_visible": false,
+    "mobile_horizontal_overflow_px": 0
+  },
+  "pageErrors": [],
+  "consoleErrors": [],
+  "summary": {
+    "routes": 22,
+    "authed": true,
+    "pageErrors": 0,
+    "consoleErrors": 0,
+    "blankScreens": 0,
+    "failedRoutes": [],
+    "goldenHour_sin_formularios": true,
+    "goldenHour_cta": "/genesis-quest",
+    "exchange_redirect": true,
+    "trueque_images": 6,
+    "mobile_overflow_px": 0,
+    "gate": "PASS ✅"
+  },
+  "finishedAt": "2026-11-25T20:55:29.737Z"
+}

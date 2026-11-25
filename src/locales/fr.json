@@ -29,7 +29,11 @@
     "saving": "Enregistrement…",
     "continue": "Continuer",
     "yes": "Oui",
-    "no": "Non"
+    "no": "Non",
+    "edit": "Modifier",
+    "delete": "Supprimer",
+    "login": "Se connecter",
+    "understood": "Compris"
   },
   "navigation": {
     "dashboard": "Tableau de bord",
@@ -50,15 +54,18 @@
     "logout": "Se déconnecter",
     "skilltree": "Skill-Tree",
     "field_pioneer": "Pionnier de champ D2D",
-    "trueque": "Troc",
+    "trueque": "Marché communautaire",
     "governance": "Gouvernance",
-    "serendipity": "Serendipity"
+    "serendipity": "Serendipity",
+    "home": "Accueil",
+    "menu": "Ouvrir le menu",
+    "brand": "Reforestal eG"
   },
   "myzel": {
     "title": "Mon Réseau / Myzel",
     "subtitle": "Construisez un réseau horizontal. Offrez, partagez et grandissez en équipe.",
     "select_gift": "Sélectionnez un cadeau...",
-    "option_points": "Montant de points/bonus (Déduit du LIFO)",
+    "option_points": "Montant de points/bonus (Déduit de l'énergie en maturation)",
     "option_participation": "1 dm² = (Participation coopérative)",
     "option_digital": "Un produit numérique du Troc (E-commerce)",
     "option_mission": "Offrir une Mission (Débloquer une mission pour un ami)",
@@ -114,10 +121,13 @@
     "required_quest": "Requis pour les Pionniers",
     "quests": {
       "empty_title": "🚀 De nouvelles quêtes arrivent bientôt !",
-      "empty_desc": "Nous travaillons sur de nouvelles missions pour vous permettre de continuer à grandir et à débloquer des opportunités. Restez à l'écoute !"
+      "empty_desc": "Nous travaillons sur de nouvelles missions pour vous permettre de continuer à grandir et à débloquer des opportunités. Restez à l'écoute !",
+      "button": "Découvrir les missions"
     },
     "land_dollar": {
-      "title": "Accès Premium",
+      "title": {
+        "simple": "Ton Land-Dollar"
+      },
       "title.simple": "Dollar foncier numérique",
       "certificate_text": "\"Votre Land Dollar est votre certificat\"",
       "download": "Télécharger",
@@ -144,12 +154,14 @@
       "q4_desc": "Voici ta clé maîtresse pour inviter d’autres à rejoindre cette mission. Partage ton lien unique et chaque nouvel allié qui s’engage grâce à lui renforcera la forêt et ton impact collectif.",
       "button_info": "Fermer",
       "button_quest": "Qu’est-ce que le Land Dollar ?",
-      "q2_title": "Que représente-t-il ?"
+      "q2_title": "Que représente-t-il ?",
+      "linked": "Lié à ton compte",
+      "needs_verification": "Veuillez vérifier pour le lier"
     },
     "benefits": {
-      "title": "Vos Avantages",
+      "title": "Tes avantages membre",
       "no_benefits": "Aucun avantage trouvé.",
-      "locked_title": "Avantages"
+      "locked_title": "Avantages membre"
     },
     "pioneers": {
       "title": "Merci d'être un Pionnier !",
@@ -172,7 +184,7 @@
       "new_desc": "Quelqu'un vient de rejoindre avec votre code."
     },
     "explorer": {
-      "title": "Niveaux d'Explorateur Startnext",
+      "title": "Niveaux Explorateur",
       "subtitle": "Découvrez l'impact de votre contribution. Entrez un montant ci-dessous ou parcourez les niveaux officiels.",
       "simulator_title": "Simulateur",
       "input_placeholder": "Entrez un montant...",
@@ -187,14 +199,15 @@
       "active": "Statut Actif",
       "welcome": "Bienvenue, {{name}} !",
       "explorer_fallback": "Explorateur",
-      "verified_msg": "Contribution Startnext vérifiée. Reforestation lancée.",
+      "verified_msg": "Contribution vérifiée. Régénération lancée.",
       "current_tier": "Niveau Actuel"
     },
     "assets": {
       "digital_asset_title": "Votre Actif Numérique",
       "unique_id": "ID Unique",
       "status_label": "Statut",
-      "verified_status": "Vérifié"
+      "verified_status": "Vérifié",
+      "land_title": "Tes Land-Dollars"
     },
     "rewards": {
       "title": "Récompenses Débloquées",
@@ -230,9 +243,11 @@
       "pop_up_otherTitle1": "De l'éco-anxiété à l'éco-agence.",
       "pop_up_otherDesc1": "Nous transformons la paralysie en résultats mesurables. Nous t’offrons la capacité d’agir, de devenir un allié gardien en prenant en charge des m² précis de forêt amazonienne : un engagement vivant envers la biosphère qui construit ta propre sécurité économique.",
       "pop_up_title2": "Coopérative Allemande (eG)",
-      "pop_up_desc2": "Pour garantir la transparence et la sécurité de ta contribution, nous fonderons une Coopérative Allemande (eG). Cette structure juridique nous permet d’opérer selon des principes démocratiques, où chaque membre a voix au chapitre. Ton soutien sur Startnext est essentiel pour établir cette coopérative, qui sera le véhicule par lequel nous gérerons la protection des m² de forêt amazonienne et distribuerons les bénéfices de manière équitable entre tous les membres.",
+      "pop_up_desc2": "Pour garantir la transparence et la sécurité de ta contribution, nous fonderons une Coopérative Allemande (eG). Cette structure juridique nous permet d’opérer selon des principes démocratiques, où chaque membre a voix au chapitre. Ton soutien via notre campagne de financement participatif est essentiel pour établir cette coopérative, qui sera le véhicule par lequel nous gérerons la protection des m² de forêt amazonienne et distribuerons les bénéfices de manière équitable entre tous les membres.",
       "pop_up_title3": "Explore et Simule",
-      "pop_up_desc3": "Découvre comment utiliser notre simulateur interactif pour comprendre les niveaux de contribution sur Startnext. Saisis différents montants pour voir comment ils se transforment en niveaux d’impact et en avantages exclusifs. Chaque niveau débloque des récompenses uniques, allant de l’accès à des missions spéciales à la reconnaissance en tant que membre fondateur. Expérimente avec le simulateur et explore ton potentiel d’impact !"
+      "pop_up_desc3": "Découvre comment utiliser notre simulateur interactif pour comprendre les niveaux de contribution via notre campagne de financement participatif. Saisis différents montants pour voir comment ils se transforment en niveaux d’impact et en avantages exclusifs. Chaque niveau débloque des récompenses uniques, allant de l’accès à des missions spéciales à la reconnaissance en tant que membre fondateur. Expérimente avec le simulateur et explore ton potentiel d’impact !",
+      "skill_tree": "Voir l’arbre de compétences",
+      "skill_subtitle": "Gagne de l’XP sur trois piliers et débloque des capacités."
     },
     "premium": {
       "benefit_available": "Avantage disponible",
@@ -245,6 +260,28 @@
       "rights_acquisition": "Acquisition de Droits",
       "rights_desc": "Votre contribution donne un accès immédiat aux Points Bonus. Les droits d'acquisition pour la croissance future sont actuellement verrouillés.",
       "system_locked": "Système en Développement"
+    },
+    "subtitle": "Ton morceau de forêt vivante — tout au même endroit.",
+    "status": {
+      "verified": "Membre vérifié",
+      "active": "Actif",
+      "pending": "En attente"
+    },
+    "wallet": {
+      "manage": "Gérer le portefeuille"
+    },
+    "pioneer": "Pionnier",
+    "processing": "Traitement…",
+    "vesting": {
+      "title": "Maturation des points (90 jours)",
+      "subtitle": "Énergie en maturation et énergie prête à récolter.",
+      "immature_label": "Énergie en maturation",
+      "immature": "en maturation",
+      "mature": "prête à récolter"
+    },
+    "myzel": {
+      "network": "Mon réseau Myzel",
+      "luminosity": "Luminosité"
     }
   },
   "admin": {
@@ -263,7 +300,8 @@
       "create_item": "Créer un élément",
       "manage_translations": "Gérer les traductions",
       "voting_history": "Historique des votes",
-      "no_items": "Aucun élément trouvé."
+      "no_items": "Aucun élément trouvé.",
+      "scale_5_note": "Échelle 1–5 étoiles"
     },
     "myzel": "Réseau Myzel",
     "quest_moderation": "Moteur de missions",
@@ -391,7 +429,8 @@
         "reward": "Récompense potentielle",
         "submitted": "Soumis",
         "action": "Action",
-        "details": "Détails"
+        "details": "Détails",
+        "status": "Statut"
       },
       "evaluate_btn": "Évaluer",
       "view_btn": "Voir la réponse",
@@ -417,7 +456,9 @@
         "stars": "Étoiles",
         "close": "Fermer",
         "reject": "Rejeter",
-        "approve_reward": "Approuver et récompenser"
+        "approve_reward": "Approuver et récompenser",
+        "phase_1": "Phase 1",
+        "phase_2": "Phase 2"
       },
       "errors": {
         "already_processed": "Accès refusé ou la mission n’est plus en attente.",
@@ -445,7 +486,7 @@
         "overview": "Vue d'ensemble",
         "land_dollars": "Land Dollars",
         "impact_credits": "Points Bonus",
-        "contributions": "Startnext"
+        "contributions": "Contributions"
       }
     },
     "dynamicLinks": {
@@ -570,7 +611,14 @@
       "approve": "Approuver",
       "reject": "Rejeter",
       "tier": "Niveau"
-    }
+    },
+    "evaluation": "Évaluation",
+    "ranking": "Classement",
+    "scoring": "Score",
+    "schema_mapping": "Mappage de schéma",
+    "schema_audit": "Audit de schéma",
+    "final_validation": "Validation finale",
+    "system_health": "Santé du système"
   },
   "gamification": {
     "sources": {
@@ -642,6 +690,18 @@
       "david": {
         "title": "Partenaire participatif numérique",
         "description": "ous vous souciez des personnes et de l'impact sur la communauté. Vous impulsez le changement là où il est le plus nécessaire."
+      },
+      "ambiente": {
+        "title": "Profil Environnement [A]",
+        "description": "Tu penses en écosystèmes : chaque m² compte et dure."
+      },
+      "colaboracion": {
+        "title": "Profil Communauté [C]",
+        "description": "Tu construis des réseaux : ensemble la forêt grandit plus vite."
+      },
+      "datos_solidos": {
+        "title": "Profil Données [D]",
+        "description": "Tu fais confiance aux faits : des données transparentes créent la confiance."
       }
     },
     "modal_title": "Terminez ta première mission!",
@@ -702,7 +762,13 @@
           }
         ]
       }
-    ]
+    ],
+    "start_btn": "Commencer la quête",
+    "already_member": "Déjà membre ? Connecte-toi",
+    "result": {
+      "title": "Ton profil d’impact",
+      "desc": "D’après tes réponses. +20 XP Environnement de base + 5 XP par pilier choisi et 15 Points mis de côté pour toi."
+    }
   },
   "impactQuest": {
     "title": "Découvrez votre profil",
@@ -736,7 +802,12 @@
     "tab_history": "Historique",
     "empty_active": "Aucune quête active trouvée. Revenez plus tard pour de nouvelles missions !",
     "empty_history": "Vous n'avez encore terminé aucune quête. Commencez votre première mission pour gagner des points bonus et faire la différence !",
-    "requires_premium": "Upgrade your plan to purchase items."
+    "requires_premium": "Upgrade your plan to purchase items.",
+    "tabs": "Onglets",
+    "badges": {
+      "premium": "Premium",
+      "pioneer": "Pionnier"
+    }
   },
   "home": {
     "sign_in": "Se Connecter",
@@ -766,7 +837,7 @@
       "cta": "Commencer la Mission"
     },
     "widget": {
-      "badge": "Crowdfunding dans Startnext",
+      "badge": "Financement participatif",
       "title": "Reforestal eG",
       "quote": "Nous faisons de la protection de l'Amazonie notre priorité absolue.",
       "button": "Soutenir le projet"
@@ -831,7 +902,9 @@
       "stat_1_text": "LA COMMUNAUTÉ",
       "stat_2_label": "DEVENEZ",
       "stat_2_text": "CO-FONDATEUR"
-    }
+    },
+    "account_created": "Compte créé ! Vérifie ton e-mail pour le confirmer.",
+    "check_email": "E-mail de confirmation envoyé."
   },
   "genesis": {
     "profile_saved_locally": "Profil enregistré localement",
@@ -842,7 +915,9 @@
     "next_step": "Étape suivante",
     "required_action": "Action requise",
     "continue_dashboard": "Continuer vers le tableau de bord",
-    "create_account": "Créez votre compte"
+    "create_account": "Créez votre compte",
+    "profile_synced_success": "Profil synchronisé",
+    "sync_error": "Impossible de synchroniser le profil"
   },
   "exchange": {
     "mission_modal_title": "Découvrez le fonctionnement de la section d'échange de bons points !",
@@ -882,7 +957,7 @@
     },
     "overlay": {
       "message": "Les produits d'échange sont réservés à l'échange contre des Points Bonus.",
-      "sub_message": "Lorsque vous soutenez notre projet, cliquez ci-dessous pour soumettre votre soutien Startnext et nous activerons votre compte Explorateur."
+      "sub_message": "Lorsque vous soutenez notre projet, cliquez ci-dessous pour soumettre votre soutien notre campagne de financement participatif et nous activerons votre compte Explorateur."
     },
     "redeem_modal": {
       "title": "Échanger des Points Bonus",
@@ -894,7 +969,7 @@
     },
     "toasts": {
       "pioneer_exclusive": "Exclusivité Pionnier",
-      "upgrade_hint": "Passez à Startnext pour acheter des articles.",
+      "upgrade_hint": "Passez à notre campagne de financement participatif pour acheter des articles.",
       "stock_limit": "Limite de stock atteinte",
       "cart_empty": "Le panier est vide",
       "purchase_failed": "Échec de l'achat",
@@ -970,7 +1045,8 @@
       "prompt": "Évaluez votre niveau d'accord",
       "lowest": "Le plus bas",
       "highest": "Le plus élevé",
-      "confirm": "Confirmer l'allocation"
+      "confirm": "Confirmer l'allocation",
+      "results": "Résultats du vote d’échelle"
     },
     "tabs": {
       "governance": "Gouvernance & Vote",
@@ -1044,7 +1120,8 @@
     },
     "buttons": {
       "cast_vote": "Voter"
-    }
+    },
+    "new_vote_cast": "Un pionnier vient de voter !"
   },
   "founding_pioneer": {
     "locked_section": {
@@ -1177,7 +1254,18 @@
     "restart_title": "Redémarrer la mission",
     "restart_warning": "Êtes-vous sûr de vouloir redémarrer cette mission ? Tous les progrès et récompenses obtenus jusqu'à présent seront perdus.",
     "restart_btn": "Redémarrer la mission",
-    "restart_confirm": "Redémarrer la mission ? Tous les progrès seront perdus."
+    "restart_confirm": "Redémarrer la mission ? Tous les progrès seront perdus.",
+    "reward_split_title": "Répartition de la récompense",
+    "split_you": "Toi",
+    "split_myzel": "Mycélium",
+    "split_core": "Cœur",
+    "split_you_bar": "Ta part",
+    "split_myzel_bar": "Part du mycélium",
+    "myzel_split": "Répartition avec le mycélium",
+    "phase_1": "Phase 1 · Observation",
+    "phase_2": "Phase 2 · Proposition",
+    "phase1_placeholder": "Que observes-tu ? (15 car. min.)",
+    "phase2_placeholder": "Ta proposition… (15 car. min.)"
   },
   "gamification_admin": {
     "quest_engine": {
@@ -1257,7 +1345,8 @@
         "user": "Utilisateur",
         "action": "Action",
         "type": "Type",
-        "credits": "Crédits"
+        "credits": "Crédits",
+        "system_binding": "Liaison système"
       },
       "delete_warning": "Supprimer cet enregistrement ? Les crédits ne seront PAS automatiquement déduits du total de l’utilisateur.",
       "no_logs": "Aucun enregistrement trouvé."
@@ -1345,7 +1434,7 @@
     "faq_a5": "C'est le symbole numérique de notre économie régénérative et votre clé d'accès à notre plateforme de cocréation. C'est le pont numérique qui vous permet de participer aux décisions.",
     "pioneers_badge": "Édition Limitée",
     "pioneers_title": "Les 10 Pionniers Fondateurs",
-    "pioneers_text1": "Avec les fonds de Startnext, nous jetterons les bases juridiques de la coopérative. Chez Reforestal, nous préférons offrir des parts plutôt que de payer pour de la publicité.",
+    "pioneers_text1": "Avec les fonds de notre campagne de financement participatif, nous jetterons les bases juridiques de la coopérative. Chez Reforestal, nous préférons offrir des parts plutôt que de payer pour de la publicité.",
     "pioneers_sub1": "Plus que donner, co-fonder",
     "pioneers_sub1_text": "Faites partie de la structure juridique dès le premier jour et construisez avec nous.",
     "pioneers_role_title": "Votre Rôle et vos Récompenses",
@@ -1357,7 +1446,7 @@
   },
   "terms": {
     "title": "Reforestal – Conditions Générales de Vente (CGV) et Conditions d'Utilisation",
-    "subtitle": "Bonjour ! C'est génial que vous fassiez partie du mouvement. Avant de sauver la forêt tropicale ensemble et de construire une économie régénérative, nous devons établir quelques règles de base. Ces Conditions Générales décrivent les règles d'utilisation de la plateforme (https://reforest.al) et régissent la relation juridique entre vous (notre utilisateur, co-fondateur et partenaire gardien) et moi. En accédant à ce site web, en créant un compte ou en faisant une contribution via Startnext, vous acceptez ces CGV.",
+    "subtitle": "Bonjour ! C'est génial que vous fassiez partie du mouvement. Avant de sauver la forêt tropicale ensemble et de construire une économie régénérative, nous devons établir quelques règles de base. Ces Conditions Générales décrivent les règles d'utilisation de la plateforme (https://reforest.al) et régissent la relation juridique entre vous (notre utilisateur, co-fondateur et partenaire gardien) et moi. En accédant à ce site web, en créant un compte ou en faisant une contribution via notre campagne de financement participatif, vous acceptez ces CGV.",
     "s1": {
       "title": "1. Qui nous sommes et qui est votre co-contractant",
       "l1": "Votre partenaire légal : Actuellement, Reforestal est un projet dirigé par moi, Peter Rosinski. Puisque nous sommes en train de fonder officiellement Reforestal eG en tant que coopérative, je serai votre seul contact légal et la partie responsable jusqu'à ce que ce processus soit terminé.",
@@ -1365,9 +1454,9 @@
       "l3": "Devise de l'entreprise : In Soil We Trust."
     },
     "s2": {
-      "title": "2. Votre droit d'attente et la phase de fondation sur Startnext",
-      "l1": "Nous préparons l'impact : Pour le moment, il n'y a pas d'achat réel de parts sur la plateforme. Avec votre inscription ou votre contribution sur Startnext, vous vous assurez un droit d'attente (Anwartschaft). Cela signifie : Vous réservez déjà votre place pour une future adhésion.",
-      "l2": "Objectifs de Startnext et acceptation des risques : Les premières contributions issues du financement participatif servent exclusivement à créer les bases juridiques et numériques (révision des statuts, infrastructure). En tant qu'Allié Gardien (Guardian Ally), vous acceptez qu'il ne s'agit pas d'investissements immédiats, mais plutôt d'un développement structurel. Les 10 premiers pionniers fondateurs forment le fondement démocratique de notre système.",
+      "title": "2. Votre droit d'attente et la phase de fondation via notre campagne de financement participatif",
+      "l1": "Nous préparons l'impact : Pour le moment, il n'y a pas d'achat réel de parts sur la plateforme. Avec votre inscription ou votre contribution via notre campagne de financement participatif, vous vous assurez un droit d'attente (Anwartschaft). Cela signifie : Vous réservez déjà votre place pour une future adhésion.",
+      "l2": "Objectifs de notre campagne de financement participatif et acceptation des risques : Les premières contributions issues du financement participatif servent exclusivement à créer les bases juridiques et numériques (révision des statuts, infrastructure). En tant qu'Allié Gardien (Guardian Ally), vous acceptez qu'il ne s'agit pas d'investissements immédiats, mais plutôt d'un développement structurel. Les 10 premiers pionniers fondateurs forment le fondement démocratique de notre système.",
       "l3": "Tableau de bord virtuel : Tout ce que vous voyez actuellement sur le tableau de bord (m², arbres, statistiques) est virtuel et n'établit pas encore de droits de propriété ou d'adhésion légaux. L'adhésion effective n'a lieu qu'après la fondation officielle par le biais d'une déclaration formelle d'adhésion."
     },
     "s3": {
@@ -1430,7 +1519,7 @@
   "privacy": {
     "title": "Politique de confidentialité",
     "intro": [
-      "La protection de vos données personnelles est une relation de confiance fondamentale avec notre communauté et constitue une priorité particulièrement élevée pour Peter Rosinski (future Reforestal eG). Cette politique de confidentialité vous informe sur la nature, la portée et la finalité des données collectées, en particulier si vous participez en tant que partenaire à nos projets d'économie régénérative ou si vous nous soutenez via Startnext.",
+      "La protection de vos données personnelles est une relation de confiance fondamentale avec notre communauté et constitue une priorité particulièrement élevée pour Peter Rosinski (future Reforestal eG). Cette politique de confidentialité vous informe sur la nature, la portée et la finalité des données collectées, en particulier si vous participez en tant que partenaire à nos projets d'économie régénérative ou si vous nous soutenez via notre campagne de financement participatif.",
       "L'utilisation de nos pages web est généralement possible sans aucune indication de données personnelles. Toutefois, si une personne concernée souhaite utiliser des services spécifiques de notre entreprise (comme le tableau de bord du projet) via notre site web, un traitement des données personnelles pourrait s'avérer nécessaire. Si ce traitement est nécessaire et qu'il n'existe aucune base légale pour un tel traitement, nous obtenons généralement le consentement de la personne concernée."
     ],
     "s1": {
@@ -1471,10 +1560,10 @@
       ]
     },
     "s5": {
-      "title": "5. Inscription sur notre site web et Crowdfunding Startnext",
+      "title": "5. Inscription sur notre site web et Crowdfunding notre campagne de financement participatif",
       "body": [
         "Vous pouvez vous inscrire en fournissant des données (nom, e-mail, identifiants cryptés). Pour la gestion du projet, nous pouvons également collecter votre adresse postale, votre date de naissance et votre nationalité.",
-        "Données provenant de sources externes (Startnext) : Lors de votre participation à notre crowdfunding, nous recevons votre nom, e-mail, le montant de la contribution et la récompense sélectionnée de la part de Startnext pour attribuer vos droits numériques ; nous ne traitons pas de données bancaires dans ce contexte.",
+        "Données provenant de sources externes (notre campagne de financement participatif) : Lors de votre participation à notre crowdfunding, nous recevons votre nom, e-mail, le montant de la contribution et la récompense sélectionnée de la part de notre campagne de financement participatif pour attribuer vos droits numériques ; nous ne traitons pas de données bancaires dans ce contexte.",
         "Gamification et Google Wallet : Nous traitons les informations concernant votre progression, vos niveaux (tiers) et vos quêtes. Si vous ajoutez le 'Land Dollar' à Google Wallet, Google agit en tant que responsable du traitement indépendant."
       ]
     },
@@ -1842,7 +1931,8 @@
       "cooldown_note": "Stammtisch-refresh : cooldown de 30 jours actif avec {{n}} pair(s).",
       "open": "🤝 Poignée Myzel",
       "error": "Démarrage impossible",
-      "initiated": "🤝 Demande envoyée — fenêtre de 60 secondes"
+      "initiated": "🤝 Demande envoyée — fenêtre de 60 secondes",
+      "partner_placeholder": "Surnom du partenaire…"
     },
     "card": {
       "overline": "Phase 4 · Phygital",
@@ -1861,8 +1951,8 @@
       "stoploss_title": "Régulateur stop-loss — ta limite personnelle de Land-Dollar",
       "stoploss_slider": "Stop-loss par paliers de 100 points",
       "priority1": "Crédits prépayés — d’abord.",
-      "priority2": "Ton stop-loss personnel via LIFO (ce régulateur, paliers de 100 P).",
-      "priority3": "Filet de sécurité communautaire FIFO — zéro dette.",
+      "priority2": "Ton stop-loss personnel via énergie en maturation (ce régulateur, paliers de 100 P).",
+      "priority3": "Filet de sécurité communautaire en cascade — zéro dette.",
       "mode_active": "(mode actif)",
       "cap_saved": "Stop-loss enregistré : {{cap}} P",
       "cap_error": "Stop-loss non enregistré",
@@ -1872,7 +1962,7 @@
   "goldenHour": {
     "welcome_sponsor": "Bienvenue dans le Myzel – invité par {{name}}",
     "welcome_community": "Bienvenue dans le Myzel – ton premier morceau de terre vivante",
-    "cta_root": "🌱 Enraciner ma terre en 60 secondes",
+    "cta_root": "Découvrir mon profil d’impact",
     "genesis_overline": "Niveau 0 · Genesis Quest — {{n}}/3",
     "genesis_axis": "Quel fondement guide ton impact ? ({{axis}})",
     "account_overline": "Niveau 1a · Sécurise ton compte",
@@ -1887,11 +1977,6 @@
     "magic_sent_desc": "Dès confirmation du lien, ta terre sera enracinée automatiquement.",
     "sponsor_label": "Le nom de ton invité figure-t-il sur ton billet ?",
     "sponsor_ph": "Tape au moins 2 lettres…",
-    "pioneer_toggle": "🌿 J’ai déjà donné à terra utopia ou soutenu le crowdfunding Startnext",
-    "pioneer_email": "Nom et e-mail de l’époque",
-    "pioneer_amount": "Montant",
-    "pioneer_date": "Date approx.",
-    "pioneer_proof": "ID / commentaire facultatif",
     "account_cta": "Sécuriser mon compte & enraciner 1 dm²",
     "symbiose_title": "🌱 Symbiose ! 1 dm² sécurisé",
     "symbiose_desc": "+12,5 points envoyés à ton parrain. Ta terre est maintenant dans le myzel.",
@@ -1923,7 +2008,16 @@
     "cap_a": "Détail botanique Chakra",
     "cap_d": "Accès formel de récolte GenG",
     "cap_c": "Land-Dollar numérique personnel",
-    "final_cta": "Aller à mon myzel"
+    "final_cta": "Aller au Genesis Quest",
+    "cta_quest": "Commencer le Genesis Quest →",
+    "explain1_title": "Qu’est-ce qu’un Land-Dollar ?",
+    "explain1_body": "Un vrai cadeau : 1 dm² de forêt productive en Équateur, enregistré à ton nom et sans engagement. Le billet physique (15 × 6,4 cm) est ton certificat tangible de ce décimètre carré de forêt vivante.",
+    "explain2_title": "L’échelle physique, simplement",
+    "explain2_body": "1 Point = 1 cm² → 100 Points = 1 dm² (1 part coopérative) → 10 000 Points = 100 dm² = 1 m² de forêt amazonienne qui grandit avec toi.",
+    "explain3_title": "Comment ta forêt grandit",
+    "explain3_body": "Ton apprentissage et ta participation font grandir ta forêt et nourrissent tes contacts dans le réseau horizontal Myzel : ce que tu cultives se multiplie dans la communauté.",
+    "explain4_title": "Ce que tu gagnes",
+    "explain4_body": "Des Points qui mûrissent en 90 jours, de l’XP sur trois piliers (Environnement, Données, Communauté) et le Couloir Pionnier : jusqu’à ton premier m², tu récoltes immédiatement, sans attendre."
   },
   "phase5": {
     "subtitle": "Catalogue 30 jours · Vagues 2–4 · Skill-Tree · Jalons",
@@ -1967,7 +2061,7 @@
     },
     "wave3": {
       "title": "Vague 3 · Niveau 3",
-      "badge": "Cooldown 3–4 jours vs. buy-in 8 P LIFO"
+      "badge": "Cooldown 3–4 jours vs. buy-in 8 P maturation"
     },
     "wave4": {
       "title": "Vague 4 · Niveau 4 — Quêtes approfondies I–IV",
@@ -1989,9 +2083,9 @@
       "locked": "Cooldown (~{{hours}} h)"
     },
     "buyin": {
-      "button": "Débloquer maintenant pour {{cost}} P (LIFO)",
+      "button": "Débloquer maintenant pour {{cost}} P (maturation)",
       "unlocked_title": "Mission débloquée",
-      "unlocked_desc": "Tu paies {{cost}} P (LIFO, 100 % au pot B). Net : +{{net}} P.",
+      "unlocked_desc": "Tu paies {{cost}} P (maturation, 100 % au pot B). Net : +{{net}} P.",
       "play_unlocked": "▶ Jouer (débloquée)",
       "subscription_title": "Abonnement actif",
       "subscription_desc": "Avec ton abonnement, toutes les missions sont ouvertes sans attente ni coût."
@@ -2044,28 +2138,28 @@
     "wallet": {
       "overline": "Phase 6 · Portefeuille à 3 paniers",
       "title": "Le portefeuille à 3 paniers",
-      "subtitle": "Sol consolidé, points immatures en maturation LIFO et points mûrs prêts pour la récolte §15b GenG.",
+      "subtitle": "Sol consolidé, points immatures en maturation (90 jours) et points mûrs prêts pour la récolte §15b GenG.",
       "total_points": "Total",
       "harvestable": "dm² récoltables",
       "panel_soil": "1 · Sol ferme consolidé",
       "seed": "Graine",
       "soil_m2": "= {{m2}} m² · valeur nominale {{eur}}/dm² · ≈ {{eurTotal}}",
-      "soil_reserved": "Réserve trimestrielle (SKR 04 · 3510)",
-      "soil_reserved_hint": "Parts récoltées en attente de libération : RESERVED_QUARTERLY (compte SKR 04 3510 → 2900). 100 dm² = 1 m².",
+      "soil_reserved": "Réserve trimestrielle (réserve trimestrielle)",
+      "soil_reserved_hint": "Parts récoltées en attente de libération : parts réservées à l'inscription trimestrielle (compte réserve trimestrielle → capital social). 100 dm² = 1 m².",
       "soil_geng": "Les récoltes §15b GenG (100 P = 1 dm²) sont enregistrées dans share_conversions et inscrites trimestriellement au Livre des Sociétaires (§ 30 Abs. 2 GenG).",
       "panel_immature": "2a · Panier Vert — Immatures < 90 jours",
       "lifo_tooltip_title": "Ces points mûrissent encore",
       "days": "jours",
-      "lifo_tooltip_body": "Chaque lot immature met 90 jours à atteindre le Panier Doré. Toute dépense prend d’abord les lots les plus récents (LIFO).",
+      "lifo_tooltip_body": "Chaque lot immature met 90 jours à atteindre le Panier Doré. Toute dépense prend d’abord les lots les plus récents (maturation).",
       "lifo_badge": "Disponible instantanément",
-      "lifo_sub": "avantages digitaux · LIFO",
+      "lifo_sub": "avantages digitaux · maturation",
       "pioneer_badge": "Couloir Pionnier actif : 0 jour d’attente jusqu’à ton 1er m² (reste {{left}} dm² de couloir).",
       "lots_unavailable": "Détail par lots indisponible. Le solde est calculé depuis ic_ledger.",
       "lots_empty": "Pas encore de points immatures en maturation. Accomplis des missions pour en semer.",
       "almost_ready": "presque mûr",
       "matures_tomorrow": "mûrit demain",
       "days_left": "{{days}} jours avant maturité",
-      "lifo_note": "LIFO strict : toute dépense prend les lots les plus récents (jours 1–89) ; les anciens lots gardent leur échéance.",
+      "lifo_note": "maturation strict : toute dépense prend les lots les plus récents (jours 1–89) ; les anciens lots gardent leur échéance.",
       "panel_mature": "2b · Panier Doré — Prêts ≥ 90 jours",
       "harvest_ready": "prêt à récolter",
       "mature_hint": "Points à maturité complète (≥ 90 jours). Hors Couloir Pionnier, les seuls convertibles.",
@@ -2076,26 +2170,26 @@
       "harvest_cost": "Coût : {{points}} P · max récoltable maintenant : {{max}} dm²",
       "harvestable_now": "récoltables maintenant",
       "harvest_cta": "Récolter des dm²",
-      "mature_note_verified": "Vérifié §15b GenG : la récolte est enregistrée aussitôt (share_conversions) et entre dans la réserve trimestrielle SKR 04 · 3510.",
+      "mature_note_verified": "Vérifié §15b GenG : la récolte est enregistrée aussitôt (share_conversions) et entre dans la réserve trimestrielle réserve trimestrielle.",
       "mature_note_unverified": "Le clic sur « Récolter » ouvre d’abord la porte légale §§ 15/15b/30 Abs. 2 GenG (60 s + formulaire) avant harvest_mature_dm2.",
       "limits_title": "Transparence : plafonds & bouclier fiscal",
       "effort_cap": "Plafond mensuel d’effort",
       "effort_hint": "Points d’effort (missions, check-in, votes…) du mois en cours.",
       "tax_shield": "Bouclier fiscal allemand (§ 22 Nr. 3 EStG)",
-      "tax_shield_hint": "SELF_REBATE (§ 22 KStG) illimité et exonéré · NETWORK_BOUNTY plafonné à 255,00 €/an. Cette récolte passe ? {{ok}}",
+      "tax_shield_hint": "remboursement personnel (§ 22 KStG) illimité et exonéré · prime de réseau plafonné à 255,00 €/an. Cette récolte passe ? {{ok}}",
       "harvest_toast_title": "Récolte §15b GenG enregistrée !",
-      "harvest_toast_desc": "+{{dm2}} dm² — réserve trimestrielle SKR 04 · 3510 (RESERVED_QUARTERLY).",
+      "harvest_toast_desc": "+{{dm2}} dm² — réserve trimestrielle réserve trimestrielle (parts réservées à l'inscription trimestrielle).",
       "harvest_error": "Erreur de récolte",
       "harvest_title": "Récolte de sol §15b GenG",
       "harvest_desc": "Échanger 100 P contre 1 dm² de sol réel. Déclaration §15b GenG confirmée :",
       "harvest_step1": "Quantité choisie : {{dm2}} dm² = {{points}} P (tu as {{mature}} P mûrs{{pioneer}}).",
       "harvest_step2": "Déclaration §15b GenG déjà acceptée (membre vérifié) : la récolte passe par harvest_mature_dm2.",
-      "harvest_step3": "La réserve trimestrielle (SKR 04 · 3510 RESERVED_QUARTERLY) est formalisée au Livre des Sociétaires (§ 30 Abs. 2 GenG).",
+      "harvest_step3": "La réserve trimestrielle (réserve trimestrielle parts réservées à l'inscription trimestrielle) est formalisée au Livre des Sociétaires (§ 30 Abs. 2 GenG).",
       "harvest_step4": "Le décimètre est inscrit à ton nom au registre coopératif et imputé à Pastaza (Équateur).",
       "harvest_verified": "Ta vérification GenG est complète. Confirmation directe de la déclaration § 15b.",
       "harvest_unverified": "La vérification §§ 15/15b GenG est requise avant de récolter.",
       "ernte_title": "Récolte §15b GenG terminée !",
-      "ernte_desc": "Ta récolte reste en réserve trimestrielle (SKR 04 · 3510 RESERVED_QUARTERLY) jusqu’à la prochaine coupe du Livre des Sociétaires (§ 30 Abs. 2 GenG), inscrite à ton nom et imputée à Pastaza (Équateur).",
+      "ernte_desc": "Ta récolte reste en réserve trimestrielle (réserve trimestrielle parts réservées à l'inscription trimestrielle) jusqu’à la prochaine coupe du Livre des Sociétaires (§ 30 Abs. 2 GenG), inscrite à ton nom et imputée à Pastaza (Équateur).",
       "ernte_ack": "Retour à mon portefeuille",
       "ernte_cta": "Confirmer la récolte §15b ({{dm2}} dm²)",
       "reason": {
@@ -2155,7 +2249,7 @@
       "knocking_detail": "{{n}} impulsions · {{points}} P accumulés",
       "dual_overline": "Phase 6 · Dual-Unlocking",
       "dual_title": "Deux voies par degré (cascade G2 → G3 → G4)",
-      "dual_sub": "Voie 1 : pass temporaire de {{days}} jours en points LIFO (−{{pct}}% avec abonnement). Voie 2 : ouverture permanente avec Guardián/a, Campeón/a ou Paladín/a.",
+      "dual_sub": "Voie 1 : pass temporaire de {{days}} jours en points en maturation (−{{pct}}% avec abonnement). Voie 2 : ouverture permanente avec Guardián/a, Campeón/a ou Paladín/a.",
       "via_subscription": "abonnement",
       "via_points": "pass 30 j",
       "guarantee_progress": "Garantie 1,5× : {{got}}/{{target}} P",
@@ -2175,7 +2269,8 @@
         "LEVEL_REQUIREMENT_NOT_MET": "Niveau requis non atteint",
         "CASCADE_REQUIRES_GRADE_2": "Degré 2 requis d’abord",
         "CASCADE_REQUIRES_GRADE_3": "Degré 3 requis d’abord"
-      }
+      },
+      "open_suffix": "ouvert"
     },
     "subs": {
       "badge": "Phase 6 · Abonnements coopératifs officiels",
@@ -2193,7 +2288,7 @@
         "mes": "par mois"
       },
       "feat1": "Missions des degrés débloqués",
-      "feat2": "Points immatures (Panier Vert) en LIFO",
+      "feat2": "Points immatures (Panier Vert) en maturation",
       "feat3": "−20% sur les passes de degré (Dual-Unlocking)",
       "feat4": "Suivi d’impact & certification Land-Dollar",
       "current_plan": "Plan actif",
@@ -2209,17 +2304,17 @@
       "brake_done": "Abonnement résilié. Récapitulatif exact :",
       "brake_keep_all": "100% des dm²/m², 100% des points mûrs (≥ 90 j) et 100% de l’XP — conservés à vie.",
       "brake_keep_half": "Points immatures conservés (50%) : {{kept}} P",
-      "brake_recycled": "Points immatures au fonds communautaire Topf B (50%) : {{rec}} P",
+      "brake_recycled": "Points immatures au fonds communautaire fonds communautaire (50%) : {{rec}} P",
       "brake_kept": "Conservé à vie",
-      "brake_lost": "Retourne au fonds communautaire (Topf B)",
+      "brake_lost": "Retourne au fonds communautaire (fonds communautaire)",
       "brake_keep_sub": "Garder l’abonnement",
       "brake_confirm": "Confirmer la résiliation (frein appliqué)",
       "cancel_error": "Erreur de résiliation"
     },
     "trueque": {
-      "badge": "Phase 6 · Espace Troc",
-      "title": "Troc — chakras amazoniennes, Land-Dollar physiques & Fonds des Parrains",
-      "subtitle": "Achat en points LIFO (Panier Vert). Retrait de Land-Dollar physiques : {{per_bill}} P par billet + frais EUR. Ton crédit prépayé : {{credits}} LD.",
+      "badge": "Marché communautaire",
+      "title": "Marché communautaire — chakras amazoniens, Land-Dollars physiques et Fonds communautaire",
+      "subtitle": "Achat en points en maturation (Panier Vert). Retrait de Land-Dollar physiques : {{per_bill}} P par billet + frais EUR. Ton crédit prépayé : {{credits}} LD.",
       "cats_aria": "Catégories du troc",
       "empty": "Aucun produit dans cette catégorie.",
       "cat": {
@@ -2243,25 +2338,26 @@
       "buy_cta": "Troc · {{points}} P",
       "buy_blocked": "Achat bloqué",
       "buy_ok_title": "Troc terminé !",
-      "buy_ok_desc": "{{points}} P (LIFO) dépensés{{bills}}. {{eur}} de frais EUR vont au mycélium (cashflow 90/10).",
+      "buy_ok_desc": "{{points}} P (maturation) dépensés{{bills}}. {{eur}} de frais EUR vont au mycélium (cashflow 90/10).",
       "buy_error": "Erreur de troc",
       "reason": {
         "PHYSICAL_REQUIRES_VERIFIED_MEMBER_15GENG": "Les articles physiques exigent la vérification §15b",
         "WAX_SEAL_PRIVILEGE_REQUIRED": "Privilège de sceau de cire requis"
       },
       "donate_title": "Carte de contribution au Fonds Communautaire des Parrains",
-      "donate_desc": "Chaque contribution finance le prochain Land-Dollar d’un nouveau sociétaire (stop-loss FIFO). Mode : 50/50 en EUR (50% fonds + 50% points immédiats, SELF_REBATE, +30 XP C par dm²) ou {{min}} P via LIFO (niveau Community ≥ 2 requis, +25 XP C).",
+      "donate_desc": "Chaque contribution finance le prochain Land-Dollar d’un nouveau sociétaire (stop-loss en cascade). Mode : 50/50 en EUR (50% fonds + 50% points immédiats, remboursement personnel, +30 XP C par dm²) ou {{min}} P via énergie en maturation (niveau Community ≥ 2 requis, +25 XP C).",
       "donate_mode": "Mode de don",
       "mode_eur": "10 € · 50/50",
-      "mode_points": "100 P · LIFO",
+      "mode_points": "100 P · maturation",
       "donate_cta": "Contribuer au fonds des parrains",
       "donate_blocked": "Don bloqué",
       "donate_need_c2": "Niveau Community ≥ 2 requis (tu as {{n}})",
       "donate_ok_title": "Contribution au Fonds des Parrains !",
-      "donate_ok_eur": "50/50 : {{dm2}} dm² au fonds + 50% en points immédiats (SELF_REBATE) + 30 XP C/dm².",
-      "donate_ok_points": "{{dm2}} dm² au fonds via LIFO + 25 XP C.",
+      "donate_ok_eur": "50/50 : {{dm2}} dm² au fonds + 50% en points immédiats (remboursement personnel) + 30 XP C/dm².",
+      "donate_ok_points": "{{dm2}} dm² au fonds via énergie en maturation + 25 XP C.",
       "donate_error": "Erreur de don",
-      "my_purchases": "Mes trocs"
+      "my_purchases": "Mes trocs",
+      "kind_label": "Type"
     },
     "gov": {
       "badge": "Phase 6 · Gouvernance coopérative",
@@ -2286,16 +2382,16 @@
     "serendipity": {
       "badge": "Phase 6 · Loterie Serendipity",
       "title": "Loterie Serendipity",
-      "subtitle": "Échange des tickets à {{price}} P (LIFO). Règle Boden-First : d’abord le sol (≥ {{dm2}} dm² consolidés + vérification §15b GenG).",
+      "subtitle": "Échange des tickets à {{price}} P (maturation). Règle Boden-First : d’abord le sol (≥ {{dm2}} dm² consolidés + vérification §15b GenG).",
       "verified": "Vérification §15b GenG",
       "boden": "Sol consolidé (Boden-First ≥ {{n}} dm²)",
       "month_cap": "Couloir Pionnier : max {{cap}} tickets/mois",
       "price_overline": "Prix du ticket",
-      "price_hint": "Prélevé en LIFO sur ton Panier Vert · solde actuel : {{balance}} P",
+      "price_hint": "Prélevé en maturation sur ton Panier Vert · solde actuel : {{balance}} P",
       "buy_cta": "Échanger un ticket · {{price}} P",
       "celebrate": "Ticket en jeu !",
       "ok_title": "Ticket Serendipity échangé !",
-      "ok_desc": "{{price}} P (LIFO) · tu participes au tirage mensuel.",
+      "ok_desc": "{{price}} P (maturation) · tu participes au tirage mensuel.",
       "error": "Impossible d’échanger le ticket",
       "reason": {
         "verified": "Vérification §15b GenG requise",
@@ -2312,10 +2408,12 @@
       "financial": "Moniteur Financier & Solvabilité",
       "socios": "Livre des Sociétaires § 30 GenG",
       "cocreation": "Co-Création",
-      "pioneers": "Pionniers terra utopia/Startnext",
+      "pioneers": "Pionniers fondateurs",
       "sybil": "Pare-feu Sybil & Événements",
       "network": "Myzel, Ledger & QR",
-      "missions": "Missions"
+      "missions": "Missions",
+      "governance": "Votes",
+      "trueque": "Marché communautaire"
     },
     "common": {
       "refresh": "Actualiser",
@@ -2376,11 +2474,12 @@
       "idea": "Idée"
     },
     "pioneers": {
-      "title": "Pionniers historiques (terra utopia / Startnext)",
+      "title": "Réclamations de pionniers",
       "platform": "Plateforme",
       "amount": "Montant",
       "months": "Mois de badge pionnier",
-      "note": "Note admin"
+      "note": "Note admin",
+      "card_title": "pioneer_legacy_claims (admin)"
     },
     "sybil": {
       "title": "Pare-feu Sybil & Whitelist d'événements (12 h)",
@@ -2415,7 +2514,7 @@
     "checkout_success_desc": "Le webhook vérifié a confirmé le paiement : plan activé, m² distribués et cashflow 90/10 exécuté avec le montant net réel.",
     "checkout_cancel_title": "Checkout annulé",
     "checkout_cancel_desc": "Aucun prélèvement effectué. Vous pouvez réessayer à tout moment.",
-    "trueque_success_desc": "Le webhook a liquidé les points LIFO et le paiement EUR (cashflow net 90/10).",
+    "trueque_success_desc": "Le webhook a liquidé les points en maturation et le paiement EUR (cashflow net 90/10).",
     "stripe_not_configured": "Passerelle Stripe pas encore configurée dans cet environnement",
     "stripe_not_configured_desc": "Définissez STRIPE_SECRET_KEY et STRIPE_WEBHOOK_SECRET dans les Edge Functions Supabase pour activer les paiements réels.",
     "trueque": {
@@ -2435,5 +2534,206 @@
     "pass_google_ok": "Ouverture de Google Wallet — enregistrez la carte sur votre téléphone.",
     "pass_provider_unavailable": "Ce fournisseur n’a pas encore de certificat configuré ; essayez l’autre ou téléchargez le PNG.",
     "pass_error": "Impossible de générer le pass"
+  },
+  "sectionIntro": {
+    "how": "Comment fonctionne cette section ?",
+    "dashboard": {
+      "title": "Ton panneau principal",
+      "body": "Tu vois ici ton sol consolidé (m²), tes Points en maturation et ta progression sur les trois piliers. Chaque action rapporte des Points et de l’XP."
+    },
+    "wallet": {
+      "title": "Ton portefeuille",
+      "body": "1 Point = 1 cm² de forêt. 100 Points = 1 dm² (1 part coopérative) et 10 000 Points = 1 m². Tes Points mûrissent 90 jours puis sont prêts à récolter."
+    },
+    "myzel": {
+      "title": "Ton réseau Myzel",
+      "body": "Invite tes contacts et développe ton réseau sur 4 degrés. Chaque degré ouvert multiplie ton impact et soutient ton parrain dans le réseau horizontal."
+    },
+    "quests": {
+      "title": "Missions",
+      "body": "Accomplis les missions des vagues 1–4 pour gagner des Points et de l’XP. Certaines exigent un Buy-In en Points qui retourne au fonds communautaire."
+    },
+    "skilltree": {
+      "title": "Arbre de compétences",
+      "body": "Gagne de l’XP sur les piliers A (Environnement), D (Données) et C (Communauté) et débloque de nouvelles capacités."
+    },
+    "field_pioneer": {
+      "title": "Pionnier de terrain",
+      "body": "Certifie-toi Pionnier de terrain (vente directe) pour obtenir le sceau de cire et accéder aux éditions exclusives du marché communautaire."
+    },
+    "trueque": {
+      "title": "Marché communautaire",
+      "body": "Échange tes Points contre de vrais produits des chakras amazoniens (cacao, vanille), des paquets de Land-Dollars physiques ou du merch. Certains articles exigent une vérification légale."
+    },
+    "subscription": {
+      "title": "Abonnements",
+      "body": "Choisis un plan mensuel en € et reçois des Land-Dollars à chaque période. Résiliation via le frein de résiliation (50 % retourne au fonds communautaire)."
+    },
+    "governance": {
+      "title": "Gouvernance",
+      "body": "Vote les propositions de la coopérative. Selon ton niveau au pilier D, tu peux voter et proposer des décisions collectives."
+    },
+    "serendipity": {
+      "title": "Serendipity",
+      "body": "Tirage au sort mensuel : achète des billets avec des Points (consolide d’abord ton sol et vérifie ton adhésion) et participe."
+    }
+  },
+  "phase9": {
+    "common": {
+      "refresh": "Actualiser",
+      "loading": "Chargement…",
+      "error": "Erreur",
+      "success": "OK",
+      "save": "Enregistrer",
+      "cancel": "Annuler",
+      "close": "Fermer",
+      "confirm": "Confirmer",
+      "create": "Créer",
+      "edit": "Modifier",
+      "active": "Actif",
+      "inactive": "En pause",
+      "empty": "Aucune entrée",
+      "saved": "Enregistré",
+      "toggle_on": "Activer",
+      "toggle_off": "Mettre en pause"
+    },
+    "missions": {
+      "title": "Éditeur de missions et quêtes",
+      "desc": "Crée et modifie des missions réelles (publiées instantanément dans la section Missions des membres).",
+      "new": "Nouvelle mission",
+      "list": "Missions existantes",
+      "code": "Code (ex. W2_M1)",
+      "title_f": "Titre",
+      "desc_f": "Description",
+      "subtitle_f": "Sous-titre",
+      "wave": "Vague (1–4)",
+      "category": "Pilier (A/D/C)",
+      "reward": "Récompense en Points",
+      "xp_a": "XP A (Environnement)",
+      "xp_d": "XP D (Données)",
+      "xp_c": "XP C (Communauté)",
+      "buyin": "Buy-in en Points",
+      "sort": "Ordre",
+      "active": "Active",
+      "blocks": "Blocs de la mission",
+      "block_multiple": "Choix multiple",
+      "block_sliders": "Curseurs 100%",
+      "block_stars": "Baromètre 1–5 étoiles",
+      "block_open": "Question ouverte",
+      "add_block": "Ajouter un bloc",
+      "question": "Question",
+      "options": "Options (une par ligne)",
+      "poles": "Axes des curseurs (un par ligne)",
+      "min_chars": "Min. caractères",
+      "required": "Obligatoire",
+      "remove": "Supprimer",
+      "translations": "Traductions (vide = texte de base)",
+      "bonus_hint": "Le bonus de co-création (+50 à +100 P) est attribué depuis l’onglet Co-création."
+    },
+    "gov": {
+      "title": "Votes et gouvernance",
+      "desc": "Crée des propositions, publie-les pour les membres et clôture-les avec audit des résultats.",
+      "new": "Nouvelle proposition",
+      "title_f": "Titre",
+      "desc_f": "Contexte",
+      "options_f": "Options de vote (une par ligne, min. 2)",
+      "start_f": "Début",
+      "end_f": "Clôture",
+      "pillar_f": "Pilier requis (A/D/C, optionnel)",
+      "level_f": "Niveau minimum (optionnel)",
+      "publish": "Publier (visible des membres)",
+      "close": "Clôturer le vote",
+      "closed": "Clôturée",
+      "open": "Ouverte",
+      "draft": "Brouillon",
+      "results": "Résultats",
+      "total_votes": "Total des votes",
+      "confirm_close": "Clôturer le vote et archiver les résultats ?",
+      "empty": "Aucune proposition"
+    },
+    "trueque": {
+      "title": "Catalogue du marché communautaire",
+      "desc": "Crée, modifie et active/met en pause des produits avec image. Ils apparaissent aussitôt dans le troc du membre.",
+      "new": "Nouveau produit",
+      "list": "Produits",
+      "name": "Nom",
+      "desc_f": "Description",
+      "category": "Catégorie",
+      "kind": "Type",
+      "price_points": "Prix en Points",
+      "eur_fee": "Frais EUR (envoi/impression)",
+      "requires_verified": "Vérification légale requise",
+      "wax_seal": "Édition sceau de cire",
+      "ld_bills": "Land-Dollars physiques par unité",
+      "image_url": "URL de l’image",
+      "image_hint": "Colle une URL ou utilise /images/trueque/… (sinon, repli botanique automatique)",
+      "stock": "Stock (-1 = illimité)",
+      "active": "Actif en ligne",
+      "kinds": {
+        "amazon": "Chakra amazonien",
+        "ld_physical": "Paquet Land-Dollars physiques",
+        "ld_wax": "Édition sceau de cire",
+        "physical": "Article physique"
+      },
+      "cats": {
+        "amazonas": "Chakras amazoniens",
+        "merch": "Merch",
+        "land_dollar": "Land-Dollar physique",
+        "seguridad": "Physique/vérifié",
+        "all": "Tous"
+      }
+    }
+  },
+  "skills": {
+    "ambiente": "Environnement & impact [A]",
+    "colaboracion": "Communauté & mycélium [C]",
+    "datos_solidos": "Données & faits [D]"
+  },
+  "pillars": {
+    "title": "Tes piliers",
+    "environment": "Environnement & impact",
+    "data": "Données & faits",
+    "community": "Communauté & mycélium",
+    "level": "Niveau {{level}}",
+    "xp_per_level": "{{xp}} XP par niveau",
+    "level_up_title": "Niveau supérieur !",
+    "level_up_desc": "Nouvelle capacité débloquée."
+  },
+  "myzel_graph": {
+    "title": "Réseau Myzel (2D)",
+    "subtitle": "Tes 4 degrés dans le réseau horizontal.",
+    "verified": "Membre vérifié",
+    "luminosity": "Luminosité",
+    "luminosity_hint": "Plus ton réseau est actif, plus la luminosité est élevée.",
+    "live_network": "Réseau en direct",
+    "preview": "Aperçu",
+    "soon": "Bientôt",
+    "detail_entropy": "Entropie",
+    "detail_hint": "Plus de détails après ouverture du degré.",
+    "detail_preview": "Aperçu",
+    "detail_real": "Réel",
+    "detail_socket": "Point de connexion",
+    "dispersion_title": "Dispersion",
+    "dispersion_detail": "Comment ton influence se répartit entre les degrés.",
+    "legend_active": "actif",
+    "legend_locked": "verrouillé",
+    "legend_entropy": "entropie",
+    "unlock_title": "Déverrouiller le degré",
+    "unlock_desc": "Choisis comment déverrouiller le degré suivant.",
+    "unlock_map_title": "Dans le réseau",
+    "unlock_opt_sub_title": "Avec abonnement",
+    "unlock_opt_sub_desc": "−{{pct}} % avec abonnement actif.",
+    "unlock_opt_lifo_title": "Avec des points (maturation)",
+    "unlock_opt_lifo_desc": "Points de l’énergie en maturation.",
+    "unlock_zero_waste": "Zéro perte : tout retourne au mycélium.",
+    "xp_community": "XP Communauté"
+  },
+  "wallet": {
+    "maturity_monitor": {
+      "title": "Moniteur de maturation",
+      "unripe": "Énergie en maturation (90 jours)",
+      "mature": "Énergie prête à récolter",
+      "pioneer_corridor": "Couloir Pionnier : jusqu’à 1 m² de récolte immédiate"
+    }
   }
 }

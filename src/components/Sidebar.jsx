@@ -7,7 +7,6 @@ import {
   ChevronLeft,
   CreditCard,
   Users,
-  ShoppingCart,
   Award,
   Star,
   Lock,
@@ -88,16 +87,8 @@ const Sidebar = ({ activeSection, setActiveSection, isOpen, onClose, isPremium =
       translationKey: 'navigation.myzel'
     },
     {
-      id: 'exchange',
-      label: t('navigation.exchange'),
-      icon: ShoppingCart,
-      locked: false,
-      href: `${basePath}/exchange`,
-      translationKey: 'navigation.exchange'
-    },
-    {
       id: 'trueque',
-      label: t('navigation.trueque', 'Trueque'),
+      label: t('navigation.trueque', 'Mercado Comunitario'),
       icon: ShoppingBag,
       locked: false,
       href: `${basePath}/trueque`,

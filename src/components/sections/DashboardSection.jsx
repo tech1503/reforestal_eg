@@ -1,5 +1,6 @@
 ﻿import React, { useState } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
+import SectionIntro from '@/components/sections/SectionIntro';
 import {
   Info, ShieldCheck, Coins, Leaf, Zap, Wallet, Calendar, Activity, TreePine,
   Target, Users, ArrowRight, Loader2
@@ -118,8 +119,9 @@ const DashboardSection = () => {
       </div>
 
       <div className="relative z-10 space-y-12 max-w-7xl mx-auto pb-20 pt-6 px-4 sm:px-6 lg:px-8">
-        
+
         <LandDollarInfoModal isOpen={isLandDollarModalOpen} onClose={() => setIsLandDollarModalOpen(false)} t={t} />
+        <SectionIntro id="dashboard" />
 
         {/* HEADER DE BIENVENIDA */}
         <motion.header

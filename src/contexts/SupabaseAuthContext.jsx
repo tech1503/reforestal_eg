@@ -6,7 +6,7 @@ import { processReferralOnSignup } from '@/services/referralService';
 
 const AuthContext = createContext(undefined);
 
-// Normaliza roles SaaS: legacy startnext_user → user_basic
+// Normaliza roles SaaS: legacy (rol antiguo de la plataforma de crowdfunding) → user_basic
 // Roles validos: user_basic, user_premium, admin, vorstand
 export const normalizeRole = (rawRole) => {
   if (!rawRole) return 'user_basic';
@@ -63,7 +63,7 @@ export const AuthProvider = ({ children }) => {
       if (error) throw error;
       if (!data) return null;
 
-      // Normalizar rol: startnext_user → user_basic, mantener roles SaaS
+      // Normalizar rol legacy de crowdfunding → user_basic, mantener roles SaaS
       let rawRole = data.role || 'user';
       if (data.users_roles?.[0]?.roles) {
           rawRole = data.users_roles[0].roles.name;

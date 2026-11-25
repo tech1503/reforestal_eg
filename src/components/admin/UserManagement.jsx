@@ -317,7 +317,7 @@ const UserManagement = () => {
                 <th className="text-left p-4 font-medium text-muted-foreground">Pioneer Status</th>
                 <th className="text-left p-4 font-medium text-muted-foreground">{t('admin.data.tier')}</th>
                 <th className="text-left p-4 font-medium text-muted-foreground">{t('dashboard.impact_credits')}</th>
-                <th className="text-center p-4 font-medium text-muted-foreground">{t('dashboard.land_dollar.title')}</th>
+                <th className="text-center p-4 font-medium text-muted-foreground">{t('dashboard.land_dollar.title.simple')}</th>
                 <th className="text-right p-4 font-medium text-muted-foreground">{t('admin.data.actions')}</th>
               </tr>
             </thead>

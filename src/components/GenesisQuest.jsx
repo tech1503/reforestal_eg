@@ -342,7 +342,7 @@ const GenesisQuest = ({ forceShowResult = false }) => {
             if (genesisError) throw genesisError;
 
             const rewardMsg = genesisResult?.status === 'ok'
-                ? ` (+${100} )`
+                ? ` (+${genesisResult?.amount ?? 100} P${genesisResult?.parked_points ? ` + ${genesisResult.parked_points} P aparcados` : ''} · +20 XP A + 5 XP/pilar)`
                 : '';
 
             toast({

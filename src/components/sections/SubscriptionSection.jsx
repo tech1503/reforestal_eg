@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import SectionIntro from '@/components/sections/SectionIntro';
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
 import { Check, Crown, Shield, Zap, Leaf, Sparkles, ChevronRight, Star, Lock, Scale, PauseCircle, AlertTriangle, Loader2, CreditCard, Wallet } from 'lucide-react';
@@ -150,6 +151,7 @@ const SubscriptionSection = () => {
 
   return (
     <div className="space-y-8 pb-10">
+      <SectionIntro id="subscription" />
       {/* Header */}
       <div className="text-center">
         <Badge className="bg-gradient-to-r from-amber-500/20 to-rose-500/20 text-amber-700 dark:text-amber-300 border-amber-400/30 mb-4 font-black text-xs tracking-[0.2em] uppercase px-4 py-1.5">

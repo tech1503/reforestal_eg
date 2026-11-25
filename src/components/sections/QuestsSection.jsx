@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
+import SectionIntro from '@/components/sections/SectionIntro';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '@/contexts/SupabaseAuthContext';
 import { useFinancial } from '@/contexts/FinancialContext';
@@ -100,7 +101,8 @@ const QuestsSection = () => {
       const checkAccess = (targetRoleRaw, isPremium = false, systemBinding = '') => {
           let targetRole = (targetRoleRaw || 'all').toLowerCase().trim();
           const binding = (systemBinding || '').toLowerCase().trim();
-          if (targetRole === 'startnext_user') targetRole = 'user_premium';
+          // Fase 9: el rol legacy de la antigua plataforma de crowdfunding queda
+          // absorbido por el modelo freemium actual (user_premium / pionero).
           if (userRole === 'admin') return { locked: false };
           if (binding === 'genesis_quest' || binding === 'initial_profile_quest') return { locked: false };
           if (!hasGenesisProfile) return { locked: true, reason: 'genesis_required' };
@@ -496,8 +498,8 @@ const QuestsSection = () => {
 
   return (
     <div className="relative w-full overflow-hidden rounded-3xl shadow-sm bg-card border border-border">
-      <div className="p-5 md:p-8">
-
+      <div className="p-5 md:p-8 space-y-6">
+        <SectionIntro id="quests" />
         {/* Cabecera Principal */}
         <div className="flex items-center justify-between flex-wrap gap-4 mb-8">
             <div className="flex items-center gap-3">

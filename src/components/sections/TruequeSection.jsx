@@ -12,6 +12,10 @@ import { formatNumber, cn } from '@/lib/utils';
 import {
   fetchTruequeProducts, purchaseTruequeItem, donateToSponsorPool, fetchMyPurchases,
 } from '@/services/phase6Service';
+import SectionIntro from '@/components/sections/SectionIntro';
+
+// Fallback botánico elegante si la imagen del producto falla o no existe
+const BOTANICAL_FALLBACK = '/images/trueque/selva.webp';
 import { createStripeCheckout } from '@/services/phase8Service';
 import {
   canBuyTrueque, truequeCost, ldPointsPerBill, donationRequiresLevel, donationPointsValid,
@@ -202,6 +206,7 @@ const TruequeSection = () => {
 
   return (
     <div className="space-y-8 pb-10">
+      <SectionIntro id="trueque" />
       <div className="text-center">
         <Badge className="bg-gradient-to-r from-amber-500/20 to-rose-500/20 text-amber-700 dark:text-amber-300 border-amber-400/30 mb-4 font-black text-xs tracking-[0.2em] uppercase px-4 py-1.5">
           {t('phase6.trueque.badge', 'Fase 6 · Espacio Trueque')}
@@ -246,7 +251,24 @@ const TruequeSection = () => {
             const cost = truequeCost(p, 1);
             return (
               <motion.div key={p.id} initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }}>
-                <Card className={cn('h-full flex flex-col bg-card', p.wax_seal ? 'border-[#cf9c2a]/50 shadow-glow' : 'border-border')}>
+                <Card className={cn('h-full flex flex-col overflow-hidden bg-card transition-shadow hover:shadow-[0_20px_50px_-20px_rgba(46,79,62,0.45)]', p.wax_seal ? 'border-[#cf9c2a]/50 shadow-glow' : 'border-border')}>
+                  {/* Imagen del producto (2.5D) con fallback botánico */}
+                  <div className="relative h-40 w-full overflow-hidden bg-gradient-to-br from-[#2E4F3E]/25 to-[#A3C9A8]/15">
+                    <img
+                      src={p.image_url || BOTANICAL_FALLBACK}
+                      alt={p.name}
+                      loading="lazy"
+                      onError={(e) => { if (e.currentTarget.src !== window.location.origin + BOTANICAL_FALLBACK && !e.currentTarget.src.endsWith(BOTANICAL_FALLBACK)) e.currentTarget.src = BOTANICAL_FALLBACK; }}
+                      className="h-full w-full object-cover transition-transform duration-500 hover:scale-105"
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/35 via-transparent to-transparent pointer-events-none" />
+                    {p.category && CATEGORY_META[p.category] && (
+                      <span className="absolute left-3 top-3 inline-flex items-center gap-1 rounded-full bg-black/45 px-2.5 py-1 text-[9px] font-black uppercase tracking-[0.15em] text-[#F4F1EA] backdrop-blur">
+                        {(() => { const Icon = CATEGORY_META[p.category].icon; return <Icon size={10} />; })()}
+                        {t(CATEGORY_META[p.category].labelKey, p.category)}
+                      </span>
+                    )}
+                  </div>
                   <CardContent className="p-5 flex-1 flex flex-col">
                     <div className="flex items-start justify-between gap-2 mb-2">
                       <h3 className="font-black text-[#1A1612] dark:text-[#F4F1EA] leading-snug">{p.name}</h3>
@@ -259,7 +281,7 @@ const TruequeSection = () => {
                     <p className="text-xs text-muted-foreground leading-relaxed mb-3 flex-1">{p.description}</p>
 
                     <div className="space-y-1 text-[11px] mb-3">
-                      <p className="flex justify-between"><span className="text-muted-foreground">{t('phase6.trueque.kind', 'Tipo')}</span><span className="font-bold">{t(KIND_LABEL[p.kind] || KIND_LABEL.AMAZON, p.kind)}</span></p>
+                      <p className="flex justify-between"><span className="text-muted-foreground">{t('phase6.trueque.kind_label', 'Tipo')}</span><span className="font-bold">{t(KIND_LABEL[p.kind] || KIND_LABEL.AMAZON, p.kind)}</span></p>
                       <p className="flex justify-between"><span className="text-muted-foreground">{t('phase6.trueque.price_points', 'Precio en puntos')}</span><span className="font-black tabular-nums">{formatNumber(p.price_points)} P</span></p>
                       {cost.eurFee > 0 && (
                         <p className="flex justify-between"><span className="text-muted-foreground">{t('phase6.trueque.eur_fee', 'Tasa EUR (envío/impresión)')}</span><span className="font-bold tabular-nums">{formatEur(cost.eurFee)}</span></p>

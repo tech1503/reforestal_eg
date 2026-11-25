@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import SectionIntro from '@/components/sections/SectionIntro';
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import {
   LandPlot,
@@ -237,6 +238,7 @@ export default function WalletSection() {
 
   return (
     <div className="space-y-6 pb-10">
+      <SectionIntro id="wallet" />
       {/* Encabezado de la Cartera */}
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
