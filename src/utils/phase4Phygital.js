@@ -21,7 +21,17 @@ export const PHYGITAL_COLORS = {
 export const LAND_DOLLAR_ASPECT = 2.34;
 
 // ---------------------------------------------------------------
-// Router universal rfr.st/[code]
+// Dominio oficial de producción (Fase 10): SIEMPRE www.reforest.al
+// ---------------------------------------------------------------
+export const APP_URL = String(
+  (typeof import.meta !== 'undefined' && import.meta.env && import.meta.env.VITE_APP_URL) || 'https://www.reforest.al'
+).replace(/\/+$/, '');
+
+/** URL canónica absoluta de un código/nickname: https://www.reforest.al/[code] */
+export const appUrlFor = (code) => `${APP_URL}/${normalizeQrCode(code)}`;
+
+// ---------------------------------------------------------------
+// Router universal www.reforest.al/[code]
 // ---------------------------------------------------------------
 export const LAND_DOLLAR_SHORT_RE = /^[A-Za-z0-9]{4,5}$/;
 export const ANASTOMOSIS_TOKEN_PREFIX = 'an_';
@@ -299,8 +309,8 @@ export const walletDisplayName = (profile = {}, mode = 'NICKNAME') => {
   }
 };
 
-/** Enlace corto canónico del socio. */
-export const shortLinkFor = (nicknameOrCode) => `rfr.st/${normalizeQrCode(nicknameOrCode)}`;
+/** Enlace canónico del socio (Fase 10: dominio oficial www.reforest.al). */
+export const shortLinkFor = (nicknameOrCode) => appUrlFor(nicknameOrCode);
 
 /** Botones de compartir en 1 clic. */
 export const buildShareTargets = (url) => {

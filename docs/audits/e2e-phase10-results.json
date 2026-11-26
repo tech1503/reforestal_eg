@@ -1,0 +1,181 @@
+{
+  "startedAt": "2026-11-26T22:34:53.894Z",
+  "base": "http://localhost:5410",
+  "routes": [
+    {
+      "route": "/",
+      "pageErrors": [],
+      "consoleErrors": [],
+      "blank": false,
+      "finalUrl": "http://localhost:5410/",
+      "textLen": 3100,
+      "text": "EN\nSign In\nCROWDFUNDING LIVE\nDon’t just Donate. Co-Found.\n\nWe’re turning Amazon stewardship from a side-project into a professional mission. Join the first German Cooperative (eG) built to make impact measurable, transparent, and yours.\n\nStart your Quest\nREAL IMPACT METRICS\nWhy we measure in m², not just trees.\n\nPlanting a tree is a start, but a whole ecosystem is the mission. A single tree is a d",
+      "ok": true
+    },
+    {
+      "route": "/$",
+      "pageErrors": [],
+      "consoleErrors": [],
+      "blank": false,
+      "finalUrl": "http://localhost:5410/$",
+      "textLen": 3055,
+      "text": "EN\nEcosystem-Dollars build rainforest value\n\nReforestal and terra utopia jointly regenerate rainforest ecosystems. Reforestal empowers its members through participation in harvests such as cocoa, bamboo, and vanilla, while terra utopia regenerates 100% for the common good.\n\nRoot my 1 dm² now\n\nCANONICAL LINK: HTTP://LOCALHOST:3000/$\n\nDonate to terra utopia\nWhat does your contribution achieve?\nEvery",
+      "ok": true
+    },
+    {
+      "route": "/peter",
+      "pageErrors": [],
+      "consoleErrors": [],
+      "blank": false,
+      "finalUrl": "http://localhost:5410/peter",
+      "textLen": 496,
+      "text": "EN\nWillkommen Peter\n\nSchön, dass du hier bist.\n\nRoot my 1 dm² now\n\nCANONICAL LINK: HTTP://LOCALHOST:3000/PETER\n\nLet's grow together! 🌳\n\nHey! To ensure your dashboard runs smoothly and we can remember your language, we use a few digital tools. The most important ones are technically necessary for you to log in. For the others (like Dark Mode or your mission progress), you decide whether we should ",
+      "ok": true
+    },
+    {
+      "route": "/_",
+      "pageErrors": [],
+      "consoleErrors": [],
+      "blank": false,
+      "finalUrl": "http://localhost:5410/_",
+      "textLen": 494,
+      "text": "EN\nPágina Secreta (_)\n\n¡Has encontrado el QR /_!\n\nRoot my 1 dm² now\n\nCANONICAL LINK: HTTP://LOCALHOST:3000/_\n\nLet's grow together! 🌳\n\nHey! To ensure your dashboard runs smoothly and we can remember your language, we use a few digital tools. The most important ones are technically necessary for you to log in. For the others (like Dark Mode or your mission progress), you decide whether we should ac",
+      "ok": true
+    },
+    {
+      "route": "/streik",
+      "pageErrors": [],
+      "consoleErrors": [],
+      "blank": false,
+      "finalUrl": "http://localhost:5410/streik",
+      "textLen": 1029,
+      "text": "WWW.REFOREST.AL/STREIK\nEN\nPHYSICAL BILL · 1 DM²\nStreik fürs Klima — Kampagnenbillete\n\nBillete físico de la campaña climática. Enraíza 1 dm² desde el Fondo Comunitario.\n\nIN SOIL WE TRUST\n1 DM²\nRoot my 1 dm² now\n\nCANONICAL LINK: HTTP://LOCALHOST:3000/STREIK\n\n1 dm² from the Community Fund\n\nYour bill is funded by community contributions: immediately, with no opaque intermediaries.\n\nMeasurable climate ",
+      "ok": true
+    },
+    {
+      "route": "/pruef",
+      "pageErrors": [],
+      "consoleErrors": [],
+      "blank": false,
+      "finalUrl": "http://localhost:5410/pruef",
+      "textLen": 987,
+      "text": "WWW.REFOREST.AL/PRUEF\nEN\nPHYSICAL BILL · 1 DM²\nPrüf-Billete — Audit & Transparenz\n\nBillete físico de auditoría/prueba. Enraíza 1 dm² de suelo vivo verificado.\n\nIN SOIL WE TRUST\n1 DM²\nRoot my 1 dm² now\n\nCANONICAL LINK: HTTP://LOCALHOST:3000/PRUEF\n\nVerified soil, not promises\n\nThe dm² are reserved in the cooperative’s accounting and audited quarterly.\n\nCode traceability\n\nEvery scan resolves against ",
+      "ok": true
+    },
+    {
+      "route": "/golden-hour/streik",
+      "pageErrors": [],
+      "consoleErrors": [],
+      "blank": false,
+      "finalUrl": "http://localhost:5410/golden-hour/streik",
+      "textLen": 585,
+      "text": "GOLDEN HOUR · LAND-DOLLAR\n\nStreik fürs Klima — Kampagnenbillete\n\nBillete físico de la campaña climática. Enraíza 1 dm² desde el Fondo Comunitario.\n\nIN SOIL WE TRUST\n1 DM²\n🌱 Discover my impact profile\nLet's grow together! 🌳\n\nHey! To ensure your dashboard runs smoothly and we can remember your language, we use a few digital tools. The most important ones are technically necessary for you to log in",
+      "ok": true
+    },
+    {
+      "route": "/golden-hour/$",
+      "pageErrors": [],
+      "consoleErrors": [],
+      "blank": false,
+      "finalUrl": "http://localhost:5410/golden-hour/$",
+      "textLen": 608,
+      "text": "GOLDEN HOUR · LAND-DOLLAR\n\nLand-Dollar — la moneda del bosque vivo\n\nEscaneaste un billete físico de 1 dm². Únete al micelio y enraíza tu suelo en Napo/Pastaza (Ecuador).\n\nIN SOIL WE TRUST\n1 DM²\n🌱 Discover my impact profile\nLet's grow together! 🌳\n\nHey! To ensure your dashboard runs smoothly and we can remember your language, we use a few digital tools. The most important ones are technically nece",
+      "ok": true
+    },
+    {
+      "route": "/xyz9q",
+      "pageErrors": [],
+      "consoleErrors": [],
+      "blank": false,
+      "finalUrl": "http://localhost:5410/golden-hour/xyz9q",
+      "textLen": 519,
+      "text": "GOLDEN HOUR · LAND-DOLLAR\n\nWelcome to the Myzel – your first piece of living soil\nIN SOIL WE TRUST\n1 DM²\n🌱 Discover my impact profile\nLet's grow together! 🌳\n\nHey! To ensure your dashboard runs smoothly and we can remember your language, we use a few digital tools. The most important ones are technically necessary for you to log in. For the others (like Dark Mode or your mission progress), you de",
+      "ok": true
+    },
+    {
+      "route": "/striek",
+      "pageErrors": [],
+      "consoleErrors": [],
+      "blank": false,
+      "finalUrl": "http://localhost:5410/streik",
+      "textLen": 1029,
+      "text": "WWW.REFOREST.AL/STREIK\nEN\nPHYSICAL BILL · 1 DM²\nStreik fürs Klima — Kampagnenbillete\n\nBillete físico de la campaña climática. Enraíza 1 dm² desde el Fondo Comunitario.\n\nIN SOIL WE TRUST\n1 DM²\nRoot my 1 dm² now\n\nCANONICAL LINK: HTTP://LOCALHOST:3000/STREIK\n\n1 dm² from the Community Fund\n\nYour bill is funded by community contributions: immediately, with no opaque intermediaries.\n\nMeasurable climate ",
+      "ok": true
+    },
+    {
+      "route": "/",
+      "pageErrors": [],
+      "consoleErrors": [],
+      "blank": false,
+      "finalUrl": "http://localhost:5410/",
+      "textLen": 3100,
+      "text": "EN\nSign In\nCROWDFUNDING LIVE\nDon’t just Donate. Co-Found.\n\nWe’re turning Amazon stewardship from a side-project into a professional mission. Join the first German Cooperative (eG) built to make impact measurable, transparent, and yours.\n\nStart your Quest\nREAL IMPACT METRICS\nWhy we measure in m², not just trees.\n\nPlanting a tree is a start, but a whole ecosystem is the mission. A single tree is a d",
+      "ok": true
+    },
+    {
+      "route": "/$",
+      "pageErrors": [],
+      "consoleErrors": [],
+      "blank": false,
+      "finalUrl": "http://localhost:5410/$",
+      "textLen": 3055,
+      "text": "EN\nEcosystem-Dollars build rainforest value\n\nReforestal and terra utopia jointly regenerate rainforest ecosystems. Reforestal empowers its members through participation in harvests such as cocoa, bamboo, and vanilla, while terra utopia regenerates 100% for the common good.\n\nRoot my 1 dm² now\n\nCANONICAL LINK: HTTP://LOCALHOST:3000/$\n\nDonate to terra utopia\nWhat does your contribution achieve?\nEvery",
+      "ok": true
+    },
+    {
+      "route": "/streik",
+      "pageErrors": [],
+      "consoleErrors": [],
+      "blank": false,
+      "finalUrl": "http://localhost:5410/streik",
+      "textLen": 1029,
+      "text": "WWW.REFOREST.AL/STREIK\nEN\nPHYSICAL BILL · 1 DM²\nStreik fürs Klima — Kampagnenbillete\n\nBillete físico de la campaña climática. Enraíza 1 dm² desde el Fondo Comunitario.\n\nIN SOIL WE TRUST\n1 DM²\nRoot my 1 dm² now\n\nCANONICAL LINK: HTTP://LOCALHOST:3000/STREIK\n\n1 dm² from the Community Fund\n\nYour bill is funded by community contributions: immediately, with no opaque intermediaries.\n\nMeasurable climate ",
+      "ok": true
+    },
+    {
+      "route": "/pruef",
+      "pageErrors": [],
+      "consoleErrors": [],
+      "blank": false,
+      "finalUrl": "http://localhost:5410/pruef",
+      "textLen": 987,
+      "text": "WWW.REFOREST.AL/PRUEF\nEN\nPHYSICAL BILL · 1 DM²\nPrüf-Billete — Audit & Transparenz\n\nBillete físico de auditoría/prueba. Enraíza 1 dm² de suelo vivo verificado.\n\nIN SOIL WE TRUST\n1 DM²\nRoot my 1 dm² now\n\nCANONICAL LINK: HTTP://LOCALHOST:3000/PRUEF\n\nVerified soil, not promises\n\nThe dm² are reserved in the cooperative’s accounting and audited quarterly.\n\nCode traceability\n\nEvery scan resolves against ",
+      "ok": true
+    }
+  ],
+  "checks": {
+    "striek_redirects_to_streik": true,
+    "root_dynamic_router_redirects_golden_hour": true,
+    "cta_root_$": true,
+    "url_canonica_$": false,
+    "cta_root_peter": true,
+    "url_canonica_peter": false,
+    "cta_root_": true,
+    "url_canonica_": false,
+    "cta_root_streik": true,
+    "url_canonica_streik": false,
+    "cta_root_pruef": true,
+    "url_canonica_pruef": false,
+    "streik_headline": true,
+    "pruef_headline": true,
+    "golden_hour_streik_dm2": true,
+    "golden_hour_streik_sin_formularios": true,
+    "golden_hour_streik_cta": "/genesis-quest",
+    "mobile_horizontal_overflow_px": 0
+  },
+  "pageErrors": [],
+  "consoleErrors": [],
+  "summary": {
+    "routes": 14,
+    "pageErrors": 0,
+    "consoleErrors": 0,
+    "blankScreens": 0,
+    "failedRoutes": [],
+    "striek_redirect": true,
+    "root_dynamic_router": true,
+    "qr_pages_ok": true,
+    "mobile_overflow_px": 0,
+    "gate": "PASS ✅"
+  },
+  "finishedAt": "2026-11-26T22:35:49.004Z"
+}

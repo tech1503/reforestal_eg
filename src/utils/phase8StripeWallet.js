@@ -11,7 +11,7 @@
  * este módulo calcula la misma matemática en el cliente para UI y tests.
  */
 import { SUBSCRIPTION_PLANS, dm2ToM2 } from '@/utils/phase6WalletTruequeGovernance';
-import { walletDisplayName, shortLinkFor } from '@/utils/phase4Phygital';
+import { walletDisplayName, shortLinkFor, APP_URL } from '@/utils/phase4Phygital';
 import { getPlans, findPlan } from '@/utils/phase95SystemConfig';
 
 // ---------------------------------------------------------------
@@ -124,10 +124,13 @@ export const GOOGLE_WALLET_SAVE_URL = 'https://pay.google.com/gp/v/save/';
 export const resolveWalletDisplayName = (profile = {}, mode = 'NICKNAME') =>
   walletDisplayName({ name: profile?.name, nickname: profile?.nickname }, mode);
 
+/** Normaliza el enlace del QR: si ya es URL absoluta (www.reforest.al/...) se usa tal cual. */
+export const asQrUrl = (link) => (/^https?:\/\//i.test(String(link || '')) ? String(link) : `https://${link}`);
+
 /**
  * pass.json oficial de Apple Wallet (tipo generic).
  * Sin cifras dinámicas (sin campos que requieran push updates): solo identidad
- * + QR del enlace canónico rfr.st/[nickname] + logo circular.
+ * + QR del enlace canónico https://www.reforest.al/[nickname] + logo circular.
  */
 export const buildApplePassJson = ({ serialNumber, displayName, link, passTypeId = WALLET_PASS_TYPE_ID, teamId = WALLET_TEAM_ID }) => ({
   formatVersion: 1,
@@ -146,9 +149,9 @@ export const buildApplePassJson = ({ serialNumber, displayName, link, passTypeId
     secondaryFields: [{ key: 'link', label: 'Enlace', value: link }],
     auxiliaryFields: [{ key: 'motto', label: 'Lema', value: 'IN SOIL WE TRUST' }],
     backFields: [
-      { key: 'about', label: 'Acerca de', value: `${WALLET_ORG_NAME} — ${WALLET_PASS_DESCRIPTION}. Enlace canónico: https://${link}` },
+      { key: 'about', label: 'Acerca de', value: `${WALLET_ORG_NAME} — ${WALLET_PASS_DESCRIPTION}. Enlace canónico: ${asQrUrl(link)}` },
     ],
-    barcode: { format: 'PKBarcodeFormatQR', message: `https://${link}`, messageEncoding: 'iso-8859-1', altText: link },
+    barcode: { format: 'PKBarcodeFormatQR', message: asQrUrl(link), messageEncoding: 'iso-8859-1', altText: link },
   },
 });
 
@@ -158,14 +161,14 @@ export const buildGoogleWalletObject = ({ objectId, issuerId = 'reforestaleg', c
   classId: `${issuerId}.${classId}`,
   state: 'active',
   heroImage: {
-    sourceUri: { uri: 'https://rfr.st/assets/logo-dorado.png' },
+    sourceUri: { uri: `${APP_URL}/assets/logo-dorado.png` },
     contentDescription: 'Logo circular Reforestal eG',
   },
   textModulesData: [
     { id: 'holder', header: 'Socio/a', body: displayName },
-    { id: 'link', header: 'Enlace canónico', body: `https://${link}` },
+    { id: 'link', header: 'Enlace canónico', body: asQrUrl(link) },
   ],
-  barcode: { type: 'QR_CODE', value: `https://${link}`, alternateText: link },
+  barcode: { type: 'QR_CODE', value: asQrUrl(link), alternateText: link },
   hexBackgroundColor: '#1A1612',
 });
 
@@ -174,7 +177,7 @@ export const buildGoogleWalletJwtClaims = ({ issuer, objectId, classId = GOOGLE_
   iss: issuer,
   aud: 'google',
   typ: 'savetowallet',
-  origins: ['https://rfr.st'],
+  origins: [APP_URL],
   payload: {
     genericObjects: [buildGoogleWalletObject({ objectId, classId, displayName, link })],
   },

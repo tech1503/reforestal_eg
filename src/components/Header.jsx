@@ -14,12 +14,26 @@ import {
 } from '@/components/ui/dropdown-menu';
 import UserNotificationCenter from '@/components/ui/UserNotificationCenter';
 import LanguageSwitcher from '@/components/ui/LanguageSwitcher';
-import ThemeSwitcher from '@/components/ThemeSwitcher'; 
+import ThemeSwitcher from '@/components/ThemeSwitcher';
+import { Lock } from 'lucide-react';
+import { useSystemConfig } from '@/contexts/SystemConfigContext';
+import { uiFeatureFlags } from '@/utils/phase95SystemConfig';
+
+// Fase 10 — secciones con candado «Próximamente» según ui_feature_flags
+const GATED_SECTIONS = {
+  serendipity: 'sorteos_comunitarios',
+  field_pioneer: 'field_pioneer_d2d',
+  governance: 'governance_voting',
+};
 
 const Header = ({ activeSection }) => {
   const { t } = useTranslation();
   const { signOut, profile, user } = useAuth();
   const navigate = useNavigate();
+  const { config } = useSystemConfig();
+  const flags = uiFeatureFlags(config);
+  const gatedFlag = GATED_SECTIONS[activeSection];
+  const isGated = gatedFlag ? flags[gatedFlag] === false : false;
 
   const handleSignOut = async () => {
     await signOut();
@@ -33,7 +47,7 @@ const Header = ({ activeSection }) => {
     if (activeSection === 'wallet') return t('navigation.wallet');
     if (activeSection === 'trueque' || activeSection === 'exchange') return t('navigation.trueque', 'Mercado Comunitario');
     if (activeSection === 'governance') return t('navigation.governance', 'Gobernanza');
-    if (activeSection === 'serendipity') return t('navigation.serendipity', 'Serendipity');
+    if (activeSection === 'serendipity') return t('navigation.serendipity', 'Sorteos Comunitarios');
     if (activeSection === 'quests') return t('navigation.quests');
     return t('dashboard.title');
   };
@@ -45,6 +59,11 @@ const Header = ({ activeSection }) => {
         <div>
             <h1 className="text-lg md:text-xl font-bold tracking-tight text-[#063127] dark:text-white truncate">
                 {getTitle()}
+                {isGated && (
+                  <span className="inline-flex items-center gap-1 rounded-full border border-amber-400/40 bg-amber-100/80 dark:bg-amber-500/15 px-2 py-0.5 text-[9px] font-black uppercase tracking-wider text-amber-700 dark:text-amber-300">
+                    <Lock size={9} /> {t('navigation.coming_soon', 'Próximamente')}
+                  </span>
+                )}
             </h1>
             <p className="text-xs text-[#5b8370] dark:text-[#c4d1c0]/80 hidden md:block font-medium">
                 {t('dashboard.greeting', { name: user?.user_metadata?.name ?? profile?.name ?? 'Explorer' })}

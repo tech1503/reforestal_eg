@@ -4,6 +4,7 @@ import { Button } from '@/components/ui/button';
 import { useToast } from '@/components/ui/use-toast';
 import { useTranslation } from 'react-i18next';
 import { Trophy, Loader2, RefreshCw, Save } from 'lucide-react';
+import AdminPanelHint from '@/components/admin/AdminPanelHint';
 
 const inputCls = 'w-full rounded-lg border border-border bg-background px-2.5 py-1.5 text-sm text-foreground focus:border-gold focus:outline-none';
 const labelCls = 'block text-[10px] font-bold uppercase tracking-wider text-muted-foreground mb-1';
@@ -69,6 +70,7 @@ const Phase95XpLevels = () => {
 
   return (
     <div className="space-y-4">
+      <AdminPanelHint text={t('phase10.hints.xplevels')} />
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h3 className="text-xl font-bold flex items-center gap-2 text-foreground">

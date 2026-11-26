@@ -3,7 +3,18 @@ import { useNavigate, useLocation, Routes, Route, Navigate } from 'react-router-
 import { AnimatePresence } from 'framer-motion';
 import { useAuth } from '@/contexts/SupabaseAuthContext';
 import { useI18n } from '@/contexts/I18nContext';
+import { useSystemConfig } from '@/contexts/SystemConfigContext';
+import { uiFeatureFlags } from '@/utils/phase95SystemConfig';
+import ComingSoonFeatureGate from '@/components/ComingSoonFeatureGate';
 import { Loader2, Menu } from 'lucide-react';
+
+// Fase 10 — envoltorio de sección con candado «Próximamente» (ui_feature_flags)
+const GatedSection = ({ flagKey, children }) => {
+  const { config } = useSystemConfig();
+  const flags = uiFeatureFlags(config);
+  if (flags[flagKey] === false) return <ComingSoonFeatureGate flagKey={flagKey} />;
+  return children;
+};
 
 // Componentes de Estructura
 import Sidebar from '@/components/Sidebar';
@@ -125,12 +136,12 @@ const Dashboard = () => {
                   <Route path="quests" element={<QuestsSection />} />
                   {/* Fase 5 — Skill-Tree 2.5D y módulo D2D Feld-Pionier */}
                   <Route path="skilltree" element={<SkillTreeSection />} />
-                  <Route path="field-pioneer" element={<FieldPioneerSection />} />
+                  <Route path="field-pioneer" element={<GatedSection flagKey="field_pioneer_d2d"><FieldPioneerSection /></GatedSection>} />
                   <Route path="subscription" element={<SubscriptionSection />} />
-                  {/* Fase 6 — Trueque, Gobernanza y Serendipity */}
+                  {/* Fase 6/10 — Trueque, Gobernanza y Sorteos Comunitarios */}
                   <Route path="trueque" element={<TruequeSection />} />
-                  <Route path="governance" element={<GovernanceSection />} />
-                  <Route path="serendipity" element={<SerendipitySection />} />
+                  <Route path="governance" element={<GatedSection flagKey="governance_voting"><GovernanceSection /></GatedSection>} />
+                  <Route path="serendipity" element={<GatedSection flagKey="sorteos_comunitarios"><SerendipitySection /></GatedSection>} />
 
                   
                   <Route path="mission/:id" element={<MissionPlayer />} />

@@ -56,10 +56,11 @@
     "field_pioneer": "D2D Field Pioneer",
     "trueque": "Community Market",
     "governance": "Governance",
-    "serendipity": "Serendipity",
+    "serendipity": "Community Raffles",
     "home": "Home",
     "menu": "Open menu",
-    "brand": "Reforestal eG"
+    "brand": "Reforestal eG",
+    "coming_soon": "Coming soon"
   },
   "myzel": {
     "title": "My Red / Myzel",
@@ -282,6 +283,19 @@
     "myzel": {
       "network": "My Myzel network",
       "luminosity": "Luminosity"
+    },
+    "direct": {
+      "gift": "🎁 Gift a Land-Dollar (100 P)",
+      "market": "🛍️ Community Market",
+      "quests": "🔓 Unlock Quests",
+      "gift_hint": "Share your personal link www.reforest.al/[nickname] or set the gift budget (100 P = 1 dm²) in the Myzel network.",
+      "market_hint": "Opens the Community Market: redeem digital Land-Dollars with your points and contribute to the Community Fund.",
+      "quests_hint": "Opens your quests: unlock levels and earn XP in Ecology, Transparency and Community."
+    },
+    "gift_modal": {
+      "title": "Gift a Land-Dollar (100 P)",
+      "desc": "Share your personal link: whoever opens it roots 1 dm² with you as sponsor. 100 P = 1 dm².",
+      "open_panel": "Set gift budget in the Myzel network"
     }
   },
   "admin": {
@@ -1886,7 +1900,7 @@
   },
   "phygital": {
     "router": {
-      "resolving": "Resolving rfr.st/{{code}}…",
+      "resolving": "Resolving www.reforest.al/{{code}}…",
       "unknown": "Code not recognized — taking you to the start of the myzel.",
       "redirecting": "Entering the Golden Hour…",
       "gate_title": "The digital handshake is close",
@@ -1968,7 +1982,7 @@
     "account_overline": "Level 1a · Secure your account",
     "account_title": "Root your 1 dm²",
     "f_name": "Name",
-    "f_nickname": "Nickname in the myzel (your rfr.st/nickname)",
+    "f_nickname": "Nickname in the myzel (your www.reforest.al/nickname)",
     "f_email": "Email",
     "f_password": "Password (min. 8 chars)",
     "magic_toggle": "I prefer a magic link via email",
@@ -2357,7 +2371,9 @@
       "donate_ok_points": "{{dm2}} dm² to the fund via ripening energy + 25 XP C.",
       "donate_error": "Donation error",
       "my_purchases": "My barters",
-      "kind_label": "Type"
+      "kind_label": "Type",
+      "coming_soon": "Coming soon",
+      "coming_soon_hint": "Physical shipping is coming soon: today you can redeem digital Land-Dollars and contribute to the Community Fund."
     },
     "gov": {
       "badge": "Phase 6 · Cooperative governance",
@@ -2380,8 +2396,8 @@
       "propose_error": "Proposal error"
     },
     "serendipity": {
-      "badge": "Phase 6 · Serendipity lottery",
-      "title": "Serendipity Lottery",
+      "badge": "Phase 6 · Community Raffles",
+      "title": "Community Raffles",
       "subtitle": "Redeem tickets for {{price}} P (ripening). Boden-First rule: soil first (≥ {{dm2}} dm² consolidated + §15b verification).",
       "verified": "§15b GenG verification",
       "boden": "Consolidated soil (Boden-First ≥ {{n}} dm²)",
@@ -2390,7 +2406,7 @@
       "price_hint": "Deducted via ripening energy from your Green Basket · current balance: {{balance}} P",
       "buy_cta": "Redeem ticket · {{price}} P",
       "celebrate": "Ticket in!",
-      "ok_title": "Serendipity ticket redeemed!",
+      "ok_title": "Raffle ticket redeemed!",
       "ok_desc": "{{price}} P (ripening) · you enter the monthly draw.",
       "error": "Could not redeem ticket",
       "reason": {
@@ -2495,7 +2511,7 @@
       "title": "Myzel Network (4 degrees), IC Ledger & QR campaigns",
       "self_rebate": "SELF_REBATE",
       "network_bounty": "NETWORK_BOUNTY",
-      "campaigns": "Campaigns (rfr.st/[slug])",
+      "campaigns": "Campaigns (www.reforest.al/[slug])",
       "slug": "Slug",
       "link": "Link",
       "graph": "Myzel 2D graph (your 4 degrees)"
@@ -2574,7 +2590,7 @@
       "body": "Vote on cooperative proposals. Depending on your pillar D level you can vote and submit collective decisions."
     },
     "serendipity": {
-      "title": "Serendipity",
+      "title": "Community Raffles",
       "body": "Monthly community raffle: buy tickets with Points (first consolidate your soil and verify your membership) and take part."
     }
   },
@@ -2690,7 +2706,7 @@
       "xp_sub": "Thresholds from xp_level_thresholds: editable here and propagated live to the whole app skill tree.",
       "plans_title": "Cooperative subscription plans",
       "plans_sub": "Official catalog in subscription_plans: cards and the m²/€ calculator render live from here.",
-      "campaigns_title": "QR campaigns (rfr.st/[slug])",
+      "campaigns_title": "QR campaigns (www.reforest.al/[slug])",
       "campaigns_sub": "campaigns_and_events: headline, subline, hero, default sponsor and manual sponsor field.",
       "cat_economy": "Economy",
       "cat_day1": "Day 1",
@@ -2716,7 +2732,7 @@
       "cadence_inicial": "Initial",
       "cadence_trimestre": "Quarterly",
       "cadence_mes": "Monthly",
-      "slug": "Slug (rfr.st/[slug])",
+      "slug": "Slug (www.reforest.al/[slug])",
       "headline": "Headline",
       "subline": "Subline",
       "hero_url": "Hero image (URL)",
@@ -2781,6 +2797,236 @@
       "unripe": "Ripening energy (90 days)",
       "mature": "Energy ready to harvest",
       "pioneer_corridor": "Pioneer Corridor: up to 1 m² instant harvest"
+    }
+  },
+  "comingSoon": {
+    "badge": "Coming soon",
+    "back": "Back to dashboard",
+    "growing": "We keep planting in the mycelium…",
+    "safe_note": "Nothing was deleted: this section is locked and can be enabled anytime from the admin panel. Your points, quests and data remain intact.",
+    "default": {
+      "title": "This section is coming soon",
+      "desc": "We are preparing this feature. Meanwhile everything else keeps working normally."
+    },
+    "sorteos_comunitarios": {
+      "title": "Community Raffles",
+      "desc": "Redeem tickets with your points and join the monthly community raffles (soil-first rule + verification)."
+    },
+    "field_pioneer_d2d": {
+      "title": "Field Pioneers",
+      "desc": "On-site pioneer certification program: weekly check-ins and in-person verification at the chakras."
+    },
+    "governance_voting": {
+      "title": "Voting",
+      "desc": "Vote on cooperative proposals (required data level per the rules)."
+    },
+    "anastomose_in_person": {
+      "title": "Digital handshake",
+      "desc": "1:1 scan with another member (both Community Level ≥ 4): 60-second window plus security challenge."
+    },
+    "trueque_physical_shipping": {
+      "title": "Physical shipping (Market)",
+      "desc": "Redeem physical items with home delivery inside the Community Market."
+    }
+  },
+  "conceptRoadmap": {
+    "aria": "Concept map of the Reforestal model",
+    "badge": "Concept map",
+    "title": "How the mycelium works, step by step",
+    "subtitle": "Tap each node to understand what each piece is and how your real impact grows.",
+    "soon": "Coming soon",
+    "next": {
+      "raffles": "Community Raffles",
+      "voting": "Cooperative voting",
+      "pioneers": "Field Pioneers"
+    },
+    "n1": {
+      "title": "Who we are and where we are going",
+      "body": "We are Reforestal eG, a cooperative that leases and reforests agroforestry chakras in Napo and Pastaza (Ecuador): we protect living rainforest and build a regenerative economy for local families."
+    },
+    "n2": {
+      "title": "Your Land-Dollar",
+      "body": "The physical 1 dm² bill and your personal link {{myLink}}: scan or share it to invite your contacts as godchildren in the network."
+    },
+    "n3": {
+      "title": "Points / bonuses and the maturity clock",
+      "body": "1 P = 1 cm² · {{pointsPerDm2}} P = 1 dm² · {{pointsPerM2}} P = 1 m². Your points mature in {{maturityDays}} days (3 baskets: green ripening, gold mature, consolidated soil in dm²) and the Pioneer Corridor lets you harvest up to your first m² without waiting."
+    },
+    "n4": {
+      "title": "The horizontal Myzel network (4 degrees)",
+      "body": "No pyramids: energy is shared omnidirectionally across 4 degrees of neighbourhood (sponsorship + handshakes)."
+    },
+    "n5": {
+      "title": "XP & Quests (3 pillars × 10 levels)",
+      "body": "Earn experience in Ecology, Transparency and Community; each level unlocks bonuses and network grades."
+    },
+    "n6": {
+      "title": "Community Market & next stages",
+      "body": "Redeem digital Land-Dollars and contribute to the Community Fund with your points. Coming soon: raffles, voting and field pioneers."
+    }
+  },
+  "pageQr": {
+    "badge": "Physical bill · 1 dm²",
+    "cta_root": "Root my 1 dm² now",
+    "url_note": "Canonical link: {{url}}",
+    "streik": {
+      "headline": "Climate strike — every bill counts 1 dm² of living forest",
+      "subline": "This physical campaign bill roots real soil in Napo and Pastaza (Ecuador) through the Community Fund.",
+      "f1_title": "1 dm² from the Community Fund",
+      "f1_body": "Your bill is funded by community contributions: immediately, with no opaque intermediaries.",
+      "f2_title": "Measurable climate campaign",
+      "f2_body": "Every scanned code is traced in the “streik” campaign and gives real visibility to the project in Ecuador.",
+      "f3_title": "Join the mycelium",
+      "f3_body": "By rooting you receive your first points and XP, and you can invite your contacts with your personal link."
+    },
+    "pruef": {
+      "headline": "Audit bill — transparency you can touch",
+      "subline": "This audit/test bill roots 1 dm² of verified living soil in the chakras of Napo and Pastaza (Ecuador).",
+      "f1_title": "Verified soil, not promises",
+      "f1_body": "The dm² are reserved in the cooperative’s accounting and audited quarterly.",
+      "f2_title": "Code traceability",
+      "f2_body": "Every scan resolves against the “pruef” campaign and leaves a persistent attribution for your registration.",
+      "f3_title": "A real test of the mycelium",
+      "f3_body": "By rooting you get welcome points and XP and join the horizontal Myzel network (4 degrees)."
+    }
+  },
+  "phase10": {
+    "common": {
+      "audited": "Every action is recorded in the audit log (admin_config_audit_log)"
+    },
+    "tabs": {
+      "visibility": "Sections (Coming soon)",
+      "qr_tokens": "QR & Tokens www.reforest.al",
+      "superadmin": "Users (Super Admin)"
+    },
+    "hints": {
+      "cocreation": "Co-creation panel: approve member proposals and grant co-creation bonuses (points + XP).",
+      "financial": "Financial monitor: members’ ledger, amounts recycled to the community fund and pending obligations.",
+      "missions": "Quest catalog: create/edit quests and toggle them (affects the skill tree).",
+      "network": "Myzel network, official ledger and QR campaigns: inspect entries and campaign codes.",
+      "pioneers": "Pioneers: review legacy claims and manage the Pioneer Corridor.",
+      "socios": "Members §30 GenG: approve quarterly batches of reserved soil.",
+      "sybil": "Anti-abuse rules and events: rate limits and temporary event whitelist.",
+      "governance": "Proposals and voting: create proposals, close them and review votes.",
+      "trueque": "Community Market catalog: create/edit products and toggle them.",
+      "rules": "System rules (system_rules_config): edit tokenomics/legal/network with audit trail.",
+      "xplevels": "XP thresholds per level and level-up bonuses.",
+      "plans": "Official subscription plans (prices, m², grades and included Land-Dollars).",
+      "campaigns": "QR campaigns www.reforest.al/[slug]: headline, default sponsor and status."
+    },
+    "visibility": {
+      "title": "Sections & modules — “Coming soon” locks",
+      "sub": "Live switches for ui_feature_flags (system_rules_config). When disabled, the section shows a “Coming soon” lock without deleting anything.",
+      "on_toast": "Section enabled",
+      "off_toast": "Section locked with “Coming soon”",
+      "refresh_hint": "Re-reads ui_feature_flags from the database (other admins’ changes arrive in real time).",
+      "what": "What it does",
+      "impact": "If disabled",
+      "confirm_off": "Confirm: the section will get a “Coming soon” lock (nothing is deleted).",
+      "confirm_yes": "Confirm switch off",
+      "safe": "Does not break the database or points/quests: ready to re-enable anytime.",
+      "hint": "Each switch saves the full ui_feature_flags state via admin_update_system_rule (admin only, audited). Nothing is deleted: the section gets a “Coming soon” lock and can be re-enabled anytime."
+    },
+    "flags": {
+      "sorteos_comunitarios": {
+        "name": "Community Raffles",
+        "desc": "Monthly raffles: members redeem tickets with points (soil-first rule + §15b GenG verification).",
+        "impact": "Members can no longer buy tickets and see “Coming soon”. Tickets already bought stay valid. The points/quests core is untouched."
+      },
+      "field_pioneer_d2d": {
+        "name": "Field Pioneers (D2D)",
+        "desc": "On-site pioneer certification with weekly check-ins at the chakras.",
+        "impact": "Check-ins and certification pause (“Coming soon”). Previously registered pioneer data is preserved."
+      },
+      "governance_voting": {
+        "name": "Voting",
+        "desc": "Members vote on cooperative proposals.",
+        "impact": "No new votes can be cast (“Coming soon”); ongoing proposals and cast votes are preserved."
+      },
+      "anastomose_in_person": {
+        "name": "Digital handshake (1:1)",
+        "desc": "Personal scan with another member (both Level C ≥ 4) with a 60-second window.",
+        "impact": "No new handshakes via /anastomose (the page shows “Coming soon”); the existing network stays visible."
+      },
+      "trueque_physical_shipping": {
+        "name": "Physical shipping (Market)",
+        "desc": "Physical items with home delivery in the Community Market.",
+        "impact": "Only physical items show “Coming soon”; digital Land-Dollars and fund contributions keep working."
+      }
+    },
+    "qr": {
+      "title": "Land-Dollars, QR campaigns & short tokens",
+      "sub": "Campaigns: {{app}}/[slug] · Serial Base62 tokens: {{app}}/[token-short]. All audited in admin_config_audit_log.",
+      "hint": "Toggling a campaign only changes its is_active flag (the {{app}}/[slug] page and its data are preserved). Creating a token generates a POOL Base62 code; assigning it to a sponsor (email) links it; deactivating it makes the QR stop resolving without deleting it.",
+      "refresh_hint": "Reloads campaigns and tokens from the database.",
+      "campaigns": "QR campaigns (www.reforest.al/[slug])",
+      "state": "State",
+      "new_tokens": "Create short tokens (www.reforest.al/[token-short])",
+      "code_label": "Single code (Base62 4-5, empty = batch)",
+      "sponsor_label": "Sponsor (email, optional)",
+      "batch_label": "Batch (count 1-500)",
+      "create": "Create token/batch",
+      "assign": "Assign",
+      "create_hint": "Creates the given token (or a Base62 batch if the code field is empty) in POOL status, optionally assigned to the given sponsor.",
+      "assign_hint": "Assigns the existing token to the sponsor given by email (recorded as the bill’s assigned sponsor).",
+      "activate_hint": "Reactivates the token: www.reforest.al/[token] resolves again in the universal router.",
+      "deactivate_hint": "Deactivates the token live: the QR stops resolving, but the record is not deleted (audited).",
+      "tokens": "Existing short tokens",
+      "claimed_by": "Claimed by",
+      "no_tokens": "No serial tokens yet. Create the first batch above.",
+      "last_batch": "Latest codes created ({{n}})",
+      "token_ok": "Token updated",
+      "activated": "Campaign activated",
+      "deactivated": "Campaign deactivated"
+    },
+    "users": {
+      "title": "Direct user, gifts, quests & subscription management",
+      "sub": "Find a member by email/name/nickname and act on their account: status, gifts (points/Land-Dollars/dm²), quests and subscription plan. All via audited admin_* RPCs.",
+      "hint": "No action deletes data: suspending only blocks operational access, SOFT_DELETE anonymizes personal data (GDPR) and keeps cooperative accounting intact; gifts/quests/subscriptions go through the official channels (ic_ledger, mission_unlock_log, subscriptions).",
+      "search_ph": "Search by email, name or nickname… (min. 2 chars)",
+      "search": "Search",
+      "new_search": "New search",
+      "reason": "Reason (goes to the audit log)",
+      "reason_ph": "e.g.: manual §15b verification, launch campaign…",
+      "status_title": "1 · Account status",
+      "suspend": "Suspend",
+      "enable": "Enable",
+      "soft_delete": "Safe anonymized deletion (GDPR)",
+      "suspend_hint": "Sets is_suspended = true and blocks operational access (and login when possible) without deleting history.",
+      "enable_hint": "Sets is_suspended = false and lifts the access block.",
+      "soft_delete_hint": "Anonymizes PII (email, name, nickname, contact) and disables login; accounting and foreign keys stay intact.",
+      "status_note": "SUSPEND blocks operational access without deleting history · ENABLE reactivates it · SOFT_DELETE anonymizes personal data (GDPR), cooperative accounting stays intact.",
+      "suspended": "suspended",
+      "gift_title": "2 · Deliver gifts & points/bonuses",
+      "gift_type": "Gift type",
+      "gift_amount": "Amount (P / LD credits / dm²)",
+      "gift_self": "Points — self reward",
+      "gift_bounty": "Points — network bounty",
+      "gift_ld": "Land-Dollar credits",
+      "gift_dm2": "Reserved dm²",
+      "gift_hint": "Credits the gift in the user’s official accounting (as a new ledger entry, prepaid LD credits or reserved dm²) with the given reason, audited in admin_config_audit_log.",
+      "gift_send": "Deliver gift",
+      "gift_note": "Points (self reward or network bounty) are booked as a new entry in the official ledger and raise the balance · LD credits increase prepaid Land-Dollars · dm² are reserved in their name.",
+      "mission_title": "3 · Assign / unlock quests",
+      "mission_label": "Quest from catalog",
+      "mission_mode": "Mode",
+      "mode_unlock": "UNLOCK — unlock for free",
+      "mode_complete": "COMPLETE_AND_REWARD — complete & reward",
+      "mission_unlock_hint": "Logs the quest as unlocked for free for this user in mission_unlock_log.",
+      "mission_complete_hint": "Marks the quest completed (auto-approved: grants its XP per pillar) and pays its official points (+ sponsor echo if the quest defines it).",
+      "unlock": "Unlock",
+      "complete": "Complete & reward",
+      "sub_title": "4 · Manage subscription",
+      "sub_current": "Current:",
+      "sub_action": "Action",
+      "sub_activate": "ACTIVATE — activate/change plan",
+      "sub_deactivate": "DEACTIVATE — cancel (with current brake)",
+      "sub_plan": "Plan",
+      "sub_activate_hint": "Activates (or switches to) the given plan from subscription_plans for this user, cancelling the previous active plan.",
+      "sub_deactivate_hint": "Cancels the subscription applying the current unripe-points retention rule (keep_pct) and recycling the rest to the community fund.",
+      "sub_apply": "Apply",
+      "ok": "Action executed and audited",
+      "search_hint": "Searches profiles by email, name, nickname or referral code (admin only via RLS)."
     }
   }
 }

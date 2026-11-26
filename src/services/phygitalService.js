@@ -11,7 +11,7 @@ const rpc = async (name, params) => {
   return data;
 };
 
-// --- Router universal rfr.st/[code] (anon + authenticated) -------------
+// --- Router universal www.reforest.al/[code] (anon + authenticated) -------------
 export const resolveQrCode = (code) => rpc('resolve_qr_code', { p_code: code });
 
 // --- Autocompletado seguro de Padrino (anon + authenticated) ----------

@@ -2,8 +2,9 @@
 //
 // POST autenticado (JWT). Exige Nivel Community ≥ 2 (40 XP C).
 // Lee nickname, name y wallet_display_name_mode (NICKNAME | FULL_NAME | ANONYMOUS)
-// y genera el payload oficial de la tarjeta Land-Dollar (rfr.st/[nickname],
-// logo circular Reforestal eG, SIN cifras dinámicas que requieran push updates).
+// y genera el payload oficial de la tarjeta Land-Dollar
+// (https://www.reforest.al/[nickname], logo circular Reforestal eG,
+// SIN cifras dinámicas que requieran push updates).
 //
 // - Si APPLE_PASS_CERT_PEM / APPLE_PASS_KEY_PEM están presentes → firma el
 //   manifest (SHA-1) con RSA-SHA1 (PKCS#7 simplificado vía node:crypto) y emite
@@ -20,6 +21,8 @@ const WALLET_PASS_TYPE_ID = Deno.env.get('APPLE_PASS_TYPE_ID') ?? 'pass.com.refo
 const WALLET_TEAM_ID = Deno.env.get('APPLE_TEAM_ID') ?? 'REFRSTLEG';
 const GOOGLE_ISSUER_ID = Deno.env.get('GOOGLE_WALLET_ISSUER_ID') ?? 'reforestaleg';
 const GOOGLE_CLASS_SUFFIX = 'reforestal.landdollar.v1';
+// Fase 10 — dominio oficial de producción para todos los enlaces/QR
+const APP_URL = (Deno.env.get('APP_URL') ?? Deno.env.get('VITE_APP_URL') ?? 'https://www.reforest.al').replace(/\/+$/, '');
 
 const b64url = (buf: ArrayBuffer | Uint8Array): string => {
   const bytes = buf instanceof Uint8Array ? buf : new Uint8Array(buf);
@@ -140,7 +143,7 @@ Deno.serve(async (req: Request) => {
       mode === 'FULL_NAME' ? (profile?.name || '').trim() || `@${nickname}`
       : mode === 'ANONYMOUS' ? 'Miembro del micelio'
       : `@${nickname}`;
-    const link = `rfr.st/${nickname}`;
+    const link = `${APP_URL}/${nickname}`;
     const serial = `rfr-ld-${user.id.slice(0, 8)}-${nickname.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`;
     const objectId = `${GOOGLE_ISSUER_ID}.${GOOGLE_CLASS_SUFFIX}.${user.id}`;
 
@@ -161,8 +164,8 @@ Deno.serve(async (req: Request) => {
         primaryFields: [{ key: 'holder', label: 'Socio/a', value: displayName }],
         secondaryFields: [{ key: 'link', label: 'Enlace', value: link }],
         auxiliaryFields: [{ key: 'motto', label: 'Lema', value: 'IN SOIL WE TRUST' }],
-        backFields: [{ key: 'about', label: 'Acerca de', value: `Reforestal eG — Land-Dollar 1 dm². Enlace canónico: https://${link}` }],
-        barcode: { format: 'PKBarcodeFormatQR', message: `https://${link}`, messageEncoding: 'iso-8859-1', altText: link },
+        backFields: [{ key: 'about', label: 'Acerca de', value: `Reforestal eG — Land-Dollar 1 dm². Enlace canónico: ${link}` }],
+        barcode: { format: 'PKBarcodeFormatQR', message: link, messageEncoding: 'iso-8859-1', altText: link },
       },
     };
 
@@ -211,7 +214,7 @@ Deno.serve(async (req: Request) => {
           typ: 'savetowallet',
           iat: now,
           exp: now + 3600,
-          origins: ['https://rfr.st'],
+          origins: [APP_URL],
           payload: {
             genericObjects: [{
               id: objectId,
@@ -220,9 +223,9 @@ Deno.serve(async (req: Request) => {
               hexBackgroundColor: '#1A1612',
               textModulesData: [
                 { id: 'holder', header: 'Socio/a', body: displayName },
-                { id: 'link', header: 'Enlace canónico', body: `https://${link}` },
+                { id: 'link', header: 'Enlace canónico', body: link },
               ],
-              barcode: { type: 'QR_CODE', value: `https://${link}`, alternateText: link },
+              barcode: { type: 'QR_CODE', value: link, alternateText: link },
             }],
           },
         };

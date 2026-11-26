@@ -5,6 +5,7 @@ import { Badge } from '@/components/ui/badge';
 import { useToast } from '@/components/ui/use-toast';
 import { useTranslation } from 'react-i18next';
 import { SlidersHorizontal, Loader2, RefreshCw, Pencil, Save, X, ScrollText } from 'lucide-react';
+import AdminPanelHint from '@/components/admin/AdminPanelHint';
 
 const CATEGORY_ORDER = ['economy', 'day1', 'myzel', 'anastomose', 'lifo_legal', 'sybil_entropy'];
 
@@ -99,6 +100,7 @@ const Phase95Rules = () => {
 
   return (
     <div className="space-y-4">
+      <AdminPanelHint text={t('phase10.hints.rules')} />
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h3 className="text-xl font-bold flex items-center gap-2 text-foreground">

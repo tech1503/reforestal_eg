@@ -1,9 +1,10 @@
 ﻿import React, { useState } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
 import SectionIntro from '@/components/sections/SectionIntro';
+import ConceptRoadmapWidget from '@/components/sections/ConceptRoadmapWidget';
 import {
   Info, ShieldCheck, Coins, Leaf, Zap, Wallet, Calendar, Activity, TreePine,
-  Target, Users, ArrowRight, Loader2
+  Target, Users, ArrowRight, Loader2, Gift, ShoppingBag, Unlock, Copy, Check
 } from 'lucide-react';
 import { useAuth } from '@/contexts/SupabaseAuthContext';
 import { useFinancial } from '@/contexts/FinancialContext';
@@ -18,8 +19,11 @@ import LandDollarDisplay from '@/components/LandDollarDisplay';
 import PillarXpBars from '@/components/ui/PillarXpBars';
 import AnimatedNumber from '@/components/ui/AnimatedNumber';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '@/components/ui/dialog';
+import { Input } from '@/components/ui/input';
+import { useToast } from '@/components/ui/use-toast';
 import { format } from 'date-fns';
 import { formatNumber } from '@/lib/utils';
+import { appUrlFor } from '@/utils/phase4Phygital';
 
 // ============================================================
 // MOTION PRESETS — Myzel 3.0 Premium (2D Fluid Motion)
@@ -67,6 +71,11 @@ const DashboardSection = () => {
   } = useFinancial();
 
   const [isLandDollarModalOpen, setIsLandDollarModalOpen] = useState(false);
+  // Fase 10 — acceso directo «Regalar Land-Dollar (100 P)»: comparte tu enlace www.reforest.al/[nickname]
+  const [isGiftModalOpen, setIsGiftModalOpen] = useState(false);
+  const [giftCopied, setGiftCopied] = useState(false);
+  const { toast } = useToast();
+  const giftLink = appUrlFor(profile?.nickname || profile?.referral_code || 'start');
 
   // Pantalla de Carga Segura
   if (financialLoading) {
@@ -143,14 +152,73 @@ const DashboardSection = () => {
               {t('dashboard.subtitle', 'Visualiza tu impacto, desarrolla tus habilidades y fortalece el micelio de Reforestal.')}
             </p>
           </div>
-          <motion.div {...magneticHover}>
-            <Button onClick={() => navigate('/dashboard/quests')} className="bg-emerald-600 hover:bg-emerald-700 dark:hover:bg-emerald-500 text-white font-bold rounded-2xl shadow-lg dark:shadow-glow h-14 px-8 text-lg group">
-                <Zap className="w-5 h-5 mr-2 fill-current group-hover:scale-110 transition-transform" /> 
-                {t('dashboard.quests.button', 'Misiones')}
-                <ArrowRight className="w-5 h-5 ml-2 group-hover:translate-x-1 transition-transform" />
+          {/* Fase 10 — 3 botones de acción directa en la cabecera */}
+          <motion.div {...magneticHover} className="flex flex-wrap items-center justify-center sm:justify-end gap-3">
+            <Button
+              onClick={() => setIsGiftModalOpen(true)}
+              title={t('dashboard.direct.gift_hint', 'Comparte tu enlace personal www.reforest.al/[nickname] o configura el presupuesto del regalo (100 P = 1 dm²) en la Red Myzel.')}
+              className="bg-gradient-gold text-[#1A1612] hover:brightness-110 font-bold rounded-2xl shadow-lg dark:shadow-glow h-12 px-5 text-sm group"
+            >
+              <Gift className="w-4 h-4 mr-2 group-hover:scale-110 transition-transform" />
+              {t('dashboard.direct.gift', '🎁 Regalar Land-Dollar (100 P)')}
+            </Button>
+            <Button
+              onClick={() => navigate('/dashboard/trueque')}
+              title={t('dashboard.direct.market_hint', 'Abre el Mercado Comunitario: canjea Land-Dollars digitales con tus puntos y aporta al Fondo Comunitario.')}
+              variant="outline"
+              className="border-emerald-500/40 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-50 dark:hover:bg-white/10 font-bold rounded-2xl h-12 px-5 text-sm"
+            >
+              <ShoppingBag className="w-4 h-4 mr-2" />
+              {t('dashboard.direct.market', '🛍️ Mercado Comunitario')}
+            </Button>
+            <Button
+              onClick={() => navigate('/dashboard/quests')}
+              title={t('dashboard.direct.quests_hint', 'Abre tus misiones: desbloquea niveles y gana XP en Ecología, Transparencia y Comunidad.')}
+              className="bg-emerald-600 hover:bg-emerald-700 dark:hover:bg-emerald-500 text-white font-bold rounded-2xl shadow-lg dark:shadow-glow h-12 px-5 text-sm group"
+            >
+              <Unlock className="w-4 h-4 mr-2 group-hover:scale-110 transition-transform" />
+              {t('dashboard.direct.quests', '🔓 Desbloquear Misiones')}
+              <ArrowRight className="w-4 h-4 ml-2 group-hover:translate-x-1 transition-transform" />
             </Button>
           </motion.div>
         </motion.header>
+
+        {/* Fase 10 — Modal «Regalar Land-Dollar»: enlace canónico + acceso al panel de regalo */}
+        <Dialog open={isGiftModalOpen} onOpenChange={(o) => !o && setIsGiftModalOpen(false)}>
+          <DialogContent className="sm:max-w-md bg-white dark:bg-[#05231c] border border-slate-200 dark:border-white/10 rounded-3xl p-6">
+            <DialogHeader>
+              <DialogTitle className="text-xl font-black text-slate-900 dark:text-white flex items-center gap-2">
+                <Gift className="w-5 h-5 text-gold" /> {t('dashboard.gift_modal.title', 'Regalar un Land-Dollar (100 P)')}
+              </DialogTitle>
+              <DialogDescription className="text-sm text-slate-600 dark:text-white/70">
+                {t('dashboard.gift_modal.desc', 'Comparte tu enlace personal: quien lo abra enraíza 1 dm² contigo como padrino. 100 P = 1 dm².')}
+              </DialogDescription>
+            </DialogHeader>
+            <div className="space-y-3 py-2">
+              <div className="flex gap-2">
+                <Input readOnly value={giftLink} className="font-mono text-xs bg-slate-50 dark:bg-black/20" />
+                <Button
+                  size="sm"
+                  onClick={() => {
+                    navigator.clipboard?.writeText(giftLink).catch(() => {});
+                    setGiftCopied(true);
+                    toast({ title: t('common.copied_clipboard', 'Copiado al portapapeles') });
+                    setTimeout(() => setGiftCopied(false), 2000);
+                  }}
+                >
+                  {giftCopied ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
+                </Button>
+              </div>
+              <Button
+                className="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold"
+                onClick={() => { setIsGiftModalOpen(false); navigate('/dashboard/myzel'); }}
+              >
+                {t('dashboard.gift_modal.open_panel', 'Configurar presupuesto de regalo en la Red Myzel')}
+                <ArrowRight className="w-4 h-4 ml-2" />
+              </Button>
+            </div>
+          </DialogContent>
+        </Dialog>
 
         {/* STATS RÁPIDOS (Tu Diseño Original Respetado) */}
         <motion.div
@@ -205,7 +273,7 @@ const DashboardSection = () => {
                             <div className="flex items-center gap-3 mb-6">
                                 <div className="p-2.5 bg-emerald-100 dark:bg-emerald-500/20 rounded-2xl border border-emerald-200 dark:border-emerald-400/20 shadow-sm"><Wallet className="w-5 h-5 text-emerald-600 dark:text-emerald-400" /></div>
                                 <div>
-                                    <h3 className="text-base font-black text-slate-900 dark:text-white leading-tight">{t('dashboard.vesting.title', 'Cartera LIFO')}</h3>
+                                    <h3 className="text-base font-black text-slate-900 dark:text-white leading-tight">{t('dashboard.vesting.title', 'Tu cartera viva')}</h3>
                                     <p className="text-xs text-slate-500 dark:text-emerald-400/80 font-medium">{t('dashboard.vesting.subtitle', 'Maduración: 90 días')}</p>
                                 </div>
                             </div>
@@ -354,6 +422,9 @@ const DashboardSection = () => {
         </div>
 
         <ProjectVisionWidget t={t} />
+
+        {/* Fase 10 — Mapa Conceptual Interactivo 2.5D */}
+        <ConceptRoadmapWidget />
 
       </div>
     </div>
@@ -514,7 +585,7 @@ const LandDollarInfoModal = ({ isOpen, onClose, t }) => {
                         <div className="bg-purple-100 dark:bg-purple-950 p-2 rounded-xl text-purple-600 dark:text-purple-400 shrink-0 border border-purple-200 dark:border-purple-800"><Users className="w-5 h-5" /></div>
                         <div className="text-left">
                             <h4 className="text-slate-900 dark:text-white text-sm sm:text-base font-bold mb-1 leading-tight">{t('dashboard.land_dollar.q4_title', '¿Cómo lo comparto?')}</h4>
-                            <p className="text-slate-600 dark:text-white/60 text-xs sm:text-sm leading-relaxed">{t('dashboard.land_dollar.q4_desc', 'Puedes donar Puntos Verdes inmaduros (LIFO) para fondear un billete digital y regalárselo a otra persona, invitándola a sumarse al impacto colectivo.')}</p>
+                            <p className="text-slate-600 dark:text-white/60 text-xs sm:text-sm leading-relaxed">{t('dashboard.land_dollar.q4_desc', 'Puedes donar puntos de tu saldo para fondear un billete digital y regalárselo a otra persona, invitándola a sumarse al impacto colectivo.')}</p>
                         </div>
                     </div>
                 </div>

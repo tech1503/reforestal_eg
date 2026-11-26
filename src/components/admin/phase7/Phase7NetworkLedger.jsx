@@ -7,6 +7,8 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { useToast } from '@/components/ui/use-toast';
 import { useTranslation } from 'react-i18next';
 import { Share2, Loader2, RefreshCw, QrCode } from 'lucide-react';
+import { APP_URL } from '@/utils/phase4Phygital';
+import AdminPanelHint from '@/components/admin/AdminPanelHint';
 
 const Phase7NetworkLedger = () => {
   const { t } = useTranslation();
@@ -44,6 +46,7 @@ const Phase7NetworkLedger = () => {
 
   return (
     <div className="space-y-4">
+      <AdminPanelHint text={t('phase10.hints.network')} />
       <div className="flex items-center justify-between">
         <h3 className="text-xl font-bold flex items-center gap-2 text-foreground"><Share2 className="text-gold" />{t('phase7.network.title', 'Myzel, Ledger & QR')}</h3>
         <div className="flex gap-2">
@@ -117,7 +120,7 @@ const Phase7NetworkLedger = () => {
                   {campaigns.map((c) => (
                     <TableRow key={c.campaign_slug}>
                       <TableCell className="font-mono text-xs">{c.campaign_slug}</TableCell>
-                      <TableCell className="text-xs">rfr.st/{c.campaign_slug}</TableCell>
+                      <TableCell className="text-xs">{APP_URL}/{c.campaign_slug}</TableCell>
                       <TableCell><Badge className={c.is_active ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30' : 'bg-muted text-muted-foreground border border-border'}>{c.is_active ? t('phase7.missions.active', 'activa') : t('phase7.missions.inactive', 'inactiva')}</Badge></TableCell>
                     </TableRow>
                   ))}

@@ -5,17 +5,19 @@ import { supabase } from '@/lib/customSupabaseClient';
 import { useAuth } from '@/contexts/SupabaseAuthContext';
 import { Skeleton } from '@/components/ui/skeleton';
 import { formatNumber } from '@/lib/utils';
-
-const MATURITY_DAYS = 90;
+import { useSystemConfig } from '@/contexts/SystemConfigContext';
+import { maturityDays } from '@/utils/phase95SystemConfig';
 
 /**
- * Monitor de Maduración Biológica LIFO (90 días) & Corredor Pionero.
+ * Monitor de Maduración Biológica (días vivos desde la config) & Corredor Pionero.
  * Sustituye al antiguo VestingScheduleChart (vesting 48 meses abolido).
  * Fuente real: RPC wallet_lifo_lots + profiles.pioneer_harvested_dm2.
  */
 const LifoMaturityMonitor = () => {
   const { t } = useTranslation();
   const { user, profile } = useAuth();
+  const { config } = useSystemConfig();
+  const MATURITY_DAYS = maturityDays(config); // Fase 9.5/10: vivo desde system_rules_config (fallback 90)
   const [lots, setLots] = useState([]);
   const [loading, setLoading] = useState(true);
 
@@ -48,7 +50,7 @@ const LifoMaturityMonitor = () => {
       <div className="flex items-center gap-2">
         <Leaf className="w-5 h-5 text-[#5b8370]" />
         <h3 className="font-bold text-[#053127] dark:text-[#c2d2c1]">
-          {t('wallet.maturity_monitor.title', 'Maduración LIFO (90 días)')}
+          {t('wallet.maturity_monitor.title', 'Maduración biológica ({{days}} días)', { days: MATURITY_DAYS })}
         </h3>
       </div>
 
@@ -60,11 +62,11 @@ const LifoMaturityMonitor = () => {
 
       <div className="grid grid-cols-2 gap-4">
         <div className="rounded-lg bg-emerald-500/10 p-3">
-          <p className="text-xs uppercase tracking-wide text-muted-foreground">{t('wallet.maturity_monitor.unripe', 'Cesta Verde (<90d)')}</p>
+          <p className="text-xs uppercase tracking-wide text-muted-foreground">{t('wallet.maturity_monitor.unripe', 'Cesta Verde (<{{days}}d)', { days: MATURITY_DAYS })}</p>
           <p className="text-2xl font-black text-emerald-600">{formatNumber(pending.reduce((s, l) => s + (Number(l.remaining_amount) || 0), 0))} P</p>
         </div>
         <div className="rounded-lg bg-amber-500/10 p-3">
-          <p className="text-xs uppercase tracking-wide text-muted-foreground">{t('wallet.maturity_monitor.mature', 'Cesta Dorada (≥90d)')}</p>
+          <p className="text-xs uppercase tracking-wide text-muted-foreground">{t('wallet.maturity_monitor.mature', 'Cesta Dorada (≥{{days}}d)', { days: MATURITY_DAYS })}</p>
           <p className="text-2xl font-black text-amber-600">{formatNumber(matured.reduce((s, l) => s + (Number(l.remaining_amount) || 0), 0))} P</p>
         </div>
       </div>

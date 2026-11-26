@@ -10,6 +10,7 @@ import { useToast } from '@/components/ui/use-toast';
 import { useTranslation } from 'react-i18next';
 import { Shield, Loader2, RefreshCw, Ban } from 'lucide-react';
 import { WHITELIST_DEFAULT_HOURS, whitelistHours } from '@/utils/phase7AdminAndCrons';
+import AdminPanelHint from '@/components/admin/AdminPanelHint';
 
 const Phase7Sybil = () => {
   const { t } = useTranslation();
@@ -84,6 +85,7 @@ const Phase7Sybil = () => {
 
   return (
     <div className="space-y-4">
+      <AdminPanelHint text={t('phase10.hints.sybil')} />
       <div className="flex items-center justify-between">
         <h3 className="text-xl font-bold flex items-center gap-2 text-foreground"><Shield className="text-gold" />{t('phase7.sybil.title', 'Sybil Firewall & Events')}</h3>
         <Button variant="outline" size="sm" onClick={fetchData}><RefreshCw className="h-4 w-4 mr-2" />{t('phase7.common.refresh', 'Refresh')}</Button>

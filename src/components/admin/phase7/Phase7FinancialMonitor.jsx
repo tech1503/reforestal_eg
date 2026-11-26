@@ -9,6 +9,7 @@ import { Badge } from '@/components/ui/badge';
 import { useToast } from '@/components/ui/use-toast';
 import { useTranslation } from 'react-i18next';
 import { Landmark, RefreshCw, Loader2, ShieldCheck, ArrowRightLeft, Play, AlertTriangle } from 'lucide-react';
+import AdminPanelHint from '@/components/admin/AdminPanelHint';
 
 const CRONS = [
   { id: 'run_monthly_soft_entropy', key: 'cron_entropy' },
@@ -99,6 +100,7 @@ const Phase7FinancialMonitor = () => {
 
   return (
     <div className="space-y-6">
+      <AdminPanelHint text={t('phase10.hints.financial')} />
       <div className="flex items-center justify-between">
         <div>
           <h3 className="text-xl font-bold flex items-center gap-2 text-foreground"><Landmark className="text-gold" />{t('phase7.financial.title', 'Monitor Financiero & Solvencia')}</h3>

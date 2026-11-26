@@ -179,7 +179,7 @@ const MyzelGiftPanel = () => {
             className="w-full mb-4 p-2 rounded-md bg-white text-[#053127]"
           >
             <option value="" disabled>{t('myzel.select_gift', 'Selecciona un regalo...')}</option>
-            <option value="points">{t('myzel.option_points', 'Cantidad de puntos/bonos (Descuenta del LIFO)')}</option>
+            <option value="points">{t('myzel.option_points', 'Cantidad de puntos/bonos (de tu saldo disponible)')}</option>
             <option value="participation">{t('myzel.option_participation', '1 dm² = (Participación en la Cooperativa)')}</option>
             <option value="digital">{t('myzel.option_digital', 'Un producto digital del Trueque (E-commerce)')}</option>
             <option value="mission">{t('myzel.option_mission', 'Regalar una Misión (Desbloquear misión a un amigo)')}</option>

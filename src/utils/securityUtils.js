@@ -62,9 +62,10 @@ export const logAdminAction = async (actionType, targetTable, targetId, details)
       p_details: details
     });
     
-    if (error) console.error("Audit Log Failed:", error);
+    // Fase 10: log_admin_action es solo service_role (42501 para clientes) → silencioso
+    if (error && error.code !== '42501') console.error("Audit Log Failed:", error);
   } catch (err) {
-    console.error("Audit Log Exception:", err);
+    if (err?.code !== '42501') console.error("Audit Log Exception:", err);
   }
 };
 

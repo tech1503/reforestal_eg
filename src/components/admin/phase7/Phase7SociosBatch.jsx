@@ -9,6 +9,7 @@ import { useToast } from '@/components/ui/use-toast';
 import { useTranslation } from 'react-i18next';
 import { ScrollText, Download, CheckSquare, Loader2, RefreshCw } from 'lucide-react';
 import { QUARTER_CLOSE_DATES, normalizeQuarterLabel } from '@/utils/phase7AdminAndCrons';
+import AdminPanelHint from '@/components/admin/AdminPanelHint';
 
 const Phase7SociosBatch = () => {
   const { t } = useTranslation();
@@ -93,6 +94,7 @@ const Phase7SociosBatch = () => {
 
   return (
     <div className="space-y-4">
+      <AdminPanelHint text={t('phase10.hints.socios')} />
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h3 className="text-xl font-bold flex items-center gap-2 text-foreground"><ScrollText className="text-gold" />{t('phase7.socios.title', 'Members\' Book § 30 GenG')}</h3>
         <div className="flex items-center gap-2">

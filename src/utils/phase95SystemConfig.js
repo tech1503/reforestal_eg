@@ -38,6 +38,28 @@ export const FALLBACK_RULES = {
   pioneer_corridor_dm2_limit: { numeric_value: 100 },
   subscription_cancel_unripe_keep_pct: { numeric_value: 50 },
   sybil_and_entropy_rules: { json_value: { max_roots_per_ip_24h: 3, weekly_instant_echo_limit: 2, seedling_rollback_days: 90, seedling_grace_days: 14, entropy_monthly_drop_pct: 10, entropy_floor_pct: 20, verified_autoconvert_days: 180, serendipity_ticket_points: 50, serendipity_min_dm2: 2, serendipity_pioneer_monthly_cap: 2 } },
+  ui_feature_flags: { json_value: { sorteos_comunitarios: false, field_pioneer_d2d: false, governance_voting: false, anastomose_in_person: false, trueque_physical_shipping: false } },
+};
+
+// ---------------------------------------------------------------
+// Fase 10 — ui_feature_flags: bloqueo no destructivo «Próximamente»
+// ---------------------------------------------------------------
+export const DEFAULT_UI_FLAGS = {
+  sorteos_comunitarios: false,
+  field_pioneer_d2d: false,
+  governance_voting: false,
+  anastomose_in_person: false,
+  trueque_physical_shipping: false,
+};
+
+/** Banderas de visibilidad de secciones (config viva → fallback todas en false). */
+export const uiFeatureFlags = (config) => {
+  const raw = ruleJson(config, 'ui_feature_flags', null) || {};
+  const out = { ...DEFAULT_UI_FLAGS };
+  for (const k of Object.keys(DEFAULT_UI_FLAGS)) {
+    if (raw[k] !== undefined && raw[k] !== null) out[k] = raw[k] === true || raw[k] === 'true';
+  }
+  return out;
 };
 
 export const FALLBACK_PLANS = [

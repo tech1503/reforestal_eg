@@ -7,6 +7,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { useToast } from '@/components/ui/use-toast';
 import { useTranslation } from 'react-i18next';
 import { Vote, Loader2, RefreshCw, Plus, Lock, BarChart3 } from 'lucide-react';
+import AdminPanelHint from '@/components/admin/AdminPanelHint';
 
 const EMPTY_FORM = {
   id: null, title: '', description: '', optionsText: 'A favor\nEn contra',
@@ -115,6 +116,7 @@ const Phase9Governance = () => {
 
   return (
     <div className="space-y-4">
+      <AdminPanelHint text={t('phase10.hints.governance')} />
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h3 className="text-xl font-bold flex items-center gap-2 text-foreground"><Vote className="text-gold" />{t('phase9.gov.title', 'Votaciones y Gobernanza')}</h3>

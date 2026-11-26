@@ -235,7 +235,7 @@ const QuestsSection = () => {
               const q = buyInQuote(mission);
               toast({
                   title: t('phase5.buyin.unlocked_title', 'Misión desbloqueada'),
-                  description: t('phase5.buyin.unlocked_desc', { cost: data?.paid_points ?? q.cost, net: data?.net_reward ?? q.net, defaultValue: `Pagaste {{cost}} P (LIFO, reciclados a Topf B). Recompensa neta: +{{net}} P.` }),
+                  description: t('phase5.buyin.unlocked_desc', { cost: data?.paid_points ?? q.cost, net: data?.net_reward ?? q.net, defaultValue: `Pagaste {{cost}} P (reciclados al fondo comunitario). Recompensa neta: +{{net}} P.` }),
                   className: "bg-[#063127] text-white"
               });
           }
@@ -389,7 +389,7 @@ const QuestsSection = () => {
                           {processingId === m.id ? <Loader2 className="w-4 h-4 animate-spin" /> : (
                               <span className="flex items-center justify-center gap-1.5">
                                   <Unlock className="w-3.5 h-3.5" />
-                                  {t('phase5.buyin.button', { cost: quote.cost, defaultValue: `Desbloquear ahora por ${quote.cost} P (LIFO)` })}
+                                  {t('phase5.buyin.button', { cost: quote.cost, defaultValue: `Desbloquear ahora por ${quote.cost} P` })}
                               </span>
                           )}
                       </Button>
@@ -568,7 +568,7 @@ const QuestsSection = () => {
                 <div>
                     <div className="flex items-center gap-2 mb-3 flex-wrap">
                         <h3 className="text-lg font-black text-foreground">{t('phase5.wave3.title', 'Ola 3 · Nivel 3')}</h3>
-                        <Badge variant="outline" className="text-[9px] uppercase font-bold text-gold border-gold/30 bg-gold/10">{t('phase5.wave3.badge', 'Cooldown 3–4 días vs. Buy-In 8 P LIFO')}</Badge>
+                        <Badge variant="outline" className="text-[9px] uppercase font-bold text-gold border-gold/30 bg-gold/10">{t('phase5.wave3.badge', 'Cooldown 3–4 días vs. desbloqueo inmediato con puntos')}</Badge>
                     </div>
                     <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4 md:gap-5">
                         <AnimatePresence mode="popLayout">

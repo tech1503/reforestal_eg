@@ -166,7 +166,7 @@ export default function WalletSection() {
       if (typeof refreshFinancials === 'function') await refreshFinancials();
       toast({
         title: t('phase6.wallet.harvest_toast_title', '¡Cosecha §15b GenG registrada!'),
-        description: t('phase6.wallet.harvest_toast_desc', '+{{dm2}} dm² — reserva trimestral SKR 04 · 3510 (RESERVED_QUARTERLY).', { dm2: harvestAmount }),
+        description: t('phase6.wallet.harvest_toast_desc', '+{{dm2}} dm² — reserva trimestral de suelo consolidada.', { dm2: harvestAmount }),
         className: 'bg-[#1A1612] border-[#A3C9A8]/40 text-[#F4F1EA]',
       });
       return res;
@@ -256,7 +256,7 @@ export default function WalletSection() {
             {t('phase6.wallet.title', 'La Cartera de 3 Cuentas')}
           </h1>
           <p className="text-sm text-muted-foreground max-w-xl mt-1">
-            {t('phase6.wallet.subtitle', 'Suelo firme consolidado, puntos inmaduros en maduración LIFO y puntos maduros listos para la cosecha §15b GenG.')}
+            {t('phase6.wallet.subtitle', 'Suelo firme consolidado, puntos en maduración y puntos listos para la cosecha §15b GenG.')}
           </p>
         </div>
         <div className="flex items-center gap-3">
@@ -315,7 +315,7 @@ export default function WalletSection() {
           <div className="mt-4 rounded-xl bg-[#1A1612]/[0.06] dark:bg-white/[0.06] border border-[#1A1612]/10 dark:border-white/10 px-4 py-3 relative">
             <div className="flex items-baseline justify-between gap-3">
               <span className="text-xs font-semibold uppercase tracking-wide text-[#2E4F3E] dark:text-[#A3C9A8] inline-flex items-center gap-1.5">
-                <Landmark size={12} /> {t('phase6.wallet.soil_reserved', 'Reserva trimestral (SKR 04 · 3510)')}
+                <Landmark size={12} /> {t('phase6.wallet.soil_reserved', 'Reserva trimestral de suelo')}
               </span>
               <span className="text-xl font-black">{reservedDm2} <span className="text-sm font-bold">dm²</span></span>
             </div>
@@ -348,7 +348,7 @@ export default function WalletSection() {
               <button
                 type="button"
                 className="bio-pulse-dot inline-flex items-center gap-1.5 rounded-full border border-[#A3C9A8]/40 bg-[#A3C9A8]/10 py-1 pl-1.5 pr-2.5 text-[9px] font-black uppercase tracking-wider text-[#A3C9A8] transition-colors hover:bg-[#A3C9A8]/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#A3C9A8]"
-                aria-label={t('phase6.wallet.lifo_tooltip_title', '¿Por qué LIFO?')}
+                aria-label={t('phase6.wallet.lifo_tooltip_title', '¿Por qué maduran tus puntos?')}
                 aria-describedby="lifo-tooltip"
                 aria-expanded={lifoTipOpen}
               >
@@ -386,7 +386,7 @@ export default function WalletSection() {
             </p>
             <div className="text-right text-[11px] leading-tight text-[#A3C9A8]/80 rounded-lg px-2 py-1">
               <p className="font-bold inline-flex items-center gap-1">{t('phase6.wallet.lifo_badge', 'Saldo disponible al instante')}<span className="h-1.5 w-1.5 rounded-full bg-[#A3C9A8] bio-pulse-dot" /></p>
-              <p>{t('phase6.wallet.lifo_sub', 'ventajas digitales · LIFO')}</p>
+              <p>{t('phase6.wallet.lifo_sub', 'ventajas digitales · maduración')}</p>
             </div>
           </div>
 
@@ -542,7 +542,7 @@ export default function WalletSection() {
 
           <p className="text-[10px] leading-snug text-amber-100/50 mt-auto pt-3 border-t border-amber-400/10 relative">
             {isVerified
-              ? t('phase6.wallet.mature_note_verified', 'Verificado §15b GenG: la cosecha se registra al instante (share_conversions) y entra en la reserva trimestral SKR 04 · 3510.')
+              ? t('phase6.wallet.mature_note_verified', 'Verificado §15b GenG: la cosecha se registra al instante y entra en la reserva trimestral de suelo.')
               : t('phase6.wallet.mature_note_unverified', 'Al pulsar «Cosechar» se abre la compuerta legal §§ 15/15b/30 Abs. 2 GenG (60 s + formulario) antes de ejecutar harvest_mature_dm2.')}
           </p>
         </section>
@@ -629,7 +629,7 @@ export default function WalletSection() {
           {harvestCelebrated ? (
             <motion.div key="harvest-celebration" variants={celebrationVariants} initial="hidden" animate="visible" exit="exit" className="relative -m-6 flex min-h-[420px] flex-col items-center justify-center overflow-hidden rounded-lg bg-gradient-to-b from-[#10241A] via-[#1A1612] to-[#1A1612] px-6 py-10 text-center">
               <DialogTitle className="sr-only">{t('phase6.wallet.ernte_title', '¡Cosecha §15b GenG completada!')}</DialogTitle>
-              <DialogDescription className="sr-only">{t('phase6.wallet.ernte_desc', 'Tu cosecha queda en reserva trimestral (SKR 04 · 3510) hasta el próximo corte del Libro de Socios (§ 30 Abs. 2 GenG).')}</DialogDescription>
+              <DialogDescription className="sr-only">{t('phase6.wallet.ernte_desc', 'Tu cosecha queda en reserva trimestral hasta el próximo corte del Libro de Socios (§ 30 Abs. 2 GenG).')}</DialogDescription>
               <LeafBurst burstCount={16} fallCount={26} />
               <div className="relative z-10 flex flex-col items-center">
                 <motion.div variants={celebrationPop} className="flex h-20 w-20 items-center justify-center rounded-2xl border border-[#A3C9A8]/50 bg-[#2E4F3E]/60 shadow-[0_0_40px_-8px_rgba(163,201,168,0.6)]">
@@ -642,7 +642,7 @@ export default function WalletSection() {
                   +{harvestCelebrated} dm²
                 </motion.p>
                 <motion.p variants={celebrationItem} className="mt-3 max-w-xs text-xs leading-relaxed text-[#F4F1EA]/75">
-                  {t('phase6.wallet.ernte_desc', 'Tu cosecha queda en reserva trimestral (SKR 04 · 3510 RESERVED_QUARTERLY) hasta el próximo corte del Libro de Socios (§ 30 Abs. 2 GenG) e inscrita a tu nombre, imputada a Pastaza (Ecuador).')}
+                  {t('phase6.wallet.ernte_desc', 'Tu cosecha queda en reserva trimestral hasta el próximo corte del Libro de Socios (§ 30 Abs. 2 GenG), inscrita a tu nombre e imputada a Pastaza (Ecuador).')}
                 </motion.p>
                 <motion.div variants={celebrationItem}>
                   <Button onClick={() => handleHarvestOpenChange(false)} className="mt-6 bg-[#A3C9A8] font-black text-[#1A1612] hover:bg-[#F4F1EA]">
@@ -665,7 +665,7 @@ export default function WalletSection() {
             {[
               t('phase6.wallet.harvest_step1', 'Cantidad seleccionada: {{dm2}} dm² = {{points}} P (tienes {{mature}} P maduros{{pioneer}}).', { dm2: harvestAmount, points: formatNumber(harvestAmount * ppdm2), mature: formatNumber(mature), pioneer: pioneer ? ' · Corredor Pionero: también valen inmaduros' : '' }),
               t('phase6.wallet.harvest_step2', 'Declaración §15b GenG ya aceptada (miembro verificado): la cosecha se ejecuta vía harvest_mature_dm2.'),
-              t('phase6.wallet.harvest_step3', 'La reserva trimestral (SKR 04 · 3510 RESERVED_QUARTERLY) se formaliza en el Libro de Socios (§ 30 Abs. 2 GenG).'),
+              t('phase6.wallet.harvest_step3', 'La reserva trimestral de suelo se formaliza en el Libro de Socios (§ 30 Abs. 2 GenG).'),
               t('phase6.wallet.harvest_step4', 'El decímetro queda inscrito a tu nombre en el registro cooperativo e imputado a Pastaza (Ecuador).'),
             ].map((step, i) => (
               <li key={i} className="flex items-start gap-2.5">

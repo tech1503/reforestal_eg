@@ -34,7 +34,9 @@ const AnastomosePanel = ({ initialPartnerId = null, initialPartnerCode = null, o
   const WINDOW_S = anaRules.windowS;
   const COOLDOWN_DAYS = anaRules.cooldownDays;
 
+  // Fase 10: shortLinkFor ya devuelve la URL absoluta https://www.reforest.al/[nickname]
   const myLink = shortLinkFor(profile?.nickname || profile?.referral_code || (user?.id ? user.id.slice(0, 8) : 'start'));
+  const myLinkUrl = /^https?:\/\//i.test(myLink) ? myLink : `https://${myLink}`;
 
   const [partnerId, setPartnerId] = useState(initialPartnerId);
   const [partnerMeta, setPartnerMeta] = useState(null);
@@ -60,7 +62,7 @@ const AnastomosePanel = ({ initialPartnerId = null, initialPartnerCode = null, o
     }
   }, [user?.id]);
 
-  // Resolver código de par (rfr.st/[nickname] o an_...) a user_id
+  // Resolver código de par (www.reforest.al/[nickname] o an_...) a user_id
   const resolvePartner = useCallback(async (code) => {
     const res = await resolveQrCode(code);
     if (res?.type === 'nickname' && res.user_id) {
@@ -175,7 +177,7 @@ const AnastomosePanel = ({ initialPartnerId = null, initialPartnerCode = null, o
 
   const handleCopy = async () => {
     try {
-      await navigator.clipboard.writeText(`https://${myLink}`);
+      await navigator.clipboard.writeText(myLinkUrl);
       setCopied(true);
       window.setTimeout(() => setCopied(false), 1500);
     } catch { /* clipboard no disponible */ }
@@ -205,7 +207,7 @@ const AnastomosePanel = ({ initialPartnerId = null, initialPartnerCode = null, o
       {/* Emisor: QR + enlace */}
       <div className="mt-5 flex items-center gap-4 rounded-2xl border border-white/10 bg-black/25 p-4">
         <div className="rounded-xl bg-[#F4F1EA] p-2 shrink-0">
-          <QRCodeSVG value={`https://${myLink}`} size={84} level="M" includeMargin={false} />
+          <QRCodeSVG value={myLinkUrl} size={84} level="M" includeMargin={false} />
         </div>
         <div className="min-w-0 flex-1">
           <p className="text-[10px] font-bold uppercase tracking-widest text-[#A3C9A8]">{t('phygital.ana.my_link', 'Tu enlace de videollamada 1:1')}</p>
@@ -215,8 +217,8 @@ const AnastomosePanel = ({ initialPartnerId = null, initialPartnerCode = null, o
               {copied ? <CheckCircle2 className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
               {copied ? t('common.copied', 'Copiado') : t('phygital.ana.copy', 'Copiar')}
             </button>
-            <a href={`https://${myLink}`} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 rounded-full border border-white/15 px-3 py-1.5 text-[11px] font-bold text-[#F4F1EA]/80 hover:bg-white/10">
-              <Link2 className="w-3.5 h-3.5" /> rfr.st
+            <a href={myLinkUrl} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 rounded-full border border-white/15 px-3 py-1.5 text-[11px] font-bold text-[#F4F1EA]/80 hover:bg-white/10">
+              <Link2 className="w-3.5 h-3.5" /> www.reforest.al
             </a>
           </div>
         </div>
@@ -226,7 +228,7 @@ const AnastomosePanel = ({ initialPartnerId = null, initialPartnerCode = null, o
       <div className="mt-4 flex gap-2">
         <input
           id="ana-partner-code"
-          placeholder={t('phygital.ana.partner_placeholder', 'Apodo del par (rfr.st/apodo)')}
+          placeholder={t('phygital.ana.partner_placeholder', 'Apodo del par (www.reforest.al/apodo)')}
           className="flex-1 rounded-xl border border-[#2E4F3E] bg-black/30 px-3.5 py-2.5 text-sm text-[#F4F1EA] placeholder:text-[#F4F1EA]/30 focus:border-[#A3C9A8] focus:outline-none"
           onKeyDown={(e) => { if (e.key === 'Enter') resolvePartner(normalizeQrCode(e.currentTarget.value)).catch(() => {}); }}
         />

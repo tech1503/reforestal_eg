@@ -22,6 +22,8 @@ import {
   DONATION_POINTS_MIN, WAX_SEAL_TIERS, formatEur,
 } from '@/utils/phase6WalletTruequeGovernance';
 import { buildCheckoutPayload, parseCheckoutResult } from '@/utils/phase8StripeWallet';
+import { useSystemConfig } from '@/contexts/SystemConfigContext';
+import { uiFeatureFlags } from '@/utils/phase95SystemConfig';
 
 const CATEGORY_META = {
   amazonas: { icon: TreePine, labelKey: 'phase6.trueque.cat.amazonas' },
@@ -43,6 +45,10 @@ const TruequeSection = () => {
   const { user, profile } = useAuth();
   const { toast } = useToast();
   const { membershipStage, prepaidLdCredits, pillarLevels, balance, refreshFinancials } = useFinancial();
+  // Fase 10: envío físico con candado «Próximamente» (trueque_physical_shipping)
+  const { config } = useSystemConfig();
+  const flags = uiFeatureFlags(config);
+  const physicalShippingEnabled = flags.trueque_physical_shipping === true;
 
   const [products, setProducts] = useState([]);
   const [purchases, setPurchases] = useState([]);
@@ -82,7 +88,7 @@ const TruequeSection = () => {
     if (result === 'success') {
       toast({
         title: t('phase8.checkout_success_title', 'Pago confirmado por Stripe'),
-        description: t('phase8.trueque_success_desc', 'El webhook liquidó los puntos LIFO y el pago EUR (cashflow neto 90/10).'),
+        description: t('phase8.trueque_success_desc', 'El pago quedó liquidado y tus puntos se descontaron de tu saldo disponible.'),
         className: 'bg-[#1A1612] border-[#A3C9A8]/40 text-[#F4F1EA]',
       });
       void load();
@@ -147,7 +153,7 @@ const TruequeSection = () => {
       const res = await purchaseTruequeItem(product.id, 1);
       toast({
         title: t('phase6.trueque.buy_ok_title', '¡Trueque completado!'),
-        description: t('phase6.trueque.buy_ok_desc', '{{points}} P (LIFO) gastados{{bills}}. {{eur}} de tasa EUR enviado al micelio (cashflow 90/10).', {
+        description: t('phase6.trueque.buy_ok_desc', '{{points}} P gastados de tu saldo{{bills}}. {{eur}} de tasa de envío/producto van al micelio.', {
           points: res?.points_spent, bills: res?.ld_bills_credited ? ` · +${res.ld_bills_credited} Land-Dollars prepagados` : '', eur: formatEur(res?.eur_fee_charged || 0),
         }),
         className: 'bg-[#1A1612] border-[#A3C9A8]/40 text-[#F4F1EA]',
@@ -183,7 +189,7 @@ const TruequeSection = () => {
       const res = await donateToSponsorPool({ pointsAmount: DONATION_POINTS_MIN });
       toast({
         title: t('phase6.trueque.donate_ok_title', '¡Aportación al Fondo Comunitario de Padrinos!'),
-        description: t('phase6.trueque.donate_ok_points', '{{dm2}} dm² al fondo vía LIFO + 25 XP C.', { dm2: res?.dm2_to_pool }),
+        description: t('phase6.trueque.donate_ok_points', '{{dm2}} dm² al fondo comunitario + 25 XP Comunidad.', { dm2: res?.dm2_to_pool }),
         className: 'bg-[#1A1612] border-[#A3C9A8]/40 text-[#F4F1EA]',
       });
       if (typeof refreshFinancials === 'function') await refreshFinancials();
@@ -215,7 +221,7 @@ const TruequeSection = () => {
           {t('phase6.trueque.title', 'Trueque — chakras amazónicas, Land-Dollars físicos y Fondo de Padrinos')}
         </h1>
         <p className="text-muted-foreground max-w-2xl mx-auto">
-          {t('phase6.trueque.subtitle', 'Compra con puntos LIFO (Cesta Verde). Pull de Land-Dollars: {{per_bill}} P por billete + tasa EUR. Tu saldo prepagado: {{credits}} LD.', { per_bill: ldPointsPerBill, credits: prepaidLdCredits ?? 0 })}
+          {t('phase6.trueque.subtitle', 'Compra con tus puntos (Cesta Verde). Pull de Land-Dollars: {{per_bill}} P por billete + tasa EUR. Tu saldo prepagado: {{credits}} LD.', { per_bill: ldPointsPerBill, credits: prepaidLdCredits ?? 0 })}
         </p>
       </div>
 
@@ -249,6 +255,8 @@ const TruequeSection = () => {
           {visible.map((p) => {
             const gate = canBuyTrueque({ product: p, membershipStage: stage, waxSealTier: waxTier });
             const cost = truequeCost(p, 1);
+            // Fase 10: artículos con envío físico → candado «Próximamente» si la flag está en false
+            const comingSoonPhysical = !physicalShippingEnabled && (p.kind === 'PHYSICAL');
             return (
               <motion.div key={p.id} initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }}>
                 <Card className={cn('h-full flex flex-col overflow-hidden bg-card transition-shadow hover:shadow-[0_20px_50px_-20px_rgba(46,79,62,0.45)]', p.wax_seal ? 'border-[#cf9c2a]/50 shadow-glow' : 'border-border')}>
@@ -277,6 +285,11 @@ const TruequeSection = () => {
                           <Sparkles size={10} className="mr-0.5" /> Wachssiegel
                         </Badge>
                       )}
+                      {comingSoonPhysical && (
+                        <Badge className="bg-amber-500/15 text-amber-600 dark:text-amber-300 border border-amber-500/40 text-[9px] font-black shrink-0">
+                          <Lock size={10} className="mr-0.5" /> {t('phase6.trueque.coming_soon', 'Próximamente')}
+                        </Badge>
+                      )}
                     </div>
                     <p className="text-xs text-muted-foreground leading-relaxed mb-3 flex-1">{p.description}</p>
 
@@ -301,23 +314,29 @@ const TruequeSection = () => {
                     )}
 
                     {cost.eurFee > 0 ? (
-                      // Fase 8 — tasa EUR cobrada por Stripe (webhook liquida puntos LIFO + EUR)
+                      // Fase 8 — tasa EUR cobrada por Stripe (el webhook liquida puntos + EUR)
                       <Button
                         onClick={() => handleBuyStripe(p)}
-                        disabled={!gate.ok || checkoutBusy === p.id || (Number(balance) || 0) < cost.points}
+                        disabled={!gate.ok || comingSoonPhysical || checkoutBusy === p.id || (Number(balance) || 0) < cost.points}
+                        title={comingSoonPhysical ? t('phase6.trueque.coming_soon_hint', 'El envío físico llega pronto: hoy puedes canjear Land-Dollars digitales y aportar al Fondo Comunitario.') : undefined}
                         className="w-full font-black bg-gradient-to-b from-[#635BFF] to-[#4640c9] text-white hover:brightness-110 disabled:opacity-50"
                       >
                         {checkoutBusy === p.id ? <Loader2 size={14} className="mr-1.5 animate-spin" /> : <CreditCard size={14} className="mr-1.5" />}
-                        {t('phase8.trueque.pay_eur_stripe', 'Truequear · {{points}} P + {{eur}} con Stripe', { points: formatNumber(cost.points), eur: formatEur(cost.eurFee) })}
+                        {comingSoonPhysical
+                          ? t('phase6.trueque.coming_soon', 'Próximamente')
+                          : t('phase8.trueque.pay_eur_stripe', 'Truequear · {{points}} P + {{eur}} con Stripe', { points: formatNumber(cost.points), eur: formatEur(cost.eurFee) })}
                       </Button>
                     ) : (
                       <Button
                         onClick={() => handleBuy(p)}
-                        disabled={!gate.ok || buying === p.id || (Number(balance) || 0) < cost.points}
+                        disabled={!gate.ok || comingSoonPhysical || buying === p.id || (Number(balance) || 0) < cost.points}
+                        title={comingSoonPhysical ? t('phase6.trueque.coming_soon_hint', 'El envío físico llega pronto: hoy puedes canjear Land-Dollars digitales y aportar al Fondo Comunitario.') : undefined}
                         className="w-full font-black bg-gradient-to-b from-[#A3C9A8] to-[#2E4F3E] text-[#1A1612] hover:brightness-110 disabled:opacity-50"
                       >
                         {buying === p.id ? <Loader2 size={14} className="mr-1.5 animate-spin" /> : <ShoppingBag size={14} className="mr-1.5" />}
-                        {t('phase6.trueque.buy_cta', 'Truequear · {{points}} P', { points: formatNumber(cost.points) })}
+                        {comingSoonPhysical
+                          ? t('phase6.trueque.coming_soon', 'Próximamente')
+                          : t('phase6.trueque.buy_cta', 'Truequear · {{points}} P', { points: formatNumber(cost.points) })}
                       </Button>
                     )}
                   </CardContent>
@@ -340,13 +359,13 @@ const TruequeSection = () => {
           </h2>
         </div>
         <p className="text-xs text-muted-foreground mb-4 max-w-2xl">
-          {t('phase6.trueque.donate_desc', 'Cada aporte financia el siguiente Land-Dollar de un nuevo socio (Stop-Loss FIFO). Elige modo: 50/50 en EUR (50% al fondo + 50% en puntos al instante, SELF_REBATE, +30 XP C por dm²) o {{min}} P vía LIFO (requiere Nivel Community ≥ 2, +25 XP C).', { min: DONATION_POINTS_MIN })}
+          {t('phase6.trueque.donate_desc', 'Cada aporte financia el siguiente Land-Dollar de un nuevo socio. Elige modo: 10 € en 50/50 (50% al fondo + 50% en puntos al instante, +30 XP Comunidad por dm²) o {{min}} P de tus puntos (requiere Nivel Comunidad ≥ 2, +25 XP C).', { min: DONATION_POINTS_MIN })}
         </p>
         <div className="flex flex-wrap items-center gap-3">
           <div className="flex rounded-xl border border-border overflow-hidden" role="group" aria-label={t('phase6.trueque.donate_mode', 'Modo de donación')}>
             {[
               { id: 'eur', label: t('phase6.trueque.mode_eur', '10 € · 50/50 · Stripe') },
-              { id: 'points', label: t('phase6.trueque.mode_points', '100 P · LIFO') },
+              { id: 'points', label: t('phase6.trueque.mode_points', '100 P · de mis puntos') },
             ].map((m) => (
               <button
                 key={m.id}

@@ -10,13 +10,17 @@
  *  - Anastomose: ventana 60 s, reto >60 s, escala "3 + 27", cooldown 30 d
  */
 import { describe, it, expect } from 'vitest';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+const readSource = fs.readFileSync(path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../utils/phase4Phygital.js'), 'utf8');
 import {
   resolveQrRoute, normalizeQrCode, persistAttribution, readAttribution,
   xpLevelFromXp, XP_LEVEL_THRESHOLDS,
   goldenHourBalance, genesisAnswersPayload, GENESIS_PAIRWISE, GOLDEN_HOUR,
   STOP_LOSS_STEPS, stopLossCascade,
   ANASTOMOSIS_WINDOW_S, ANASTOMOSIS_LEVEL_XP, challengeRequired, anastomosisScale,
-  parseLdRange, walletDisplayName, shortLinkFor, buildShareTargets, LAND_DOLLAR_ASPECT,
+  parseLdRange, walletDisplayName, shortLinkFor, appUrlFor, APP_URL, buildShareTargets, LAND_DOLLAR_ASPECT,
 } from '@/utils/phase4Phygital';
 
 describe('Fase 4 — Router universal /r/:code (resolve_qr_code)', () => {
@@ -214,11 +218,16 @@ describe('Fase 4 — Land-Dollar físico: rango Base62 y tarjeta wallet', () => 
     expect(walletDisplayName({}, 'NICKNAME')).toBe('Reforestal eG');
   });
 
-  it('enlace corto canónico rfr.st/[nickname] y botones de compartir 1 clic', () => {
-    expect(shortLinkFor('Peter')).toBe('rfr.st/Peter');
-    const t = buildShareTargets('https://rfr.st/peter');
+  it('enlace canónico [APP_URL]/[nickname] (Fase 10: dominio oficial, fallback www.reforest.al) y botones de compartir 1 clic', () => {
+    // En tests, VITE_APP_URL puede venir de .env.local; el fallback de producción es www.reforest.al
+    expect(APP_URL).toMatch(/^https?:\/\//);
+    expect(shortLinkFor('Peter')).toBe(`${APP_URL}/Peter`);
+    expect(appUrlFor('$')).toBe(`${APP_URL}/$`);
+    expect(readSource).toContain("'https://www.reforest.al'");
+    const link = shortLinkFor('peter');
+    const t = buildShareTargets(link);
     expect(t.whatsapp).toContain('wa.me');
     expect(t.telegram).toContain('t.me');
-    expect(t.copy).toBe('https://rfr.st/peter');
+    expect(t.copy).toBe(link);
   });
 });

@@ -3,7 +3,7 @@ import { motion } from 'framer-motion';
 import {
   LayoutDashboard, Users, Sprout, Wallet, ScrollText, Activity, X, Settings, Globe, Share2, Loader2, ClipboardCheck,
   Bell, Shield, Landmark, Scroll, Lightbulb, Ban, ShoppingBag, Vote, Trophy, UserPlus, ChevronDown,
-  SlidersHorizontal, CreditCard, QrCode
+  SlidersHorizontal, CreditCard, QrCode, Lock, UserCog
 } from 'lucide-react';
 import { useAuth } from '@/contexts/SupabaseAuthContext';
 import { Button } from '@/components/ui/button';
@@ -40,6 +40,10 @@ const Phase95Rules = lazy(() => import('@/components/admin/phase95/Phase95Rules'
 const Phase95XpLevels = lazy(() => import('@/components/admin/phase95/Phase95XpLevels'));
 const Phase95Plans = lazy(() => import('@/components/admin/phase95/Phase95Plans'));
 const Phase95Campaigns = lazy(() => import('@/components/admin/phase95/Phase95Campaigns'));
+// Fase 10 — candados «Próximamente», QR/tokens www.reforest.al y super-admin de usuarios
+const Phase10ModuleVisibility = lazy(() => import('@/components/admin/phase10/Phase10ModuleVisibility'));
+const Phase10QrAndTokens = lazy(() => import('@/components/admin/phase10/Phase10QrAndTokens'));
+const Phase10UserSuperAdmin = lazy(() => import('@/components/admin/phase10/Phase10UserSuperAdmin'));
 
 const AdminDashboard = () => {
   const [activeSection, setActiveSection] = useState('overview');
@@ -59,7 +63,7 @@ const AdminDashboard = () => {
 
   // Auto-Expand Logic
   useEffect(() => {
-    const coopSubItems = ['coop_financial', 'coop_socios', 'coop_cocreation', 'coop_pioneers', 'coop_sybil', 'coop_network', 'coop_missions', 'coop_governance', 'coop_trueque', 'coop_rules', 'coop_xplevels', 'coop_plans', 'coop_campaigns'];
+    const coopSubItems = ['coop_financial', 'coop_socios', 'coop_cocreation', 'coop_pioneers', 'coop_sybil', 'coop_network', 'coop_missions', 'coop_governance', 'coop_trueque', 'coop_rules', 'coop_xplevels', 'coop_plans', 'coop_campaigns', 'coop_visibility', 'coop_qr_tokens', 'coop_superadmin'];
     if (coopSubItems.includes(activeSection)) setCoopExpanded(true);
     const settingsSubItems = ['validation', 'logs'];
     if (settingsSubItems.includes(activeSection)) setSettingsExpanded(true);
@@ -79,6 +83,10 @@ const AdminDashboard = () => {
     { id: 'coop_xplevels', label: t('phase9.tabs.xplevels', 'Niveles XP'), icon: Trophy, component: Phase95XpLevels },
     { id: 'coop_plans', label: t('phase9.tabs.plans', 'Planes'), icon: CreditCard, component: Phase95Plans },
     { id: 'coop_campaigns', label: t('phase9.tabs.campaigns', 'Campañas QR'), icon: QrCode, component: Phase95Campaigns },
+    // Fase 10 — control de secciones «Próximamente», QR/tokens y gestión total de usuarios
+    { id: 'coop_visibility', label: t('phase10.tabs.visibility', 'Secciones (Próximamente)'), icon: Lock, component: Phase10ModuleVisibility },
+    { id: 'coop_qr_tokens', label: t('phase10.tabs.qr_tokens', 'QR & Tokens www.reforest.al'), icon: QrCode, component: Phase10QrAndTokens },
+    { id: 'coop_superadmin', label: t('phase10.tabs.superadmin', 'Usuarios (Super Admin)'), icon: UserCog, component: Phase10UserSuperAdmin },
   ];
 
   const menuItems = [

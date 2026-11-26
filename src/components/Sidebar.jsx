@@ -19,6 +19,8 @@ import {
   Ticket
 } from 'lucide-react';
 import { useAuth } from '@/contexts/SupabaseAuthContext';
+import { useSystemConfig } from '@/contexts/SystemConfigContext';
+import { uiFeatureFlags } from '@/utils/phase95SystemConfig';
 import PillarXpBars from '@/components/ui/PillarXpBars';
 import { cn } from '@/lib/utils';
 import { useNavigate } from 'react-router-dom';
@@ -42,6 +44,9 @@ const Sidebar = ({ activeSection, setActiveSection, isOpen, onClose, isPremium =
   const { signOut } = useAuth();
   const navigate = useNavigate();
   const shouldReduceMotion = useReducedMotion();
+  // Fase 10: candados «Próximamente» desde ui_feature_flags (BD, en vivo)
+  const { config } = useSystemConfig();
+  const flags = uiFeatureFlags(config);
 
   const basePath = '/dashboard';
 
@@ -98,15 +103,15 @@ const Sidebar = ({ activeSection, setActiveSection, isOpen, onClose, isPremium =
       id: 'governance',
       label: t('navigation.governance', 'Gobernanza'),
       icon: Scale,
-      locked: false,
+      locked: !flags.governance_voting,
       href: `${basePath}/governance`,
       translationKey: 'navigation.governance'
     },
     {
       id: 'serendipity',
-      label: t('navigation.serendipity', 'Serendipity'),
+      label: t('navigation.serendipity', 'Sorteos Comunitarios'),
       icon: Ticket,
-      locked: false,
+      locked: !flags.sorteos_comunitarios,
       href: `${basePath}/serendipity`,
       translationKey: 'navigation.serendipity'
     },
@@ -130,7 +135,7 @@ const Sidebar = ({ activeSection, setActiveSection, isOpen, onClose, isPremium =
       id: 'field_pioneer',
       label: t('navigation.field_pioneer', 'Feld-Pionier D2D'),
       icon: ShieldCheck,
-      locked: false,
+      locked: !flags.field_pioneer_d2d,
       href: `${basePath}/field-pioneer`,
       translationKey: 'navigation.field_pioneer'
     },
@@ -241,7 +246,7 @@ const Sidebar = ({ activeSection, setActiveSection, isOpen, onClose, isPremium =
                        )}
                    </div>
                    
-                   <div className="flex-1 relative z-10 whitespace-nowrap overflow-hidden">
+                   <div className="flex-1 relative z-10 whitespace-nowrap overflow-hidden flex items-center gap-2">
                        <span className={cn(
                           "text-sm tracking-wide transition-all duration-200",
                           !isActive && "font-medium",
@@ -250,6 +255,11 @@ const Sidebar = ({ activeSection, setActiveSection, isOpen, onClose, isPremium =
                        )}>
                            {t(item.translationKey)}
                        </span>
+                        {isLocked && (
+                          <span className="inline-flex items-center gap-1 rounded-full border border-[#cf9c2a]/40 bg-black/30 px-2 py-0.5 text-[9px] font-black uppercase tracking-wider text-[#fef1a7]">
+                            <Lock size={8} /> {t('navigation.coming_soon', 'Próximamente')}
+                          </span>
+                        )}
                    </div>
                 </button>
              )

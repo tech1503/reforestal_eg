@@ -252,7 +252,7 @@ const SubscriptionSection = () => {
                     <ul className="space-y-2 pt-2">
                       {[
                         t('phase6.subs.feat1', 'Acceso a misiones de los grados desbloqueados'),
-                        t('phase6.subs.feat2', 'Puntos inmaduros (Cesta Verde) con LIFO'),
+                        t('phase6.subs.feat2', 'Puntos inmaduros (Cesta Verde) en maduración'),
                         t('phase6.subs.feat3', 'Precio -20% en pases de grado (Dual-Unlocking)'),
                         t('phase6.subs.feat4', 'Seguimiento de impacto y certificación Land-Dollar'),
                       ].map((feat, i) => (

@@ -9,6 +9,7 @@ import html2canvas from 'html2canvas';
 import { QRCodeSVG } from 'qrcode.react';
 
 import landDollarBaseImg from '@/assets/land-dolar-base1.webp';
+import { appUrlFor } from '@/utils/phase4Phygital';
 
 const LandDollarDisplay = ({ 
   user, 
@@ -30,10 +31,11 @@ const LandDollarDisplay = ({
 
   // Lógica de Override MIZEL 3.0 para regalos
   const displayRef = giftShortCode ? giftShortCode : (uniqueRef === 'PENDING' ? t('dashboard.land_dollar.pending') : uniqueRef);
-  const referralLink = giftShortCode ? `https://reforest.al/rfr.st/${giftShortCode}` : `https://reforest.al/${uniqueRef}`;
-  const qrData = giftShortCode 
-    ? `https://reforest.al/rfr.st/${giftShortCode}` 
-    : (landDollar?.short_code ? `https://reforest.al/rfr.st/${landDollar.short_code}` : `https://reforest.al/?ref=${uniqueRef}`);
+  // Fase 10: todos los enlaces/QR usan el dominio oficial www.reforest.al
+  const referralLink = giftShortCode ? appUrlFor(giftShortCode) : appUrlFor(uniqueRef);
+  const qrData = giftShortCode
+    ? appUrlFor(giftShortCode)
+    : (landDollar?.short_code ? appUrlFor(landDollar.short_code) : `${appUrlFor(uniqueRef)}`);
 
   const handleDownload = async () => {
     if (isSuspended || uniqueRef === 'PENDING' || !qrWrapperRef.current) return;

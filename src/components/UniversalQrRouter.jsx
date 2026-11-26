@@ -1,7 +1,7 @@
 /**
- * Fase 4 — Router universal rfr.st/[code] conectado a resolve_qr_code.
+ * Fase 4/10 — Router universal www.reforest.al/[code] conectado a resolve_qr_code.
  *
- * Rutas soportadas: /r/:code, /rfr.st/:slug, /anastomose/:slug y ?ref=...
+ * Rutas soportadas: /:code (raíz), /r/:code, ruta legacy de dominio corto, /anastomose/:slug y ?ref=...
  *
  *  - Visitante NO autenticado (nickname / start / campaign / short_code):
  *    persiste la atribución en sessionStorage/localStorage y redirige en
@@ -103,7 +103,7 @@ const UniversalQrRouter = ({ forcedCode = null }) => {
       <div className="min-h-screen flex flex-col items-center justify-center bg-[#1A1612] text-[#F4F1EA] gap-4">
         <Loader2 className="w-10 h-10 animate-spin text-[#A3C9A8]" />
         <p className="text-xs uppercase tracking-[0.25em] text-[#A3C9A8]/80">
-          {t('phygital.router.resolving', 'Resolviendo rfr.st/{{code}}…', { code })}
+          {t('phygital.router.resolving', 'Resolviendo www.reforest.al/{{code}}…', { code })}
         </p>
       </div>
     );

@@ -801,7 +801,7 @@ export default function MyzelGraph({
                     </span>
                   </div>
                   <p className="mt-0.5 text-[11px] leading-snug" style={{ color: PALETTE.cream }}>
-                    {t('myzel_graph.unlock_opt_lifo_desc', 'Freischaltung vía senke LIFO: se consumen primero tus puntos inmaduros más recientes. El costo exacto se muestra al confirmar.')}
+                    {t('myzel_graph.unlock_opt_lifo_desc', 'Desbloqueo con tus puntos: se consumen primero los más recientes. El costo exacto se muestra al confirmar.')}
                   </p>
                 </div>
               </div>

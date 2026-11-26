@@ -8,6 +8,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { useToast } from '@/components/ui/use-toast';
 import { useTranslation } from 'react-i18next';
 import { Sprout, Loader2, RefreshCw, Plus, Trash2, ListChecks } from 'lucide-react';
+import AdminPanelHint from '@/components/admin/AdminPanelHint';
 
 /**
  * FASE 9 — Gestión de Misiones/Quests/Gamificación (admin).
@@ -171,6 +172,7 @@ const Phase7Missions = () => {
 
   return (
     <div className="space-y-4">
+      <AdminPanelHint text={t('phase10.hints.missions')} />
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h3 className="text-xl font-bold flex items-center gap-2 text-foreground"><Sprout className="text-gold" />{t('phase9.missions.title', 'Editor de Misiones y Quests')}</h3>

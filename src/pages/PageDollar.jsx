@@ -1,6 +1,7 @@
 import React from 'react';
 import { motion, useScroll, useTransform } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
+import { useNavigate } from 'react-router-dom';
 import {
   TreePine,
   Sprout,
@@ -16,6 +17,8 @@ import {
 import { Button } from '@/components/ui/button';
 import imgPageDollar from '@/assets/vegetacion-ref-arbol.webp';
 import LanguageSwitcher from '@/components/ui/LanguageSwitcher';
+import { useQrAttribution } from '@/hooks/useQrAttribution';
+import { appUrlFor } from '@/utils/phase4Phygital';
 
 const fadeInUp = {
   hidden: { opacity: 0, y: 40 },
@@ -37,9 +40,13 @@ const floatingAnimation = {
 
 const PageDollar = () => {
   const { t } = useTranslation();
+  const navigate = useNavigate();
   const { scrollYProgress } = useScroll();
   const yBg = useTransform(scrollYProgress, [0, 1], ['0%', '20%']);
   const opacityHero = useTransform(scrollYProgress, [0, 0.2], [1, 0]);
+  // Fase 10: conexión real con campaigns_and_events (campaign_slug = '$')
+  // + atribución persistente → /golden-hour/$ → /genesis-quest → Paso 3
+  useQrAttribution('$');
 
   return (
     <div className="min-h-screen bg-background text-white selection:bg-gold selection:text-background overflow-x-hidden">
@@ -80,7 +87,17 @@ const PageDollar = () => {
             {t('pageDe.hero.subtitle', 'Reforestal und terra utopia forsten gemeinsam Regenwald auf. Reforestal fördert seine Mitglieder durch Beteiligung an Ernten wie Kakao, Bambus und Vanille, während terra utopia 100% gemeinnützig aufforstet.')}
           </motion.p>
 
-          <motion.div variants={fadeInUp} className="flex justify-center">
+          <motion.div variants={fadeInUp} className="flex flex-col items-center gap-4">
+            <Button
+              onClick={() => navigate('/golden-hour/$')}
+              className="bg-gradient-to-r from-emerald-300 to-[#A3C9A8] hover:from-[#A3C9A8] hover:to-emerald-200 text-[#1A1612] font-black text-xl px-10 py-6 rounded-full shadow-glow-lg flex items-center gap-3 transition-all transform hover:-translate-y-1 hover:scale-105"
+            >
+              <Sprout className="w-6 h-6" />
+              {t('pageQr.cta_root', 'Enraizar mi 1 dm² ahora')} <ArrowRight className="w-6 h-6" />
+            </Button>
+            <p className="text-[10px] font-bold uppercase tracking-[0.25em] text-white/60">
+              {t('pageQr.url_note', 'Enlace canónico: {{url}}', { url: appUrlFor('$') })}
+            </p>
             <Button
               onClick={() => window.open('https://www.betterplace.org/de/projects/88748', '_blank')}
               className="bg-gradient-to-r from-gold to-gold-600 hover:from-gold-600 hover:to-gold text-darkBgDeep font-black text-xl px-10 py-6 rounded-full shadow-glow-lg flex items-center gap-3 transition-all transform hover:-translate-y-1 hover:scale-105"

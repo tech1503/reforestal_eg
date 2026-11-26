@@ -3,9 +3,18 @@ import { AnimatePresence } from 'framer-motion';
 import { Toaster } from '@/components/ui/toaster';
 import { Loader } from 'lucide-react';
 import { Routes, Route, Navigate, useLocation, useParams, useNavigate } from 'react-router-dom';
-import DynamicRouteHandler from './components/DynamicRouteHandler';
 import UniversalQrRouter from '@/components/UniversalQrRouter';
+import ComingSoonFeatureGate from '@/components/ComingSoonFeatureGate';
+import { useSystemConfig } from '@/contexts/SystemConfigContext';
+import { uiFeatureFlags } from '@/utils/phase95SystemConfig';
 import NicknameRescueModal from '@/components/NicknameRescueModal';
+
+// Fase 10 — páginas QR específicas de www.reforest.al
+import PageDollar from '@/pages/PageDollar';
+import PagePeter from '@/pages/PagePeter';
+import PageUnderscore from '@/pages/PageUnderscore';
+import PageStreik from '@/pages/PageStreik';
+import PagePruef from '@/pages/PagePruef';
 
 // Componentes
 import Dashboard from '@/components/Dashboard';
@@ -60,8 +69,16 @@ const ReferralHandler = () => {
 };
 
 const RfrstEntry = () => {
-  // Fase 4: rfr.st/[code] pasa por el router universal (resolve_qr_code)
+  // Fase 4/10: rfr.st/[code] (legacy) y www.reforest.al/[code] pasan por el router universal
   return <UniversalQrRouter />;
+};
+
+// Fase 10 — envoltorio de ruta con candado «Próximamente» según ui_feature_flags
+const GatedRoute = ({ flagKey, children }) => {
+  const { config } = useSystemConfig();
+  const flags = uiFeatureFlags(config);
+  if (flags[flagKey] === false) return <ComingSoonFeatureGate flagKey={flagKey} />;
+  return children;
 };
 
 const AppContent = () => {
@@ -113,12 +130,21 @@ const AppContent = () => {
           <Route path="/golden-hour/:slug" element={<GoldenHour />} />
           <Route path="/golden-hour" element={<GoldenHour />} />
 
-          {/* Fase 4 — Router universal QR: /r/:code, rfr.st/:slug y /anastomose/:slug */}
+          {/* Fase 4/10 — Router universal QR: /r/:code, rfr.st/:slug (legacy) y /anastomose/:slug */}
           <Route path="/r/:code" element={<UniversalQrRouter />} />
           <Route path="/rfr.st/:slug" element={<RfrstEntry />} />
-          <Route path="/anastomose/:slug" element={<UniversalQrRouter />} />
+          <Route path="/anastomose/:slug" element={<GatedRoute flagKey="anastomose_in_person"><UniversalQrRouter /></GatedRoute>} />
 
-          <Route path="/:username" element={<DynamicRouteHandler />} />
+          {/* Fase 10 — Páginas QR específicas en la raíz de www.reforest.al */}
+          <Route path="/$" element={<PageDollar />} />
+          <Route path="/peter" element={<PagePeter />} />
+          <Route path="/_" element={<PageUnderscore />} />
+          <Route path="/streik" element={<PageStreik />} />
+          <Route path="/striek" element={<Navigate to="/streik" replace />} />
+          <Route path="/pruef" element={<PagePruef />} />
+
+          {/* Fase 10 — Ruta dinámica raíz: www.reforest.al/[nickname] y /[token-short] */}
+          <Route path="/:code" element={<UniversalQrRouter />} />
 
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>

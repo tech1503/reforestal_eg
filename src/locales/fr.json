@@ -56,10 +56,11 @@
     "field_pioneer": "Pionnier de champ D2D",
     "trueque": "Marché communautaire",
     "governance": "Gouvernance",
-    "serendipity": "Serendipity",
+    "serendipity": "Tirages Communautaires",
     "home": "Accueil",
     "menu": "Ouvrir le menu",
-    "brand": "Reforestal eG"
+    "brand": "Reforestal eG",
+    "coming_soon": "Bientôt"
   },
   "myzel": {
     "title": "Mon Réseau / Myzel",
@@ -282,6 +283,19 @@
     "myzel": {
       "network": "Mon réseau Myzel",
       "luminosity": "Luminosité"
+    },
+    "direct": {
+      "gift": "🎁 Offrir un Land-Dollar (100 P)",
+      "market": "🛍️ Marché communautaire",
+      "quests": "🔓 Débloquer les quêtes",
+      "gift_hint": "Partage ton lien personnel www.reforest.al/[surnom] ou définis le budget du cadeau (100 P = 1 dm²) dans le réseau Myzel.",
+      "market_hint": "Ouvre le Marché communautaire : échange des Land-Dollars numériques avec tes points et contribue au Fonds Communautaire.",
+      "quests_hint": "Ouvre tes quêtes : débloque des niveaux et gagne de l’XP en Écologie, Transparence et Communauté."
+    },
+    "gift_modal": {
+      "title": "Offrir un Land-Dollar (100 P)",
+      "desc": "Partage ton lien personnel : quiconque l’ouvre enracine 1 dm² avec toi comme parrain. 100 P = 1 dm².",
+      "open_panel": "Définir le budget du cadeau dans le réseau Myzel"
     }
   },
   "admin": {
@@ -1886,7 +1900,7 @@
   },
   "phygital": {
     "router": {
-      "resolving": "Résolution de rfr.st/{{code}}…",
+      "resolving": "Résolution de www.reforest.al/{{code}}…",
       "unknown": "Code non reconnu — direction le début du myzel.",
       "redirecting": "Entrée dans la Golden Hour…",
       "gate_title": "La poignée de main digitale est proche",
@@ -1968,7 +1982,7 @@
     "account_overline": "Niveau 1a · Sécurise ton compte",
     "account_title": "Enracine ton 1 dm²",
     "f_name": "Nom",
-    "f_nickname": "Surnom dans le myzel (ton rfr.st/surnom)",
+    "f_nickname": "Surnom dans le myzel (ton www.reforest.al/surnom)",
     "f_email": "E-mail",
     "f_password": "Mot de passe (min. 8 caractères)",
     "magic_toggle": "Je préfère un lien magique par e-mail",
@@ -2357,7 +2371,9 @@
       "donate_ok_points": "{{dm2}} dm² au fonds via énergie en maturation + 25 XP C.",
       "donate_error": "Erreur de don",
       "my_purchases": "Mes trocs",
-      "kind_label": "Type"
+      "kind_label": "Type",
+      "coming_soon": "Bientôt",
+      "coming_soon_hint": "La livraison physique arrive bientôt : aujourd’hui, tu peux échanger des Land-Dollars numériques et contribuer au Fonds Communautaire."
     },
     "gov": {
       "badge": "Phase 6 · Gouvernance coopérative",
@@ -2380,8 +2396,8 @@
       "propose_error": "Erreur de proposition"
     },
     "serendipity": {
-      "badge": "Phase 6 · Loterie Serendipity",
-      "title": "Loterie Serendipity",
+      "badge": "Phase 6 · Tirages Communautaires",
+      "title": "Tirages Communautaires",
       "subtitle": "Échange des tickets à {{price}} P (maturation). Règle Boden-First : d’abord le sol (≥ {{dm2}} dm² consolidés + vérification §15b GenG).",
       "verified": "Vérification §15b GenG",
       "boden": "Sol consolidé (Boden-First ≥ {{n}} dm²)",
@@ -2390,7 +2406,7 @@
       "price_hint": "Prélevé en maturation sur ton Panier Vert · solde actuel : {{balance}} P",
       "buy_cta": "Échanger un ticket · {{price}} P",
       "celebrate": "Ticket en jeu !",
-      "ok_title": "Ticket Serendipity échangé !",
+      "ok_title": "Ticket de tirage échangé !",
       "ok_desc": "{{price}} P (maturation) · tu participes au tirage mensuel.",
       "error": "Impossible d’échanger le ticket",
       "reason": {
@@ -2495,7 +2511,7 @@
       "title": "Réseau Myzel (4 degrés), Ledger IC et Campagnes QR",
       "self_rebate": "SELF_REBATE",
       "network_bounty": "NETWORK_BOUNTY",
-      "campaigns": "Campagnes (rfr.st/[slug])",
+      "campaigns": "Campagnes (www.reforest.al/[slug])",
       "slug": "Slug",
       "link": "Lien",
       "graph": "Graphe Myzel 2D (vos 4 degrés)"
@@ -2574,7 +2590,7 @@
       "body": "Vote les propositions de la coopérative. Selon ton niveau au pilier D, tu peux voter et proposer des décisions collectives."
     },
     "serendipity": {
-      "title": "Serendipity",
+      "title": "Tirages Communautaires",
       "body": "Tirage au sort mensuel : achète des billets avec des Points (consolide d’abord ton sol et vérifie ton adhésion) et participe."
     }
   },
@@ -2690,7 +2706,7 @@
       "xp_sub": "Seuils de xp_level_thresholds : éditables ici et propagés en direct à l’arbre de compétences.",
       "plans_title": "Plans d’abonnement coopératifs",
       "plans_sub": "Catalogue officiel dans subscription_plans : cartes et calculateur m²/€ rendus en direct depuis ici.",
-      "campaigns_title": "Campagnes QR (rfr.st/[slug])",
+      "campaigns_title": "Campagnes QR (www.reforest.al/[slug])",
       "campaigns_sub": "campaigns_and_events : titre, sous-titre, hero, parrain par défaut et champ parrain manuel.",
       "cat_economy": "Économie",
       "cat_day1": "Jour 1",
@@ -2716,7 +2732,7 @@
       "cadence_inicial": "Initial",
       "cadence_trimestre": "Trimestriel",
       "cadence_mes": "Mensuel",
-      "slug": "Slug (rfr.st/[slug])",
+      "slug": "Slug (www.reforest.al/[slug])",
       "headline": "Titre",
       "subline": "Sous-titre",
       "hero_url": "Image hero (URL)",
@@ -2781,6 +2797,236 @@
       "unripe": "Énergie en maturation (90 jours)",
       "mature": "Énergie prête à récolter",
       "pioneer_corridor": "Couloir Pionnier : jusqu’à 1 m² de récolte immédiate"
+    }
+  },
+  "comingSoon": {
+    "badge": "Bientôt",
+    "back": "Retour au tableau de bord",
+    "growing": "On continue de planter dans le mycélium…",
+    "safe_note": "Rien n’a été supprimé : cette section est verrouillée et peut être activée à tout moment depuis le panneau d’administration. Tes points, quêtes et données restent intacts.",
+    "default": {
+      "title": "Cette section arrive bientôt",
+      "desc": "Nous préparons cette fonction. Entre-temps, tout le reste fonctionne normalement."
+    },
+    "sorteos_comunitarios": {
+      "title": "Tirages Communautaires",
+      "desc": "Échange des tickets avec tes points et participe aux tirages mensuels de la communauté (règle sol d’abord + vérification)."
+    },
+    "field_pioneer_d2d": {
+      "title": "Pionniers de terrain",
+      "desc": "Programme de certification des pionniers sur les chakras : check-ins hebdomadaires et vérification sur place."
+    },
+    "governance_voting": {
+      "title": "Votes",
+      "desc": "Vote les propositions de la coopérative (niveau de transparence requis selon les règles)."
+    },
+    "anastomose_in_person": {
+      "title": "Poignée de main numérique",
+      "desc": "Scan 1:1 avec un autre membre (tous deux Niveau Communauté ≥ 4) : fenêtre de 60 s et défi de sécurité."
+    },
+    "trueque_physical_shipping": {
+      "title": "Livraison physique (Marché)",
+      "desc": "Échange d’articles physiques avec livraison à domicile dans le Marché communautaire."
+    }
+  },
+  "conceptRoadmap": {
+    "aria": "Carte conceptuelle du modèle Reforestal",
+    "badge": "Carte conceptuelle",
+    "title": "Comment fonctionne le mycélium, étape par étape",
+    "subtitle": "Touche chaque nœud pour comprendre chaque pièce et voir grandir ton impact réel.",
+    "soon": "Bientôt",
+    "next": {
+      "raffles": "Tirages Communautaires",
+      "voting": "Votes de la coopérative",
+      "pioneers": "Pionniers de terrain"
+    },
+    "n1": {
+      "title": "Qui sommes-nous et où allons-nous",
+      "body": "Nous sommes Reforestal eG, une coopérative qui prend à bail et reforest des chakras agroforestiers à Napo et Pastaza (Équateur) : nous protégeons la forêt vivante et créons une économie régénérative pour les familles locales."
+    },
+    "n2": {
+      "title": "Ton Land-Dollar",
+      "body": "Le billet physique de 1 dm² et ton lien personnel {{myLink}} : scanne-le ou partage-le pour inviter tes contacts dans le réseau."
+    },
+    "n3": {
+      "title": "Points / bonus et l’horloge de maturation",
+      "body": "1 P = 1 cm² · {{pointsPerDm2}} P = 1 dm² · {{pointsPerM2}} P = 1 m². Tes points mûrissent en {{maturityDays}} jours (3 paniers : vert en maturation, or mûr, sol consolidé en dm²) et le Corridor Pionnier te permet de récolter jusqu’à ton premier m² sans attendre."
+    },
+    "n4": {
+      "title": "Le réseau horizontal Myzel (4 degrés)",
+      "body": "Pas de pyramides : l’énergie se partage de façon omnidirectionnelle sur 4 degrés de voisinage (parrainage + poignées de main)."
+    },
+    "n5": {
+      "title": "XP & Quêtes (3 piliers × 10 niveaux)",
+      "body": "Gagne de l’expérience en Écologie, Transparence et Communauté ; chaque niveau débloque des bonus et des degrés du réseau."
+    },
+    "n6": {
+      "title": "Marché communautaire & prochaines étapes",
+      "body": "Échange des Land-Dollars numériques et contribue au Fonds Communautaire avec tes points. Bientôt : tirages, votes et pionniers de terrain."
+    }
+  },
+  "pageQr": {
+    "badge": "Billet physique · 1 dm²",
+    "cta_root": "Enraciner mon 1 dm² maintenant",
+    "url_note": "Lien canonique : {{url}}",
+    "streik": {
+      "headline": "Grève pour le climat — chaque billet compte 1 dm² de forêt vivante",
+      "subline": "Ce billet physique de campagne enracine un sol réel à Napo et Pastaza (Équateur) via le Fonds Communautaire.",
+      "f1_title": "1 dm² depuis le Fonds Communautaire",
+      "f1_body": "Ton billet est financé par les apports de la communauté : immédiatement, sans intermédiaires opaques.",
+      "f2_title": "Campagne climatique mesurable",
+      "f2_body": "Chaque code scanné est tracé dans la campagne « streik » et donne une visibilité réelle au projet en Équateur.",
+      "f3_title": "Rejoindre le mycélium",
+      "f3_body": "En enracinant, tu reçois tes premiers points et XP, et tu peux inviter tes contacts avec ton lien personnel."
+    },
+    "pruef": {
+      "headline": "Billet d’audit — une transparence palpable",
+      "subline": "Ce billet d’audit/test enracine 1 dm² de sol vivant vérifié dans les chakras de Napo et Pastaza (Équateur).",
+      "f1_title": "Sol vérifié, pas des promesses",
+      "f1_body": "Les dm² sont réservés dans la comptabilité de la coopérative et audités chaque trimestre.",
+      "f2_title": "Traçabilité du code",
+      "f2_body": "Chaque scan se résout contre la campagne « pruef » et laisse une attribution persistante pour ton inscription.",
+      "f3_title": "Un vrai test du mycélium",
+      "f3_body": "En enracinant, tu reçois des points et XP de bienvenue et tu rejoins le réseau horizontal Myzel (4 degrés)."
+    }
+  },
+  "phase10": {
+    "common": {
+      "audited": "Chaque action est consignée dans le journal d’audit (admin_config_audit_log)"
+    },
+    "tabs": {
+      "visibility": "Sections (Bientôt)",
+      "qr_tokens": "QR & Tokens www.reforest.al",
+      "superadmin": "Utilisateurs (Super Admin)"
+    },
+    "hints": {
+      "cocreation": "Panneau de co-création : approuve les propositions des membres et accorde des bonus (points + XP).",
+      "financial": "Moniteur financier : livre des membres, montants recyclés vers le fonds et obligations en attente.",
+      "missions": "Catalogue des quêtes : crée/modifie des quêtes et active-les ou désactive-les (impacte l’arbre de compétences).",
+      "network": "Réseau Myzel, grand livre et campagnes QR : consulte les écritures et les codes de campagne.",
+      "pioneers": "Pionniers : vérifie les réclamations legacy et gère le Corridor Pionnier.",
+      "socios": "Membres §30 GenG : approuve les lots trimestriels de sol réservé.",
+      "sybil": "Règles anti-abus et événements : limites de rythme et liste blanche temporaire d’événements.",
+      "governance": "Propositions et votes : crée des propositions, clôture-les et consulte les votes.",
+      "trueque": "Catalogue du Marché communautaire : crée/modifie des produits et active-les.",
+      "rules": "Règles du système (system_rules_config) : modifie tokenomics/légal/réseau avec audit.",
+      "xplevels": "Paliers d’XP par niveau et bonus de montée de niveau.",
+      "plans": "Plans d’abonnement officiels (prix, m², degrés et Land-Dollars inclus).",
+      "campaigns": "Campagnes QR www.reforest.al/[slug] : titre, parrain par défaut et état."
+    },
+    "visibility": {
+      "title": "Sections & modules — verrous « Bientôt »",
+      "sub": "Interrupteurs en direct de ui_feature_flags (system_rules_config). Désactivée, la section affiche un verrou « Bientôt » sans rien supprimer.",
+      "on_toast": "Section activée",
+      "off_toast": "Section verrouillée « Bientôt »",
+      "refresh_hint": "Relit ui_feature_flags depuis la base (les changements des autres admins arrivent en temps réel).",
+      "what": "Ce que ça fait",
+      "impact": "Si désactivée",
+      "confirm_off": "Confirme : la section aura un verrou « Bientôt » (rien n’est supprimé).",
+      "confirm_yes": "Confirmer l’arrêt",
+      "safe": "Ne casse ni la base de données ni les points/quêtes : réactivable à tout moment.",
+      "hint": "Chaque interrupteur enregistre l’état complet de ui_feature_flags via admin_update_system_rule (admin uniquement, audité). Rien n’est supprimé : la section reçoit un verrou « Bientôt » et peut être réactivée à tout moment."
+    },
+    "flags": {
+      "sorteos_comunitarios": {
+        "name": "Tirages Communautaires",
+        "desc": "Tirages mensuels : les membres échangent des tickets avec leurs points (règle sol d’abord + vérification §15b GenG).",
+        "impact": "Plus d’achat de tickets possible (« Bientôt »). Les tickets déjà achetés restent valides. Le cœur points/quêtes n’est pas touché."
+      },
+      "field_pioneer_d2d": {
+        "name": "Pionniers de terrain (D2D)",
+        "desc": "Certification des pionniers sur les chakras avec check-ins hebdomadaires.",
+        "impact": "Check-ins et certification en pause (« Bientôt »). Les données des pionniers déjà enregistrés sont conservées."
+      },
+      "governance_voting": {
+        "name": "Votes",
+        "desc": "Les membres votent les propositions de la coopérative.",
+        "impact": "Plus de nouveaux votes (« Bientôt ») ; les propositions en cours et les votes émis sont conservés."
+      },
+      "anastomose_in_person": {
+        "name": "Poignée de main numérique (1:1)",
+        "desc": "Scan personnel avec un autre membre (tous deux Niveau C ≥ 4), fenêtre de 60 s.",
+        "impact": "Plus de nouvelles poignées de main via /anastomose (« Bientôt ») ; le réseau existant reste visible."
+      },
+      "trueque_physical_shipping": {
+        "name": "Livraison physique (Marché)",
+        "desc": "Articles physiques avec livraison à domicile dans le Marché communautaire.",
+        "impact": "Seuls les articles physiques affichent « Bientôt » ; les Land-Dollars numériques et les apports au fonds continuent de fonctionner."
+      }
+    },
+    "qr": {
+      "title": "Land-Dollars, campagnes QR & tokens courts",
+      "sub": "Campagnes : {{app}}/[slug] · Tokens Base62 sériés : {{app}}/[token-short]. Tout est audité dans admin_config_audit_log.",
+      "hint": "Activer/désactiver une campagne ne change que son flag is_active (la page {{app}}/[slug] et ses données sont conservées). Créer un token génère un code Base62 en état POOL ; l’assigner à un parrain (email) le lie ; le désactiver fait cesser la résolution du QR sans le supprimer.",
+      "refresh_hint": "Relit campagnes et tokens depuis la base de données.",
+      "campaigns": "Campagnes QR (www.reforest.al/[slug])",
+      "state": "État",
+      "new_tokens": "Créer des tokens courts (www.reforest.al/[token-short])",
+      "code_label": "Code individuel (Base62 4-5, vide = lot)",
+      "sponsor_label": "Parrain (email, optionnel)",
+      "batch_label": "Lot (quantité 1-500)",
+      "create": "Créer token/lot",
+      "assign": "Assigner",
+      "create_hint": "Crée le token indiqué (ou un lot Base62 si le champ code est vide) en état POOL, éventuellement assigné au parrain indiqué.",
+      "assign_hint": "Assigne le token existant au parrain indiqué par email (enregistré comme parrain assigné du billet).",
+      "activate_hint": "Réactive le token : www.reforest.al/[token] se résout à nouveau dans le routeur universel.",
+      "deactivate_hint": "Désactive le token en direct : le QR cesse de se résoudre, mais l’enregistrement n’est pas supprimé (audité).",
+      "tokens": "Tokens courts existants",
+      "claimed_by": "Réclamé par",
+      "no_tokens": "Pas encore de tokens sériés. Crée le premier lot ci-dessus.",
+      "last_batch": "Derniers codes créés ({{n}})",
+      "token_ok": "Token mis à jour",
+      "activated": "Campagne activée",
+      "deactivated": "Campagne désactivée"
+    },
+    "users": {
+      "title": "Gestion directe des utilisateurs, cadeaux, quêtes & abonnements",
+      "sub": "Cherche un membre par email/nom/surnom et agis sur son compte : statut, cadeaux (points/Land-Dollars/dm²), quêtes et plan d’abonnement. Tout via des RPC admin_* audités.",
+      "hint": "Aucune action ne supprime de données : la suspension bloque seulement l’accès opérationnel, SOFT_DELETE anonymise les données personnelles (RGPD) et laisse la comptabilité coopérative intacte ; cadeaux/quêtes/abonnements passent par les canaux officiels (ic_ledger, mission_unlock_log, subscriptions).",
+      "search_ph": "Rechercher par email, nom ou surnom… (min. 2 caractères)",
+      "search": "Rechercher",
+      "new_search": "Nouvelle recherche",
+      "reason": "Motif (consigné dans l’audit)",
+      "reason_ph": "ex. : vérification manuelle §15b, campagne de lancement…",
+      "status_title": "1 · Statut du compte",
+      "suspend": "Suspendre",
+      "enable": "Réactiver",
+      "soft_delete": "Suppression anonymisée sûre (RGPD)",
+      "suspend_hint": "Passe is_suspended = true et bloque l’accès opérationnel (et la connexion si possible) sans supprimer l’historique.",
+      "enable_hint": "Passe is_suspended = false et lève le blocage d’accès.",
+      "soft_delete_hint": "Anonymise les données personnelles (email, nom, surnom, contact) et désactive la connexion ; la comptabilité et les clés étrangères restent intactes.",
+      "status_note": "SUSPENDRE bloque l’accès sans supprimer l’historique · RÉACTIVER le rétablit · SUPPRESSION ANONYMISÉE nettoie les données personnelles (RGPD), la comptabilité coopérative reste intacte.",
+      "suspended": "suspendu",
+      "gift_title": "2 · Offrir cadeaux & points/bonus",
+      "gift_type": "Type de cadeau",
+      "gift_amount": "Montant (P / crédits LD / dm²)",
+      "gift_self": "Points — récompense perso",
+      "gift_bounty": "Points — bonus réseau",
+      "gift_ld": "Crédits Land-Dollar",
+      "gift_dm2": "dm² réservés",
+      "gift_hint": "Crédite le cadeau dans la comptabilité officielle de l’utilisateur (nouvelle écriture du grand livre, crédits LD prépayés ou dm² réservés) avec le motif indiqué, audité dans admin_config_audit_log.",
+      "gift_send": "Offrir le cadeau",
+      "gift_note": "Les points (récompense perso ou bonus réseau) sont inscrits comme nouvelle écriture et augmentent le solde · les crédits LD augmentent les Land-Dollars prépayés · les dm² sont réservés à son nom.",
+      "mission_title": "3 · Assigner / débloquer des quêtes",
+      "mission_label": "Quête du catalogue",
+      "mission_mode": "Mode",
+      "mode_unlock": "UNLOCK — débloquer gratuitement",
+      "mode_complete": "COMPLETE_AND_REWARD — terminer & récompenser",
+      "mission_unlock_hint": "Enregistre la quête comme débloquée gratuitement pour cet utilisateur dans mission_unlock_log.",
+      "mission_complete_hint": "Marque la quête terminée (auto-approuvée : accorde ses XP par pilier) et paie ses points officiels (+ écho au parrain si la quête le définit).",
+      "unlock": "Débloquer",
+      "complete": "Terminer & récompenser",
+      "sub_title": "4 · Gérer l’abonnement",
+      "sub_current": "Actuel :",
+      "sub_action": "Action",
+      "sub_activate": "ACTIVATE — activer/changer de plan",
+      "sub_deactivate": "DEACTIVATE — résilier (avec frein en vigueur)",
+      "sub_plan": "Plan",
+      "sub_activate_hint": "Active (ou change) le plan indiqué du catalogue subscription_plans pour cet utilisateur, en annulant le plan actif précédent.",
+      "sub_deactivate_hint": "Résilie l’abonnement en appliquant la règle en vigueur de conservation des points non mûrs (keep_pct) et recycle le reste vers le fonds communautaire.",
+      "sub_apply": "Appliquer",
+      "ok": "Action exécutée et auditée",
+      "search_hint": "Recherche dans profiles par email, nom, surnom ou code de parrainage (admin uniquement via RLS)."
     }
   }
 }

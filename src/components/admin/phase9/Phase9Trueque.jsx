@@ -8,6 +8,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { useToast } from '@/components/ui/use-toast';
 import { useTranslation } from 'react-i18next';
 import { ShoppingBag, Loader2, RefreshCw, Plus, Pencil, ImageOff } from 'lucide-react';
+import AdminPanelHint from '@/components/admin/AdminPanelHint';
 
 const EMPTY_FORM = {
   id: null, name: '', description: '', category: 'amazonas', kind: 'AMAZON',
@@ -115,6 +116,7 @@ const Phase9Trueque = () => {
 
   return (
     <div className="space-y-4">
+      <AdminPanelHint text={t('phase10.hints.trueque')} />
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h3 className="text-xl font-bold flex items-center gap-2 text-foreground"><ShoppingBag className="text-gold" />{t('phase9.trueque.title', 'Catálogo del Mercado Comunitario')}</h3>

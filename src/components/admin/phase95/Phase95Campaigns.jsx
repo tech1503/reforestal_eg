@@ -5,6 +5,8 @@ import { Switch } from '@/components/ui/switch';
 import { useToast } from '@/components/ui/use-toast';
 import { useTranslation } from 'react-i18next';
 import { QrCode, Loader2, RefreshCw, Plus, Save, Pencil, X } from 'lucide-react';
+import { APP_URL } from '@/utils/phase4Phygital';
+import AdminPanelHint from '@/components/admin/AdminPanelHint';
 
 const inputCls = 'w-full rounded-lg border border-border bg-background px-2.5 py-1.5 text-sm text-foreground focus:border-gold focus:outline-none';
 const labelCls = 'block text-[10px] font-bold uppercase tracking-wider text-muted-foreground mb-1';
@@ -12,9 +14,9 @@ const labelCls = 'block text-[10px] font-bold uppercase tracking-wider text-mute
 const EMPTY_FORM = { slug: '', headline: '', subline: '', hero_url: '', manual_sponsor: true, default_sponsor_email: '', is_active: true };
 
 /**
- * FASE 9.5 — Gestor de campañas QR (campaigns_and_events): slugs cortos
- * rfr.st/[slug], titular, subtítulo, imagen hero, patrocinador por defecto
- * (email) y toggle de campo manual de padrino. Edición vía
+ * FASE 9.5/10 — Gestor de campañas QR (campaigns_and_events): slugs cortos
+ * www.reforest.al/[slug], titular, subtítulo, imagen hero, patrocinador por
+ * defecto (email) y toggle de campo manual de padrino. Edición vía
  * admin_upsert_campaign_event (require_admin + auditoría).
  */
 const Phase95Campaigns = () => {
@@ -78,7 +80,7 @@ const Phase95Campaigns = () => {
         p_is_active: !!form.is_active,
       });
       if (error) throw error;
-      toast({ title: t('phase9.common.saved', 'Guardado correctamente'), description: `rfr.st/${form.slug.trim()}` });
+      toast({ title: t('phase9.common.saved', 'Guardado correctamente'), description: `${APP_URL}/${form.slug.trim()}` });
       setEditing(null);
       await fetchData();
     } catch (e) {
@@ -92,10 +94,11 @@ const Phase95Campaigns = () => {
 
   return (
     <div className="space-y-4">
+      <AdminPanelHint text={t('phase10.hints.campaigns')} />
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h3 className="text-xl font-bold flex items-center gap-2 text-foreground">
-            <QrCode className="text-gold" /> {t('phase9.cfg.campaigns_title', 'Campañas QR (rfr.st/[slug])')}
+            <QrCode className="text-gold" /> {t('phase9.cfg.campaigns_title', 'Campañas QR (www.reforest.al/[slug])')}
           </h3>
           <p className="text-sm text-muted-foreground">{t('phase9.cfg.campaigns_sub', 'Campañas de campaigns_and_events: titular, subtítulo, hero, patrocinador por defecto y campo manual de padrino.')}</p>
         </div>
@@ -113,7 +116,7 @@ const Phase95Campaigns = () => {
         <div className="rounded-xl border border-gold/40 bg-card p-4 space-y-2.5">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
             <div>
-              <label className={labelCls}>{t('phase9.cfg.slug', 'Slug (rfr.st/[slug])')}</label>
+              <label className={labelCls}>{t('phase9.cfg.slug', 'Slug (www.reforest.al/[slug])')}</label>
               <input className={inputCls} value={form.slug} placeholder="start" disabled={editing !== 'new'}
                 onChange={(e) => set('slug', e.target.value.toLowerCase().replace(/[^a-z0-9_-]/g, ''))} />
             </div>
@@ -168,7 +171,7 @@ const Phase95Campaigns = () => {
           <tbody>
             {rows.map((r) => (
               <tr key={r.campaign_slug} className="border-b border-border/60 last:border-0">
-                <td className="px-4 py-2.5 font-mono text-xs font-bold">rfr.st/{r.campaign_slug}</td>
+                <td className="px-4 py-2.5 font-mono text-xs font-bold">{APP_URL}/{r.campaign_slug}</td>
                 <td className="px-4 py-2.5 max-w-[280px] truncate">{r.custom_headline || '—'}</td>
                 <td className="px-4 py-2.5 text-xs text-muted-foreground">{r.default_sponsor_email || (r.show_manual_sponsor_input ? t('phase9.cfg.manual_sponsor', 'Campo manual') : '—')}</td>
                 <td className="px-4 py-2.5">

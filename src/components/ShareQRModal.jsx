@@ -6,15 +6,17 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/u
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { useToast } from '@/components/ui/use-toast';
-import { useTranslation } from 'react-i18next'; 
+import { useTranslation } from 'react-i18next';
+import { appUrlFor } from '@/utils/phase4Phygital';
 
 const ShareQRModal = ({ isOpen, onClose, linkRef }) => {
   const { toast } = useToast();
-  const { t } = useTranslation(); 
+  const { t } = useTranslation();
   const [copied, setCopied] = React.useState(false);
   const [qrDataUrl, setQrDataUrl] = React.useState('');
 
-  const referralLink = `https://reforest.al/${linkRef}`;
+  // Fase 10: enlace canónico en el dominio oficial www.reforest.al
+  const referralLink = appUrlFor(linkRef || 'start');
 
   React.useEffect(() => {
     if (linkRef && isOpen) {

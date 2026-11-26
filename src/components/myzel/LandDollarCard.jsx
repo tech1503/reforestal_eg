@@ -2,7 +2,7 @@
  * Fase 4 — Tarjeta digital Land-Dollar + Pase Wallet + Regulador Stop-Loss.
  *
  * Desbloqueo: Community Nivel >= 2 (>= 40 XP C).
- *  - Tarjeta animada 2,34:1 con QR de rfr.st/[nickname] y compartir en 1 clic
+ *  - Tarjeta animada 2,34:1 con QR de www.reforest.al/[nickname] y compartir en 1 clic
  *    (Web Share API, WhatsApp, Telegram, copiar).
  *  - Vista previa estática "Tarjeta Oficial" (logo + QR alto contraste + pie
  *    configurable NICKNAME/FULL_NAME/ANONYMOUS) con descarga PNG de alta
@@ -42,8 +42,8 @@ const LandDollarCard = () => {
   const unlocked = communityLevel >= 2; // >= 40 XP C
 
   const code = nickname || profile?.referral_code || '';
-  const link = shortLinkFor(code || 'start');
-  const fullUrl = `https://${link}`;
+  const link = shortLinkFor(code || 'start'); // Fase 10: https://www.reforest.al/[nickname]
+  const fullUrl = /^https?:\/\//i.test(link) ? link : `https://${link}`;
 
   const [copied, setCopied] = useState(false);
   const [cap, setCap] = useState(Number(personalLdPointsCap) || 0);
@@ -311,8 +311,8 @@ const LandDollarCard = () => {
         </div>
         <ol className="mt-3 space-y-1.5 text-[11px] leading-snug text-muted-foreground">
           <li><strong className="text-foreground">1.</strong> {t('phygital.card.priority1', 'Créditos prepagados (prepaid) — primero.')} {Number(prepaidLdCredits) > 0 && <span className="font-bold text-[#2E4F3E] dark:text-[#A3C9A8]">({prepaidLdCredits} activos)</span>}</li>
-          <li><strong className="text-foreground">2.</strong> {t('phygital.card.priority2', 'Tu Stop-Loss personal vía LIFO (este regulador, saltos de 100 P).')} <span className="font-semibold">{cascadeMode === 'points_cap' ? t('phygital.card.mode_active', '(modo activo ahora)') : ''}</span></li>
-          <li><strong className="text-foreground">3.</strong> {t('phygital.card.priority3', 'Red de seguridad comunitaria FIFO — cero deudas.')}</li>
+          <li><strong className="text-foreground">2.</strong> {t('phygital.card.priority2', 'Tu reserva personal de puntos (este regulador, saltos de 100 P).')} <span className="font-semibold">{cascadeMode === 'points_cap' ? t('phygital.card.mode_active', '(modo activo ahora)') : ''}</span></li>
+          <li><strong className="text-foreground">3.</strong> {t('phygital.card.priority3', 'Red de seguridad comunitaria — cero deudas.')}</li>
         </ol>
         {saving && <p className="mt-2 text-[10px] font-bold uppercase tracking-widest text-[#A3C9A8]">{t('common.saving', 'Guardando…')}</p>}
       </div>

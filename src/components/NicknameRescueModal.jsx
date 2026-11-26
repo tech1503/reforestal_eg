@@ -99,7 +99,7 @@ const NicknameRescueModal = () => {
                 </p>
               ) : (
                 <p className="text-xs text-emerald-100/40 mt-2 font-medium">
-                  reforest.al/rfr.st/{nickname || '...'}
+                  www.reforest.al/{nickname || '...'}
                 </p>
               )}
             </div>

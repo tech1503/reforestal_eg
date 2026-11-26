@@ -8,6 +8,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { useToast } from '@/components/ui/use-toast';
 import { useTranslation } from 'react-i18next';
 import { Trophy, Loader2, RefreshCw, Check, X } from 'lucide-react';
+import AdminPanelHint from '@/components/admin/AdminPanelHint';
 
 const Phase7Pioneers = () => {
   const { t } = useTranslation();
@@ -71,6 +72,7 @@ const Phase7Pioneers = () => {
 
   return (
     <div className="space-y-4">
+      <AdminPanelHint text={t('phase10.hints.pioneers')} />
       <div className="flex items-center justify-between">
         <h3 className="text-xl font-bold flex items-center gap-2 text-foreground"><Trophy className="text-gold" />{t('phase7.pioneers.title', 'Pioneros históricos')}</h3>
         <Button variant="outline" size="sm" onClick={fetchData}><RefreshCw className="h-4 w-4 mr-2" />{t('phase7.common.refresh', 'Refresh')}</Button>

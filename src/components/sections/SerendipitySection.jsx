@@ -63,7 +63,7 @@ const SerendipitySection = () => {
       await buySerendipityTicket();
       setCelebrate(true);
       toast({
-        title: t('phase6.serendipity.ok_title', '¡Boleto Serendipity canjeado!'),
+        title: t('phase6.serendipity.ok_title', '¡Boleto de sorteo canjeado!'),
         description: t('phase6.serendipity.ok_desc', '{{price}} P · participas en el sorteo mensual.', { price: TICKET_P }),
         className: 'bg-[#1A1612] border-[#A3C9A8]/40 text-[#F4F1EA]',
       });
@@ -90,10 +90,10 @@ const SerendipitySection = () => {
       <SectionIntro id="serendipity" />
       <div className="text-center">
         <Badge className="bg-gradient-to-r from-amber-500/20 to-rose-500/20 text-amber-700 dark:text-amber-300 border-amber-400/30 mb-4 font-black text-xs tracking-[0.2em] uppercase px-4 py-1.5">
-          {t('phase6.serendipity.badge', 'Fase 6 · Lotería Serendipity')}
+          {t('phase6.serendipity.badge', 'Fase 6 · Sorteos Comunitarios')}
         </Badge>
         <h1 className="text-3xl md:text-5xl font-extrabold tracking-tight mb-3 text-[#1A1612] dark:text-[#F4F1EA] flex items-center justify-center gap-2">
-          <Sparkles size={30} className="text-amber-500" /> {t('phase6.serendipity.title', 'Lotería Serendipity')}
+          <Sparkles size={30} className="text-amber-500" /> {t('phase6.serendipity.title', 'Sorteos Comunitarios')}
         </h1>
         <p className="text-muted-foreground max-w-xl mx-auto">
           {t('phase6.serendipity.subtitle', 'Canjea boletos a {{price}} P. Regla Boden-First: primero suelo (≥ {{dm2}} dm² consolidados + verificación §15b GenG).', { price: TICKET_P, dm2: MIN_DM2 })}
@@ -140,7 +140,7 @@ const SerendipitySection = () => {
         </AnimatePresence>
         <p className="text-[10px] font-black uppercase tracking-[0.25em] text-amber-600 dark:text-amber-400 mb-2">{t('phase6.serendipity.price_overline', 'Precio por boleto')}</p>
         <p className="text-5xl font-black text-[#1A1612] dark:text-[#F4F1EA] tabular-nums mb-1">{TICKET_P} P</p>
-        <p className="text-xs text-muted-foreground mb-5">{t('phase6.serendipity.price_hint', 'Se descuentan vía LIFO de tu Cesta Verde · saldo actual: {{balance}} P', { balance: formatNumber(balance) })}</p>
+        <p className="text-xs text-muted-foreground mb-5">{t('phase6.serendipity.price_hint', 'Se descuentan de tu Cesta Verde · saldo actual: {{balance}} P', { balance: formatNumber(balance) })}</p>
 
         <Button
           onClick={handleBuy}
