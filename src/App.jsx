@@ -143,6 +143,9 @@ const AppContent = () => {
           <Route path="/striek" element={<Navigate to="/streik" replace />} />
           <Route path="/pruef" element={<PagePruef />} />
 
+          {/* R1 — /premium-dashboard (legacy) redirige al dashboard; NUNCA debe caer en /:code (UniversalQrRouter) */}
+          <Route path="/premium-dashboard" element={<Navigate to="/dashboard" replace />} />
+
           {/* Fase 10 — Ruta dinámica raíz: www.reforest.al/[nickname] y /[token-short] */}
           <Route path="/:code" element={<UniversalQrRouter />} />
 

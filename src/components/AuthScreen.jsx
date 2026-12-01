@@ -204,7 +204,7 @@ const AuthScreen = () => {
                            {nickname.length > 2 && !nicknameError && !isCheckingNickname && <CheckCircle2 className="absolute right-3 top-3 h-4 w-4 text-emerald-500" />}
                            {nicknameError && <AlertCircle className="absolute right-3 top-3 h-4 w-4 text-red-500" />}
                         </div>
-                        {nicknameError ? <p className="text-[10px] text-red-500 font-bold mt-1">{nicknameError}</p> : nickname.length > 0 ? <p className="text-[10px] text-slate-400 font-medium mt-1">{t('auth.google_modal.your_link', 'Your link will be:')} <span className="text-[#5b8370]">reforest.al/{nickname}</span></p> : null}
+                        {nicknameError ? <p className="text-[10px] text-red-500 font-bold mt-1">{nicknameError}</p> : nickname.length > 0 ? <p className="text-[10px] text-slate-400 font-medium mt-1">{t('auth.google_modal.your_link', 'Your link will be:')} <span className="text-[#5b8370]">www.reforest.al/{nickname}</span></p> : null}
                     </div>
                    </>
                  )}
@@ -292,7 +292,7 @@ const AuthScreen = () => {
                         <p className="text-[11px] text-red-500 font-bold mt-1">{googleNicknameError}</p>
                     ) : googleNickname.length > 0 ? (
                         <p className="text-[11px] text-slate-500 font-medium mt-1">
-                          {t('auth.google_modal.your_link', 'Your link will be:')} <span className="text-[#5b8370] font-bold">reforest.al/{googleNickname}</span>
+                          {t('auth.google_modal.your_link', 'Your link will be:')} <span className="text-[#5b8370] font-bold">www.reforest.al/{googleNickname}</span>
                         </p>
                     ) : null}
                  </div>
