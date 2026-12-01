@@ -52,7 +52,7 @@
     "profile": "Perfil",
     "settings": "Configuración",
     "logout": "Cerrar Sesión",
-    "skilltree": "Skill-Tree",
+    "skilltree": "Árbol de habilidades",
     "field_pioneer": "Pionero de campo D2D",
     "trueque": "Mercado Comunitario",
     "governance": "Gobernanza",
@@ -309,9 +309,9 @@
       "mature": "lista para cosechar"
     },
     "direct": {
-      "gift": "🎁 Regalar Land-Dollar (100 P)",
-      "market": "🛍️ Mercado Comunitario",
-      "quests": "🔓 Desbloquear Misiones",
+      "gift": "Regalar Land-Dollar",
+      "market": "Mercado Comunitario",
+      "quests": "Desbloquear Misiones",
       "gift_hint": "Comparte tu enlace personal www.reforest.al/[apodo] o configura el presupuesto del regalo (100 P = 1 dm²) en la Red Myzel.",
       "market_hint": "Abre el Mercado Comunitario: canjea Land-Dollars digitales con tus puntos y aporta al Fondo Comunitario.",
       "quests_hint": "Abre tus misiones: desbloquea niveles y gana XP en Ecología, Transparencia y Comunidad."
@@ -2125,7 +2125,7 @@
     "explain4_body": "Puntos que maduran en {{maturityDays}} días, XP en tres pilares (Medioambiente, Datos y Comunidad) y el Corredor Pionero: hasta tu primer m² puedes cosechar de inmediato, sin esperar."
   },
   "phase5": {
-    "subtitle": "Catálogo de 30 días · Olas 2–4 · Skill-Tree · Hitos",
+    "subtitle": "Catálogo de 30 días · Olas 2–4 · Árbol de habilidades · Hitos",
     "tab_waves": "Olas 30 días",
     "theme": {
       "appearance": "Apariencia",
@@ -2179,7 +2179,7 @@
       "badge": "Hito 100 puntos",
       "desc": "Elige uno de los 3 caminos de tu energía — sin presión, puedes cambiar después.",
       "path_harvest": "🌱 Cosechar 1 dm² ahora",
-      "path_gift": "🎁 Regalar Land-Dollar (100 P)",
+      "path_gift": "🎁 Regalar Land-Dollar",
       "path_save": "🔓 Guardar energía para el Nivel 3"
     },
     "cooldown": {
@@ -2204,7 +2204,7 @@
       "desc": "+{{a}} P actor, +{{m}} P micelio, +{{xp}} XP A. Tu nodo brilla al 100 %."
     },
     "skilltree": {
-      "title": "Skill-Tree del micelio",
+      "title": "Árbol de habilidades del micelio",
       "subtitle": "3 pilares · 10 niveles (0 → {{maxXp}} XP) · bono único por nivel · capacidades reales",
       "bonus": "bono de nivel",
       "maxed": "Nivel máximo",
@@ -2378,7 +2378,7 @@
       "open_suffix": "abierto"
     },
     "subs": {
-      "badge": "Fase 6 · Suscripciones cooperativas oficiales",
+      "badge": "Suscripciones cooperativas oficiales",
       "title": "Planes cooperativos — calculadora m²/€",
       "subtitle": "Cada plan suma suelo real (dm²/m²) y abre grados del micelio. Actívalo tras completar la verificación §§ 15/15b GenG.",
       "current": "Tu suscripción activa",
@@ -2397,7 +2397,7 @@
       "feat3": "−20% en pases de grado (Dual-Unlocking)",
       "feat4": "Seguimiento de impacto y certificación Land-Dollar",
       "current_plan": "Plan activo",
-      "verify_first": "Verificar §§15/15b primero",
+      "verify_first": "Verificar primero",
       "select_plan": "Activar {{plan}}",
       "activated_title": "Suscripción activada: {{plan}}",
       "activated_desc": "Grados abiertos: {{n}}/4 · +{{m2}} m²/mes ({{dm2}} dm²).",
@@ -2646,7 +2646,7 @@
     "how": "¿Cómo funciona esta sección?",
     "dashboard": {
       "title": "Tu panel principal",
-      "body": "Aquí ves tu suelo consolidado (m²), tus Puntos en maduración y tu progreso en los tres pilares. Cada acción en la plataforma suma Puntos y XP."
+      "body": "Aquí puedes ver tu superficie consolidada (m²), tus puntos de madurez y tu progreso en los tres pilares de capacidades. Cada acción en la plataforma otorga puntos y XP (puntos de experiencia)."
     },
     "wallet": {
       "title": "Tu cartera",
@@ -2794,7 +2794,7 @@
       "rules_title": "Reglas del sistema (tokenomics · legal · red)",
       "rules_sub": "Single Source of Truth en Supabase: cada cambio se audita y se propaga en tiempo real a toda la app.",
       "xp_title": "Niveles XP y bonos de subida (1–10)",
-      "xp_sub": "Umbrales de xp_level_thresholds: editables aquí y propagados en tiempo real al Skill-Tree de toda la app.",
+      "xp_sub": "Umbrales de xp_level_thresholds: editables aquí y propagados en tiempo real al Árbol de Habilidades de toda la app.",
       "plans_title": "Planes de suscripción cooperativos",
       "plans_sub": "Catálogo oficial en subscription_plans: la app renderiza las tarjetas y la calculadora m²/€ desde aquí, en tiempo real.",
       "campaigns_title": "Campañas QR (www.reforest.al/[slug])",
@@ -2945,7 +2945,7 @@
     },
     "n4": {
       "title": "La Red Horizontal Myzel (4 grados)",
-      "body": "Sin pirámides: la energía se comparte en 4 grados de vecindad (apadrinamiento + apretones de manos) de forma omnidireccional."
+      "body": "Sin pirámides: la energía se comparte en 4 grados (apadrinamiento + apretones de manos) de forma omnidireccional."
     },
     "n5": {
       "title": "XP y Misiones (3 pilares × 10 niveles)",

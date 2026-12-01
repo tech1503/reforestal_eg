@@ -52,7 +52,7 @@
     "profile": "Profil",
     "settings": "Einstellungen",
     "logout": "Abmelden",
-    "skilltree": "Skill-Tree",
+    "skilltree": "Fertigkeitenbaum",
     "field_pioneer": "Feld-Pionier D2D",
     "trueque": "Gemeinschaftsmarkt",
     "governance": "Governance",
@@ -247,7 +247,7 @@
       "step2_desc": "Um dies transparent und sicher",
       "step3_title": "3. Erkunde und Simuliere",
       "step3_desc": "Nutze unseren interaktiven Simulator",
-      "skill_tree": "Skill-Tree ansehen",
+      "skill_tree": "Fertigkeitenbaum ansehen",
       "skill_subtitle": "XP in drei Säulen sammeln und Fähigkeiten freischalten."
     },
     "premium": {
@@ -285,15 +285,15 @@
       "luminosity": "Leuchtkraft"
     },
     "direct": {
-      "gift": "🎁 Land-Dollar verschenken (100 P)",
-      "market": "🛍️ Gemeinschaftsmarkt",
-      "quests": "🔓 Missionen freischalten",
+      "gift": "Land-Dollar verschenken",
+      "market": "Gemeinschaftsmarkt",
+      "quests": "Missionen freischalten",
       "gift_hint": "Teile deinen persönlichen Link www.reforest.al/[Spitzname] oder lege das Geschenk-Budget (100 P = 1 dm²) im Myzel-Netz fest.",
       "market_hint": "Öffnet den Gemeinschaftsmarkt: digitale Land-Dollar mit Punkten tauschen und in den Community-Fonds einzahlen.",
       "quests_hint": "Öffnet deine Missionen: Level freischalten und XP in Ökologie, Transparenz und Community verdienen."
     },
     "gift_modal": {
-      "title": "Land-Dollar verschenken (100 P)",
+      "title": "Land-Dollar verschenken",
       "desc": "Teile deinen persönlichen Link: Wer ihn öffnet, verwurzelt 1 dm² mit dir als Pate. 100 P = 1 dm².",
       "open_panel": "Geschenk-Budget im Myzel-Netz festlegen"
     }
@@ -2034,7 +2034,7 @@
     "explain4_body": "Punkte, die {{maturityDays}} Tage reifen, XP in drei Säulen (Umwelt, Daten, Community) und den Pionier-Korridor: bis zu deinem ersten m² kannst du sofort ernten, ohne zu warten."
   },
   "phase5": {
-    "subtitle": "30-Tage-Katalog · Wellen 2–4 · Skill-Tree · Meilensteine",
+    "subtitle": "30-Tage-Katalog · Wellen 2–4 · Fertigkeitenbaum · Meilensteine",
     "tab_waves": "Wellen 30 Tage",
     "theme": {
       "appearance": "Darstellung",
@@ -2087,9 +2087,9 @@
     "hito": {
       "badge": "Meilenstein 100 Punkte",
       "desc": "Wähle einen der 3 Wege deiner Energie — ohne Druck, später wechselbar.",
-      "path_harvest": "🌱 1 dm² jetzt ernten",
-      "path_gift": "🎁 Land-Dollar verschenken (100 P)",
-      "path_save": "🔓 Energie für Level 3 sparen"
+      "path_harvest": "1 dm² jetzt ernten",
+      "path_gift": "Land-Dollar verschenken",
+      "path_save": "Energie für Level 3 sparen"
     },
     "cooldown": {
       "wait": "Kostenlos warten: ~{{hours}} Std.",
@@ -2113,7 +2113,7 @@
       "desc": "+{{a}} P Akteur, +{{m}} P Myzel, +{{xp}} XP A. Dein Knoten leuchtet zu 100 %."
     },
     "skilltree": {
-      "title": "Myzel-Skill-Tree",
+      "title": "Myzel-Fertigkeitenbaum",
       "subtitle": "3 Säulen · 10 Level (0 → {{maxXp}} XP) · einmaliger Level-Bonus · reale Fähigkeiten",
       "bonus": "Level-Bonus",
       "maxed": "Maximalstufe",
@@ -2287,7 +2287,7 @@
       "open_suffix": "offen"
     },
     "subs": {
-      "badge": "Phase 6 · Offizielle Genossenschafts-Abos",
+      "badge": "Offizielle Genossenschafts-Abos",
       "title": "Genossenschafts-Pläne — m²/€-Rechner",
       "subtitle": "Jeder Plan bringt echten Boden (dm²/m²) und öffnet Myzel-Grade. Aktivierung nach Verifizierung §§ 15/15b GenG.",
       "current": "Dein aktives Abo",
@@ -2306,7 +2306,7 @@
       "feat3": "−20% auf Graden-Pässe (Dual-Unlocking)",
       "feat4": "Impact-Tracking & Land-Dollar-Zertifizierung",
       "current_plan": "Aktiver Plan",
-      "verify_first": "Zuerst §§15/15b verifizieren",
+      "verify_first": "Zuerst verifizieren",
       "select_plan": "{{plan}} aktivieren",
       "activated_title": "Abo aktiv: {{plan}}",
       "activated_desc": "Offene Grade: {{n}}/4 · +{{m2}} m²/Monat ({{dm2}} dm²).",
@@ -2555,7 +2555,7 @@
     "how": "Wie funktioniert dieser Bereich?",
     "dashboard": {
       "title": "Dein Hauptpanel",
-      "body": "Hier siehst du deinen konsolidierten Boden (m²), deine Punkte in Reife und deinen Fortschritt in den drei Säulen. Jede Aktion in der Plattform bringt Punkte und XP."
+      "body": "Hier siehst du deinen konsolidierten Boden (m²), deine Punkte in Reife und deinen Fortschritt in den drei Säulen Fähigkeiten. Jede Aktion in der Plattform bringt Punkte und XP (Erfahrungspunkte)."
     },
     "wallet": {
       "title": "Deine Wallet",
@@ -2570,7 +2570,7 @@
       "body": "Schließe Missionen der Wellen 1–4 ab und verdiene Punkte und XP. Einige erfordern einen Buy-in in Punkten, der in den Gemeinschaftsfonds zurückfließt."
     },
     "skilltree": {
-      "title": "Skill-Tree",
+      "title": "Fertigkeitenbaum",
       "body": "Sammle XP in den Säulen A (Umwelt), D (Daten) und C (Community) und schalte neue Fähigkeiten in deinem Baum frei."
     },
     "field_pioneer": {
@@ -2703,7 +2703,7 @@
       "rules_title": "Systemregeln (Tokenomics · Recht · Netz)",
       "rules_sub": "Single Source of Truth in Supabase: jede Änderung wird protokolliert und live in der ganzen App verteilt.",
       "xp_title": "XP-Level & Aufstiegsboni (1–10)",
-      "xp_sub": "Schwellen aus xp_level_thresholds: hier editierbar und live an den Skill-Tree der ganzen App verteilt.",
+      "xp_sub": "Schwellen aus xp_level_thresholds: hier editierbar und live an den Fertigkeitenbaum der ganzen App verteilt.",
       "plans_title": "Genossenschaftliche Abo-Pläne",
       "plans_sub": "Offizieller Katalog in subscription_plans: Karten und m²/€-Rechner werden live daraus gerendert.",
       "campaigns_title": "QR-Kampagnen (www.reforest.al/[slug])",
@@ -2902,7 +2902,7 @@
     "hints": {
       "cocreation": "Co-Creation-Panel: genehmigt Vorschläge von Mitgliedern und vergibt Co-Creation-Boni (Punkte + XP).",
       "financial": "Finanzmonitor: Mitgliederbuch, zum Community-Fonds recycelte Beträge und offene Verpflichtungen.",
-      "missions": "Missionskatalog: Missionen anlegen/bearbeiten und aktivieren bzw. deaktivieren (wirkt auf den Skill-Tree).",
+      "missions": "Missionskatalog: Missionen anlegen/bearbeiten und aktivieren bzw. deaktivieren (wirkt auf den Fertigkeitenbaum).",
       "network": "Myzel-Netz, Ledger und QR-Kampagnen: Einsicht in das offizielle Buch und die Kampagnen-Codes.",
       "pioneers": "Pioniere: Legacy-Claims prüfen und den Pionier-Korridor verwalten.",
       "socios": "Mitglieder §30 GenG: quartalsweise Chargen reservierten Bodens genehmigen.",

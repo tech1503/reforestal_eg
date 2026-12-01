@@ -14,9 +14,10 @@ import { Loader2, User, Save, Sparkles, MapPin, Phone, Mail, Camera, Upload } fr
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
-import ImpactProfileProgress from '@/components/ui/ImpactProfileProgress';
+//import ImpactProfileProgress from '@/components/ui/ImpactProfileProgress';
 import ThemeSwitcher from '@/components/ThemeSwitcher';
 import { cn } from '@/lib/utils';
+import PillarXpBars from '../ui/PillarXpBars';
 
 const staggerContainer = {
   hidden: {},
@@ -437,7 +438,7 @@ const ProfileSettings = () => {
 
                                 {/* AQUI ESTÁ EL NUEVO COMPONENTE DE BARRAS DE PROGRESO */}
                                 <motion.div variants={staggerItem} className="w-full mb-8 text-left">
-                                    <ImpactProfileProgress profile={profile} />
+                                    <PillarXpBars profile={profile} />
                                 </motion.div>
 
                                 {/* CONDICIONAL DEL PREMIO (se anima al reclamarse) */}

@@ -75,7 +75,7 @@ const Sidebar = ({ activeSection, setActiveSection, isOpen, onClose, isPremium =
       href: `${basePath}/subscription`, 
       translationKey: 'navigation.subscription'
     },
-    {
+  {
       id: 'wallet',
       label: t('navigation.wallet'),
       icon: Wallet,
@@ -257,7 +257,7 @@ const Sidebar = ({ activeSection, setActiveSection, isOpen, onClose, isPremium =
                        </span>
                         {isLocked && (
                           <span className="inline-flex items-center gap-1 rounded-full border border-[#cf9c2a]/40 bg-black/30 px-2 py-0.5 text-[9px] font-black uppercase tracking-wider text-[#fef1a7]">
-                            <Lock size={8} /> {t('navigation.coming_soon', 'Próximamente')}
+                            {/*<Lock size={8} /> {t('navigation.coming_soon', 'Próximamente')}*/}
                           </span>
                         )}
                    </div>

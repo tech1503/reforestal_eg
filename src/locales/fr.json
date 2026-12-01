@@ -52,7 +52,7 @@
     "profile": "Profil",
     "settings": "Paramètres",
     "logout": "Se déconnecter",
-    "skilltree": "Skill-Tree",
+    "skilltree": "Arbre de compétences",
     "field_pioneer": "Pionnier de champ D2D",
     "trueque": "Marché communautaire",
     "governance": "Gouvernance",
@@ -285,15 +285,15 @@
       "luminosity": "Luminosité"
     },
     "direct": {
-      "gift": "🎁 Offrir un Land-Dollar (100 P)",
-      "market": "🛍️ Marché communautaire",
-      "quests": "🔓 Débloquer les quêtes",
+      "gift": "Offrir un Land-Dollar",
+      "market": "Marché communautaire",
+      "quests": "Débloquer les quêtes",
       "gift_hint": "Partage ton lien personnel www.reforest.al/[surnom] ou définis le budget du cadeau (100 P = 1 dm²) dans le réseau Myzel.",
       "market_hint": "Ouvre le Marché communautaire : échange des Land-Dollars numériques avec tes points et contribue au Fonds Communautaire.",
       "quests_hint": "Ouvre tes quêtes : débloque des niveaux et gagne de l’XP en Écologie, Transparence et Communauté."
     },
     "gift_modal": {
-      "title": "Offrir un Land-Dollar (100 P)",
+      "title": "Offrir un Land-Dollar",
       "desc": "Partage ton lien personnel : quiconque l’ouvre enracine 1 dm² avec toi comme parrain. 100 P = 1 dm².",
       "open_panel": "Définir le budget du cadeau dans le réseau Myzel"
     }
@@ -2034,7 +2034,7 @@
     "explain4_body": "Des Points qui mûrissent en {{maturityDays}} jours, de l’XP sur trois piliers (Environnement, Données, Communauté) et le Couloir Pionnier : jusqu’à ton premier m², tu récoltes immédiatement, sans attendre."
   },
   "phase5": {
-    "subtitle": "Catalogue 30 jours · Vagues 2–4 · Skill-Tree · Jalons",
+    "subtitle": "Catalogue 30 jours · Vagues 2–4 · Arbre de compétences · Jalons",
     "tab_waves": "Vagues 30 jours",
     "theme": {
       "appearance": "Apparence",
@@ -2087,9 +2087,9 @@
     "hito": {
       "badge": "Jalon 100 points",
       "desc": "Choisis l’une des 3 voies de ton énergie — sans pression, changeable plus tard.",
-      "path_harvest": "🌱 Récolter 1 dm² maintenant",
-      "path_gift": "🎁 Offrir un Land-Dollar (100 P)",
-      "path_save": "🔓 Garder l’énergie pour le niveau 3"
+      "path_harvest": "Récolter 1 dm² maintenant",
+      "path_gift": "Offrir un Land-Dollar",
+      "path_save": "Garder l’énergie pour le niveau 3"
     },
     "cooldown": {
       "wait": "Attente gratuite : ~{{hours}} h",
@@ -2113,7 +2113,7 @@
       "desc": "+{{a}} P acteur, +{{m}} P mycélium, +{{xp}} XP A. Ton nœud brille à 100 %."
     },
     "skilltree": {
-      "title": "Skill-Tree du mycélium",
+      "title": "Arbre de compétences du mycélium",
       "subtitle": "3 piliers · 10 niveaux (0 → 3 300 XP) · bonus unique par niveau · capacités réelles",
       "bonus": "bonus de niveau",
       "maxed": "Niveau max",
@@ -2287,7 +2287,7 @@
       "open_suffix": "ouvert"
     },
     "subs": {
-      "badge": "Phase 6 · Abonnements coopératifs officiels",
+      "badge": "Abonnements coopératifs officiels",
       "title": "Plans coopératifs — calculateur m²/€",
       "subtitle": "Chaque plan ajoute du sol réel (dm²/m²) et ouvre des degrés du mycélium. Active après vérification §§ 15/15b GenG.",
       "current": "Ton abonnement actif",
@@ -2306,7 +2306,7 @@
       "feat3": "−20% sur les passes de degré (Dual-Unlocking)",
       "feat4": "Suivi d’impact & certification Land-Dollar",
       "current_plan": "Plan actif",
-      "verify_first": "Vérifier §§15/15b d’abord",
+      "verify_first": "Vérifier d’abord",
       "select_plan": "Activer {{plan}}",
       "activated_title": "Abonnement actif : {{plan}}",
       "activated_desc": "Degrés ouverts : {{n}}/4 · +{{m2}} m²/mois ({{dm2}} dm²).",
@@ -2555,7 +2555,7 @@
     "how": "Comment fonctionne cette section ?",
     "dashboard": {
       "title": "Ton panneau principal",
-      "body": "Tu vois ici ton sol consolidé (m²), tes Points en maturation et ta progression sur les trois piliers. Chaque action rapporte des Points et de l’XP."
+      "body": "Vous pouvez y consulter la superficie totale de vos terres (m²), vos points en cours de maturation, ainsi que votre progression dans les trois piliers de compétences. Chaque action permet d'obtenir des points et des XP (points d'expérience)."
     },
     "wallet": {
       "title": "Ton portefeuille",

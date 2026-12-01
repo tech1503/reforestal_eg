@@ -285,15 +285,15 @@
       "luminosity": "Luminosity"
     },
     "direct": {
-      "gift": "🎁 Gift a Land-Dollar (100 P)",
-      "market": "🛍️ Community Market",
-      "quests": "🔓 Unlock Quests",
+      "gift": "Gift a Land-Dollar",
+      "market": "Community Market",
+      "quests": "Unlock Quests",
       "gift_hint": "Share your personal link www.reforest.al/[nickname] or set the gift budget (100 P = 1 dm²) in the Myzel network.",
       "market_hint": "Opens the Community Market: redeem digital Land-Dollars with your points and contribute to the Community Fund.",
       "quests_hint": "Opens your quests: unlock levels and earn XP in Ecology, Transparency and Community."
     },
     "gift_modal": {
-      "title": "Gift a Land-Dollar (100 P)",
+      "title": "Gift a Land-Dollar",
       "desc": "Share your personal link: whoever opens it roots 1 dm² with you as sponsor. 100 P = 1 dm².",
       "open_panel": "Set gift budget in the Myzel network"
     }
@@ -2088,7 +2088,7 @@
       "badge": "100-point milestone",
       "desc": "Choose one of the 3 paths of your energy — no pressure, you can switch later.",
       "path_harvest": "🌱 Harvest 1 dm² now",
-      "path_gift": "🎁 Gift a Land-Dollar (100 P)",
+      "path_gift": "Gift a Land-Dollar",
       "path_save": "🔓 Save energy for Level 3"
     },
     "cooldown": {
@@ -2287,7 +2287,7 @@
       "open_suffix": "open"
     },
     "subs": {
-      "badge": "Phase 6 · Official cooperative subscriptions",
+      "badge": "Official cooperative subscriptions",
       "title": "Cooperative plans — m²/€ calculator",
       "subtitle": "Each plan adds real soil (dm²/m²) and opens mycelium grades. Activate after completing §§ 15/15b GenG verification.",
       "current": "Your active subscription",
@@ -2306,7 +2306,7 @@
       "feat3": "−20% on grade passes (Dual-Unlocking)",
       "feat4": "Impact tracking & Land-Dollar certification",
       "current_plan": "Active plan",
-      "verify_first": "Verify §§15/15b first",
+      "verify_first": "Verify first",
       "select_plan": "Activate {{plan}}",
       "activated_title": "Subscription active: {{plan}}",
       "activated_desc": "Open grades: {{n}}/4 · +{{m2}} m²/month ({{dm2}} dm²).",
@@ -2555,7 +2555,7 @@
     "how": "How does this section work?",
     "dashboard": {
       "title": "Your main panel",
-      "body": "Here you see your consolidated soil (m²), your ripening Points and your progress across the three pillars. Every action on the platform earns Points and XP."
+      "body": "Here you can see your consolidated land area (m²), your maturity points, and your progress across the three pillars of capabilities. Every action on the platform earns you points and XP (experience points)."
     },
     "wallet": {
       "title": "Your wallet",

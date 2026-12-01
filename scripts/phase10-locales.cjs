@@ -394,7 +394,7 @@ const NEW_KEYS = {
     },
     dashboard: {
       direct: {
-        gift: '🎁 Gift a Land-Dollar (100 P)',
+        gift: '🎁 Gift a Land-Dollar',
         market: '🛍️ Community Market',
         quests: '🔓 Unlock Quests',
         gift_hint: 'Share your personal link www.reforest.al/[nickname] or set the gift budget (100 P = 1 dm²) in the Myzel network.',
@@ -402,7 +402,7 @@ const NEW_KEYS = {
         quests_hint: 'Opens your quests: unlock levels and earn XP in Ecology, Transparency and Community.',
       },
       gift_modal: {
-        title: 'Gift a Land-Dollar (100 P)',
+        title: 'Gift a Land-Dollar',
         desc: 'Share your personal link: whoever opens it roots 1 dm² with you as sponsor. 100 P = 1 dm².',
         open_panel: 'Set gift budget in the Myzel network',
       },

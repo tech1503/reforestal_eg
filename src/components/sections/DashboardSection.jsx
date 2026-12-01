@@ -157,19 +157,19 @@ const DashboardSection = () => {
             <Button
               onClick={() => setIsGiftModalOpen(true)}
               title={t('dashboard.direct.gift_hint', 'Comparte tu enlace personal www.reforest.al/[nickname] o configura el presupuesto del regalo (100 P = 1 dm²) en la Red Myzel.')}
-              className="bg-gradient-gold text-[#1A1612] hover:brightness-110 font-bold rounded-2xl shadow-lg dark:shadow-glow h-12 px-5 text-sm group"
+              className="bg-emerald-600 hover:bg-emerald-700 dark:hover:bg-emerald-500 text-white font-bold rounded-2xl shadow-lg dark:shadow-glow h-12 px-5 text-sm group"
             >
               <Gift className="w-4 h-4 mr-2 group-hover:scale-110 transition-transform" />
-              {t('dashboard.direct.gift', '🎁 Regalar Land-Dollar (100 P)')}
+              {t('dashboard.direct.gift', 'Regalar Land-Dollar')}
             </Button>
             <Button
               onClick={() => navigate('/dashboard/trueque')}
               title={t('dashboard.direct.market_hint', 'Abre el Mercado Comunitario: canjea Land-Dollars digitales con tus puntos y aporta al Fondo Comunitario.')}
-              variant="outline"
-              className="border-emerald-500/40 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-50 dark:hover:bg-white/10 font-bold rounded-2xl h-12 px-5 text-sm"
+              //variant="outline"
+              className="bg-emerald-600 hover:bg-emerald-700 dark:hover:bg-emerald-500 text-white font-bold rounded-2xl shadow-lg dark:shadow-glow h-12 px-5 text-sm group"
             >
               <ShoppingBag className="w-4 h-4 mr-2" />
-              {t('dashboard.direct.market', '🛍️ Mercado Comunitario')}
+              {t('dashboard.direct.market', 'Mercado Comunitario')}
             </Button>
             <Button
               onClick={() => navigate('/dashboard/quests')}
@@ -177,7 +177,7 @@ const DashboardSection = () => {
               className="bg-emerald-600 hover:bg-emerald-700 dark:hover:bg-emerald-500 text-white font-bold rounded-2xl shadow-lg dark:shadow-glow h-12 px-5 text-sm group"
             >
               <Unlock className="w-4 h-4 mr-2 group-hover:scale-110 transition-transform" />
-              {t('dashboard.direct.quests', '🔓 Desbloquear Misiones')}
+              {t('dashboard.direct.quests', 'Desbloquear Misiones')}
               <ArrowRight className="w-4 h-4 ml-2 group-hover:translate-x-1 transition-transform" />
             </Button>
           </motion.div>
@@ -228,12 +228,12 @@ const DashboardSection = () => {
             className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4 mb-8"
         >
             <StatCard
-                icon={TreePine}
+                icon={Calendar}
                 iconColor="text-[#063127]"
                 bgColor="bg-gradient-gold shadow-glow"
-                label={t('dashboard.assets.land_title', 'Suelo Consolidado')}
-                value={`${consolidatedDm2 || 0} dm²`}
-                index={0}
+                label={t('dashboard.registration_date', 'Fecha de Registro')}
+                value={registrationDate}
+                index={3}
             />
             <StatCard
                 icon={Coins}
@@ -244,6 +244,14 @@ const DashboardSection = () => {
                 index={1}
             />
             <StatCard
+                icon={TreePine}
+                iconColor="text-[#063127]"
+                bgColor="bg-gradient-gold shadow-glow"
+                label={t('dashboard.assets.land_title', 'Suelo Consolidado')}
+                value={`${consolidatedDm2 || 0} dm²`}
+                index={0}
+            />
+            <StatCard
                 icon={Wallet}
                 iconColor="text-[#063127]"
                 bgColor="bg-gradient-gold shadow-glow"
@@ -251,17 +259,48 @@ const DashboardSection = () => {
                 value={landDollarStatus}
                 index={2}
             />
-            <StatCard
-                icon={Calendar}
-                iconColor="text-[#063127]"
-                bgColor="bg-gradient-gold shadow-glow"
-                label={t('dashboard.registration_date', 'Fecha de Registro')}
-                value={registrationDate}
-                index={3}
-            />
         </motion.div>
 
-        {/* BENTO GRID PRINCIPAL (MYZEL 3.0) */}
+                {/* 2. RED MYZEL / RED MICELIO — módulo independiente debajo de las tarjetas */}
+        <motion.section
+            initial={{ opacity: 0, y: 24 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, margin: '-50px' }}
+            transition={{ type: 'spring', stiffness: 180, damping: 24 }}
+            className="w-full flex justify-center"
+        >
+            <div className="w-full max-w-xl">
+                <Card className="bg-white/70 dark:bg-[#05231c]/70 backdrop-blur-2xl border border-slate-200 dark:border-purple-500/20 shadow-xl hover:shadow-2xl hover:border-purple-400/50 transition-all duration-300 flex-1 flex flex-col justify-center overflow-hidden">
+                    <CardContent className="p-6 flex flex-col justify-between h-full">
+                        <div className="flex items-center gap-2 mb-2">
+                            <Activity className="w-5 h-5 text-purple-600 dark:text-purple-400" />
+                            <h4 className="font-black text-slate-900 dark:text-white text-base">{t('dashboard.myzel.network', 'Red Micelio')}</h4>
+                        </div>
+                        <div className="flex items-end justify-between mb-3">
+                            <span className="text-3xl font-black text-purple-600 dark:text-purple-400 tabular-nums leading-none">1.00</span>
+                            <span className="text-xs text-slate-500 dark:text-white/50 font-medium uppercase tracking-wider">{t('dashboard.myzel.luminosity', 'Luminosidad')}</span>
+                        </div>
+                        <div className="h-2 w-full bg-slate-200 dark:bg-white/10 rounded-full overflow-hidden">
+                            <motion.div 
+                                initial={{ width: 0 }} 
+                                whileInView={{ width: "100%" }} 
+                                viewport={{ once: true }}
+                                transition={{ duration: 1.5, ease: EASE_OUT_EXPO, delay: 0.2 }} 
+                                className="h-full bg-gradient-to-r from-purple-500 to-purple-400 dark:to-purple-300 w-full rounded-full shadow-sm dark:shadow-[0_0_10px_rgba(168,85,247,0.6)]" 
+                            />
+                        </div>
+                    </CardContent>
+                </Card>
+            </div>
+        </motion.section>
+
+        {/* 3. CÓMO FUNCIONA REFORESTAL — explicación del modelo */}
+        <ProjectVisionWidget t={t} />
+
+        {/* 4. ROADMAP — Mapa Conceptual Interactivo 2.5D */}
+        <ConceptRoadmapWidget />
+
+                {/* BENTO GRID PRINCIPAL (MYZEL 3.0) */}
         <motion.div variants={staggerContainer} initial="hidden" animate="visible" className="grid grid-cols-1 lg:grid-cols-12 gap-6">
 
             {/* 1. MÓDULO WALLET LIFO */}
@@ -372,27 +411,7 @@ const DashboardSection = () => {
                     </CardContent>
                 </Card>
 
-                <Card className="bg-white/70 dark:bg-[#05231c]/70 backdrop-blur-2xl border border-slate-200 dark:border-purple-500/20 shadow-xl hover:shadow-2xl hover:border-purple-400/50 transition-all duration-300 flex-1 flex flex-col justify-center overflow-hidden">
-                    <CardContent className="p-6 flex flex-col justify-between h-full">
-                        <div className="flex items-center gap-2 mb-2">
-                            <Activity className="w-5 h-5 text-purple-600 dark:text-purple-400" />
-                            <h4 className="font-black text-slate-900 dark:text-white text-base">{t('dashboard.myzel.network', 'Red Micelio')}</h4>
-                        </div>
-                        <div className="flex items-end justify-between mb-3">
-                            <span className="text-3xl font-black text-purple-600 dark:text-purple-400 tabular-nums leading-none">1.00</span>
-                            <span className="text-xs text-slate-500 dark:text-white/50 font-medium uppercase tracking-wider">{t('dashboard.myzel.luminosity', 'Luminosidad')}</span>
-                        </div>
-                        <div className="h-2 w-full bg-slate-200 dark:bg-white/10 rounded-full overflow-hidden">
-                            <motion.div 
-                                initial={{ width: 0 }} 
-                                whileInView={{ width: "100%" }} 
-                                viewport={{ once: true }}
-                                transition={{ duration: 1.5, ease: EASE_OUT_EXPO, delay: 0.2 }} 
-                                className="h-full bg-gradient-to-r from-purple-500 to-purple-400 dark:to-purple-300 w-full rounded-full shadow-sm dark:shadow-[0_0_10px_rgba(168,85,247,0.6)]" 
-                            />
-                        </div>
-                    </CardContent>
-                </Card>
+
             </motion.div>
         </motion.div>
 
@@ -420,11 +439,6 @@ const DashboardSection = () => {
                 </motion.div>
             </motion.div>
         </div>
-
-        <ProjectVisionWidget t={t} />
-
-        {/* Fase 10 — Mapa Conceptual Interactivo 2.5D */}
-        <ConceptRoadmapWidget />
 
       </div>
     </div>
