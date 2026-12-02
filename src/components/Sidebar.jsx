@@ -1,11 +1,11 @@
 import React from 'react';
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
-import { 
+import {
   LayoutDashboard,
   LogOut,
   ChevronLeft,
-  CreditCard,
+  Landmark,
   Users,
   Award,
   Star,
@@ -39,7 +39,7 @@ const GoldGradientSVG = () => (
   </svg>
 );
 
-const Sidebar = ({ activeSection, setActiveSection, isOpen, onClose, isPremium = false }) => {
+const Sidebar = ({ activeSection, setActiveSection, isOpen, onClose }) => {
   const { t } = useTranslation();
   const { signOut } = useAuth();
   const navigate = useNavigate();
@@ -67,13 +67,13 @@ const Sidebar = ({ activeSection, setActiveSection, isOpen, onClose, isPremium =
       href: `${basePath}/profile`,
       translationKey: 'navigation.profile'
     },
-    { 
-      id: 'subscription', 
-      label: t('navigation.subscription'), 
-      icon: CreditCard, 
-      locked: false, 
-      href: `${basePath}/subscription`, 
-      translationKey: 'navigation.subscription'
+    {
+      id: 'tranches',
+      label: t('navigation.tranches'),
+      icon: Landmark,
+      locked: false,
+      href: `${basePath}/tranches`,
+      translationKey: 'navigation.tranches'
     },
   {
       id: 'wallet',
@@ -139,11 +139,11 @@ const Sidebar = ({ activeSection, setActiveSection, isOpen, onClose, isPremium =
       href: `${basePath}/field-pioneer`,
       translationKey: 'navigation.field_pioneer'
     },
-    { 
-      id: 'founding_members', 
+    {
+      id: 'founding_members',
       label: t('navigation.founding_pioneer'),
-      icon: Star, 
-      locked: !isPremium, 
+      icon: Star,
+      locked: false,
       href: `${basePath}/founding_members`,
       translationKey: 'navigation.founding_members'
     },

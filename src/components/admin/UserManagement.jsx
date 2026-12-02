@@ -127,12 +127,8 @@ const UserManagement = () => {
           }, { onConflict: 'user_id' });
           
           if (error) throw error;
-          
-          if (newStatus === 'approved') {
-              await supabase.from('profiles').update({ role: 'user_premium' }).eq('id', userObj.id);
-          }
-          
-          toast({ 
+
+          toast({
               title: "Status Updated", 
               description: `${userObj.name || 'User'} is now ${newStatus}.`, 
               className: newStatus === 'approved' ? "bg-emerald-600 text-white border-none" : "" 
@@ -453,7 +449,6 @@ const UserManagement = () => {
                         <SelectTrigger><SelectValue /></SelectTrigger>
                         <SelectContent>
                             <SelectItem value="user_basic">User Basic</SelectItem>
-                            <SelectItem value="user_premium">Premium</SelectItem>
                             <SelectItem value="admin">Admin</SelectItem>
                         </SelectContent>
                       </Select>

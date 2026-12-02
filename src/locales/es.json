@@ -60,7 +60,8 @@
     "home": "Inicio",
     "menu": "Abrir menú",
     "brand": "Reforestal eG",
-    "coming_soon": "Próximamente"
+    "coming_soon": "Próximamente",
+    "tranches": "Participaciones y Tramos"
   },
   "myzel": {
     "title": "Mi Red / Myzel",
@@ -320,6 +321,14 @@
       "title": "Regalar un Land-Dollar (100 P)",
       "desc": "Comparte tu enlace personal: quien lo abra enraíza 1 dm² contigo como padrino. 100 P = 1 dm².",
       "open_panel": "Configurar presupuesto de regalo en la Red Myzel"
+    },
+    "shares": {
+      "title": "Participaciones y Tramos",
+      "signed": "Suscritas",
+      "full": "Voll eingezahlt (dm²/m²)",
+      "guthaben": "Guthaben (€)",
+      "kontingent": "Förder-Kontingent (€)",
+      "cta": "Gestionar participaciones y tramos (0 % IVA)"
     }
   },
   "admin": {
@@ -2331,6 +2340,10 @@
         "subscription": {
           "title": "Activar suscripción — verificación necesaria",
           "desc": "Los planes de pago se abren tras la verificación §§ 15/15b/30 Abs. 2 GenG."
+        },
+        "tranches": {
+          "title": "Abrir tramo — verificación necesaria",
+          "desc": "Los pagos (1.ª participación / tramo) se abren tras la verificación §§ 15/15b/30 Abs. 2 GenG."
         }
       }
     },
@@ -2683,6 +2696,10 @@
     "serendipity": {
       "title": "Sorteos Comunitarios",
       "body": "Sorteo mensual de la comunidad: compra boletos con Puntos (antes consolida tu suelo y verifica tu membresía) y participa en la lotería."
+    },
+    "tranches": {
+      "title": "Tus participaciones cooperativas",
+      "body": "Aquí ves tus participaciones suscritas, tu capital social ingresado y tu contingente de fomento. Con los tramos suscribes más participaciones al 0 % IVA y 0 % de interés, vía SEPA y sin suscripción."
     }
   },
   "phase9": {
@@ -2835,7 +2852,45 @@
       "rules": "Reglas del sistema",
       "xplevels": "Niveles XP",
       "plans": "Planes",
-      "campaigns": "Campañas QR"
+      "campaigns": "Campañas QR",
+      "agio_tranches": "Agio & Tramos"
+    },
+    "agio": {
+      "title": "Agio vigente (get_active_agio_config)",
+      "sub": "El Agio se fija por tramo al crearse; los cambios aquí solo afectan a tramos nuevos.",
+      "saved_desc": "Nueva versión de Agio publicada (auditada).",
+      "applied": "Aplicado",
+      "hardship_done": "Härtefall-Stundung aplicada al tramo.",
+      "kulanz_done": "Kulanz-Flag actualizado en el tramo.",
+      "f_agio": "Agio por participación (€, 6 decimales)",
+      "f_entry": "Eintritts-Agio (€)",
+      "f_discount": "Descuento Aktiven-Agio Weg B (%) · 5–10",
+      "f_months": "Plazos abiertos (meses)",
+      "f_valid_from": "Válido desde (opcional)",
+      "publish_cta": "Publicar nueva versión de Agio",
+      "impact_agio": "Impacto: fija el Agio garantizado de cada tramo nuevo (se bloquea al crearse y se separa del nominal como reserva de capital § 39a, 0 % IVA).",
+      "impact_entry": "Impacto: se suma al 1.er aporte obligatorio (0,01 €) que liquida cada socio nuevo; sin él no puede abrirse tramo.",
+      "impact_discount": "Impacto: porcentaje de descuento del Agio para socios activos por la vía B; el servidor exige 5–10 %.",
+      "impact_months": "Impacto: solo estos plazos pueden suscribirse; la escalera individual (1/3 → 6 → 12 → 24 → 30) se valida además por tramo previo.",
+      "impact_valid_from": "Impacto: si se indica fecha, la nueva versión entra en vigor entonces (histórico con valid_from); vacío = ahora.",
+      "tranches_title": "Tramos activos / en mora (IN_DEFAULT) — Härtefall y Kulanz",
+      "tranches_sub": "Busca por tranche_id. El listado muestra los tramos ya intervenidos (auditoría); escribe un ID para actuar sobre cualquier tramo.",
+      "search_ph": "Buscar tranche_id en auditoría",
+      "tranche_id": "Tranche ID (manual)",
+      "months_ph": "Meses de stundung",
+      "hardship_cta": "Härtefall-Stundung (admin_grant_hardship_pause)",
+      "kulanz_cta": "Kulanz-Flag (admin_set_tranche_kulanz)",
+      "apply": "Aplicar stundung",
+      "kulanz_on": "Conceder kulanz",
+      "kulanz_off": "Retirar kulanz",
+      "audit_list": "Tramos intervenidos (admin_config_audit_log)",
+      "empty": "Sin intervenciones todavía.",
+      "use_id": "Usar ID",
+      "stundung": "Stundung",
+      "kulanz": "Kulanz",
+      "history_title": "Historial de versiones de Agio (auditado)",
+      "impact_hardship": "Impacto: marca las próximas cuotas como omitidas y pone el tramo en PAUSED sin topes ni cooldown; ideal en mora (IN_DEFAULT) por dificultades.",
+      "impact_kulanz": "Impacto: desbloquea la escalera de plazos tras una mora (had_default) para que el socio pueda abrir un nuevo tramo."
     }
   },
   "skills": {
@@ -2954,6 +3009,10 @@
     "n6": {
       "title": "Mercado Comunitario y próximas etapas",
       "body": "Canjea Land-Dollars digitales y aporta al Fondo Comunitario con tus puntos. Próximamente: sorteos, votaciones y pioneros de campo."
+    },
+    "n7": {
+      "title": "Participaciones Cooperativas y Tramos 0 % IVA",
+      "body": "Cada participación vale 0,01 € (1 dm² nominal). Los tramos reparten el pago en cuotas mensuales: 0 % IVA, 0 % de interés, pausa self-service y liquidación anticipada, todo por SEPA (Skatbank)."
     }
   },
   "pageQr": {
@@ -3003,7 +3062,8 @@
       "rules": "Reglas del sistema (system_rules_config): edita tokenomics/legal/red con auditoría.",
       "xplevels": "Umbrales de XP por nivel y bonos de subida de nivel.",
       "plans": "Planes de suscripción oficiales (precios, m², grados y Land-Dollars incluidos).",
-      "campaigns": "Campañas QR www.reforest.al/[slug]: titular, padrino por defecto y estado."
+      "campaigns": "Campañas QR www.reforest.al/[slug]: titular, padrino por defecto y estado.",
+      "agio_tranches": "Agio & Tramos FGO: publica versiones de Agio (6 decimales) y gestiona tramos en mora con Härtefall-Stundung o Kulanz. Todo queda en admin_config_audit_log."
     },
     "visibility": {
       "title": "Secciones y módulos — candados «Próximamente»",
@@ -3118,6 +3178,74 @@
       "sub_apply": "Aplicar",
       "ok": "Acción ejecutada y auditada",
       "search_hint": "Busca en profiles por email, nombre, apodo o código de referido (solo admin vía RLS)."
+    }
+  },
+  "tranches": {
+    "badge": "FGO · 0 % IVA · sin auto-renovación",
+    "title": "Participaciones cooperativas y Tramos",
+    "subtitle": "Tus participaciones de 0,01 € (1 dm² nominal) las pagas en tramos: 0 % IVA, 0 % de interés, por SEPA. Sin suscripciones: tú eliges cantidad y plazo.",
+    "summary": {
+      "title": "Tu resumen de participaciones",
+      "signed": "Participaciones suscritas",
+      "full": "Rechnerisch voll eingezahlte Anteile (dm²/m² efectivos)",
+      "guthaben": "Geschäftsguthaben ingresado (€)",
+      "kontingent": "Förder-Bezugskontingent anual (€)"
+    },
+    "first": {
+      "title": "1.er aporte obligatorio (0,01 € + Agio de entrada)",
+      "desc": "Como socio verificado (§ 15 GenG) debes liquidar primero una participación de 0,01 € antes de abrir tramos. Puedes pagarla tú (SEPA) o con padrinazgo comunitario (Weg X, § 267 BGB).",
+      "self": "Pago propio (Stripe SEPA)",
+      "wegx": "Padrinazgo comunitario (Weg X)",
+      "done": "1.er aporte obligatorio ya liquidado. Ya puedes abrir un tramo."
+    },
+    "config": {
+      "title": "Configurador de tramos (0 % IVA · 0 % interés)",
+      "desc": "Elige participaciones y plazo. El Agio se fija al crear el tramo según la configuración vigente; las cuotas se redondean a céntimos y la diferencia se ajusta en la última cuota.",
+      "shares": "Participaciones (1 = 0,01 € nominal = 1 dm²)",
+      "duration": "Plazo del tramo (meses, escalera individual)",
+      "nominal": "Nominal total",
+      "agio": "Agio garantizado (fijado al crear)",
+      "total": "Total del tramo (0 % IVA)",
+      "rate": "Cuota mensual (0 % interés)",
+      "declaration": "Declaración § 15b GenG",
+      "declaration_desc": "Declaro que solicito la suscripción de participaciones conforme a § 15b Abs. 2 GenG y acepto que solo puede haber un tramo abierto a la vez. La declaración y la admisión (§ 37 Abs. 3 GenG) quedan archivadas.",
+      "submit": "Crear tramo y registrar mandato SEPA",
+      "need_first": "Liquida primero el 1.er aporte obligatorio (bloque superior).",
+      "need_first_desc": "El 1.er aporte debe quedar liquidado antes de abrir un tramo."
+    },
+    "active": {
+      "title": "Ya tienes un tramo abierto",
+      "manage": "Gestiona tu tramo abierto",
+      "pause": "Solicitar pausa (§ 7 Nr. 1 GenG)",
+      "pause_months": "Meses de pausa (self-service)",
+      "payoff": "Liquidación anticipada (SEPA)",
+      "payoff_preview": "Liquidación anticipada disponible",
+      "payoff_rest": "Rest-Nennwert + Rest-Agio · 0 % IVA · 0 % interés"
+    },
+    "toast": {
+      "paid": "Pago SEPA confirmado",
+      "paid_desc": "El webhook verificó el cobro: 0 % IVA, sin auto-renovación.",
+      "cancelled": "Checkout cancelado",
+      "cancelled_desc": "No se realizó ningún cobro.",
+      "error": "Error",
+      "created": "Tramo creado",
+      "created_desc": "Mandato SEPA registrado; la primera cuota se carga por SEPA (0 % IVA, 0 % interés).",
+      "first_done": "1.ª participación liquidada",
+      "first_done_desc": "Aporte obligatorio registrado vía padrinazgo comunitario (Weg X).",
+      "paused": "Pausa aplicada",
+      "paused_desc": "Cuotas marcadas como omitidas según los topes del tramo."
+    },
+    "guide": {
+      "title": "Pasarela Stripe aún no configurada en este entorno",
+      "desc": "Por seguridad, sin claves verificadas no se inicia ningún pago real. Configura los secretos y vuelve a pulsar el botón de pago."
+    },
+    "months_unit": "m",
+    "status": {
+      "SUBSCRIBED_PENDING_PAYMENT": "Suscrito, pago pendiente",
+      "ACTIVE": "Activo",
+      "PAUSED": "Pausado",
+      "IN_DEFAULT": "En mora",
+      "PAID_IN_FULL": "Pagado íntegramente"
     }
   }
 }

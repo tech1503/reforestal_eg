@@ -348,7 +348,7 @@ describe('Fase 10 — Admin: visibilidad, QR/tokens y super-admin de usuarios', 
       'src/components/admin/phase9/Phase9Trueque.jsx',
       'src/components/admin/phase95/Phase95Rules.jsx',
       'src/components/admin/phase95/Phase95XpLevels.jsx',
-      'src/components/admin/phase95/Phase95Plans.jsx',
+      'src/components/admin/AgioAndTranchesAdmin.jsx',
       'src/components/admin/phase95/Phase95Campaigns.jsx',
     ];
     for (const p of panels) {

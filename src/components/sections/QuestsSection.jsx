@@ -39,7 +39,10 @@ const QuestsSection = () => {
   const [completedIds, setCompletedIds] = useState(new Set());
   const [unlockedIds, setUnlockedIds] = useState(new Set());
   const [lastWaveCompletionAt, setLastWaveCompletionAt] = useState(null);
-  const [hasSubscription, setHasSubscription] = useState(false);
+  // R2-B: las suscripciones de pago desaparecen; el equivalente es tener un tramo abierto (FGO)
+  const [hasActiveTranche] = useState(() => {
+    try { return Boolean(localStorage.getItem('fgo_open_tranche_id')); } catch { return false; }
+  });
   const [lastCheckinAt, setLastCheckinAt] = useState(null);
   const [loading, setLoading] = useState(true);
   const [processingId, setProcessingId] = useState(null);
@@ -55,7 +58,7 @@ const QuestsSection = () => {
       setLoading(true);
 
       const [simpleQuestsRes, complexMissionsRes, simpleHistoryRes, complexHistoryRes, purchasesRes, pioneerRes,
-        unlockRes, checkinRes, subRes] = await Promise.all([
+        unlockRes, checkinRes] = await Promise.all([
           supabase.from('gamification_actions').select(`*, gamification_action_translations(language_code, action_title, description)`).in('action_type', ['Quest', 'quest', 'Mission Quest', 'mission_quest', 'Custom', 'custom', 'Gamification', 'gamification', 'Profile', 'profile', 'Contribution', 'contribution', 'Referral', 'referral']).eq('is_active', true).eq('is_visible', true),
           supabase.from('genesis_missions').select(`*, genesis_mission_translations!genesis_mission_translations_genesis_mission_id_fkey(language_code, title, description)`).eq('status', 'active'),
           supabase.from('gamification_history').select('action_name').eq('user_id', user.id),
@@ -64,11 +67,9 @@ const QuestsSection = () => {
           supabase.from('founding_pioneer_metrics').select('founding_pioneer_access_status').eq('user_id', user.id).maybeSingle(),
           supabase.from('mission_unlock_log').select('mission_id, method, paid_points').eq('user_id', user.id).eq('method', 'LIFO_BUYIN'),
           supabase.from('weekly_field_checkins').select('checked_in_at').eq('user_id', user.id).order('checked_in_at', { ascending: false }).limit(1).maybeSingle(),
-          supabase.from('subscriptions').select('id, status, end_date').eq('user_id', user.id).eq('status', 'active').limit(1).maybeSingle(),
       ]);
 
       const simpleCompletedSet = new Set(simpleHistoryRes.data?.map(h => h.action_name) || []);
-      const unlockedProductIds = new Set(purchasesRes.data?.map(p => p.exchange_products?.unlocks_quest_id) || []);
 
       const complexCompletedSet = new Set();
       const complexPendingSet = new Set();
@@ -91,25 +92,19 @@ const QuestsSection = () => {
       setLastWaveCompletionAt(lastW3);
       setCompletedIds(complexCompletedSet);
       setUnlockedIds(new Set((unlockRes.data || []).map(u => u.mission_id)));
-      setHasSubscription(!!subRes.data && (!subRes.data.end_date || new Date(subRes.data.end_date) > new Date()));
       setLastCheckinAt(checkinRes.data?.checked_in_at || null);
 
       const userRole = profile?.role || 'user';
       const isPioneer = pioneerRes.data?.founding_pioneer_access_status === 'approved';
       const now = new Date();
 
-      const checkAccess = (targetRoleRaw, isPremium = false, systemBinding = '') => {
+      const checkAccess = (targetRoleRaw, systemBinding = '') => {
           let targetRole = (targetRoleRaw || 'all').toLowerCase().trim();
           const binding = (systemBinding || '').toLowerCase().trim();
-          // Fase 9: el rol legacy de la antigua plataforma de crowdfunding queda
-          // absorbido por el modelo freemium actual (user_premium / pionero).
+          // R2-B: sin planes de pago — solo persiste el requisito de pionero aprobado.
           if (userRole === 'admin') return { locked: false };
           if (binding === 'genesis_quest' || binding === 'initial_profile_quest') return { locked: false };
           if (!hasGenesisProfile) return { locked: true, reason: 'genesis_required' };
-          if (isPremium) return { locked: false };
-          if (targetRole === 'user_premium') {
-              if (userRole !== 'user_premium' && !isPioneer) return { locked: true, reason: 'premium_required' };
-          }
           if (targetRole === 'pioneer') {
               if (!isPioneer) return { locked: true, reason: 'pioneer_required' };
           }
@@ -134,13 +129,12 @@ const QuestsSection = () => {
           })
           .map(q => {
               const trans = getTrans(q, 'simple');
-              const isPremium = unlockedProductIds.has(q.id) && q.target_role !== 'all' && q.target_role !== userRole;
-              const access = checkAccess(q.target_role, isPremium, q.system_binding);
+              const access = checkAccess(q.target_role, q.system_binding);
               return {
                   id: q.id, type: 'simple', title: trans.title, credits: q.impact_credits_value,
                   description: trans.description, slug: q.action_name, system_binding: q.system_binding,
                   action_type: q.action_type, completed: simpleCompletedSet.has(q.action_name),
-                  isPending: false, isPremium, targetRole: q.target_role, isLocked: access.locked, lockReason: access.reason
+                  isPending: false, targetRole: q.target_role, isLocked: access.locked, lockReason: access.reason
               };
           });
 
@@ -152,7 +146,7 @@ const QuestsSection = () => {
         })
         .map(q => {
             const trans = getTrans(q, 'genesis');
-            const access = checkAccess(q.target_role, false, 'genesis_rpg_mission');
+            const access = checkAccess(q.target_role, 'genesis_rpg_mission');
             const pointsCost = q.points_cost || 0;
             const canAfford = pointsCost <= (immatureBalance || 0);
             return {
@@ -300,7 +294,7 @@ const QuestsSection = () => {
   const pointsNow = immatureBalance || 0;
 
   const accessFor = (m) => missionAccess(m, {
-      hasSubscription,
+      hasSubscription: hasActiveTranche,
       lastWaveCompletionAt,
       unlockPaid: unlockedIds.has(m.id),
       now: Date.now(),
@@ -652,14 +646,8 @@ const QuestsSection = () => {
                                 {quest.isLocked && quest.lockReason === 'genesis_required' && (
                                     <Badge variant="outline" className="text-[9px] uppercase font-bold text-muted-foreground border-border bg-muted"><ShieldAlert className="w-3 h-3 mr-1"/> {t('quest.requires_genesis', 'Inicio')}</Badge>
                                 )}
-                                {quest.targetRole === 'user_premium' && (
-                                    <Badge variant="outline" className={`text-[9px] uppercase font-bold ${quest.isLocked ? 'text-muted-foreground border-border bg-muted' : 'text-gold border-gold/30 bg-gold/10'}`}><Lock className={`w-3 h-3 mr-1 text-gold ${!quest.isLocked && 'hidden'}`}/> {t('quest.badges.premium', 'Premium')}</Badge>
-                                )}
                                 {quest.targetRole === 'pioneer' && (
                                     <Badge variant="outline" className={`text-[9px] uppercase font-bold ${quest.isLocked ? 'text-muted-foreground border-border bg-muted' : 'text-gold border-gold/30 bg-gold/10'}`}><Lock className={`w-3 h-3 mr-1 text-gold ${!quest.isLocked && 'hidden'}`}/> {t('quest.badges.pioneer', 'Pionero')}</Badge>
-                                )}
-                                {quest.isPremium && (
-                                    <Badge variant="outline" className="text-[9px] uppercase font-bold text-gold bg-gold/10 border-gold/30"><ShoppingBag className="w-3 h-3 mr-1 text-gold"/> {t('quest.badges.premium', 'Premium')}</Badge>
                                 )}
                                 {quest.pointsCost > 0 && (
                                     <Badge variant="outline" className="text-[9px] uppercase font-bold text-rose-500 bg-rose-500/10 border-rose-500/30">

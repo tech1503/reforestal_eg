@@ -3,7 +3,7 @@ import { motion } from 'framer-motion';
 import {
   LayoutDashboard, Users, Sprout, Wallet, ScrollText, Activity, X, Settings, Globe, Share2, Loader2, ClipboardCheck,
   Bell, Shield, Landmark, Scroll, Lightbulb, Ban, ShoppingBag, Vote, Trophy, UserPlus, ChevronDown,
-  SlidersHorizontal, CreditCard, QrCode, Lock, UserCog
+  SlidersHorizontal, QrCode, Lock, UserCog
 } from 'lucide-react';
 import { useAuth } from '@/contexts/SupabaseAuthContext';
 import { Button } from '@/components/ui/button';
@@ -38,7 +38,8 @@ const Phase9Trueque = lazy(() => import('@/components/admin/phase9/Phase9Trueque
 // Fase 9.5 — Gobierno total database-driven (reglas, XP, planes, campañas QR)
 const Phase95Rules = lazy(() => import('@/components/admin/phase95/Phase95Rules'));
 const Phase95XpLevels = lazy(() => import('@/components/admin/phase95/Phase95XpLevels'));
-const Phase95Plans = lazy(() => import('@/components/admin/phase95/Phase95Plans'));
+// R2-B — Agio dinámico + gestión de tramos (reemplaza al catálogo de planes de suscripción)
+const AgioAndTranchesAdmin = lazy(() => import('@/components/admin/AgioAndTranchesAdmin'));
 const Phase95Campaigns = lazy(() => import('@/components/admin/phase95/Phase95Campaigns'));
 // Fase 10 — candados «Próximamente», QR/tokens www.reforest.al y super-admin de usuarios
 const Phase10ModuleVisibility = lazy(() => import('@/components/admin/phase10/Phase10ModuleVisibility'));
@@ -63,7 +64,7 @@ const AdminDashboard = () => {
 
   // Auto-Expand Logic
   useEffect(() => {
-    const coopSubItems = ['coop_financial', 'coop_socios', 'coop_cocreation', 'coop_pioneers', 'coop_sybil', 'coop_network', 'coop_missions', 'coop_governance', 'coop_trueque', 'coop_rules', 'coop_xplevels', 'coop_plans', 'coop_campaigns', 'coop_visibility', 'coop_qr_tokens', 'coop_superadmin'];
+    const coopSubItems = ['coop_financial', 'coop_socios', 'coop_cocreation', 'coop_pioneers', 'coop_sybil', 'coop_network', 'coop_missions', 'coop_governance', 'coop_trueque', 'coop_rules', 'coop_xplevels', 'coop_agio_tranches', 'coop_campaigns', 'coop_visibility', 'coop_qr_tokens', 'coop_superadmin'];
     if (coopSubItems.includes(activeSection)) setCoopExpanded(true);
     const settingsSubItems = ['validation', 'logs'];
     if (settingsSubItems.includes(activeSection)) setSettingsExpanded(true);
@@ -81,7 +82,7 @@ const AdminDashboard = () => {
     { id: 'coop_network', label: t('phase7.tabs.network', 'Myzel, Ledger & QR'), icon: Share2, component: Phase7NetworkLedger },
     { id: 'coop_rules', label: t('phase9.tabs.rules', 'Reglas del sistema'), icon: SlidersHorizontal, component: Phase95Rules },
     { id: 'coop_xplevels', label: t('phase9.tabs.xplevels', 'Niveles XP'), icon: Trophy, component: Phase95XpLevels },
-    { id: 'coop_plans', label: t('phase9.tabs.plans', 'Planes'), icon: CreditCard, component: Phase95Plans },
+    { id: 'coop_agio_tranches', label: t('phase9.tabs.agio_tranches', 'Agio & Tramos'), icon: Landmark, component: AgioAndTranchesAdmin },
     { id: 'coop_campaigns', label: t('phase9.tabs.campaigns', 'Campañas QR'), icon: QrCode, component: Phase95Campaigns },
     // Fase 10 — control de secciones «Próximamente», QR/tokens y gestión total de usuarios
     { id: 'coop_visibility', label: t('phase10.tabs.visibility', 'Secciones (Próximamente)'), icon: Lock, component: Phase10ModuleVisibility },

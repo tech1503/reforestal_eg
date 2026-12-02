@@ -25,7 +25,7 @@ import ImpactCreditsHistoryModal from '@/components/modals/ImpactCreditsHistoryM
 import DashboardSection from '@/components/sections/DashboardSection';
 import FoundingMembersSection from '@/components/sections/FoundingMembersSection';
 import ReferralSection from '@/components/sections/ReferralSection';
-import SubscriptionSection from '@/components/sections/SubscriptionSection';
+import TranchesSection from '@/components/sections/TranchesSection';
 import WalletSection from '@/components/sections/WalletSection';
 import QuestsSection from '@/components/sections/QuestsSection';
 import SkillTreeSection from '@/components/sections/SkillTreeSection';
@@ -34,7 +34,6 @@ import FieldPioneerSection from '@/components/sections/FieldPioneerSection';
 import TruequeSection from '@/components/sections/TruequeSection';
 import GovernanceSection from '@/components/sections/GovernanceSection';
 import SerendipitySection from '@/components/sections/SerendipitySection';
-import PremiumDashboard from '@/components/PremiumDashboard';
 import ProfileSettings from '@/components/sections/ProfileSettings';
 
 // Componente Dinámico
@@ -61,7 +60,7 @@ const Dashboard = () => {
       if (path.includes('/governance')) return 'governance';
       if (path.includes('/serendipity')) return 'serendipity';
       if (path.includes('/founding_members') || path.includes('/pioneer')) return 'founding_members';
-      if (path.includes('/subscription')) return 'subscription';
+      if (path.includes('/tranches') || path.includes('/subscription')) return 'tranches';
       return 'dashboard';
   };
 
@@ -86,9 +85,7 @@ const Dashboard = () => {
       </div>
   );
 
-  // Freemium (Fase 4/5): solo `user_premium` ve el dashboard premium.
-  // Los roles legacy quedan normalizados en SupabaseAuthContext.
-  const isPremium = profile?.role === 'user_premium';
+  // R2-B: suscripciones de pago eliminadas (corte FGO) — un único dashboard para todos los socios.
 
   return (
     <div className="flex h-screen bg-slate-50 dark:bg-transparent overflow-hidden font-sans text-sm">
@@ -107,7 +104,6 @@ const Dashboard = () => {
         setActiveSection={handleSetActiveSection}
         isOpen={isSidebarOpen}
         onClose={() => setSidebarOpen(false)}
-        isPremium={isPremium}
       />
 
       <div className="flex-1 flex flex-col min-w-0 h-screen transition-all duration-300">
@@ -122,7 +118,7 @@ const Dashboard = () => {
           <div className="max-w-7xl mx-auto space-y-6">
             <AnimatePresence mode="wait">
               <Routes>
-                  <Route index element={isPremium ? <PremiumDashboard /> : <DashboardSection />} />
+                  <Route index element={<DashboardSection />} />
                   <Route path="profile" element={<ProfileSettings />} />
                   
                   <Route path="founding_members" element={<FoundingMembersSection />} />
@@ -132,12 +128,14 @@ const Dashboard = () => {
                   {/* Fase 9: Exchange/Canje unificado en Trueque (Mercado Comunitario) */}
                   <Route path="exchange" element={<Navigate to="/dashboard/trueque" replace />} />
 
-                  {/*<Route path="quests" element={<QuestsSection isReadOnly={!isPremium} />} />*/}
                   <Route path="quests" element={<QuestsSection />} />
                   {/* Fase 5 — Skill-Tree 2.5D y módulo D2D Feld-Pionier */}
                   <Route path="skilltree" element={<SkillTreeSection />} />
                   <Route path="field-pioneer" element={<GatedSection flagKey="field_pioneer_d2d"><FieldPioneerSection /></GatedSection>} />
-                  <Route path="subscription" element={<SubscriptionSection />} />
+                  {/* R2-B — Participaciones y Tramos: ruta canónica + alias legacy, mismo módulo (sin duplicados) */}
+                  <Route path="tranches" element={<TranchesSection />} />
+                  <Route path="subscriptions" element={<TranchesSection />} />
+                  <Route path="subscription" element={<TranchesSection />} />
                   {/* Fase 6/10 — Trueque, Gobernanza y Sorteos Comunitarios */}
                   <Route path="trueque" element={<TruequeSection />} />
                   <Route path="governance" element={<GatedSection flagKey="governance_voting"><GovernanceSection /></GatedSection>} />
@@ -146,7 +144,7 @@ const Dashboard = () => {
                   
                   <Route path="mission/:id" element={<MissionPlayer />} />
                   
-                  <Route path="*" element={isPremium ? <PremiumDashboard /> : <DashboardSection />} />
+                  <Route path="*" element={<DashboardSection />} />
               </Routes>
             </AnimatePresence>
           </div>

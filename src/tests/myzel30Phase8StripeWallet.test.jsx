@@ -36,10 +36,20 @@ describe('Fase 8 — Hotfix ESM + auditoría estática de imports', () => {
     expect(kuendigungsbremse(1000)).toEqual({ unripeTotal: 1000, unripeKept: 500, recycledToCommunity: 500 });
   });
 
-  it('SubscriptionSection importa el nombre exacto (sin alias con typo)', () => {
-    const src = fs.readFileSync(path.join(ROOT, 'src/components/sections/SubscriptionSection.jsx'), 'utf8');
-    expect(src).toMatch(/kuendigungsbremse/);
-    expect(src).not.toMatch(/kuendierungsbremse/); // el typo que rompía el export
+  it('R2-B: el módulo de tramos reemplaza a SubscriptionSection y usa solo los modos FGO de create-stripe-checkout', () => {
+    // SubscriptionSection.jsx ya no existe (reemplazo limpio en sitio)
+    expect(fs.existsSync(path.join(ROOT, 'src/components/sections/SubscriptionSection.jsx'))).toBe(false);
+    const src = fs.readFileSync(path.join(ROOT, 'src/components/sections/TranchesSection.jsx'), 'utf8');
+    // modos FGO exactos de la Edge Function (los legacy devuelven 410)
+    expect(src).toContain("'mandatory_share'");
+    expect(src).toContain("'tranche_setup_and_first_rate'");
+    expect(src).toContain("'tranche_early_payoff'");
+    // RPCs FGO exactos
+    for (const rpc of ['get_member_share_summary', 'get_active_agio_config', 'settle_mandatory_first_share', 'create_participation_tranche', 'request_tranche_pause', 'prepare_tranche_early_payoff']) {
+      expect(src).toContain(rpc);
+    }
+    // sin restos de suscripción de pago
+    expect(src).not.toMatch(/cancelSubscriptionWithBrake|fetchActiveSubscription|SUBSCRIPTION_PLANS/);
   });
 
   it('auditoría ESM completa de src/ sin discrepancias (exit 0)', () => {

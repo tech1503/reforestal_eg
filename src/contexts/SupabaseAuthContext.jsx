@@ -6,13 +6,13 @@ import { processReferralOnSignup } from '@/services/referralService';
 
 const AuthContext = createContext(undefined);
 
-// Normaliza roles SaaS: legacy (rol antiguo de la plataforma de crowdfunding) → user_basic
-// Roles validos: user_basic, user_premium, admin, vorstand
+// Normaliza roles SaaS: legacy (rol antiguo de la plataforma de crowdfunding y
+// el antiguo `user_premium` de suscripciones, ya deprecado en R2) → user_basic
+// Roles validos: user_basic, admin, vorstand
 export const normalizeRole = (rawRole) => {
   if (!rawRole) return 'user_basic';
   const normalized = rawRole.toLowerCase().trim();
-  if (normalized === 'startnext_user' || normalized === 'user') return 'user_basic';
-  if (normalized === 'user_premium') return 'user_premium';
+  if (normalized === 'startnext_user' || normalized === 'user' || normalized === 'user_premium') return 'user_basic';
   if (normalized === 'admin') return 'admin';
   if (normalized === 'vorstand') return 'vorstand';
   return normalized || 'user_basic';
@@ -104,7 +104,6 @@ export const AuthProvider = ({ children }) => {
   const handleAuthRedirect = useCallback((userRole) => {
     const normalized = normalizeRole(userRole);
     if (normalized === 'admin' || normalized === 'vorstand') navigate('/admin');
-    else if (normalized === 'user_premium') navigate('/premium-dashboard');
     else navigate('/dashboard');
   }, [navigate]);
 

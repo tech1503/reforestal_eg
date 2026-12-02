@@ -159,7 +159,7 @@ describe('Fase 9 — Banner intro colapsable en todas las secciones de usuario',
     'SkillTreeSection.jsx': 'skilltree',
     'FieldPioneerSection.jsx': 'field_pioneer',
     'TruequeSection.jsx': 'trueque',
-    'SubscriptionSection.jsx': 'subscription',
+    'TranchesSection.jsx': 'tranches',
     'GovernanceSection.jsx': 'governance',
     'SerendipitySection.jsx': 'serendipity',
   };

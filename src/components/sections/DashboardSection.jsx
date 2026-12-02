@@ -1,13 +1,16 @@
-﻿import React, { useState } from 'react';
+﻿import React, { useState, useEffect } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
 import SectionIntro from '@/components/sections/SectionIntro';
 import ConceptRoadmapWidget from '@/components/sections/ConceptRoadmapWidget';
 import {
   Info, ShieldCheck, Coins, Leaf, Zap, Wallet, Calendar, Activity, TreePine,
-  Target, Users, ArrowRight, Loader2, Gift, ShoppingBag, Unlock, Copy, Check
+  Target, Users, ArrowRight, Loader2, Gift, ShoppingBag, Unlock, Copy, Check, Landmark
 } from 'lucide-react';
 import { useAuth } from '@/contexts/SupabaseAuthContext';
 import { useFinancial } from '@/contexts/FinancialContext';
+import { useSystemConfig } from '@/contexts/SystemConfigContext';
+import { supabase } from '@/lib/customSupabaseClient';
+import { dm2PerM2 } from '@/utils/phase95SystemConfig';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent } from '@/components/ui/card';
@@ -69,6 +72,17 @@ const DashboardSection = () => {
   const {
     landDollar, impactCredits, immatureBalance, matureBalance, consolidatedDm2, loading: financialLoading,
   } = useFinancial();
+
+  // R2-B — tarjeta resumen conectada en vivo a get_member_share_summary()
+  const { config } = useSystemConfig();
+  const dm2m2 = dm2PerM2(config);
+  const [shareSummary, setShareSummary] = useState(null);
+  useEffect(() => {
+    if (!user?.id) return;
+    supabase.rpc('get_member_share_summary')
+      .then(({ data, error }) => { if (!error && data?.ok) setShareSummary(data); })
+      .catch(() => {});
+  }, [user?.id]);
 
   const [isLandDollarModalOpen, setIsLandDollarModalOpen] = useState(false);
   // Fase 10 — acceso directo «Regalar Land-Dollar (100 P)»: comparte tu enlace www.reforest.al/[nickname]
@@ -411,6 +425,39 @@ const DashboardSection = () => {
                     </CardContent>
                 </Card>
 
+                {/* R2-B — Resumen de participaciones (get_member_share_summary) con acceso a /dashboard/tranches */}
+                <Card onClick={() => navigate('/dashboard/tranches')} className="bg-white/70 dark:bg-[#05231c]/70 backdrop-blur-2xl border border-slate-200 dark:border-emerald-500/20 shadow-xl hover:shadow-2xl hover:border-emerald-400/50 hover:-translate-y-1 transition-all duration-300 flex-1 flex flex-col justify-center relative overflow-hidden cursor-pointer group">
+                    <CardContent className="p-6 relative z-10">
+                        <div className="flex items-center gap-2 mb-3">
+                            <Landmark className="w-5 h-5 text-emerald-600 dark:text-emerald-400" />
+                            <h4 className="font-black text-slate-900 dark:text-white text-base">{t('dashboard.shares.title', 'Participaciones y Tramos')}</h4>
+                        </div>
+                        <div className="grid grid-cols-2 gap-2 text-xs mb-4">
+                            <div>
+                                <p className="text-[9px] font-black uppercase tracking-wider text-slate-500 dark:text-white/50">{t('dashboard.shares.signed', 'Suscritas')}</p>
+                                <p className="font-black text-slate-900 dark:text-white tabular-nums">{formatNumber(Number(shareSummary?.gezeichnete_anteile) || 0)}</p>
+                            </div>
+                            <div>
+                                <p className="text-[9px] font-black uppercase tracking-wider text-slate-500 dark:text-white/50">{t('dashboard.shares.full', 'Voll eingezahlt (dm²/m²)')}</p>
+                                <p className="font-black text-slate-900 dark:text-white tabular-nums">
+                                    {formatNumber(Number(shareSummary?.rechnerisch_voll_eingezahlte_anteile) || 0)} dm²
+                                    <span className="text-[10px] text-slate-500 dark:text-white/50"> · {((Number(shareSummary?.rechnerisch_voll_eingezahlte_anteile) || 0) / dm2m2).toFixed(2)} m²</span>
+                                </p>
+                            </div>
+                            <div>
+                                <p className="text-[9px] font-black uppercase tracking-wider text-slate-500 dark:text-white/50">{t('dashboard.shares.guthaben', 'Guthaben (€)')}</p>
+                                <p className="font-black text-slate-900 dark:text-white tabular-nums">€{(Number(shareSummary?.eingezahltes_geschaeftsguthaben_eur) || 0).toFixed(2)}</p>
+                            </div>
+                            <div>
+                                <p className="text-[9px] font-black uppercase tracking-wider text-slate-500 dark:text-white/50">{t('dashboard.shares.kontingent', 'Förder-Kontingent (€)')}</p>
+                                <p className="font-black text-emerald-700 dark:text-emerald-300 tabular-nums">€{(Number(shareSummary?.foerder_bezugskontingent_eur) || 0).toFixed(4)}</p>
+                            </div>
+                        </div>
+                        <Button className="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl h-10 text-xs group">
+                            {t('dashboard.shares.cta', 'Gestionar participaciones y tramos (0 % IVA)')} <ArrowRight className="w-3.5 h-3.5 ml-1.5" />
+                        </Button>
+                    </CardContent>
+                </Card>
 
             </motion.div>
         </motion.div>

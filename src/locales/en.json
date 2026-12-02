@@ -60,7 +60,8 @@
     "home": "Home",
     "menu": "Open menu",
     "brand": "Reforestal eG",
-    "coming_soon": "Coming soon"
+    "coming_soon": "Coming soon",
+    "tranches": "Shares & Tranches"
   },
   "myzel": {
     "title": "My Red / Myzel",
@@ -296,6 +297,14 @@
       "title": "Gift a Land-Dollar",
       "desc": "Share your personal link: whoever opens it roots 1 dm² with you as sponsor. 100 P = 1 dm².",
       "open_panel": "Set gift budget in the Myzel network"
+    },
+    "shares": {
+      "title": "Shares & Tranches",
+      "signed": "Subscribed",
+      "full": "Fully paid-in (dm²/m²)",
+      "guthaben": "Credit (€)",
+      "kontingent": "Funding allowance (€)",
+      "cta": "Manage shares & tranches (0 % VAT)"
     }
   },
   "admin": {
@@ -2240,6 +2249,10 @@
         "subscription": {
           "title": "Activate subscription — verification needed",
           "desc": "Paid plans open after verification §§ 15/15b/30 Abs. 2 GenG."
+        },
+        "tranches": {
+          "title": "Open a tranche — verification required",
+          "desc": "Payments (1st share / tranche) unlock after verification §§ 15/15b/30 Abs. 2 GenG."
         }
       }
     },
@@ -2592,6 +2605,10 @@
     "serendipity": {
       "title": "Community Raffles",
       "body": "Monthly community raffle: buy tickets with Points (first consolidate your soil and verify your membership) and take part."
+    },
+    "tranches": {
+      "title": "Your cooperative shares",
+      "body": "Here you see your subscribed shares, paid-in capital and your funding allowance. With tranches you subscribe more shares at 0 % VAT and 0 % interest, via SEPA and without a subscription."
     }
   },
   "phase9": {
@@ -2744,7 +2761,45 @@
       "rules": "System rules",
       "xplevels": "XP levels",
       "plans": "Plans",
-      "campaigns": "QR campaigns"
+      "campaigns": "QR campaigns",
+      "agio_tranches": "Agio & Tranches"
+    },
+    "agio": {
+      "title": "Active agio (get_active_agio_config)",
+      "sub": "The agio is locked per tranche at creation; changes here only affect new tranches.",
+      "saved_desc": "New agio version published (audited).",
+      "applied": "Applied",
+      "hardship_done": "Hardship deferral applied to the tranche.",
+      "kulanz_done": "Kulanz flag updated on the tranche.",
+      "f_agio": "Agio per share (€, 6 decimals)",
+      "f_entry": "Entry agio (€)",
+      "f_discount": "Aktiven agio discount Weg B (%) · 5–10",
+      "f_months": "Open terms (months)",
+      "f_valid_from": "Valid from (optional)",
+      "publish_cta": "Publish new agio version",
+      "impact_agio": "Impact: sets the guaranteed agio of every new tranche (locked on creation, separated from nominal as capital reserve § 39a, 0 % VAT).",
+      "impact_entry": "Impact: added to the 1st mandatory share (€0.01) each new member pays; without it no tranche can open.",
+      "impact_discount": "Impact: agio discount percentage for active members via path B; the server enforces 5–10 %.",
+      "impact_months": "Impact: only these terms can be subscribed; the individual ladder (1/3 → 6 → 12 → 24 → 30) is also validated against the previous tranche.",
+      "impact_valid_from": "Impact: with a date, the new version takes effect then (history with valid_from); empty = now.",
+      "tranches_title": "Active / overdue tranches (IN_DEFAULT) — hardship & kulanz",
+      "tranches_sub": "Search by tranche_id. The list shows already handled tranches (audit log); type an ID to act on any tranche.",
+      "search_ph": "Search tranche_id in audit log",
+      "tranche_id": "Tranche ID (manual)",
+      "months_ph": "Deferral months",
+      "hardship_cta": "Hardship deferral (admin_grant_hardship_pause)",
+      "kulanz_cta": "Kulanz flag (admin_set_tranche_kulanz)",
+      "apply": "Apply deferral",
+      "kulanz_on": "Grant kulanz",
+      "kulanz_off": "Revoke kulanz",
+      "audit_list": "Handled tranches (admin_config_audit_log)",
+      "empty": "No interventions yet.",
+      "use_id": "Use ID",
+      "stundung": "Deferral",
+      "kulanz": "Kulanz",
+      "history_title": "Agio version history (audited)",
+      "impact_hardship": "Impact: marks the next instalments as skipped and sets the tranche to PAUSED without limits/cooldown; ideal for overdue (IN_DEFAULT) tranches due to hardship.",
+      "impact_kulanz": "Impact: unlocks the term ladder after a default (had_default) so the member can open a new tranche."
     }
   },
   "skills": {
@@ -2863,6 +2918,10 @@
     "n6": {
       "title": "Community Market & next stages",
       "body": "Redeem digital Land-Dollars and contribute to the Community Fund with your points. Coming soon: raffles, voting and field pioneers."
+    },
+    "n7": {
+      "title": "Cooperative Shares and Tranches at 0 % VAT",
+      "body": "Each share is €0.01 (1 dm² nominal). Tranches split the payment into monthly instalments: 0 % VAT, 0 % interest, self-service pause and early payoff — all by SEPA (Skatbank)."
     }
   },
   "pageQr": {
@@ -2912,7 +2971,8 @@
       "rules": "System rules (system_rules_config): edit tokenomics/legal/network with audit trail.",
       "xplevels": "XP thresholds per level and level-up bonuses.",
       "plans": "Official subscription plans (prices, m², grades and included Land-Dollars).",
-      "campaigns": "QR campaigns www.reforest.al/[slug]: headline, default sponsor and status."
+      "campaigns": "QR campaigns www.reforest.al/[slug]: headline, default sponsor and status.",
+      "agio_tranches": "Agio & tranches FGO: publish agio versions (6 decimals) and manage overdue tranches with hardship deferral or kulanz. Everything is logged in admin_config_audit_log."
     },
     "visibility": {
       "title": "Sections & modules — “Coming soon” locks",
@@ -3027,6 +3087,74 @@
       "sub_apply": "Apply",
       "ok": "Action executed and audited",
       "search_hint": "Searches profiles by email, name, nickname or referral code (admin only via RLS)."
+    }
+  },
+  "tranches": {
+    "badge": "FGO · 0 % VAT · no auto-renewal",
+    "title": "Cooperative shares and tranches",
+    "subtitle": "Your €0.01 shares (1 dm² nominal) are paid in tranches: 0 % VAT, 0 % interest, by SEPA. No subscriptions: you choose the amount and the term.",
+    "summary": {
+      "title": "Your share summary",
+      "signed": "Shares subscribed",
+      "full": "Fully paid-in shares (effective dm²/m²)",
+      "guthaben": "Paid-in business credit (€)",
+      "kontingent": "Annual funding allowance (€)"
+    },
+    "first": {
+      "title": "1st mandatory share (€0.01 + entry agio)",
+      "desc": "As a verified member (§ 15 GenG) you must first settle one €0.01 share before opening tranches — either self-paid (SEPA) or via community sponsorship (Weg X, § 267 BGB).",
+      "self": "Self payment (Stripe SEPA)",
+      "wegx": "Community sponsorship (Weg X)",
+      "done": "1st mandatory share already settled. You can open a tranche now."
+    },
+    "config": {
+      "title": "Tranche configurator (0 % VAT · 0 % interest)",
+      "desc": "Choose shares and term. The agio is locked when the tranche is created per the current config; instalments are rounded to cents and the difference lands in the last one.",
+      "shares": "Shares (1 = €0.01 nominal = 1 dm²)",
+      "duration": "Tranche term (months, individual ladder)",
+      "nominal": "Total nominal",
+      "agio": "Guaranteed agio (locked on creation)",
+      "total": "Total tranche (0 % VAT)",
+      "rate": "Monthly instalment (0 % interest)",
+      "declaration": "§ 15b GenG declaration",
+      "declaration_desc": "I request the subscription of shares per § 15b Abs. 2 GenG and accept that only one tranche may be open at a time. Declaration and admission (§ 37 Abs. 3 GenG) are archived.",
+      "submit": "Create tranche & set up SEPA mandate",
+      "need_first": "Settle the 1st mandatory share first (block above).",
+      "need_first_desc": "The 1st share must be settled before opening a tranche."
+    },
+    "active": {
+      "title": "You already have an open tranche",
+      "manage": "Manage your open tranche",
+      "pause": "Request pause (§ 7 Nr. 1 GenG)",
+      "pause_months": "Pause months (self-service)",
+      "payoff": "Early payoff (SEPA)",
+      "payoff_preview": "Early payoff available",
+      "payoff_rest": "Remaining nominal + remaining agio · 0 % VAT · 0 % interest"
+    },
+    "toast": {
+      "paid": "SEPA payment confirmed",
+      "paid_desc": "The webhook verified the charge: 0 % VAT, no auto-renewal.",
+      "cancelled": "Checkout cancelled",
+      "cancelled_desc": "No charge was made.",
+      "error": "Error",
+      "created": "Tranche created",
+      "created_desc": "SEPA mandate set up; the first instalment is collected by SEPA (0 % VAT, 0 % interest).",
+      "first_done": "1st share settled",
+      "first_done_desc": "Mandatory share booked via community sponsorship (Weg X).",
+      "paused": "Pause applied",
+      "paused_desc": "Instalments marked as skipped per tranche limits."
+    },
+    "guide": {
+      "title": "Stripe gateway not configured in this environment yet",
+      "desc": "For security, no real payment starts without verified keys. Configure the secrets and press the pay button again."
+    },
+    "months_unit": "m",
+    "status": {
+      "SUBSCRIBED_PENDING_PAYMENT": "Subscribed, payment pending",
+      "ACTIVE": "Active",
+      "PAUSED": "Paused",
+      "IN_DEFAULT": "In default",
+      "PAID_IN_FULL": "Paid in full"
     }
   }
 }

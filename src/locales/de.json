@@ -60,7 +60,8 @@
     "home": "Startseite",
     "menu": "Menü öffnen",
     "brand": "Reforestal eG",
-    "coming_soon": "Coming Soon"
+    "coming_soon": "Coming Soon",
+    "tranches": "Beteiligungen & Tramos"
   },
   "myzel": {
     "title": "Mein Netz / Myzel",
@@ -296,6 +297,14 @@
       "title": "Land-Dollar verschenken",
       "desc": "Teile deinen persönlichen Link: Wer ihn öffnet, verwurzelt 1 dm² mit dir als Pate. 100 P = 1 dm².",
       "open_panel": "Geschenk-Budget im Myzel-Netz festlegen"
+    },
+    "shares": {
+      "title": "Beteiligungen & Tramos",
+      "signed": "Gezeichnet",
+      "full": "Voll eingezahlt (dm²/m²)",
+      "guthaben": "Guthaben (€)",
+      "kontingent": "Förder-Kontingent (€)",
+      "cta": "Beteiligungen & Tramos verwalten (0 % MwSt)"
     }
   },
   "admin": {
@@ -2240,6 +2249,10 @@
         "subscription": {
           "title": "Abo aktivieren — Verifizierung nötig",
           "desc": "Bezahloptionen öffnen sich nach der Verifizierung §§ 15/15b/30 Abs. 2 GenG."
+        },
+        "tranches": {
+          "title": "Tramo eröffnen — Verifizierung nötig",
+          "desc": "Zahlungen (1. Anteil / Tramo) sind erst nach Verifizierung §§ 15/15b/30 Abs. 2 GenG möglich."
         }
       }
     },
@@ -2592,6 +2605,10 @@
     "serendipity": {
       "title": "Gemeinschafts-Verlosungen",
       "body": "Monatliche Verlosung der Community: Kaufe Lose mit Punkten (zuvor Boden konsolidieren und Mitgliedschaft verifizieren) und nimm teil."
+    },
+    "tranches": {
+      "title": "Deine Genossenschaftsanteile",
+      "body": "Hier siehst du deine gezeichneten Anteile, dein eingezahltes Geschäftsguthaben und dein Förderkontingent. Über Tramos zeichnest du weitere Anteile zu 0 % MwSt und 0 % Zinsen — per SEPA, ohne Abo."
     }
   },
   "phase9": {
@@ -2744,7 +2761,45 @@
       "rules": "Systemregeln",
       "xplevels": "XP-Level",
       "plans": "Pläne",
-      "campaigns": "QR-Kampagnen"
+      "campaigns": "QR-Kampagnen",
+      "agio_tranches": "Agio & Tramos"
+    },
+    "agio": {
+      "title": "Aktives Agio (get_active_agio_config)",
+      "sub": "Das Agio wird pro Tramo bei Erstellung fixiert; Änderungen hier wirken nur auf neue Tramos.",
+      "saved_desc": "Neue Agio-Version veröffentlicht (auditiert).",
+      "applied": "Angewendet",
+      "hardship_done": "Härtefall-Stundung auf den Tramo angewendet.",
+      "kulanz_done": "Kulanz-Flag im Tramo aktualisiert.",
+      "f_agio": "Agio pro Anteil (€, 6 Dezimalstellen)",
+      "f_entry": "Eintritts-Agio (€)",
+      "f_discount": "Aktiven-Agio-Rabatt Weg B (%) · 5–10",
+      "f_months": "Offene Laufzeiten (Monate)",
+      "f_valid_from": "Gültig ab (optional)",
+      "publish_cta": "Neue Agio-Version veröffentlichen",
+      "impact_agio": "Wirkt auf das garantierte Agio jedes neuen Tramos (beim Erstellen gesperrt, als Kapitalrücklage § 39a getrennt vom Nominal, 0 % MwSt).",
+      "impact_entry": "Wirkt auf den 1. Pflichtanteil (0,01 €), den jedes neue Mitglied zahlen muss; ohne ihn kein Tramo.",
+      "impact_discount": "Rabatt-Prozentsatz des Agios für Aktive über Weg B; der Server erzwingt 5–10 %.",
+      "impact_months": "Nur diese Laufzeiten sind zeichenbar; die individuelle Leiter (1/3 → 6 → 12 → 24 → 30) wird zusätzlich pro vorherigem Tramo geprüft.",
+      "impact_valid_from": "Mit Datum wirkt die neue Version ab dann (Historie mit valid_from); leer = sofort.",
+      "tranches_title": "Aktive Tramos / in Verzug (IN_DEFAULT) — Härtefall & Kulanz",
+      "tranches_sub": "Suche nach tranche_id. Die Liste zeigt bereits bearbeitete Tramos (Audit); gib eine ID ein, um auf einen beliebigen Tramo zu wirken.",
+      "search_ph": "tranche_id im Audit suchen",
+      "tranche_id": "Tranche-ID (manuell)",
+      "months_ph": "Stundungs-Monate",
+      "hardship_cta": "Härtefall-Stundung (admin_grant_hardship_pause)",
+      "kulanz_cta": "Kulanz-Flag (admin_set_tranche_kulanz)",
+      "apply": "Stundung anwenden",
+      "kulanz_on": "Kulanz gewähren",
+      "kulanz_off": "Kulanz entziehen",
+      "audit_list": "Bearbeitete Tramos (admin_config_audit_log)",
+      "empty": "Noch keine Interventionen.",
+      "use_id": "ID übernehmen",
+      "stundung": "Stundung",
+      "kulanz": "Kulanz",
+      "history_title": "Agio-Versionshistorie (auditiert)",
+      "impact_hardship": "Wirkt auf die nächsten Raten: werden als ausgesetzt markiert und der Tramo geht in PAUSED — ohne Limits/Cooldown, ideal bei Verzug (IN_DEFAULT) wegen Härtefall.",
+      "impact_kulanz": "Wirkt auf die individuelle Leiter nach einem Verzug (had_default): mit Kulanz darf der/die Socia trotzdem einen neuen Tramo eröffnen."
     }
   },
   "skills": {
@@ -2863,6 +2918,10 @@
     "n6": {
       "title": "Gemeinschaftsmarkt & nächste Schritte",
       "body": "Tausche digitale Land-Dollar und spende mit Punkten in den Paten-Fonds. Bald: Verlosungen, Abstimmungen und Feld-Pioniere."
+    },
+    "n7": {
+      "title": "Genossenschaftsanteile und Tramos zu 0 % MwSt",
+      "body": "Jeder Anteil beträgt 0,01 € (1 dm² nominal). Tramos teilen die Einzahlung in monatliche Raten: 0 % MwSt, 0 % Zinsen, Self-Service-Pause und vorzeitige Liquidation — per SEPA auf das Skatbank-Konto der eG."
     }
   },
   "pageQr": {
@@ -2912,7 +2971,8 @@
       "rules": "Systemregeln (system_rules_config): Tokenomics/Legal/Netz mit Audit-Protokoll bearbeiten.",
       "xplevels": "XP-Schwellen pro Level und Level-up-Boni.",
       "plans": "Offizielle Abo-Pläne (Preise, m², Grade und inkludierte Land-Dollar).",
-      "campaigns": "QR-Kampagnen www.reforest.al/[slug]: Titel, Standard-Pate und Status."
+      "campaigns": "QR-Kampagnen www.reforest.al/[slug]: Titel, Standard-Pate und Status.",
+      "agio_tranches": "Agio & Tramos FGO: veröffentliche Agio-Versionen (6 Dezimalstellen) und verwalte Tramos in Verzug mit Härtefall-Stundung oder Kulanz. Alles landet in admin_config_audit_log."
     },
     "visibility": {
       "title": "Bereiche & Module — Schlösser «Coming Soon»",
@@ -3027,6 +3087,74 @@
       "sub_apply": "Anwenden",
       "ok": "Aktion ausgeführt und auditiert",
       "search_hint": "Sucht in profiles nach E-Mail, Name, Spitzname oder Weiterempfehlungscode (nur Admin über RLS)."
+    }
+  },
+  "tranches": {
+    "badge": "FGO · 0 % MwSt · keine Auto-Verlängerung",
+    "title": "Genossenschaftsanteile und Tramos",
+    "subtitle": "Deine Anteile à 0,01 € (1 dm² nominal) zahlst du in Tramos — 0 % MwSt, 0 % Zinsen, per SEPA. Keine Abos: Du bestimmst Anzahl und Laufzeit.",
+    "summary": {
+      "title": "Deine Beteiligungsübersicht",
+      "signed": "Gezeichnete Anteile",
+      "full": "Rechnerisch voll eingezahlte Anteile (effektive dm²/m²)",
+      "guthaben": "Eingezahltes Geschäftsguthaben (€)",
+      "kontingent": "Jährliches Förder-Bezugskontingent (€)"
+    },
+    "first": {
+      "title": "1. obligatorischer Anteil (0,01 € + Eintritts-Agio)",
+      "desc": "Als verifiziertes Mitglied (§ 15 GenG) musst du zuerst einen Anteil à 0,01 € zahlen, bevor du Tramos eröffnen kannst — entweder selbst (SEPA) oder über das Gemeinschafts-Paten-System (Weg X, § 267 BGB).",
+      "self": "Eigene Zahlung (Stripe SEPA)",
+      "wegx": "Gemeinschafts-Pate (Weg X)",
+      "done": "1. obligatorischer Anteil bereits gezahlt. Du kannst jetzt einen Tramo eröffnen."
+    },
+    "config": {
+      "title": "Tramo-Konfigurator (0 % MwSt · 0 % Zinsen)",
+      "desc": "Wähle Anteile und Laufzeit. Das Agio wird bei Erstellung des Tramos gemäß aktueller Konfiguration festgeschrieben; Raten werden auf Cent gerundet, die Differenz landet in der letzten Rate.",
+      "shares": "Anteile (1 = 0,01 € nominal = 1 dm²)",
+      "duration": "Laufzeit des Tramos (Monate, individuelle Leiter)",
+      "nominal": "Nominal gesamt",
+      "agio": "Garantiertes Agio (beim Erstellen fixiert)",
+      "total": "Tramo gesamt (0 % MwSt)",
+      "rate": "Monatliche Rate (0 % Zinsen)",
+      "declaration": "Erklärung § 15b GenG",
+      "declaration_desc": "Ich beantrage die Zeichnung von Geschäftsanteilen gemäß § 15b Abs. 2 GenG und akzeptiere, dass nur ein offener Tramo gleichzeitig zulässig ist. Erklärung und Zulassung (§ 37 Abs. 3 GenG) werden archiviert.",
+      "submit": "Tramo erstellen & SEPA-Mandat einrichten",
+      "need_first": "Zuerst den 1. obligatorischen Anteil zahlen (Block oben).",
+      "need_first_desc": "Der 1. Anteil muss oben beglichen sein, bevor ein Tramo eröffnet werden kann."
+    },
+    "active": {
+      "title": "Du hast bereits einen offenen Tramo",
+      "manage": "Offenen Tramo verwalten",
+      "pause": "Pause beantragen (§ 7 Nr. 1 GenG)",
+      "pause_months": "Pausenmonate (Self-Service)",
+      "payoff": "Vorzeitige Liquidation (SEPA)",
+      "payoff_preview": "Vorzeitige Liquidation verfügbar",
+      "payoff_rest": "Rest-Nennwert + Rest-Agio · 0 % MwSt · 0 % Zinsen"
+    },
+    "toast": {
+      "paid": "SEPA-Zahlung bestätigt",
+      "paid_desc": "Der Webhook hat die Zahlung verifiziert: 0 % MwSt, keine Auto-Verlängerung.",
+      "cancelled": "Checkout abgebrochen",
+      "cancelled_desc": "Es wurde nichts belastet.",
+      "error": "Fehler",
+      "created": "Tramo erstellt",
+      "created_desc": "SEPA-Mandat eingerichtet; die erste Rate wird per SEPA eingezogen (0 % MwSt, 0 % Zinsen).",
+      "first_done": "1. Anteil beglichen",
+      "first_done_desc": "Obligatorischer Anteil über Gemeinschafts-Pate (Weg X) verbucht.",
+      "paused": "Pause angewendet",
+      "paused_desc": "Raten gemäß Tramo-Limits als ausgesetzt markiert."
+    },
+    "guide": {
+      "title": "Stripe-Pateway in dieser Umgebung noch nicht konfiguriert",
+      "desc": "Aus Sicherheitsgründen startet ohne verifizierte Schlüssel keine echte Zahlung. Konfiguriere die Secrets und klicke erneut auf Bezahlen."
+    },
+    "months_unit": "m",
+    "status": {
+      "SUBSCRIBED_PENDING_PAYMENT": "Gezeichnet, Zahlung ausstehend",
+      "ACTIVE": "Aktiv",
+      "PAUSED": "Pausiert",
+      "IN_DEFAULT": "In Verzug",
+      "PAID_IN_FULL": "Vollständig bezahlt"
     }
   }
 }

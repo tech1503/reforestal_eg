@@ -266,7 +266,7 @@ describe('Fase 9.5 — Frontend 100% Supabase + control total en /admin', () => 
     for (const f of [
       'src/pages/GoldenHour.jsx',
       'src/components/GenesisQuest.jsx',
-      'src/components/sections/SubscriptionSection.jsx',
+      'src/components/sections/TranchesSection.jsx',
       'src/components/sections/WalletSection.jsx',
       'src/components/sections/ReferralSection.jsx',
       'src/components/myzel/AnastomosePanel.jsx',
@@ -285,19 +285,23 @@ describe('Fase 9.5 — Frontend 100% Supabase + control total en /admin', () => 
     expect(src).not.toContain('?? 100} P'); // sin fallback +100 P
   });
 
-  it('/admin tiene los 4 paneles de gobierno total y llaman a los RPCs admin_*', () => {
+  it('/admin tiene los paneles de gobierno total y llaman a los RPCs admin_*', () => {
     const dash = read('src/components/admin/AdminDashboard.jsx');
-    for (const id of ['coop_rules', 'coop_xplevels', 'coop_plans', 'coop_campaigns']) {
+    for (const id of ['coop_rules', 'coop_xplevels', 'coop_agio_tranches', 'coop_campaigns']) {
       expect(dash).toContain(`id: '${id}'`);
     }
     expect(dash).toContain('Phase95Rules');
     expect(dash).toContain('Phase95XpLevels');
-    expect(dash).toContain('Phase95Plans');
+    expect(dash).toContain('AgioAndTranchesAdmin');
     expect(dash).toContain('Phase95Campaigns');
+    // R2-B: el panel de planes de suscripción fue sustituido por Agio & Tramos
+    expect(dash).not.toContain('Phase95Plans');
     expect(read('src/components/admin/phase95/Phase95Rules.jsx')).toContain("rpc('admin_update_system_rule'");
     expect(read('src/components/admin/phase95/Phase95Rules.jsx')).toContain('admin_config_audit_log');
     expect(read('src/components/admin/phase95/Phase95XpLevels.jsx')).toContain("rpc('admin_upsert_xp_threshold'");
-    expect(read('src/components/admin/phase95/Phase95Plans.jsx')).toContain("rpc('admin_upsert_subscription_plan'");
+    expect(read('src/components/admin/AgioAndTranchesAdmin.jsx')).toContain("rpc('admin_insert_agio_config'");
+    expect(read('src/components/admin/AgioAndTranchesAdmin.jsx')).toContain("rpc('admin_grant_hardship_pause'");
+    expect(read('src/components/admin/AgioAndTranchesAdmin.jsx')).toContain("rpc('admin_set_tranche_kulanz'");
     expect(read('src/components/admin/phase95/Phase95Campaigns.jsx')).toContain("rpc('admin_upsert_campaign_event'");
   });
 

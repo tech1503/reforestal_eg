@@ -60,7 +60,8 @@
     "home": "Accueil",
     "menu": "Ouvrir le menu",
     "brand": "Reforestal eG",
-    "coming_soon": "Bientôt"
+    "coming_soon": "Bientôt",
+    "tranches": "Participations & Tranches"
   },
   "myzel": {
     "title": "Mon Réseau / Myzel",
@@ -296,6 +297,14 @@
       "title": "Offrir un Land-Dollar",
       "desc": "Partage ton lien personnel : quiconque l’ouvre enracine 1 dm² avec toi comme parrain. 100 P = 1 dm².",
       "open_panel": "Définir le budget du cadeau dans le réseau Myzel"
+    },
+    "shares": {
+      "title": "Participations & Tranches",
+      "signed": "Souscrites",
+      "full": "Entièrement versées (dm²/m²)",
+      "guthaben": "Crédit (€)",
+      "kontingent": "Contingent (€)",
+      "cta": "Gérer participations et tranches (0 % TVA)"
     }
   },
   "admin": {
@@ -2240,6 +2249,10 @@
         "subscription": {
           "title": "Activer l’abonnement — vérification requise",
           "desc": "Les plans payants s’ouvrent après la vérification §§ 15/15b/30 Abs. 2 GenG."
+        },
+        "tranches": {
+          "title": "Ouvrir une tranche — vérification requise",
+          "desc": "Les paiements (1ʳᵉ participation / tranche) s’ouvrent après vérification §§ 15/15b/30 al. 2 GenG."
         }
       }
     },
@@ -2592,6 +2605,10 @@
     "serendipity": {
       "title": "Tirages Communautaires",
       "body": "Tirage au sort mensuel : achète des billets avec des Points (consolide d’abord ton sol et vérifie ton adhésion) et participe."
+    },
+    "tranches": {
+      "title": "Tes participations coopératives",
+      "body": "Tu vois ici tes participations souscrites, ton capital versé et ton contingent de soutien. Avec les tranches, tu souscris d’autres participations à 0 % TVA et 0 % d’intérêts, par SEPA et sans abonnement."
     }
   },
   "phase9": {
@@ -2744,7 +2761,45 @@
       "rules": "Règles système",
       "xplevels": "Niveaux XP",
       "plans": "Plans",
-      "campaigns": "Campagnes QR"
+      "campaigns": "Campagnes QR",
+      "agio_tranches": "Agio & Tranches"
+    },
+    "agio": {
+      "title": "Agio actif (get_active_agio_config)",
+      "sub": "L’agio est verrouillé par tranche à la création ; les changements ici n’affectent que les nouvelles tranches.",
+      "saved_desc": "Nouvelle version d’agio publiée (auditée).",
+      "applied": "Appliqué",
+      "hardship_done": "Stundung de difficulté appliquée à la tranche.",
+      "kulanz_done": "Flag kulanz mis à jour sur la tranche.",
+      "f_agio": "Agio par participation (€ , 6 décimales)",
+      "f_entry": "Agio d’entrée (€)",
+      "f_discount": "Remise agio actifs voie B (%) · 5–10",
+      "f_months": "Durées ouvertes (mois)",
+      "f_valid_from": "Valable à partir de (optionnel)",
+      "publish_cta": "Publier une nouvelle version d’agio",
+      "impact_agio": "Impact : fixe l’agio garanti de chaque nouvelle tranche (verrouillé à la création, séparé du nominal comme réserve de capital § 39a, 0 % TVA).",
+      "impact_entry": "Impact : s’ajoute à la 1ʳᵉ participation obligatoire (0,01 €) de chaque nouveau membre ; sans elle, pas de tranche.",
+      "impact_discount": "Impact : pourcentage de remise d’agio pour les actifs via la voie B ; le serveur impose 5–10 %.",
+      "impact_months": "Impact : seules ces durées sont souscriptibles ; l’échelle individuelle (1/3 → 6 → 12 → 24 → 30) est aussi validée par tranche précédente.",
+      "impact_valid_from": "Impact : avec une date, la nouvelle version entre en vigueur à ce moment (historique avec valid_from) ; vide = maintenant.",
+      "tranches_title": "Tranches actives / en défaut (IN_DEFAULT) — difficulté & kulanz",
+      "tranches_sub": "Recherche par tranche_id. La liste montre les tranches déjà traitées (audit) ; saisis un ID pour agir sur n’importe quelle tranche.",
+      "search_ph": "Rechercher un tranche_id dans l’audit",
+      "tranche_id": "Tranche ID (manuel)",
+      "months_ph": "Mois de stundung",
+      "hardship_cta": "Stundung de difficulté (admin_grant_hardship_pause)",
+      "kulanz_cta": "Flag kulanz (admin_set_tranche_kulanz)",
+      "apply": "Appliquer la stundung",
+      "kulanz_on": "Accorder la kulanz",
+      "kulanz_off": "Retirer la kulanz",
+      "audit_list": "Tranches traitées (admin_config_audit_log)",
+      "empty": "Aucune intervention pour le moment.",
+      "use_id": "Utiliser l’ID",
+      "stundung": "Stundung",
+      "kulanz": "Kulanz",
+      "history_title": "Historique des versions d’agio (audité)",
+      "impact_hardship": "Impact : marque les prochaines mensualités comme ignorées et passe la tranche en PAUSED sans limites ni cooldown ; idéal en cas de défaut (IN_DEFAULT) pour difficulté.",
+      "impact_kulanz": "Impact : débloque l’échelle de durées après un défaut (had_default) pour permettre une nouvelle tranche."
     }
   },
   "skills": {
@@ -2863,6 +2918,10 @@
     "n6": {
       "title": "Marché communautaire & prochaines étapes",
       "body": "Échange des Land-Dollars numériques et contribue au Fonds Communautaire avec tes points. Bientôt : tirages, votes et pionniers de terrain."
+    },
+    "n7": {
+      "title": "Participations coopératives et tranches à 0 % TVA",
+      "body": "Chaque participation vaut 0,01 € (1 dm² nominal). Les tranches répartissent le paiement en mensualités : 0 % TVA, 0 % d’intérêts, pause en libre-service et remboursement anticipé, le tout par SEPA (Skatbank)."
     }
   },
   "pageQr": {
@@ -2912,7 +2971,8 @@
       "rules": "Règles du système (system_rules_config) : modifie tokenomics/légal/réseau avec audit.",
       "xplevels": "Paliers d’XP par niveau et bonus de montée de niveau.",
       "plans": "Plans d’abonnement officiels (prix, m², degrés et Land-Dollars inclus).",
-      "campaigns": "Campagnes QR www.reforest.al/[slug] : titre, parrain par défaut et état."
+      "campaigns": "Campagnes QR www.reforest.al/[slug] : titre, parrain par défaut et état.",
+      "agio_tranches": "Agio & tranches FGO : publie des versions d’agio (6 décimales) et gère les tranches en défaut avec stundung de difficulté ou kulanz. Tout est tracé dans admin_config_audit_log."
     },
     "visibility": {
       "title": "Sections & modules — verrous « Bientôt »",
@@ -3027,6 +3087,74 @@
       "sub_apply": "Appliquer",
       "ok": "Action exécutée et auditée",
       "search_hint": "Recherche dans profiles par email, nom, surnom ou code de parrainage (admin uniquement via RLS)."
+    }
+  },
+  "tranches": {
+    "badge": "FGO · 0 % TVA · sans renouvellement automatique",
+    "title": "Participations coopératives et tranches",
+    "subtitle": "Tes participations de 0,01 € (1 dm² nominal) se paient en tranches : 0 % TVA, 0 % d’intérêts, par SEPA. Sans abonnement : tu choisis le nombre et la durée.",
+    "summary": {
+      "title": "Ton résumé de participations",
+      "signed": "Participations souscrites",
+      "full": "Participations entièrement versées (dm²/m² effectifs)",
+      "guthaben": "Capital social versé (€)",
+      "kontingent": "Contingent de soutien annuel (€)"
+    },
+    "first": {
+      "title": "1ʳᵉ participation obligatoire (0,01 € + agio d’entrée)",
+      "desc": "En tant que membre vérifié (§ 15 GenG), tu dois d’abord régler une participation de 0,01 € avant d’ouvrir des tranches — soit toi-même (SEPA), soit via le parrainage communautaire (Weg X, § 267 BGB).",
+      "self": "Paiement perso (Stripe SEPA)",
+      "wegx": "Parrainage communautaire (Weg X)",
+      "done": "1ʳᵉ participation obligatoire déjà réglée. Tu peux ouvrir une tranche."
+    },
+    "config": {
+      "title": "Configurateur de tranches (0 % TVA · 0 % d’intérêts)",
+      "desc": "Choisis les participations et la durée. L’agio est verrouillé à la création de la tranche selon la config en vigueur ; les mensualités sont arrondies au centime et la différence va dans la dernière.",
+      "shares": "Participations (1 = 0,01 € nominal = 1 dm²)",
+      "duration": "Durée de la tranche (mois, échelle individuelle)",
+      "nominal": "Nominal total",
+      "agio": "Agio garanti (verrouillé à la création)",
+      "total": "Total de la tranche (0 % TVA)",
+      "rate": "Mensualité (0 % d’intérêts)",
+      "declaration": "Déclaration § 15b GenG",
+      "declaration_desc": "Je demande la souscription de participations conformément au § 15b al. 2 GenG et j’accepte qu’une seule tranche puisse être ouverte à la fois. Déclaration et admission (§ 37 al. 3 GenG) archivées.",
+      "submit": "Créer la tranche & enregistrer le mandat SEPA",
+      "need_first": "Règle d’abord la 1ʳᵉ participation obligatoire (bloc ci-dessus).",
+      "need_first_desc": "La 1ʳᵉ participation doit être réglée avant d’ouvrir une tranche."
+    },
+    "active": {
+      "title": "Tu as déjà une tranche ouverte",
+      "manage": "Gère ta tranche ouverte",
+      "pause": "Demander une pause (§ 7 n° 1 GenG)",
+      "pause_months": "Mois de pause (libre-service)",
+      "payoff": "Remboursement anticipé (SEPA)",
+      "payoff_preview": "Remboursement anticipé disponible",
+      "payoff_rest": "Valeur nominale restante + agio restant · 0 % TVA · 0 % d’intérêts"
+    },
+    "toast": {
+      "paid": "Paiement SEPA confirmé",
+      "paid_desc": "Le webhook a vérifié le prélèvement : 0 % TVA, sans renouvellement automatique.",
+      "cancelled": "Checkout annulé",
+      "cancelled_desc": "Aucun prélèvement effectué.",
+      "error": "Erreur",
+      "created": "Tranche créée",
+      "created_desc": "Mandat SEPA enregistré ; la première mensualité est prélevée par SEPA (0 % TVA, 0 % d’intérêts).",
+      "first_done": "1ʳᵉ participation réglée",
+      "first_done_desc": "Participation obligatoire enregistrée via parrainage communautaire (Weg X).",
+      "paused": "Pause appliquée",
+      "paused_desc": "Mensualités marquées comme ignorées selon les limites de la tranche."
+    },
+    "guide": {
+      "title": "Passerelle Stripe pas encore configurée dans cet environnement",
+      "desc": "Par sécurité, aucun paiement réel ne démarre sans clés vérifiées. Configure les secrets puis reclique sur le bouton de paiement."
+    },
+    "months_unit": "m",
+    "status": {
+      "SUBSCRIBED_PENDING_PAYMENT": "Souscrit, paiement en attente",
+      "ACTIVE": "Actif",
+      "PAUSED": "En pause",
+      "IN_DEFAULT": "En défaut",
+      "PAID_IN_FULL": "Payé intégralement"
     }
   }
 }

@@ -11,7 +11,7 @@ import React, { useState } from 'react';
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
 import {
-  Compass, Banknote, Coins, Network, Trophy, ShoppingBag, ChevronDown, ArrowDown, Map
+  Compass, Banknote, Coins, Network, Trophy, ShoppingBag, ChevronDown, ArrowDown, Map, Landmark
 } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { useSystemConfig } from '@/contexts/SystemConfigContext';
@@ -26,6 +26,7 @@ const NODE_DEFS = [
   { id: 'points', icon: Coins, titleKey: 'conceptRoadmap.n3.title', bodyKey: 'conceptRoadmap.n3.body' },
   { id: 'myzel', icon: Network, titleKey: 'conceptRoadmap.n4.title', bodyKey: 'conceptRoadmap.n4.body' },
   { id: 'xp', icon: Trophy, titleKey: 'conceptRoadmap.n5.title', bodyKey: 'conceptRoadmap.n5.body' },
+  { id: 'tranches', icon: Landmark, titleKey: 'conceptRoadmap.n7.title', bodyKey: 'conceptRoadmap.n7.body' },
   { id: 'market', icon: ShoppingBag, titleKey: 'conceptRoadmap.n6.title', bodyKey: 'conceptRoadmap.n6.body' },
 ];
 
