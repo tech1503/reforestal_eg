@@ -85,3 +85,16 @@ export const stripePost = async (path: string, params: Record<string, string>): 
   }
   return data;
 };
+
+export const stripeGet = async (path: string): Promise<Record<string, unknown>> => {
+  const res = await fetch(`https://api.stripe.com/v1/${path}`, {
+    method: 'GET',
+    headers: { Authorization: `Bearer ${STRIPE_SECRET_KEY}` },
+  });
+  const data = (await res.json()) as Record<string, unknown>;
+  if (!res.ok) {
+    const err = (data.error as { message?: string })?.message ?? `stripe_${res.status}`;
+    throw json({ error: 'STRIPE_ERROR', detail: err }, 502);
+  }
+  return data;
+};

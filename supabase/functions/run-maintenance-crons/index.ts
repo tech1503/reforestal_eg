@@ -1,21 +1,22 @@
-// Fase 8 — Edge Function `run-maintenance-crons`
+// Fase R2-A — Edge Function `run-maintenance-crons`
 //
 // Protegida por CRON_SECRET (Authorization: Bearer <CRON_SECRET>) o por la
 // service_role key. Ejecuta en secuencia, vía service_role:
 //   1) run_monthly_soft_entropy()
 //   2) run_seedling_90d_rollback()  (+ aviso por correo a los 90 días vía
-//      RESEND_API_KEY si está configurada, registrado en cron_email_log para
-//      no duplicar emails)
+//      RESEND_API_KEY si está configurada, registrado en cron_email_log)
 //   3) release_matured_pending_echoes()
+//   4) FGO SEPA: pre-notificación de cuotas (internal_sepa_prenotify_due_installments)
+//   5) FGO SEPA: cobro off_session de cuotas VENCIDAS de tramos ACTIVE
+//      (PaymentIntent sepa_debit off_session por Stripe; la liquidación
+//      la hace el webhook vía internal_settle_tranche_installment, 0 P)
+//   6) FGO mora: internal_mark_overdue_tranche_defaults (IN_DEFAULT tras
+//      > 14 días de mora; reanuda pausas cuya ventana ya pasó)
 //
-// Programación (ver docs/audits/PRODUCTION_READINESS_REPORT.md § Fase 8):
-//   - HTTP cada 24 h:  curl -X POST https://<project-ref>.functions.supabase.co/run-maintenance-crons \
-//                       -H "Authorization: Bearer $CRON_SECRET" -H "Content-Type: application/json"
-//   - o pg_cron (si la extensión está habilitada):
-//       select cron.schedule('phase8-maintenance-crons', '0 5 * * *',
-//         $$ select net.http_post(url := 'https://<project-ref>.functions.supabase.co/run-maintenance-crons',
-//            headers := jsonb_build_object('Authorization', 'Bearer <CRON_SECRET>')) $$);
-import { corsHeaders, json, serviceClient, SUPABASE_SERVICE_ROLE_KEY } from '../_shared/edgeUtils.ts';
+// Programación: HTTP cada 24 h (ver docs/audits/PRODUCTION_READINESS_REPORT.md)
+//   curl -X POST https://<project-ref>.functions.supabase.co/run-maintenance-crons \
+//        -H "Authorization: Bearer $CRON_SECRET" -H "Content-Type: application/json"
+import { corsHeaders, json, serviceClient, SUPABASE_SERVICE_ROLE_KEY, STRIPE_SECRET_KEY, stripeGet, stripePost } from '../_shared/edgeUtils.ts';
 
 const CRON_SECRET = Deno.env.get('CRON_SECRET') ?? '';
 const RESEND_API_KEY = Deno.env.get('RESEND_API_KEY') ?? '';
@@ -49,6 +50,64 @@ Deno.serve(async (req: Request) => {
   try {
     results.release_matured_pending_echoes = await callRpc('release_matured_pending_echoes');
   } catch (e) { results.release_matured_pending_echoes = { error: String(e) }; }
+
+  // --- 4) FGO: pre-notificación SEPA de cuotas que vencen en <= 5 días ---
+  try {
+    results.sepa_prenotify = await callRpc('internal_sepa_prenotify_due_installments', { p_days: 5 });
+  } catch (e) { results.sepa_prenotify = { error: String(e) }; }
+
+  // --- 5) FGO: cobro off_session de cuotas vencidas de tramos ACTIVE ---
+  try {
+    if (!STRIPE_SECRET_KEY) {
+      results.sepa_offsession_charges = { skipped: 'STRIPE_SECRET_KEY no configurada' };
+    } else {
+      const today = new Date().toISOString().slice(0, 10);
+      const { data: overdue } = await svc
+        .from('tranche_installments')
+        .select('tranche_id, installment_no, amount_total_cents, due_date, participation_tranches!inner(user_id, status, stripe_payment_method_id)')
+        .eq('status', 'PENDING')
+        .lt('due_date', today)
+        .eq('participation_tranches.status', 'ACTIVE')
+        .not('participation_tranches.stripe_payment_method_id', 'is', null)
+        .limit(100);
+      const charged: Array<Record<string, unknown>> = [];
+      const failed: Array<Record<string, unknown>> = [];
+      for (const row of overdue ?? []) {
+        const t = (row as { participation_tranches: { user_id: string; stripe_payment_method_id: string } }).participation_tranches;
+        try {
+          const pm = await stripeGet(`payment_methods/${t.stripe_payment_method_id}`);
+          const customer = String(pm.customer ?? '');
+          if (!customer) throw new Error('PM sin customer');
+          const pi = await stripePost('payment_intents', {
+            amount: String((row as { amount_total_cents: number }).amount_total_cents),
+            currency: 'eur',
+            customer,
+            payment_method: t.stripe_payment_method_id,
+            off_session: 'true',
+            confirm: 'true',
+            'metadata[user_id]': t.user_id,
+            'metadata[mode]': 'tranche_installment',
+            'metadata[tranche_id]': String((row as { tranche_id: string }).tranche_id),
+            'metadata[installment_no]': String((row as { installment_no: number }).installment_no),
+            'metadata[idempotency_key]': `cron:${(row as { tranche_id: string }).tranche_id}:${(row as { installment_no: number }).installment_no}:${(row as { due_date: string }).due_date}`,
+          });
+          await svc.from('tranche_installments')
+            .update({ status: 'SCHEDULED', stripe_payment_intent_id: String(pi.id) })
+            .eq('tranche_id', (row as { tranche_id: string }).tranche_id)
+            .eq('installment_no', (row as { installment_no: number }).installment_no);
+          charged.push({ tranche_id: row.tranche_id, installment_no: row.installment_no, payment_intent: pi.id });
+        } catch (e) {
+          failed.push({ tranche_id: row.tranche_id, installment_no: row.installment_no, error: String(e) });
+        }
+      }
+      results.sepa_offsession_charges = { charged, failed, points_emitted: 0 };
+    }
+  } catch (e) { results.sepa_offsession_charges = { error: String(e) }; }
+
+  // --- 6) FGO: mora > 14 días → IN_DEFAULT (+ reanudación de pausas vencidas) ---
+  try {
+    results.mark_overdue_defaults = await callRpc('internal_mark_overdue_tranche_defaults', { p_grace_days: 14 });
+  } catch (e) { results.mark_overdue_defaults = { error: String(e) }; }
 
   // --- Aviso por correo a prospectos a los 90 días (una vez, sin duplicar) ---
   const emails: Array<{ user_id: string; to: string; provider_id?: string }> = [];
