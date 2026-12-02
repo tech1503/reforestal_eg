@@ -15,6 +15,8 @@
 //   7) FGO R3-A: maduración del ledger P de 4 estados
 //      (internal_process_p_maturations: UNMATURED→STAGE_A, aviso § 307 BGB
 //      a 30 días, STAGE_A vencido→STAGE_B)
+//   8) FGO R4-A: limpieza de XP-boosts de la tienda digital expirados
+//      (internal_cleanup_expired_xp_boosts)
 //
 // Programación: HTTP cada 24 h (ver docs/audits/PRODUCTION_READINESS_REPORT.md)
 //   curl -X POST https://<project-ref>.functions.supabase.co/run-maintenance-crons \
@@ -116,6 +118,11 @@ Deno.serve(async (req: Request) => {
   try {
     results.p_ledger_maturations = await callRpc('internal_process_p_maturations');
   } catch (e) { results.p_ledger_maturations = { error: String(e) }; }
+
+  // --- 8) FGO R4-A: limpieza de XP-boosts expirados de la tienda digital ---
+  try {
+    results.xp_boost_cleanup = await callRpc('internal_cleanup_expired_xp_boosts');
+  } catch (e) { results.xp_boost_cleanup = { error: String(e) }; }
 
   // --- Aviso por correo a prospectos a los 90 días (una vez, sin duplicar) ---
   const emails: Array<{ user_id: string; to: string; provider_id?: string }> = [];
