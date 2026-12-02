@@ -1,578 +1,475 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import SectionIntro from '@/components/sections/SectionIntro';
-import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
+import { motion, useReducedMotion } from 'framer-motion';
 import {
   LandPlot,
   Leaf,
   Coins,
   ShieldCheck,
   Sprout,
-  Trees,
   CalendarClock,
-  CircleDollarSign,
   ArrowRight,
-  Sparkles,
-  CheckCircle2,
   Info,
-  Minus,
-  Plus,
-  Scale,
-  Gauge,
   Landmark,
+  PiggyBank,
+  Banknote,
+  History,
+  Lock,
+  Unlock,
+  Infinity as InfinityIcon,
+  HeartHandshake,
 } from 'lucide-react';
 import { useAuth } from '@/contexts/SupabaseAuthContext';
 import { useToast } from '@/components/ui/use-toast';
-import { useFinancial } from '@/contexts/FinancialContext';
 import { supabase } from '@/lib/customSupabaseClient';
 import { cn, formatNumber } from '@/lib/utils';
 import { useTranslation } from 'react-i18next';
 import { Badge } from '@/components/ui/badge';
 import { Progress } from '@/components/ui/progress';
 import { Button } from '@/components/ui/button';
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '@/components/ui/dialog';
-import LeafBurst from '@/components/ui/LeafBurst';
+import { Input } from '@/components/ui/input';
 import AnimatedNumber from '@/components/ui/AnimatedNumber';
 import LandDollarCard from '@/components/myzel/LandDollarCard';
 import AnastomosePanel from '@/components/myzel/AnastomosePanel';
-import LegalGateModal from '@/components/modals/LegalGateModal';
-import { HeartHandshake } from 'lucide-react';
-import { harvestMatureDm2, fetchQuarterlyReservedDm2 } from '@/services/phase6Service';
 import { useSystemConfig } from '@/contexts/SystemConfigContext';
 import {
-  pointsPerDm2, dm2PerM2, eurPerDm2, maturityDays,
-  monthlyEffortCap, yearlyBountyCapEur, pioneerCorridorLimit, dm2ToM2cfg, eurValueOfDm2cfg,
+  ruleNum,
+  dm2PerM2,
+  dm2ToM2cfg,
+  maturityDays,
 } from '@/utils/phase95SystemConfig';
-import {
-  SKR04_RESERVED_ACCOUNT,
-  effortUsagePct,
-  taxShieldAllows,
-  harvestGate,
-  isPioneerCorridor,
-  needsLegalGate,
-  formatEur,
-} from '@/utils/phase6WalletTruequeGovernance';
 
 const EASE_EXIT = [0.4, 0, 1, 1];
-const EASE_ENTER = [0.22, 1, 0.36, 1];
 
-const modalVariants = {
-  open: { opacity: 1, scale: 1, y: 0 },
-  closed: { opacity: 0, scale: 0.9, y: 16 },
-};
-
-const celebrationVariants = {
-  hidden: {},
-  visible: { transition: { staggerChildren: 0.09, delayChildren: 0.06 } },
-  exit: { opacity: 0, scale: 0.96, y: -12, transition: { duration: 0.26, ease: EASE_EXIT } },
-};
-
-const celebrationItem = {
-  hidden: { opacity: 0, y: 24, scale: 0.85 },
-  visible: { opacity: 1, y: 0, scale: 1, transition: { type: 'spring', stiffness: 320, damping: 22 } },
-};
-
-const celebrationPop = {
-  hidden: { opacity: 0, scale: 0.3, rotate: -16 },
-  visible: { opacity: 1, scale: 1, rotate: 0, transition: { type: 'spring', stiffness: 300, damping: 15 } },
-};
-
-const formVariants = {
-  hidden: { opacity: 0, y: 18 },
-  visible: { opacity: 1, y: 0, transition: { duration: 0.34, ease: EASE_ENTER } },
-  exit: { opacity: 0, y: -14, scale: 0.98, transition: { duration: 0.24, ease: EASE_EXIT } },
-};
+// Clave local donde TranchesSection guarda el tramo abierto del socio
+const TRANCHE_STORAGE_KEY = 'fgo_open_tranche_id';
 
 export default function WalletSection() {
   const { t } = useTranslation();
   const { user, profile } = useAuth();
   const { toast } = useToast();
-  const {
-    balance,
-    immatureBalance,
-    matureBalance,
-    consolidatedDm2: consolidatedDm2FromCtx,
-    refreshFinancials,
-    financialContext,
-    pioneerHarvestedDm2,
-    monthlyEffortPointsUsed,
-    monthlyEffortCap,
-    yearlyNetworkBountyEurUsed,
-    yearlyNetworkBountyCapEur,
-    membershipStage,
-  } = useFinancial();
-
-  const [lots, setLots] = useState([]);
-  const [lotsError, setLotsError] = useState(false);
-  const [reservedDm2, setReservedDm2] = useState(0);
-  const [harvestOpen, setHarvestOpen] = useState(false);
-  const [harvestCelebrated, setHarvestCelebrated] = useState(null); // dm² cosechados
-  const [harvestClosing, setHarvestClosing] = useState(false);
-  const [harvestAmount, setHarvestAmount] = useState(1);
-  const [harvesting, setHarvesting] = useState(false);
-  const [legalOpen, setLegalOpen] = useState(false);
-  const [lifoTipOpen, setLifoTipOpen] = useState(false);
-  const [anaOpen, setAnaOpen] = useState(false);
+  const { config } = useSystemConfig();
   const shouldReduceMotion = useReducedMotion();
 
-  const stage = membershipStage || profile?.membership_stage || 'SEEDLING_PROSPECT';
+  const [summary, setSummary] = useState(null);
+  const [shares, setShares] = useState(null);
+  const [agio, setAgio] = useState(null);
+  const [lots, setLots] = useState([]);
+  const [events, setEvents] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [busy, setBusy] = useState('');
+  const [anaOpen, setAnaOpen] = useState(false);
+
+  // Controles de acciones (cantidades en Puntos, IBAN)
+  const [parkAmount, setParkAmount] = useState('');
+  const [unparkAmount, setUnparkAmount] = useState('');
+  const [amortizeAmount, setAmortizeAmount] = useState('');
+  const [cashoutAmount, setCashoutAmount] = useState('');
+  const [ibanLast4, setIbanLast4] = useState('');
+  const [autoWegA, setAutoWegA] = useState(false);
+
+  const stage = profile?.membership_stage || 'SEEDLING_PROSPECT';
   const isVerified = stage === 'VERIFIED_MEMBER_15GENG';
-  const consolidatedDm2 = Number(consolidatedDm2FromCtx) || 0;
-  const totalPoints = Number(balance) || 0;
-  const mature = Number(matureBalance) || 0;
-  const immature = Number(immatureBalance) || 0;
-  // Fase 9.5 — umbrales y equivalencias en vivo desde system_rules_config
-  const { config } = useSystemConfig();
-  const ppdm2 = pointsPerDm2(config);
-  const perM2 = dm2PerM2(config);
-  const eurDm2 = eurPerDm2(config);
+  const mpp = Number(summary?.micro_p_per_p) || 1000; // Micro-P por Punto
   const matDays = maturityDays(config);
-  const monthCap = monthlyEffortCap(config);
-  const yearCap = yearlyBountyCapEur(config);
-  const pioneerLimit = pioneerCorridorLimit(config);
-  const yearCapEur = new Intl.NumberFormat(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(yearCap);
-  const pioneer = isPioneerCorridor(pioneerHarvestedDm2, config);
-  const pioneerRemaining = Math.max(0, pioneerLimit - (Number(pioneerHarvestedDm2) || 0));
+  const stageAMonths = ruleNum(config, 'fgo_stage_a_months', 12);
+  const perM2 = dm2PerM2(config);
 
-  const gate = harvestGate({
-    membershipStage: stage,
-    pioneerHarvestedDm2,
-    maturePoints: mature,
-    totalPoints,
-    amountDm2: harvestAmount,
-    yearlyEurUsed: yearlyNetworkBountyEurUsed,
-  }, config);
+  const openTrancheId = useMemo(() => {
+    try { return window.localStorage.getItem(TRANCHE_STORAGE_KEY) || ''; } catch { return ''; }
+  }, [summary]);
 
-  const dm2Harvestable = gate.dm2Max;
+  const pToMicro = (p) => Math.round(Number(p) * mpp);
+  const microToP = (micro) => Number(micro || 0) / mpp;
+  const eur = (micro) => Number(micro || 0) / (mpp * 100);
+  const fmtEur = (v) => new Intl.NumberFormat(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(Number(v) || 0);
+
+  const fetchAll = useCallback(async () => {
+    if (!user?.id) return;
+    setLoading(true);
+    try {
+      const [sumRes, shareRes, agioRes] = await Promise.all([
+        supabase.rpc('get_p_wallet_summary'),
+        supabase.rpc('get_member_share_summary'),
+        supabase.rpc('get_active_agio_config', {}),
+      ]);
+      if (sumRes.error) throw sumRes.error;
+      if (shareRes.error) throw shareRes.error;
+      setSummary(sumRes.data || null);
+      setShares(shareRes.data || null);
+      setAgio(agioRes.error ? null : (agioRes.data || null));
+
+      // Lotes y eventos del ledger P (si el perfil permite leerlos; si no, se usa el resumen agregado)
+      try {
+        const { data: lotRows } = await supabase
+          .from('p_lots')
+          .select('id,state,micro_p_remaining,matures_at,stage_a_expires_at,earned_at')
+          .eq('user_id', user.id);
+        setLots(Array.isArray(lotRows) ? lotRows : []);
+      } catch { setLots([]); }
+      try {
+        const { data: evRows } = await supabase
+          .from('p_ledger_events')
+          .select('id,event_type,delta_micro_p,eur_tax_value,created_at,metadata')
+          .eq('user_id', user.id)
+          .order('created_at', { ascending: false })
+          .limit(20);
+        setEvents(Array.isArray(evRows) ? evRows : []);
+      } catch { setEvents([]); }
+    } catch (err) {
+      console.warn('[Wallet] resumen no disponible:', err?.message || err);
+      toast({ variant: 'destructive', title: t('r3.wallet.toast.err', 'No se pudo cargar la cartera'), description: err?.message || String(err) });
+    } finally {
+      setLoading(false);
+    }
+  }, [user?.id]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  useEffect(() => { fetchAll(); }, [fetchAll]);
 
   useEffect(() => {
-    if (harvestAmount > Math.max(1, dm2Harvestable)) setHarvestAmount(Math.max(1, dm2Harvestable));
-  }, [dm2Harvestable]); // eslint-disable-line react-hooks/exhaustive-deps
+    if (!user?.id) return undefined;
+    const channel = supabase
+      .channel(`r3_wallet_${user.id}`)
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'p_ledger_events', filter: `user_id=eq.${user.id}` }, fetchAll)
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'p_lots', filter: `user_id=eq.${user.id}` }, fetchAll)
+      .subscribe();
+    return () => { supabase.removeChannel(channel); };
+  }, [user?.id, fetchAll]);
 
-  // Cosecha: si falta la verificación legal §§15/15b → abrir el Modal Legal primero
-  const handleHarvestClick = () => {
-    if (needsLegalGate(stage)) {
-      setLegalOpen(true);
-      return;
-    }
-    setHarvestOpen(true);
-  };
-
-  const runHarvest = async () => {
-    if (!gate.canHarvest || harvesting) return;
-    setHarvesting(true);
+  // ---- Acciones sobre los Puntos Maduros (libre elección) ----
+  const runAction = async (key, fn, toastOk) => {
+    if (busy) return;
+    setBusy(key);
     try {
-      const res = await harvestMatureDm2(harvestAmount, true);
-      setHarvestCelebrated(harvestAmount);
-      if (typeof refreshFinancials === 'function') await refreshFinancials();
-      toast({
-        title: t('phase6.wallet.harvest_toast_title', '¡Cosecha §15b GenG registrada!'),
-        description: t('phase6.wallet.harvest_toast_desc', '+{{dm2}} dm² — reserva trimestral de suelo consolidada.', { dm2: harvestAmount }),
-        className: 'bg-[#1A1612] border-[#A3C9A8]/40 text-[#F4F1EA]',
-      });
+      const res = await fn();
+      if (toastOk) toast({ title: t('r3.wallet.toast.ok', 'Hecho'), description: toastOk(res), className: 'bg-[#1A1612] border-[#A3C9A8]/40 text-[#F4F1EA]' });
+      await fetchAll();
       return res;
     } catch (err) {
-      toast({ variant: 'destructive', title: t('phase6.wallet.harvest_error', 'Error en la cosecha'), description: err?.message || String(err) });
-      throw err;
+      toast({ variant: 'destructive', title: t('r3.wallet.toast.err', 'No se pudo completar la acción'), description: err?.message || String(err) });
+      return null;
     } finally {
-      setHarvesting(false);
+      setBusy('');
     }
   };
 
-  const handleErnteAkt = async () => {
-    try { await runHarvest(); } catch { /* toast ya emitido */ }
+  const needAmount = (raw) => {
+    const n = Number(raw);
+    if (!raw || isNaN(n) || n <= 0) {
+      toast({ variant: 'destructive', title: t('r3.wallet.toast.err', 'Error'), description: t('r3.wallet.toast.invalid_amount', 'Introduce una cantidad válida de Puntos.') });
+      return null;
+    }
+    return pToMicro(n);
   };
 
-  // Tras verificar en el Modal Legal, se abre directamente la cosecha
-  const handleLegalVerified = async () => {
-    setLegalOpen(false);
-    if (typeof refreshFinancials === 'function') await refreshFinancials();
-    setHarvestOpen(true);
+  const handlePark = () => {
+    const micro = needAmount(parkAmount); if (micro === null) return;
+    runAction('park', () => supabase.rpc('park_p_weg_b', { p_micro_p: micro }).then(({ data, error }) => { if (error) throw error; return data; }),
+      (d) => t('r3.wallet.toast.parked', '{{p}} Puntos reservados para nuevas participaciones.', { p: formatNumber(microToP(d?.parked_micro_p ?? micro)) }))
+      .then(() => setParkAmount(''));
   };
 
-  const handleHarvestOpenChange = (open) => {
-    if (open) { setHarvestOpen(true); return; }
-    if (shouldReduceMotion) { setHarvestOpen(false); setHarvestCelebrated(null); return; }
-    setHarvestClosing(true);
+  const handleUnpark = () => {
+    const micro = needAmount(unparkAmount); if (micro === null) return;
+    runAction('unpark', () => supabase.rpc('unpark_p_weg_b', { p_micro_p: micro }).then(({ data, error }) => { if (error) throw error; return data; }),
+      (d) => t('r3.wallet.toast.unparked', '{{p}} Puntos liberados de la reserva.', { p: formatNumber(microToP(d?.unparked_micro_p ?? micro)) }))
+      .then(() => setUnparkAmount(''));
   };
 
-  const finishHarvestClose = () => {
-    setHarvestOpen(false);
-    setHarvestClosing(false);
-    window.setTimeout(() => setHarvestCelebrated(null), 320);
+  const handleConvert = () => {
+    if (!window.confirm(t('r3.wallet.actions.convert_confirm', '¿Convertir tus Puntos reservados en participaciones con el descuento activo del {{discount}} %?', { discount: agio?.aktiven_agio_discount_pct ?? 0 }))) return;
+    runAction('convert', () => supabase.rpc('convert_weg_b_to_shares', { p_declaration_accepted: true }).then(({ data, error }) => { if (error) throw error; return data; }),
+      (d) => t('r3.wallet.toast.converted', '{{shares}} participaciones creadas con descuento activo.', { shares: d?.shares_converted ?? 0 }));
   };
 
-  useEffect(() => {
-    let mounted = true;
-    if (!user?.id) return undefined;
+  const handleAmortize = () => {
+    if (!openTrancheId) {
+      toast({ variant: 'destructive', title: t('r3.wallet.toast.err', 'Error'), description: t('r3.wallet.actions.no_tranche', 'No tienes un tramo abierto para amortizar.') });
+      return;
+    }
+    const micro = needAmount(amortizeAmount); if (micro === null) return;
+    runAction('amortize', () => supabase.rpc('amortize_tranche_weg_a', { p_tranche_id: openTrancheId, p_micro_p: micro }).then(({ data, error }) => { if (error) throw error; return data; }),
+      (d) => t('r3.wallet.toast.amortized', 'Cuotas amortizadas con {{p}} Puntos ({{eur}} €).', { p: formatNumber(microToP(d?.micro_p_spent ?? micro)), eur: fmtEur(d?.eur_amortized ?? eur(d?.micro_p_spent ?? micro)) }))
+      .then(() => setAmortizeAmount(''));
+  };
 
-    const fetchLots = async () => {
-      try {
-        const { data, error } = await supabase.rpc('wallet_lifo_lots', { p_user_id: user.id, p_maturity_days: matDays });
-        if (error) throw error;
-        if (mounted) { setLots(Array.isArray(data) ? data : []); setLotsError(false); }
-      } catch (err) {
-        console.warn('[Wallet] wallet_lifo_lots no disponible:', err?.message || err);
-        if (mounted) { setLots([]); setLotsError(true); }
-      }
-    };
-    const fetchReserved = async () => {
-      try {
-        const total = await fetchQuarterlyReservedDm2(user.id);
-        if (mounted) setReservedDm2(total);
-      } catch (err) {
-        console.warn('[Wallet] quarterly_share_claims no disponible:', err?.message || err);
-      }
-    };
+  const handleToggleAuto = () => {
+    if (!openTrancheId) {
+      toast({ variant: 'destructive', title: t('r3.wallet.toast.err', 'Error'), description: t('r3.wallet.actions.no_tranche', 'No tienes un tramo abierto para amortizar.') });
+      return;
+    }
+    const next = !autoWegA;
+    runAction('auto', () => supabase.rpc('toggle_auto_weg_a', { p_tranche_id: openTrancheId, p_enabled: next }).then(({ data, error }) => { if (error) throw error; return data; }),
+      () => next ? t('r3.wallet.toast.auto_on', 'Amortización automática activada.') : t('r3.wallet.toast.auto_off', 'Amortización automática desactivada.'))
+      .then(() => setAutoWegA(next));
+  };
 
-    fetchLots();
-    fetchReserved();
-    const channel = supabase
-      .channel(`wallet_lots_${user.id}`)
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'ic_ledger', filter: `user_id=eq.${user.id}` }, fetchLots)
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'share_conversions', filter: `user_id=eq.${user.id}` }, fetchReserved)
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'quarterly_share_claims', filter: `user_id=eq.${user.id}` }, fetchReserved)
-      .subscribe();
+  const handleCashout = () => {
+    const micro = needAmount(cashoutAmount); if (micro === null) return;
+    const last4 = (ibanLast4 || '').trim();
+    if (!/^[A-Za-z0-9]{4}$/.test(last4)) {
+      toast({ variant: 'destructive', title: t('r3.wallet.toast.err', 'Error'), description: t('r3.wallet.toast.invalid_iban', 'Introduce los últimos 4 dígitos de tu IBAN.') });
+      return;
+    }
+    runAction('cashout', () => supabase.rpc('request_stage_a_cashout', { p_micro_p: micro, p_iban_last4: last4 }).then(({ data, error }) => { if (error) throw error; return data; }),
+      (d) => t('r3.wallet.toast.cashout', 'Retiro de {{eur}} € solicitado. El Consejo lo liquida manualmente.', { eur: fmtEur(d?.eur ?? eur(micro)) }))
+      .then(() => { setCashoutAmount(''); setIbanLast4(''); });
+  };
 
-    return () => { mounted = false; supabase.removeChannel(channel); };
-  }, [user?.id]);
+  // ---- Derivados del resumen ----
+  const soilDm2 = Number(shares?.gezeichnete_anteile) || 0;
+  const unmaturedP = microToP(summary?.unmatured_micro_p);
+  const stageAP = microToP(summary?.matured_stage_a_micro_p);
+  const parkedP = microToP(summary?.parked_weg_b_micro_p);
+  const stageBP = microToP(summary?.matured_stage_b_micro_p);
+  const totalP = microToP(summary?.total_micro_p);
+  const daysToMaturity = summary?.days_to_maturity ?? null;
+  const daysToStageB = summary?.days_to_stage_b ?? null;
+  const tax = summary?.tax_info_22_nr_3_estg || { year_eur: 0, limit_eur: 256, remaining_eur: 256 };
+  const discountPct = Number(agio?.aktiven_agio_discount_pct) || 0;
 
-  const immatureLots = useMemo(() => lots.filter((l) => !l.is_mature).slice(0, 4), [lots]);
+  const unmaturedLots = useMemo(() => lots.filter((l) => l.state === 'UNMATURED' && Number(l.micro_p_remaining) > 0), [lots]);
+  const daysLeftOf = (ts) => {
+    if (!ts) return null;
+    return Math.max(0, Math.ceil((new Date(ts).getTime() - Date.now()) / 86400000));
+  };
+  const matProgress = matDays > 0 && daysToMaturity !== null ? Math.max(0, Math.min(100, ((matDays - daysToMaturity) / matDays) * 100)) : 0;
+  const stageAWindowDays = stageAMonths * 30;
+  const stageBProgress = stageAWindowDays > 0 && daysToStageB !== null ? Math.max(0, Math.min(100, ((stageAWindowDays - daysToStageB) / stageAWindowDays) * 100)) : 0;
 
-  const effortPct = effortUsagePct(monthlyEffortPointsUsed, monthlyEffortCap || monthCap);
-  const bountyUsed = Number(yearlyNetworkBountyEurUsed) || 0;
-  const bountyCap = Number(yearlyNetworkBountyCapEur) || yearCap;
-  const bountyPct = Math.max(0, Math.min(100, (bountyUsed / bountyCap) * 100));
+  const cardCls = 'rounded-2xl border border-border bg-card p-5 flex flex-col shadow-sm relative overflow-hidden';
+  const overlineCls = 'text-[10px] font-black uppercase tracking-[0.22em] inline-flex items-center gap-1.5';
 
   return (
     <div className="space-y-6 pb-10">
       <SectionIntro id="wallet" />
-      {/* Encabezado de la Cartera */}
+
+      {/* Encabezado */}
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <p className="text-[10px] font-bold uppercase tracking-[0.25em] text-[#5b8370] dark:text-[#A3C9A8]">
-            {t('phase6.wallet.overline', 'Fase 6 · Cartera de 3 cestas')}
+            {t('r3.wallet.overline', 'Tu ecosistema · 4 estados')}
           </p>
           <h1 className="text-3xl md:text-4xl font-black tracking-tight text-[#1A1612] dark:text-[#F4F1EA] mt-1">
-            {t('phase6.wallet.title', 'La Cartera de 3 Cuentas')}
+            {t('r3.wallet.title', 'Mi Cartera')}
           </h1>
           <p className="text-sm text-muted-foreground max-w-xl mt-1">
-            {t('phase6.wallet.subtitle', 'Suelo firme consolidado, puntos en maduración y puntos listos para la cosecha §15b GenG.')}
+            {t('r3.wallet.subtitle', 'Suelo firme en propiedad, puntos en maduración, puntos maduros de libre elección y tu saldo permanente del ecosistema.')}
           </p>
         </div>
-        <div className="flex items-center gap-3">
-          <div className="rounded-2xl border border-border bg-card px-4 py-2.5 text-right shadow-sm">
-            <p className="text-[10px] uppercase tracking-wider text-muted-foreground font-semibold">{t('phase6.wallet.total_points', 'Total')}</p>
-            <p className="text-xl font-black text-[#1A1612] dark:text-[#F4F1EA] leading-tight tabular-nums"><AnimatedNumber value={totalPoints} /> P</p>
-          </div>
-          <div className="rounded-2xl border border-amber-500/30 bg-amber-50 dark:bg-amber-950/30 px-4 py-2.5 text-right shadow-sm">
-            <p className="text-[10px] uppercase tracking-wider text-amber-700 dark:text-amber-400 font-semibold">{t('phase6.wallet.harvestable', 'dm² cosechables')}</p>
-            <p className="text-xl font-black text-amber-700 dark:text-amber-300 leading-tight tabular-nums"><AnimatedNumber value={dm2Harvestable} /></p>
-          </div>
+        <div className="rounded-2xl border border-border bg-card px-4 py-2.5 text-right shadow-sm">
+          <p className="text-[10px] uppercase tracking-wider text-muted-foreground font-semibold">{t('r3.wallet.total_points', 'Puntos totales')}</p>
+          <p className="text-xl font-black text-[#1A1612] dark:text-[#F4F1EA] leading-tight tabular-nums"><AnimatedNumber value={totalP} /> P</p>
         </div>
       </div>
 
-      {/* PANELES */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-
-        {/* Panel 1 — Suelo Firme Consolidado */}
-        <section
-          aria-labelledby="panel-suelo"
-          className="rounded-2xl bg-[#F4F1EA] text-[#1A1612] border border-[#1A1612]/10 shadow-lg p-5 flex flex-col relative overflow-hidden dark:bg-[#241D12] dark:text-[#F4F1EA] dark:border-white/10"
-        >
-          <div className="absolute -right-6 -bottom-6 opacity-[0.08] pointer-events-none">
-            <Trees size={180} strokeWidth={1.2} />
-          </div>
-
-          <div className="flex items-center justify-between relative">
-            <p id="panel-suelo" className="text-[10px] font-black uppercase tracking-[0.22em] text-[#2E4F3E] dark:text-[#A3C9A8] inline-flex items-center gap-1.5">
-              <LandPlot size={13} /> {t('phase6.wallet.panel_soil', '1 · Suelo Firme Consolidado')}
-            </p>
-            {isVerified ? (
-              <Badge className="bg-[#2E4F3E] text-[#F4F1EA] border-0 text-[10px] font-bold px-2 py-0.5">
-                <ShieldCheck size={11} className="mr-1" /> §15b
-              </Badge>
-            ) : (
-              <Badge className="bg-amber-600/90 text-white border-0 text-[10px] font-bold px-2 py-0.5">
-                <Sprout size={11} className="mr-1" /> {t('phase6.wallet.seed', 'Semilla')}
-              </Badge>
-            )}
-          </div>
-
-          <div className="mt-4 relative">
-            <p className="text-6xl font-black tracking-tight leading-none tabular-nums">
-              <AnimatedNumber value={consolidatedDm2} format={(v) => v.toFixed(1)} />
-              <span className="text-2xl font-extrabold align-top ml-1">dm²</span>
-            </p>
-            <p className="text-xs font-medium opacity-70 mt-1.5">
-              {t('phase6.wallet.soil_m2', '= {{m2}} m² · valor nominal {{eur}}/dm² · ≈ {{eurTotal}}', {
-                m2: dm2ToM2cfg(consolidatedDm2, config).toFixed(2),
-                eur: formatEur(eurDm2),
-                eurTotal: formatEur(eurValueOfDm2cfg(consolidatedDm2, config)),
-              })}
-            </p>
-          </div>
-
-          <div className="mt-4 rounded-xl bg-[#1A1612]/[0.06] dark:bg-white/[0.06] border border-[#1A1612]/10 dark:border-white/10 px-4 py-3 relative">
-            <div className="flex items-baseline justify-between gap-3">
-              <span className="text-xs font-semibold uppercase tracking-wide text-[#2E4F3E] dark:text-[#A3C9A8] inline-flex items-center gap-1.5">
-                <Landmark size={12} /> {t('phase6.wallet.soil_reserved', 'Reserva trimestral de suelo')}
-              </span>
-              <span className="text-xl font-black">{reservedDm2} <span className="text-sm font-bold">dm²</span></span>
-            </div>
-            <p className="text-[11px] leading-snug opacity-70 mt-1">
-              {t('phase6.wallet.soil_reserved_hint', 'Cuotas cosechadas pendientes del corte trimestral. {{dm2PerM2}} dm² = 1 m².', { dm2PerM2: perM2 })}
-            </p>
-          </div>
-
+      {/* 4 tarjetas Hero */}
+      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
+        {/* 1 — Suelo Firme en Propiedad */}
+        <section aria-labelledby="r3-soil" className={cn(cardCls, 'bg-[#F4F1EA] text-[#1A1612] border-[#1A1612]/10 dark:bg-[#241D12] dark:text-[#F4F1EA] dark:border-white/10')}>
+          <p id="r3-soil" className={cn(overlineCls, 'text-[#2E4F3E] dark:text-[#A3C9A8]')}>
+            <LandPlot size={13} /> {t('r3.wallet.soil.title', '1 · Suelo Firme en Propiedad')}
+          </p>
+          <p className="mt-4 text-5xl font-black tracking-tight leading-none tabular-nums">
+            <AnimatedNumber value={soilDm2} format={(v) => v.toFixed(1)} />
+            <span className="text-2xl font-extrabold align-top ml-1">dm²</span>
+          </p>
+          <p className="text-xs font-medium opacity-70 mt-1.5">
+            {t('r3.wallet.soil.eq_m2', '= {{m2}} m² de ecosistema creado', { m2: dm2ToM2cfg(soilDm2, config).toFixed(2) })}
+          </p>
           <p className="text-[10px] leading-snug opacity-60 mt-auto pt-3 border-t border-[#1A1612]/10 dark:border-white/10">
-            {t('phase6.wallet.soil_geng', 'Las cosechas §15b GenG ({{pointsPerDm2}} P = 1 dm²) se registran en el libro de socios y se formalizan trimestralmente (§ 30 Abs. 2 GenG).', { pointsPerDm2: ppdm2 })}
+            {t('r3.wallet.soil.hint', 'Tus participaciones cooperativas consolidadas: 1 participación = 0,01 € = 1 dm². {{perM2}} dm² = 1 m².', { perM2 })}
           </p>
         </section>
 
-        {/* Panel 2a — Cesta Verde: Puntos Inmaduros (< 90 días, LIFO) */}
-        <section
-          aria-labelledby="panel-verde"
-          className="rounded-2xl text-[#F4F1EA] border border-[#2E4F3E] shadow-lg p-5 flex flex-col bg-gradient-to-br from-[#10241A] via-[#16281E] to-[#1A1612]"
-        >
+        {/* 2 — Puntos Recientes en Maduración */}
+        <section aria-labelledby="r3-maturing" className={cn(cardCls, 'text-[#F4F1EA] border-[#2E4F3E] bg-gradient-to-br from-[#10241A] via-[#16281E] to-[#1A1612]')}>
           <div className="flex items-center justify-between gap-2">
-            <p id="panel-verde" className="text-[10px] font-black uppercase tracking-[0.22em] text-[#A3C9A8] inline-flex items-center gap-1.5">
-              <Leaf size={13} /> {t('phase6.wallet.panel_immature', '2a · Cesta Verde — Inmaduros < {{maturityDays}} d', { maturityDays: matDays })}
+            <p id="r3-maturing" className={cn(overlineCls, 'text-[#A3C9A8]')}>
+              <Leaf size={13} /> {t('r3.wallet.maturing.title', '2 · Puntos Recientes en Maduración')}
             </p>
-            <span
-              className="relative inline-flex"
-              onMouseEnter={() => setLifoTipOpen(true)}
-              onMouseLeave={() => setLifoTipOpen(false)}
-              onFocus={() => setLifoTipOpen(true)}
-              onBlur={() => setLifoTipOpen(false)}
-            >
-              <button
-                type="button"
-                className="bio-pulse-dot inline-flex items-center gap-1.5 rounded-full border border-[#A3C9A8]/40 bg-[#A3C9A8]/10 py-1 pl-1.5 pr-2.5 text-[9px] font-black uppercase tracking-wider text-[#A3C9A8] transition-colors hover:bg-[#A3C9A8]/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#A3C9A8]"
-                aria-label={t('phase6.wallet.lifo_tooltip_title', '¿Por qué maduran tus puntos?')}
-                aria-describedby="lifo-tooltip"
-                aria-expanded={lifoTipOpen}
-              >
-                <Info size={11} strokeWidth={2.6} />
-                &lt; {matDays} {t('phase6.wallet.days', 'días')}
-              </button>
-              <AnimatePresence>
-                {lifoTipOpen && (
-                  <motion.span
-                    id="lifo-tooltip"
-                    role="tooltip"
-                    className="pointer-events-none absolute right-0 top-[calc(100%+10px)] z-30 w-64 origin-top-right rounded-xl border border-[#A3C9A8]/35 bg-[#1A1612]/95 p-3 text-left shadow-[0_12px_40px_-10px_rgba(0,0,0,0.8)] backdrop-blur-md"
-                    initial={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: 10, scale: 0.92 }}
-                    animate={{ opacity: 1, y: 0, scale: 1, transition: shouldReduceMotion ? { duration: 0.15 } : { type: 'spring', stiffness: 380, damping: 26 } }}
-                    exit={{ opacity: 0, y: shouldReduceMotion ? 0 : 6, scale: shouldReduceMotion ? 1 : 0.96, transition: { duration: 0.18, ease: EASE_EXIT } }}
-                  >
-                    <span className="flex items-center gap-1.5 text-[10px] font-black uppercase tracking-[0.18em] text-[#A3C9A8]">
-                      <Sprout size={12} className="bio-sprout-grow" />
-                      {t('phase6.wallet.lifo_tooltip_title', 'Estos puntos están madurando')}
-                    </span>
-                    <span className="mt-1.5 block text-[11px] leading-snug text-[#F4F1EA]/85">
-                      {t('phase6.wallet.lifo_tooltip_body', 'Cada lote inmaduro cumple {{maturityDays}} días antes de pasar a la Cesta Dorada. Cualquier gasto extrae primero los lotes más recientes.', { maturityDays: matDays })}
-                    </span>
-                  </motion.span>
-                )}
-              </AnimatePresence>
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-[#A3C9A8]/40 bg-[#A3C9A8]/10 py-1 pl-1.5 pr-2.5 text-[9px] font-black uppercase tracking-wider text-[#A3C9A8]">
+              <Info size={11} strokeWidth={2.6} /> {t('r3.wallet.maturing.window', '{{days}} días', { days: matDays })}
             </span>
           </div>
-
-          <div className="mt-4 flex items-end justify-between gap-3">
-            <p className="relative text-6xl font-black tracking-tight leading-none text-[#A3C9A8] tabular-nums" style={{ textShadow: '0 0 32px rgba(163,201,168,0.35)' }}>
-              <AnimatedNumber value={immature} />
-              <span className="text-2xl font-extrabold align-top ml-1">P</span>
-              <Sprout size={18} className="bio-sprout-grow absolute -right-6 top-0 text-[#A3C9A8]/70" strokeWidth={2} />
+          <p className="mt-4 text-5xl font-black tracking-tight leading-none text-[#A3C9A8] tabular-nums">
+            <AnimatedNumber value={unmaturedP} />
+            <span className="text-2xl font-extrabold align-top ml-1">P</span>
+          </p>
+          <div className="mt-3">
+            <Progress value={matProgress} className="h-2" indicatorClassName="bg-gradient-to-r from-[#2E4F3E] to-[#A3C9A8]" />
+            <p className="text-[11px] text-[#A3C9A8]/80 mt-1.5 font-semibold">
+              {daysToMaturity === null
+                ? t('r3.wallet.maturing.empty', 'Aún no hay puntos en maduración.')
+                : daysToMaturity <= 1
+                  ? t('r3.wallet.maturing.matures_tomorrow', 'El lote más próximo madura mañana.')
+                  : t('r3.wallet.maturing.days_left', 'Próximo lote: {{days}} días restantes.', { days: daysToMaturity })}
             </p>
-            <div className="text-right text-[11px] leading-tight text-[#A3C9A8]/80 rounded-lg px-2 py-1">
-              <p className="font-bold inline-flex items-center gap-1">{t('phase6.wallet.lifo_badge', 'Saldo disponible al instante')}<span className="h-1.5 w-1.5 rounded-full bg-[#A3C9A8] bio-pulse-dot" /></p>
-              <p>{t('phase6.wallet.lifo_sub', 'ventajas digitales · maduración')}</p>
-            </div>
           </div>
-
-          {pioneer && (
-            <div className="mt-3 rounded-xl border border-[#fef1a7]/40 bg-[#fef1a7]/10 px-3 py-2 flex items-center gap-2">
-              <Sparkles size={14} className="text-[#fef1a7] shrink-0" />
-              <p className="text-[11px] font-bold text-[#fef1a7] leading-snug">
-                {t('phase6.wallet.pioneer_badge', 'Corredor Pionero activo: 0 días de espera hasta tu 1er m² (quedan {{left}} dm² de corredor).', { left: pioneerRemaining })}
-              </p>
+          {/* Barras por lote */}
+          {unmaturedLots.length > 0 && (
+            <div className="mt-3 space-y-2">
+              {unmaturedLots.slice(0, 4).map((lot) => {
+                const dl = daysLeftOf(lot.matures_at);
+                const p = matDays > 0 && dl !== null ? Math.max(0, Math.min(100, ((matDays - dl) / matDays) * 100)) : 0;
+                return (
+                  <div key={lot.id} className="rounded-lg bg-black/25 border border-[#A3C9A8]/15 px-2.5 py-1.5">
+                    <div className="flex items-center justify-between text-[10px]">
+                      <span className="font-bold text-[#F4F1EA] inline-flex items-center gap-1"><CalendarClock size={11} className="text-[#A3C9A8]" /> +{formatNumber(microToP(lot.micro_p_remaining))} P</span>
+                      <span className="text-[#A3C9A8] font-semibold">{dl === null ? '—' : dl <= 1 ? t('r3.wallet.maturing.matures_tomorrow', 'madura mañana') : t('r3.wallet.maturing.days_left_short', '{{days}} d', { days: dl })}</span>
+                    </div>
+                    <div className="mt-1 h-1 rounded-full bg-white/10 overflow-hidden">
+                      <motion.div className="h-full rounded-full bg-gradient-to-r from-[#2E4F3E] to-[#A3C9A8]" initial={{ width: 0 }} animate={{ width: `${p}%` }} transition={shouldReduceMotion ? { duration: 0 } : { type: 'spring', stiffness: 110, damping: 20 }} />
+                    </div>
+                  </div>
+                );
+              })}
             </div>
           )}
-
-          {/* Lotes con barra de maduración */}
-          <div className="mt-4 space-y-2.5 flex-1">
-            {lotsError && (
-              <p className="text-[11px] text-amber-300/90 bg-amber-950/30 border border-amber-500/20 rounded-lg px-3 py-2">
-                {t('phase6.wallet.lots_unavailable', 'Desglose por lotes no disponible. El saldo se calcula desde ic_ledger.')}
-              </p>
-            )}
-            {!lotsError && immatureLots.length === 0 && (
-              <div className="rounded-xl border border-dashed border-[#A3C9A8]/25 px-4 py-5 text-center">
-                <Sprout size={22} className="mx-auto text-[#A3C9A8]/60 mb-2" />
-                <p className="text-xs text-[#F4F1EA]/70">{t('phase6.wallet.lots_empty', 'Aún no hay puntos inmaduros en maduración. Completa misiones para sembrarlos.')}</p>
-              </div>
-            )}
-            {immatureLots.map((lot, idx) => {
-              const daysLeft = Number(lot.days_to_maturity) || 0;
-              const progress = Math.max(0, Math.min(100, ((matDays - daysLeft) / matDays) * 100));
-              return (
-                <div key={lot.lot_id ?? idx} className="lot-card rounded-xl bg-black/25 border border-[#A3C9A8]/15 px-3 py-2.5 transition-colors duration-300 hover:border-[#A3C9A8]/40">
-                  <div className="flex items-center justify-between gap-2 text-[11px]">
-                    <span className="font-bold text-[#F4F1EA] inline-flex items-center gap-1.5">
-                      <CalendarClock size={12} className="text-[#A3C9A8]" />
-                      +{formatNumber(lot.remaining_amount)} P
-                    </span>
-                    {daysLeft <= 7 && (
-                      <span className="bio-pulse-dot rounded-full bg-[#A3C9A8]/15 px-1.5 py-0.5 text-[8px] font-black uppercase tracking-wider text-[#A3C9A8] border border-[#A3C9A8]/35">
-                        {t('phase6.wallet.almost_ready', 'casi listo')}
-                      </span>
-                    )}
-                    <span className="text-[#A3C9A8] font-semibold">
-                      {daysLeft <= 1
-                        ? t('phase6.wallet.matures_tomorrow', 'madura mañana')
-                        : t('phase6.wallet.days_left', '{{days}} días para madurar', { days: daysLeft })}
-                    </span>
-                  </div>
-                  <div className="mt-1.5 h-1.5 rounded-full bg-white/10 overflow-hidden">
-                    <motion.div
-                      className="bio-bar h-full rounded-full bg-gradient-to-r from-[#2E4F3E] to-[#A3C9A8]"
-                      initial={{ width: 0 }}
-                      animate={{ width: `${progress}%` }}
-                      transition={shouldReduceMotion ? { duration: 0 } : { type: 'spring', stiffness: 110, damping: 20, delay: 0.15 + idx * 0.12 }}
-                    />
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-
-          <p className="text-[10px] leading-snug text-[#F4F1EA]/55 mt-3 pt-3 border-t border-white/5">
-            {t('phase6.wallet.lifo_note', 'Cualquier gasto digital extrae los lotes más recientes (días 1–{{maturityLastDay}}); los lotes antiguos conservan su maduración.', { maturityLastDay: Math.max(1, matDays - 1) })}
+          <p className="text-[10px] leading-snug text-[#F4F1EA]/55 mt-auto pt-3 border-t border-white/5">
+            {t('r3.wallet.maturing.note', 'Al gastar, se utilizan primero los puntos más recientes; así se protegen los que están por madurar.')}
           </p>
         </section>
 
-        {/* Panel 2b — Cesta Dorada: Puntos maduros + 🌱 Cosechar dm² */}
-        <section
-          aria-labelledby="panel-dorada"
-          className={cn(
-            'rounded-2xl text-[#F4F1EA] border p-5 flex flex-col bg-gradient-to-br from-[#1A1612] via-[#241D12] to-[#1A1612] relative overflow-hidden transition-shadow duration-700',
-            mature > 0
-              ? 'border-[#A3C9A8]/50 bio-glow-breath'
-              : 'border-amber-400/30 shadow-[0_0_45px_-12px_rgba(207,156,42,0.45)]'
-          )}
-        >
-          <div
-            className="absolute inset-0 opacity-[0.15] pointer-events-none"
-            style={{ background: 'radial-gradient(circle at 85% 0%, rgba(254,241,167,0.35), transparent 55%)' }}
-          />
-          <div className="flex items-center justify-between relative">
-            <p id="panel-dorada" className="text-[10px] font-black uppercase tracking-[0.22em] text-amber-300 inline-flex items-center gap-1.5">
-              <Coins size={13} /> {t('phase6.wallet.panel_mature', '2b · Cesta Dorada — Listos ≥ {{maturityDays}} d', { maturityDays: matDays })}
+        {/* 3 — Puntos Maduros · Libre Elección */}
+        <section aria-labelledby="r3-mature" className={cn(cardCls, 'text-[#F4F1EA] border-amber-400/30 bg-gradient-to-br from-[#1A1612] via-[#241D12] to-[#1A1612]')}>
+          <div className="flex items-center justify-between gap-2">
+            <p id="r3-mature" className={cn(overlineCls, 'text-amber-300')}>
+              <Coins size={13} /> {t('r3.wallet.mature.title', '3 · Puntos Maduros · Libre Elección')}
             </p>
-            {dm2Harvestable >= 1 ? (
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-[#A3C9A8]/50 bg-[#A3C9A8]/15 py-1 pl-1.5 pr-2.5 text-[9px] font-black uppercase tracking-wider text-[#A3C9A8]">
-                <span className="h-1.5 w-1.5 rounded-full bg-[#A3C9A8] bio-pulse-dot" />
-                {t('phase6.wallet.harvest_ready', 'listo para cosechar')}
-              </span>
+            {isVerified ? (
+              <Badge className="bg-[#2E4F3E] text-[#F4F1EA] border-0 text-[10px] font-bold px-2 py-0.5"><ShieldCheck size={11} className="mr-1" />{t('r3.wallet.verified', 'Socio verificado')}</Badge>
             ) : (
-              <span className="text-[10px] font-bold uppercase tracking-wider text-amber-200/70">≥ {matDays} {t('phase6.wallet.days', 'días')}</span>
+              <Badge className="bg-amber-600/90 text-white border-0 text-[10px] font-bold px-2 py-0.5"><Sprout size={11} className="mr-1" />{t('r3.wallet.seed', 'En verificación')}</Badge>
             )}
           </div>
-
-          <p className="mt-4 text-6xl font-black tracking-tight leading-none text-transparent bg-clip-text bg-gradient-to-b from-[#fef1a7] via-[#cf9c2a] to-[#734b07] relative tabular-nums">
-            <AnimatedNumber value={mature} />
+          <p className="mt-4 text-5xl font-black tracking-tight leading-none text-transparent bg-clip-text bg-gradient-to-b from-[#fef1a7] via-[#cf9c2a] to-[#734b07] tabular-nums">
+            <AnimatedNumber value={stageAP} />
             <span className="text-2xl font-extrabold align-top ml-1">P</span>
           </p>
-          <p className="text-[11px] text-amber-100/60 mt-1 relative">
-            {pioneer
-              ? t('phase6.wallet.mature_hint_pioneer', 'Puntos listos (≥ {{maturityDays}} d). En el Corredor Pionero también valen los inmaduros: 0 días de espera.', { maturityDays: matDays })
-              : t('phase6.wallet.mature_hint', 'Puntos con maduración completa (≥ {{maturityDays}} d). Los únicos convertibles fuera del Corredor Pionero.', { maturityDays: matDays })}
-          </p>
-
-          {/* Selector de cantidad + acción 🌱 Cosechar */}
-          <div className="mt-4 rounded-xl border border-amber-400/20 bg-black/30 px-4 py-3 relative">
-            <div className="flex items-center justify-between gap-3">
-              <span className="text-[11px] text-amber-200/80 font-semibold">{t('phase6.wallet.harvest_amount', 'Cantidad a cosechar (1 dm² = {{pointsPerDm2}} P, mín. 1)', { pointsPerDm2: ppdm2 })}</span>
-              <div className="flex items-center gap-2">
-                <Button
-                  type="button" variant="outline" size="icon"
-                  className="h-7 w-7 border-amber-400/30 text-amber-200 hover:bg-amber-400/10"
-                  onClick={() => setHarvestAmount((a) => Math.max(1, a - 1))}
-                  disabled={harvestAmount <= 1}
-                  aria-label={t('phase6.wallet.less', 'Menos')}
-                >
-                  <Minus size={13} />
-                </Button>
-                <span className="w-10 text-center font-black tabular-nums text-amber-100">{harvestAmount} dm²</span>
-                <Button
-                  type="button" variant="outline" size="icon"
-                  className="h-7 w-7 border-amber-400/30 text-amber-200 hover:bg-amber-400/10"
-                  onClick={() => setHarvestAmount((a) => Math.min(Math.max(1, dm2Harvestable), a + 1))}
-                  disabled={harvestAmount >= Math.max(1, dm2Harvestable)}
-                  aria-label={t('phase6.wallet.more', 'Más')}
-                >
-                  <Plus size={13} />
-                </Button>
-              </div>
-            </div>
-            <p className="text-[10px] text-amber-100/55 mt-1.5">
-              {t('phase6.wallet.harvest_cost', 'Coste: {{points}} P · máximo cosechable ahora: {{max}} dm²', { points: formatNumber(harvestAmount * ppdm2), max: dm2Harvestable })}
+          <div className="mt-3">
+            <Progress value={stageBProgress} className="h-2" indicatorClassName="bg-gradient-to-r from-[#8a5a0b] via-[#cf9c2a] to-[#fef1a7]" />
+            <p className="text-[11px] text-amber-100/60 mt-1.5 font-semibold">
+              {t('r3.wallet.mature.window', 'Ventana de libre elección: {{months}} meses.', { months: stageAMonths })}{' '}
+              {daysToStageB !== null && (daysToStageB <= 1
+                ? t('r3.wallet.mature.days_left_tomorrow', 'Te quedan días para decidir.')
+                : t('r3.wallet.mature.days_left', 'Te quedan {{days}} días para decidir.', { days: daysToStageB }))}
             </p>
           </div>
+          {parkedP > 0 && (
+            <p className="mt-2 text-[11px] font-bold text-[#A3C9A8] inline-flex items-center gap-1">
+              <Lock size={11} /> {t('r3.wallet.mature.reserved', 'Reservados para nuevas participaciones: {{p}} P', { p: formatNumber(parkedP) })}
+            </p>
+          )}
 
-          <div className="mt-4 flex items-center justify-between gap-3 relative">
-            <div>
-              <p className={cn('text-3xl font-black text-amber-200 leading-none tabular-nums', dm2Harvestable >= 1 && 'bio-glow-text')}>
-                <AnimatedNumber value={dm2Harvestable} /><span className="text-base font-bold ml-1">dm²</span>
-                {dm2Harvestable >= 1 && <Sparkles size={16} className="bio-sparkle inline-block ml-1.5 -mt-2 text-[#fef1a7]" />}
-              </p>
-              <p className="text-[10px] uppercase tracking-wider text-amber-100/60 font-semibold mt-1">{t('phase6.wallet.harvestable_now', 'cosechables ahora')}</p>
+          {/* Acciones directas */}
+          <div className="mt-3 space-y-2">
+            <div className="flex gap-2">
+              <Input value={parkAmount} onChange={(e) => setParkAmount(e.target.value)} inputMode="decimal" placeholder={t('r3.wallet.actions.amount_ph', 'Cantidad en Puntos')} className="h-8 text-xs bg-black/30 border-amber-400/20 text-amber-100 placeholder:text-amber-100/40" />
+              <Button type="button" size="sm" onClick={handlePark} disabled={!!busy || stageAP <= 0} className="h-8 bg-[#A3C9A8] text-[#1A1612] font-black hover:bg-[#F4F1EA]">
+                <Lock size={12} className="mr-1" /> {t('r3.wallet.actions.reserve', 'Reservar')}
+              </Button>
             </div>
-            <Button
-              onClick={handleHarvestClick}
-              disabled={dm2Harvestable < 1 && !needsLegalGate(stage)}
-              className="relative overflow-hidden bg-gradient-to-b from-[#fef1a7] via-[#cf9c2a] to-[#8a5a0b] text-[#1A1612] font-black border border-amber-200/50 hover:brightness-110 shadow-md active:scale-95 transition-transform"
-            >
-              <span className="bio-shimmer pointer-events-none absolute inset-0" />
-              {needsLegalGate(stage) ? <Scale size={16} className="mr-1.5 relative" /> : <CircleDollarSign size={16} className="mr-1.5 relative" />}
-              <span className="relative">🌱 {t('phase6.wallet.harvest_cta', 'Cosechar dm²')}</span>
-              <ArrowRight size={16} className="ml-1.5 relative" />
+            {parkedP > 0 && (
+              <>
+                <div className="flex gap-2">
+                  <Input value={unparkAmount} onChange={(e) => setUnparkAmount(e.target.value)} inputMode="decimal" placeholder={t('r3.wallet.actions.amount_ph', 'Cantidad en Puntos')} className="h-8 text-xs bg-black/30 border-amber-400/20 text-amber-100 placeholder:text-amber-100/40" />
+                  <Button type="button" size="sm" variant="outline" onClick={handleUnpark} disabled={!!busy} className="h-8 border-[#A3C9A8]/40 text-[#A3C9A8] hover:bg-[#A3C9A8]/10">
+                    <Unlock size={12} className="mr-1" /> {t('r3.wallet.actions.unreserve', 'Liberar')}
+                  </Button>
+                </div>
+                <Button type="button" size="sm" onClick={handleConvert} disabled={!!busy || !isVerified} className="w-full h-8 bg-gradient-to-b from-[#fef1a7] via-[#cf9c2a] to-[#8a5a0b] text-[#1A1612] font-black">
+                  <PiggyBank size={12} className="mr-1" /> {t('r3.wallet.actions.convert', 'Convertir a participaciones · descuento {{discount}} %', { discount: discountPct })}
+                </Button>
+              </>
+            )}
+            <div className="flex gap-2">
+              <Input value={amortizeAmount} onChange={(e) => setAmortizeAmount(e.target.value)} inputMode="decimal" placeholder={t('r3.wallet.actions.amount_ph', 'Cantidad en Puntos')} className="h-8 text-xs bg-black/30 border-amber-400/20 text-amber-100 placeholder:text-amber-100/40" />
+              <Button type="button" size="sm" variant="outline" onClick={handleAmortize} disabled={!!busy || !openTrancheId} title={!openTrancheId ? t('r3.wallet.actions.no_tranche', 'No tienes un tramo abierto para amortizar.') : undefined} className="h-8 border-amber-400/30 text-amber-200 hover:bg-amber-400/10">
+                {t('r3.wallet.actions.amortize', 'Amortizar cuotas')}
+              </Button>
+            </div>
+            <Button type="button" size="sm" variant="ghost" onClick={handleToggleAuto} disabled={!!busy || !openTrancheId} className="w-full h-7 text-[11px] text-amber-100/80 hover:bg-white/5 justify-start">
+              <span className={cn('mr-2 inline-block h-3.5 w-6 rounded-full border transition-colors', autoWegA ? 'bg-[#A3C9A8]/60 border-[#A3C9A8]' : 'bg-white/10 border-white/20')}>
+                <span className={cn('block h-3 w-3 rounded-full bg-white transition-transform', autoWegA ? 'translate-x-2.5' : 'translate-x-0.5')} />
+              </span>
+              {t('r3.wallet.actions.auto_amortize', 'Amortización automática de cuotas')}
             </Button>
+            <div className="flex gap-2">
+              <Input value={cashoutAmount} onChange={(e) => setCashoutAmount(e.target.value)} inputMode="decimal" placeholder={t('r3.wallet.actions.amount_ph', 'Cantidad en Puntos')} className="h-8 text-xs bg-black/30 border-amber-400/20 text-amber-100 placeholder:text-amber-100/40" />
+              <Input value={ibanLast4} onChange={(e) => setIbanLast4(e.target.value)} maxLength={4} placeholder={t('r3.wallet.actions.iban_ph', 'IBAN ····')} className="h-8 w-24 text-xs bg-black/30 border-amber-400/20 text-amber-100 placeholder:text-amber-100/40" />
+              <Button type="button" size="sm" onClick={handleCashout} disabled={!!busy || !isVerified || stageAP <= 0} className="h-8 bg-amber-500/90 text-[#1A1612] font-black hover:bg-amber-400">
+                <Banknote size={12} className="mr-1" /> {t('r3.wallet.actions.cashout', 'Retiro SEPA')}
+              </Button>
+            </div>
+            <p className="text-[9px] text-amber-100/50">{t('r3.wallet.actions.min_cashout', 'Retiro bancario SEPA desde 25,00 €. Liquidación manual del Consejo.')}</p>
           </div>
+        </section>
 
-          <p className="text-[10px] leading-snug text-amber-100/50 mt-auto pt-3 border-t border-amber-400/10 relative">
-            {isVerified
-              ? t('phase6.wallet.mature_note_verified', 'Verificado §15b GenG: la cosecha se registra al instante y entra en la reserva trimestral de suelo.')
-              : t('phase6.wallet.mature_note_unverified', 'Al pulsar «Cosechar» se abre la compuerta legal §§ 15/15b/30 Abs. 2 GenG (60 s + formulario) antes de ejecutar harvest_mature_dm2.')}
+        {/* 4 — Saldo Permanente del Ecosistema */}
+        <section aria-labelledby="r3-permanent" className={cn(cardCls, 'bg-[#F4F1EA] text-[#1A1612] border-[#1A1612]/10 dark:bg-[#241D12] dark:text-[#F4F1EA] dark:border-white/10')}>
+          <p id="r3-permanent" className={cn(overlineCls, 'text-[#2E4F3E] dark:text-[#A3C9A8]')}>
+            <InfinityIcon size={13} /> {t('r3.wallet.permanent.title', '4 · Saldo Permanente del Ecosistema')}
+          </p>
+          <p className="mt-4 text-5xl font-black tracking-tight leading-none tabular-nums">
+            <AnimatedNumber value={stageBP} />
+            <span className="text-2xl font-extrabold align-top ml-1">P</span>
+          </p>
+          <p className="text-xs font-medium opacity-70 mt-1.5">
+            {t('r3.wallet.permanent.no_expiry', 'Sin caducidad: nunca vencen.')}
+          </p>
+          <p className="text-[10px] leading-snug opacity-60 mt-auto pt-3 border-t border-[#1A1612]/10 dark:border-white/10">
+            {t('r3.wallet.permanent.hint', 'Úsalos en productos del marketplace comunitario o para amortizar cuotas de tus tramos.')}
           </p>
         </section>
       </div>
 
-      {/* Indicadores de transparencia y Escudo Fiscal */}
-      <section aria-labelledby="panel-topes" className="rounded-2xl border border-border bg-card p-5 shadow-sm">
-        <p id="panel-topes" className="text-[10px] font-black uppercase tracking-[0.22em] text-[#5b8370] dark:text-[#A3C9A8] inline-flex items-center gap-1.5 mb-4">
-          <Gauge size={13} /> {t('phase6.wallet.limits_title', 'Transparencia: topes y escudo fiscal')}
+      {/* Indicador informativo anual de beneficios (256,00 €) */}
+      <section aria-labelledby="r3-tax" className="rounded-2xl border border-border bg-card p-5 shadow-sm">
+        <p id="r3-tax" className="text-[10px] font-black uppercase tracking-[0.22em] text-[#5b8370] dark:text-[#A3C9A8] inline-flex items-center gap-1.5 mb-3">
+          <Landmark size={13} /> {t('r3.wallet.tax.title', 'Indicador informativo anual de beneficios')}
         </p>
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <div className="rounded-xl border border-border bg-muted/30 px-4 py-3">
-            <div className="flex items-center justify-between text-[11px] font-bold">
-              <span>{t('phase6.wallet.effort_cap', 'Tope mensual de esfuerzo')}</span>
-              <span className="tabular-nums">{formatNumber(monthlyEffortPointsUsed)} / {monthlyEffortCap || monthCap} P</span>
-            </div>
-            <Progress value={effortPct} className="h-2 mt-2" indicatorClassName="bg-gradient-to-r from-[#2E4F3E] to-[#A3C9A8]" />
-            <p className="text-[10px] text-muted-foreground mt-1.5">{t('phase6.wallet.effort_hint', 'Puntos de esfuerzo (misiones, check-in, votos…) del mes en curso.')}</p>
-          </div>
-          <div className="rounded-xl border border-border bg-muted/30 px-4 py-3">
-            <div className="flex items-center justify-between text-[11px] font-bold">
-              <span className="inline-flex items-center gap-1.5"><ShieldCheck size={12} className="text-[#2E4F3E] dark:text-[#A3C9A8]" />{t('phase6.wallet.tax_shield', 'Escudo fiscal alemán (§ 22 Nr. 3 EStG)')}</span>
-              <span className="tabular-nums">{formatEur(bountyUsed)} / {formatEur(bountyCap)}</span>
-            </div>
-            <Progress value={bountyPct} className="h-2 mt-2" indicatorClassName="bg-gradient-to-r from-[#8a5a0b] via-[#cf9c2a] to-[#fef1a7]" />
-            <p className="text-[10px] text-muted-foreground mt-1.5">
-              {t('phase6.wallet.tax_shield_hint', 'Reembolso personal (§ 22 KStG) ilimitado y libre de impuestos · bono de red con tope anual de {{yearCapEur}} €. ¿Cabe esta cosecha? {{ok}}', { ok: taxShieldAllows(bountyUsed, harvestAmount, yearCap) ? t('common.yes', 'sí') : t('common.no', 'no'), yearCapEur })}
-            </p>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <p className="text-sm font-bold">
+            {t('r3.wallet.tax.line', 'Este año: {{used}} € de {{limit}} € · quedan {{remaining}} € en el indicador.', {
+              used: fmtEur(tax.year_eur), limit: fmtEur(tax.limit_eur), remaining: fmtEur(tax.remaining_eur),
+            })}
+          </p>
+          <div className="w-full md:w-72">
+            <Progress value={tax.limit_eur > 0 ? Math.max(0, Math.min(100, (Number(tax.year_eur) / Number(tax.limit_eur)) * 100)) : 0} className="h-2" indicatorClassName="bg-gradient-to-r from-[#8a5a0b] via-[#cf9c2a] to-[#fef1a7]" />
           </div>
         </div>
+        <p className="text-[11px] text-muted-foreground mt-2">
+          {t('r3.wallet.tax.note', 'Barra informativa: tus movimientos con valor en euros (aportes comunitarios, amortizaciones, conversiones y retiros) se anotan en tu indicador anual de 256,00 €.')}
+        </p>
+      </section>
+
+      {/* Historial de movimientos (p_ledger_events) */}
+      <section aria-labelledby="r3-history" className="rounded-2xl border border-border bg-card p-5 shadow-sm">
+        <p id="r3-history" className="text-[10px] font-black uppercase tracking-[0.22em] text-[#5b8370] dark:text-[#A3C9A8] inline-flex items-center gap-1.5 mb-4">
+          <History size={13} /> {t('r3.wallet.history.title', 'Historial de movimientos')}
+        </p>
+        {events.length === 0 ? (
+          <p className="text-xs text-muted-foreground">{t('r3.wallet.history.empty', 'Aún no hay movimientos en tu cartera.')}</p>
+        ) : (
+          <ul className="space-y-1.5 max-h-72 overflow-y-auto custom-scrollbar">
+            {events.map((ev) => {
+              const p = microToP(ev.delta_micro_p);
+              return (
+                <li key={ev.id} className="flex items-center gap-3 text-xs border-b border-border/40 pb-1.5">
+                  <Badge variant="outline" className="shrink-0">{t(`r3.wallet.history.events.${ev.event_type}`, ev.event_type)}</Badge>
+                  <span className={cn('font-black tabular-nums', p >= 0 ? 'text-[#2E4F3E] dark:text-[#A3C9A8]' : 'text-amber-700 dark:text-amber-400')}>
+                    {p >= 0 ? '+' : '−'}{formatNumber(Math.abs(p))} P
+                  </span>
+                  {Number(ev.eur_tax_value) > 0 && (
+                    <span className="text-muted-foreground tabular-nums">{fmtEur(ev.eur_tax_value)} €</span>
+                  )}
+                  <span className="ml-auto text-muted-foreground">{new Date(ev.created_at).toLocaleString()}</span>
+                </li>
+              );
+            })}
+          </ul>
+        )}
       </section>
 
       {/* Fase 4 — Tarjeta Land-Dollar digital + Anastomose */}
@@ -600,112 +497,6 @@ export default function WalletSection() {
           <AnastomosePanel onClose={() => setAnaOpen(false)} />
         </div>
       )}
-
-      {/* Modal Legal §§ 15/15b/30 Abs. 2 GenG (60 s, etapa 1 → etapa 2) */}
-      <LegalGateModal
-        open={legalOpen}
-        onClose={() => setLegalOpen(false)}
-        onVerified={handleLegalVerified}
-        context="harvest"
-      />
-
-      {/* Modal — Cosecha §15b GenG / Ernte-Akt */}
-      <Dialog open={harvestOpen} onOpenChange={handleHarvestOpenChange}>
-        <DialogContent disableCssAnimation className={cn('max-w-md overflow-hidden', harvestClosing && 'pointer-events-none')}>
-          <motion.div
-            initial="closed"
-            animate={harvestClosing ? 'closed' : 'open'}
-            variants={modalVariants}
-            transition={
-              shouldReduceMotion
-                ? { duration: 0.1, ease: 'linear' }
-                : harvestClosing
-                  ? { duration: 0.3, ease: EASE_EXIT }
-                  : { type: 'spring', stiffness: 340, damping: 26 }
-            }
-            onAnimationComplete={(def) => { if (def === 'closed' && harvestClosing) finishHarvestClose(); }}
-          >
-          <AnimatePresence mode="wait" initial={false}>
-          {harvestCelebrated ? (
-            <motion.div key="harvest-celebration" variants={celebrationVariants} initial="hidden" animate="visible" exit="exit" className="relative -m-6 flex min-h-[420px] flex-col items-center justify-center overflow-hidden rounded-lg bg-gradient-to-b from-[#10241A] via-[#1A1612] to-[#1A1612] px-6 py-10 text-center">
-              <DialogTitle className="sr-only">{t('phase6.wallet.ernte_title', '¡Cosecha §15b GenG completada!')}</DialogTitle>
-              <DialogDescription className="sr-only">{t('phase6.wallet.ernte_desc', 'Tu cosecha queda en reserva trimestral hasta el próximo corte del Libro de Socios (§ 30 Abs. 2 GenG).')}</DialogDescription>
-              <LeafBurst burstCount={16} fallCount={26} />
-              <div className="relative z-10 flex flex-col items-center">
-                <motion.div variants={celebrationPop} className="flex h-20 w-20 items-center justify-center rounded-2xl border border-[#A3C9A8]/50 bg-[#2E4F3E]/60 shadow-[0_0_40px_-8px_rgba(163,201,168,0.6)]">
-                  <CheckCircle2 size={40} className="text-[#A3C9A8]" strokeWidth={2.2} />
-                </motion.div>
-                <motion.h3 variants={celebrationItem} className="mt-5 text-2xl font-black tracking-tight text-[#F4F1EA]">
-                  {t('phase6.wallet.ernte_title', '¡Cosecha §15b GenG completada!')}
-                </motion.h3>
-                <motion.p variants={celebrationPop} className="mt-2 text-5xl font-black tabular-nums text-transparent bg-clip-text bg-gradient-to-b from-[#fef1a7] via-[#cf9c2a] to-[#8a5a0b]">
-                  +{harvestCelebrated} dm²
-                </motion.p>
-                <motion.p variants={celebrationItem} className="mt-3 max-w-xs text-xs leading-relaxed text-[#F4F1EA]/75">
-                  {t('phase6.wallet.ernte_desc', 'Tu cosecha queda en reserva trimestral hasta el próximo corte del Libro de Socios (§ 30 Abs. 2 GenG), inscrita a tu nombre e imputada a Pastaza (Ecuador).')}
-                </motion.p>
-                <motion.div variants={celebrationItem}>
-                  <Button onClick={() => handleHarvestOpenChange(false)} className="mt-6 bg-[#A3C9A8] font-black text-[#1A1612] hover:bg-[#F4F1EA]">
-                    {t('phase6.wallet.ernte_ack', 'Volver a mi cartera')}
-                  </Button>
-                </motion.div>
-              </div>
-            </motion.div>
-          ) : (
-            <motion.div key="harvest-form" variants={formVariants} initial="hidden" animate="visible" exit="exit">
-          <DialogHeader>
-            <DialogTitle className="flex items-center gap-2">
-              <LandPlot size={18} /> {t('phase6.wallet.harvest_title', 'Cosecha de suelo §15b GenG')}
-            </DialogTitle>
-            <DialogDescription>
-              {t('phase6.wallet.harvest_desc', 'Canjear {{pointsPerDm2}} P por 1 dm² de suelo real. Declaración §15b GenG confirmada:', { pointsPerDm2: ppdm2 })}
-            </DialogDescription>
-          </DialogHeader>
-          <ol className="text-sm space-y-3 list-none">
-            {[
-              t('phase6.wallet.harvest_step1', 'Cantidad seleccionada: {{dm2}} dm² = {{points}} P (tienes {{mature}} P maduros{{pioneer}}).', { dm2: harvestAmount, points: formatNumber(harvestAmount * ppdm2), mature: formatNumber(mature), pioneer: pioneer ? ' · Corredor Pionero: también valen inmaduros' : '' }),
-              t('phase6.wallet.harvest_step2', 'Declaración §15b GenG ya aceptada (miembro verificado): la cosecha se ejecuta vía harvest_mature_dm2.'),
-              t('phase6.wallet.harvest_step3', 'La reserva trimestral de suelo se formaliza en el Libro de Socios (§ 30 Abs. 2 GenG).'),
-              t('phase6.wallet.harvest_step4', 'El decímetro queda inscrito a tu nombre en el registro cooperativo e imputado a Pastaza (Ecuador).'),
-            ].map((step, i) => (
-              <li key={i} className="flex items-start gap-2.5">
-                <span className="shrink-0 w-6 h-6 rounded-full bg-amber-500/90 text-[#1A1612] text-[11px] font-black flex items-center justify-center">{i + 1}</span>
-                <span>{step}</span>
-              </li>
-            ))}
-          </ol>
-          <div className={cn('rounded-xl border px-4 py-2.5 text-xs', isVerified ? 'border-emerald-500/30 bg-emerald-50 dark:bg-emerald-950/30 text-emerald-800 dark:text-emerald-300' : 'border-amber-500/30 bg-amber-50 dark:bg-amber-950/30 text-amber-800 dark:text-amber-300')}>
-            {isVerified
-              ? t('phase6.wallet.harvest_verified', 'Tu verificación GenG está completa. Confirmación directa de la declaración § 15b GenG.')
-              : t('phase6.wallet.harvest_unverified', 'Se requiere la verificación §§ 15/15b GenG antes de cosechar.')}
-          </div>
-          <DialogFooter className="flex-col-reverse sm:flex-row gap-2">
-            <Button variant="outline" onClick={() => handleHarvestOpenChange(false)}>
-              {t('common.cancel', 'Cancelar')}
-            </Button>
-            <Button
-              onClick={handleErnteAkt}
-              disabled={!gate.canHarvest || harvesting}
-              title={!gate.canHarvest ? t(`phase6.wallet.reason.${gate.reason}`, gate.reason) : t('phase6.wallet.ernte_cta', 'Confirmar cosecha §15b')}
-              className={cn(
-                'font-black transition-all',
-                gate.canHarvest
-                  ? 'bg-gradient-to-b from-[#A3C9A8] to-[#2E4F3E] text-[#1A1612] hover:brightness-110 shadow-[0_0_25px_-8px_rgba(163,201,168,0.7)]'
-                  : 'opacity-60'
-              )}
-            >
-              <LandPlot size={16} className="mr-1.5" />
-              {gate.canHarvest
-                ? t('phase6.wallet.ernte_cta', 'Confirmar cosecha §15b ({{dm2}} dm²)', { dm2: harvestAmount })
-                : t(`phase6.wallet.reason.${gate.reason}`, gate.reason)}
-            </Button>
-          </DialogFooter>
-            </motion.div>
-          )}
-          </AnimatePresence>
-          </motion.div>
-        </DialogContent>
-      </Dialog>
     </div>
   );
 }

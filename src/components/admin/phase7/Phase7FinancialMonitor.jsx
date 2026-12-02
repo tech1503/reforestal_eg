@@ -8,7 +8,7 @@ import { Label } from '@/components/ui/label';
 import { Badge } from '@/components/ui/badge';
 import { useToast } from '@/components/ui/use-toast';
 import { useTranslation } from 'react-i18next';
-import { Landmark, RefreshCw, Loader2, ShieldCheck, ArrowRightLeft, Play, AlertTriangle } from 'lucide-react';
+import { Landmark, RefreshCw, Loader2, ShieldCheck, ArrowRightLeft, Play, AlertTriangle, Lock, Gift } from 'lucide-react';
 import AdminPanelHint from '@/components/admin/AdminPanelHint';
 
 const CRONS = [
@@ -29,6 +29,7 @@ const Phase7FinancialMonitor = () => {
   const { t } = useTranslation();
   const { toast } = useToast();
   const [overview, setOverview] = useState(null);
+  const [pools, setPools] = useState(null); // R3-B — dos cajas comunitarias vía get_p_wallet_summary
   const [cronLog, setCronLog] = useState([]);
   const [loading, setLoading] = useState(true);
   const [running, setRunning] = useState(null);
@@ -41,6 +42,11 @@ const Phase7FinancialMonitor = () => {
       const { data, error } = await supabase.rpc('admin_get_dashboard_overview');
       if (error) throw error;
       setOverview(data);
+      // R3-B — saldos globales de las dos cajas (community_pool_ledger en Micro-P, welcome_sponsorship_pool en EUR)
+      try {
+        const { data: w, error: wErr } = await supabase.rpc('get_p_wallet_summary');
+        if (!wErr) setPools(w);
+      } catch { setPools(null); }
       const { data: logs, error: logError } = await supabase
         .from('admin_cron_runs')
         .select('*')
@@ -142,6 +148,50 @@ const Phase7FinancialMonitor = () => {
             </CardContent>
           </Card>
         </motion.div>
+      </div>
+
+      {/* R3-B — Monitor de las Dos Cajas comunitarias (separadas, con guía de impacto) */}
+      <div className="grid grid-cols-1 xl:grid-cols-2 gap-4">
+        <Card className="border-brand-gold/25 bg-card/80 backdrop-blur-sm">
+          <CardHeader className="pb-2">
+            <CardTitle className="text-base flex items-center gap-2">
+              <Lock className="h-4 w-4 text-gold" />
+              {t('r3.admin.pools.internal.title', 'Caja Interna Comunitaria')}
+            </CardTitle>
+            <CardDescription>{t('r3.admin.pools.internal.hint', 'Candado: esta caja jamás financia el primer aporte ni participaciones de socios. Solo lectura desde aquí.')}</CardDescription>
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-black text-foreground tabular-nums">
+              {pools ? (Number(pools.community_pool_micro_p || 0) / (Number(pools.micro_p_per_p) || 1000)).toLocaleString(undefined, { maximumFractionDigits: 2 }) : '—'} P
+            </div>
+            <div className="text-xs text-muted-foreground mt-1">
+              {t('r3.admin.pools.internal.label', 'Saldo interno de la comunidad (Puntos) · libro interno comunitario')}
+            </div>
+            <div className="text-[11px] text-muted-foreground mt-2 border-t border-border/40 pt-2">
+              {t('r3.admin.pools.internal.guide', 'Guía de impacto: sostiene la operativa comunitaria interna. Nunca se usa para el primer aporte de un socio nuevo ni para suscribir participaciones.')}
+            </div>
+          </CardContent>
+        </Card>
+        <Card className="border-brand-gold/25 bg-card/80 backdrop-blur-sm">
+          <CardHeader className="pb-2">
+            <CardTitle className="text-base flex items-center gap-2">
+              <Gift className="h-4 w-4 text-gold" />
+              {t('r3.admin.pools.welcome.title', 'Caja de Bienvenida Comunitaria')}
+            </CardTitle>
+            <CardDescription>{t('r3.admin.pools.welcome.hint', 'Disponible para primeros aportes de bienvenida y para retiros pendientes de 25,00 € o más.')}</CardDescription>
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-black text-foreground tabular-nums">
+              {pools ? Number(pools.welcome_sponsorship_pool_eur || 0).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : '—'} €
+            </div>
+            <div className="text-xs text-muted-foreground mt-1">
+              {t('r3.admin.pools.welcome.label', 'Saldo de bienvenida (€) · aportes comunitarios sin destinatario')}
+            </div>
+            <div className="text-[11px] text-muted-foreground mt-2 border-t border-border/40 pt-2">
+              {t('r3.admin.pools.welcome.guide', 'Guía de impacto: respalda la bienvenida de nuevos socios (primer aporte) y la liquidación de retiros pendientes desde 25,00 €.')}
+            </div>
+          </CardContent>
+        </Card>
       </div>
 
       <div className="grid grid-cols-1 xl:grid-cols-2 gap-4">

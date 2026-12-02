@@ -25,8 +25,44 @@ const MyzelGiftPanel = () => {
   const [pointsAmount, setPointsAmount] = useState('');
   const [participationAmount, setParticipationAmount] = useState('');
   const [digitalProductId, setDigitalProductId] = useState('');
-  const [giftShortCode, setGiftShortCode] = useState(''); 
+  const [giftShortCode, setGiftShortCode] = useState('');
   const [loading, setLoading] = useState(false);
+
+  // R3-B — Aporte comunitario de bienvenida (caja colectiva, sin destinatario)
+  const [welcomeAmount, setWelcomeAmount] = useState('');
+  const [welcomeLoading, setWelcomeLoading] = useState(false);
+  const mpp = 1000; // 1 Punto = 1.000 Micro-P (fgo_micro_p_per_p)
+
+  const handleWelcomeContribution = async () => {
+    if (!user) return;
+    const amount = parseInt(welcomeAmount, 10);
+    if (isNaN(amount) || amount <= 0) {
+      toast({ variant: 'destructive', title: t('common.error', 'Error'), description: t('myzel.invalid_amount', 'Introduce una cantidad válida.') });
+      return;
+    }
+    setWelcomeLoading(true);
+    try {
+      // Sin campo de destinatario: la caja comunitaria no transfiere puntos a nadie (0 P al donante, solo XP)
+      const { data, error } = await supabase.rpc('contribute_p_weg_x', {
+        p_micro_p: Math.round(amount * mpp),
+      });
+      if (error) throw error;
+      toast({
+        title: t('r3.myzel.welcome.ok_title', 'Aporte registrado'),
+        description: t('r3.myzel.welcome.ok_desc', 'Aporte comunitario de {{eur}} € a la caja de bienvenida. Recibes solo reconocimiento (XP), 0 Puntos.', { eur: (data?.pool_eur ?? amount / 100).toFixed(2) }),
+      });
+      setWelcomeAmount('');
+    } catch (error) {
+      console.error('Error en contribute_p_weg_x:', error);
+      toast({
+        variant: 'destructive',
+        title: t('r3.myzel.welcome.err_title', 'No se pudo registrar el aporte'),
+        description: error?.message || t('r3.myzel.welcome.err_desc', 'Error desconocido.'),
+      });
+    } finally {
+      setWelcomeLoading(false);
+    }
+  };
 
   const handleSubmit = async () => {
     if (!user) return;
@@ -168,6 +204,42 @@ const MyzelGiftPanel = () => {
               </div>
             </div>
           </div>
+        </motion.div>
+        {/* ===================================================================== */}
+
+        {/* ===================== APORTE COMUNITARIO DE BIENVENIDA (R3-B) ===================== */}
+        <motion.div
+          initial={{ opacity: 0, y: 12 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.4 }}
+          className="rounded-2xl bg-white/10 border border-emerald-300/30 p-5"
+        >
+          <div className="flex items-center gap-2.5 mb-1">
+            <div className="p-2 rounded-xl bg-gradient-to-br from-emerald-500/30 to-amber-400/20 border border-emerald-300/40">
+              <Sparkles className="w-4 h-4 text-emerald-200" />
+            </div>
+            <h3 className="text-base font-black tracking-tight text-white">
+              {t('r3.myzel.welcome.title', 'Aporte comunitario de bienvenida')}
+            </h3>
+          </div>
+          <p className="text-xs text-white/70 mb-3">
+            {t('r3.myzel.welcome.desc', 'Destina Puntos a la caja comunitaria de bienvenida. No hay destinatario: tu aporte otorga solo XP y reconocimiento comunitario (0 Puntos) y se anota en tu indicador anual de 256,00 €.')}
+          </p>
+          <div className="flex gap-2">
+            <Input
+              value={welcomeAmount}
+              inputMode="decimal"
+              placeholder={t('r3.myzel.welcome.amount_ph', 'Cantidad en Puntos')}
+              onChange={(e) => setWelcomeAmount(e.target.value)}
+              className="bg-white text-[#053127]"
+            />
+            <Button onClick={handleWelcomeContribution} disabled={welcomeLoading} className="bg-[#063127] hover:bg-[#0a4d3d] text-white shadow-lg shrink-0">
+              {welcomeLoading ? t('dashboard.processing', 'Procesando...') : t('r3.myzel.welcome.cta', 'Aportar a la comunidad')}
+            </Button>
+          </div>
+          <p className="mt-2 text-[10px] text-white/50">
+            {t('r3.myzel.welcome.note', 'Sin destinatario · 0 Puntos para ti · solo XP y reconocimiento comunitario')}
+          </p>
         </motion.div>
         {/* ===================================================================== */}
 

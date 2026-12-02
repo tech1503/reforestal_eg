@@ -262,14 +262,14 @@
       "title": "Cómo Funciona Reforestal",
       "subtitle": "Entiende paso a paso nuestra misión",
       "step1_title": "1. Nuestra Misión",
-      "step1_desc": "Buscamos proteger metros cuadrados (m²) del Amazonas de forma permanente. No se trata solo de plantar árboles, sino de asegurar biodiversidad.",
+      "step1_desc": "Aseguramos metros cuadrados (m²) de la Amazonía de forma permanente: cuidamos la biodiversidad y los sistemas vivos que la sostienen.",
       "step2_title": "2. Cooperativa Alemana (eG)",
       "step2_desc": "Para hacer esto transparente y seguro",
       "step3_title": "3. Explora y Simula",
       "step3_desc": "Usa nuestro simulador",
       "button": "Cerrar",
       "pop_up_title1": "Nuestra Misión - Protección Garantizada",
-      "pop_up_desc1": "Regeneración como motor de desarrollo. Apostamos por una Amazonía viva donde la reforestación genera prosperidad compartida. Sustituimos la lógica extractiva por un modelo que garantiza el sustento de los agricultores y un retorno con propósito para cada aliado guardian de la cooperativa.",
+      "pop_up_desc1": "Una Amazonía viva como motor del desarrollo. Apostamos por sistemas agroforestales que generan prosperidad compartida y acompañan a las comunidades locales. Una Amazonía viva vale más que una explotada.",
       "pop_up_otherTitle1": "De la Eco-ansiedad a la Eco-agencia.",
       "pop_up_otherDesc1": "Transformamos la parálisis en resultados que se pueden medir. Te ofrecemos la capacidad de actuar, de convertirte en un aliado guardián mediante la custodia de m² específicos de selva amazónica: un compromiso vivo con la biosfera que construye tu propia seguridad económica.",
       "pop_up_title2": "Cooperativa Alemana (eG)",
@@ -1469,7 +1469,7 @@
     "badge_knowledge": "Base de Conocimiento",
     "faq_title": "Preguntas Frecuentes",
     "faq_subtitle": "Entiende cómo estamos transformando la conservación en un modelo económico verdaderamente sostenible.",
-    "faq_q1": "¿Por qué el voluntariado y las donaciones no bastan para salvar la Amazonía?",
+    "faq_q1": "¿Por qué el voluntariado y los aportes sueltos no bastan para fortalecer la Amazonía?",
     "faq_a1": "La deforestación no es solo un problema de falta de conciencia ambiental; es una cuestión de supervivencia económica. Los guardianes del bosque en Pastaza enfrentan un dilema extremo: vivir con 20 dólares al mes o aceptar ofertas extractivistas de 10.000 dólares. En Reforestal entendemos que no se puede proteger la selva si no protegemos la economía de quienes viven en ella.",
     "faq_q2": "¿Qué es la Chakra Amazónica y cómo genera rentabilidad sin extraer?",
     "faq_a2": "La Chakra es un ecosistema productivo resiliente donde el cacao y la vainilla crecen junto a plantas que regeneran el bosque. La rentabilidad surge de la productividad orgánica: la biodiversidad se traduce en estabilidad económica, protegiendo contra plagas.",
@@ -1503,7 +1503,7 @@
     "s2": {
       "title": "2. Tu expectativa de membresía y la fase de fundación en nuestra campaña de crowdfunding",
       "l1": "Preparamos el impacto: En este momento, no hay una compra real de participaciones en la plataforma. Con tu registro o tu contribución en nuestra campaña de crowdfunding te aseguras una expectativa de membresía (Anwartschaft). Esto significa: Ya estás reservando tu lugar para una futura membresía.",
-      "l2": "Objetivos de nuestra campaña de crowdfunding y aceptación de riesgos: Las primeras contribuciones del crowdfunding sirven exclusivamente para crear las bases legales y digitales (revisión de estatutos, infraestructura). Como Aliado Guardián (Guardian Ally), aceptas que no se trata de inversiones inmediatas, sino de la construcción de la estructura. Los primeros 10 pioneros fundadores forman la base democrática de nuestro sistema.",
+      "l2": "Objetivos de nuestra campaña comunitaria y aceptación de riesgos: las primeras contribuciones sirven exclusivamente para crear las bases legales y digitales (revisión de estatutos, infraestructura). Como Aliado Guardián, aceptas que no se trata de opciones financieras inmediatas, sino de la construcción de la estructura. Los primeros 10 pioneros fundadores forman la base democrática de nuestro sistema.",
       "l3": "Panel virtual: Todo lo que ves actualmente en el panel de control (m², árboles, estadísticas) es virtual y aún no establece ningún derecho legal de propiedad o membresía. La adhesión real solo se lleva a cabo después de la fundación oficial mediante una declaración formal de adhesión."
     },
     "s3": {
@@ -1544,7 +1544,7 @@
       "title": "9. Disponibilidad de la plataforma, Protección de datos y Descargo de responsabilidad",
       "l1": "Protección de datos y Cookies: Tus datos se procesan estrictamente de acuerdo con el RGPD. Con el uso, aceptas las cookies esenciales que son necesarias para la sesión y tu progreso.",
       "l2": "Disponibilidad y Responsabilidad: Damos todo por una disponibilidad del 100%, pero no lo garantizamos. No nos hacemos responsables de fallos técnicos o pérdida de datos, a menos que se nos pueda acusar de negligencia grave o dolo.",
-      "l3": "Sin asesoramiento de inversión: Toda la información sirve puramente para fines ecológicos y no constituye asesoramiento financiero."
+      "l3": "Toda la información sirve exclusivamente para fines informativos y ecológicos y no constituye asesoramiento financiero."
     },
     "s10": {
       "title": "10. Jurisdicción y Disposiciones finales",
@@ -1555,7 +1555,7 @@
     },
     "contact": {
       "title": "Información de contacto y Aviso legal (Impressum)",
-      "company": "",
+      "company": "Reforestal eG — cooperativa económica regenerativa. Marca: Reforestal; terra utopia (siempre en minúsculas). Puntos = Puntos (DE: Punkte, EN/FR: Points), nunca Credits/Coins/Tokens. Unidad: m² de ecosistema creado.",
       "board": "Peter Rosinski",
       "address": "Sede: Rotenbergstr. 27, 66111 Saarbrücken, Alemania",
       "email": "Correo electrónico: peter@reforest.al",
@@ -1709,7 +1709,7 @@
       "title": "18. Base legal del procesamiento y transferencia internacional de datos",
       "body": [
         "El procesamiento se basa en el Art. 6(1)(a) del RGPD (Consentimiento), el Art. 6(1)(b) del RGPD (Cumplimiento de un contrato, p. ej., asignación del Land-Dollar) y el Art. 6(1)(c) del RGPD (Obligaciones legales).",
-        "Transferencia internacional a Ecuador: Para proteger la selva amazónica (provincia de Pastaza), los datos de identificación se transmiten al registro de la propiedad local y notarios en Ecuador (en base al Art. 49, apdo. 1, letra b del RGPD).",
+        "Transferencia internacional a Ecuador: para respaldar el trabajo en la provincia de Pastaza (Amazonía), los datos de identificación se transmiten al registro local y a notarios de Ecuador (sobre la base del Art. 49, apdo. 1, letra b del RGPD).",
         "Transferencia de datos a terceros países (p. ej., EE. UU.): Se realiza en base a las Cláusulas Contractuales Tipo (SCCs) y al Marco de Privacidad de Datos UE-EE. UU. (Decisión de Adecuación)."
       ]
     },
@@ -1881,7 +1881,7 @@
     "section1": {
       "title": "¿Qué logra tu aporte?",
       "subtitle": "¡Cada euro llega a su destino!",
-      "p1": "Todo lo donado se destina a nuestro primer gran proyecto de regeneración en el Amazonas. Esto permite la adquisición de superficies, así como la compra de herramientas y plántulas, y financia la mano de obra necesaria.",
+      "p1": "Todo lo aportado se destina a nuestro primer gran proyecto de sistemas agroforestales en la Amazonía: permite adquirir superficies, herramientas y financiar el trabajo necesario.",
       "p2": "Al inicio, se realiza una planificación detallada junto a nuestras expertas locales: las comunidades indígenas y nuestras ingenieras forestales."
     },
     "section2": {
@@ -2120,7 +2120,7 @@
     "final_wallet": "en tu wallet (+{{n}} P padrino)",
     "final_level": "Nivel {{lvl}}",
     "cap_a": "Detalle botánico Chakra",
-    "cap_d": "Acceso formal de cosecha GenG",
+    "cap_d": "Acceso de cosecha para socios verificados",
     "cap_c": "Land-Dollar Digital Personal",
     "final_cta": "Ir al Genesis Quest",
     "cta_quest": "Comenzar el Genesis Quest →",
@@ -2249,77 +2249,14 @@
     }
   },
   "phase6": {
-    "wallet": {
-      "overline": "Fase 6 · Cartera de 3 cestas",
-      "title": "La Cartera de 3 Cuentas",
-      "subtitle": "Suelo firme consolidado, puntos inmaduros en maduración (90 días) y puntos maduros listos para la cosecha §15b GenG.",
-      "total_points": "Total",
-      "harvestable": "dm² cosechables",
-      "panel_soil": "1 · Suelo Firme Consolidado",
-      "seed": "Semilla",
-      "soil_m2": "= {{m2}} m² · valor nominal {{eur}}/dm² · ≈ {{eurTotal}}",
-      "soil_reserved": "Reserva trimestral (reserva trimestral)",
-      "soil_reserved_hint": "Cuotas cosechadas pendientes de liberación: participaciones reservadas para inscripción trimestral (cuenta reserva trimestral → capital social). {{dm2PerM2}} dm² = 1 m².",
-      "soil_geng": "Las cosechas §15b GenG ({{pointsPerDm2}} P = 1 dm²) se registran en share_conversions y se anotan trimestralmente en el Libro de Socios (§ 30 Abs. 2 GenG).",
-      "panel_immature": "2a · Cesta Verde — Inmaduros < {{maturityDays}} días",
-      "lifo_tooltip_title": "Estos puntos están madurando",
-      "days": "días",
-      "lifo_tooltip_body": "Cada lote inmaduro cumple {{maturityDays}} días antes de pasar a la Cesta Dorada. Cualquier gasto toma primero los lotes más recientes (en maduración).",
-      "lifo_badge": "Disponible al instante",
-      "lifo_sub": "ventajas digitales · en maduración",
-      "pioneer_badge": "Corredor Pionero activo: 0 días de espera hasta tu 1er m² (quedan {{left}} dm² de corredor).",
-      "lots_unavailable": "Desglose por lotes no disponible. El saldo se calcula desde ic_ledger.",
-      "lots_empty": "Aún no hay puntos inmaduros en maduración. Completa misiones para sembrarlos.",
-      "almost_ready": "casi listo",
-      "matures_tomorrow": "madura mañana",
-      "days_left": "{{days}} días para madurar",
-      "lifo_note": "en maduración estricto: cualquier gasto toma los lotes más recientes (días 1–{{maturityLastDay}}); los lotes antiguos conservan su vencimiento.",
-      "panel_mature": "2b · Cesta Dorada — Listos ≥ {{maturityDays}} días",
-      "harvest_ready": "listo para cosechar",
-      "mature_hint": "Puntos con maduración completa (≥ {{maturityDays}} días). Fuera del Corredor Pionero, los únicos convertibles.",
-      "mature_hint_pioneer": "Puntos listos (≥ {{maturityDays}} d). En el Corredor Pionero también valen los inmaduros: 0 días de espera.",
-      "harvest_amount": "Cantidad a cosechar (1 dm² = {{pointsPerDm2}} P, mín. 1)",
-      "less": "Menos",
-      "more": "Más",
-      "harvest_cost": "Coste: {{points}} P · máximo cosechable ahora: {{max}} dm²",
-      "harvestable_now": "cosechables ahora",
-      "harvest_cta": "Cosechar dm²",
-      "mature_note_verified": "Verificado §15b GenG: la cosecha 1 se registra al instante (share_conversions) y entra en la reserva trimestral reserva trimestral.",
-      "mature_note_unverified": "Al pulsar «Cosechar» se abre primero la compuerta legal §§ 15/15b/30 Abs. 2 GenG (60 s + formulario) antes de harvest_mature_dm2.",
-      "limits_title": "Transparencia: topes y escudo fiscal",
-      "effort_cap": "Tope mensual de esfuerzo",
-      "effort_hint": "Puntos de esfuerzo (misiones, check-in, votos…) del mes en curso.",
-      "tax_shield": "Escudo fiscal alemán (§ 22 Nr. 3 EStG)",
-      "tax_shield_hint": "reembolso personal (§ 22 KStG) ilimitado y libre de impuestos · bono de red con tope anual de {{yearCapEur}} €. ¿Cabe esta cosecha? {{ok}}",
-      "harvest_toast_title": "¡Cosecha §15b GenG registrada!",
-      "harvest_toast_desc": "+{{dm2}} dm² — reserva trimestral reserva trimestral (participaciones reservadas para inscripción trimestral).",
-      "harvest_error": "Error en la cosecha",
-      "harvest_title": "Cosecha de suelo §15b GenG",
-      "harvest_desc": "Canjear {{pointsPerDm2}} Ppor 1 dm² de suelo real. Declaración §15b GenG confirmada:",
-      "harvest_step1": "Cantidad elegida: {{dm2}} dm² = {{points}} P (tienes {{mature}} P maduros{{pioneer}}).",
-      "harvest_step2": "Declaración §15b GenG ya aceptada (miembro verificado): la cosecha se ejecuta vía harvest_mature_dm2.",
-      "harvest_step3": "La reserva trimestral (reserva trimestral participaciones reservadas para inscripción trimestral) se formaliza en el Libro de Socios (§ 30 Abs. 2 GenG).",
-      "harvest_step4": "El decímetro queda inscrito a tu nombre en el registro cooperativo e imputado a Pastaza (Ecuador).",
-      "harvest_verified": "Tu verificación GenG está completa. Confirmación directa de la declaración § 15b.",
-      "harvest_unverified": "Se requiere la verificación §§ 15/15b GenG antes de cosechar.",
-      "ernte_title": "¡Cosecha §15b GenG completada!",
-      "ernte_desc": "Tu cosecha queda en reserva trimestral (reserva trimestral participaciones reservadas para inscripción trimestral) hasta el próximo corte del Libro de Socios (§ 30 Abs. 2 GenG) e inscrita a tu nombre, imputada a Pastaza (Ecuador).",
-      "ernte_ack": "Volver a mi cartera",
-      "ernte_cta": "Confirmar cosecha §15b ({{dm2}} dm²)",
-      "reason": {
-        "LEGAL_GATE_15_15B_30GENG": "Primero la compuerta legal §§ 15/15b/30 Abs. 2 GenG",
-        "TAX_SHIELD_255EUR_YEAR_CAP_REACHED": "Tope anual de 255,00 € alcanzado",
-        "INSUFFICIENT_POINTS": "Puntos insuficientes"
-      }
-    },
     "legal": {
-      "title": "Verificación de socio §§ 15/15b GenG",
+      "title": "Verificación de socio",
       "desc": "Antes de continuar debes adherirte electrónicamente a los estatutos.",
       "declaration_title": "Declaración obligatoria (lectura: 60 segundos)",
-      "declaration_body": "Declaro que solicito la afiliación a Reforestal eG conforme a los §§ 15 y 15b GenG, que he leído y acepto los estatutos sociales, y que los datos facilitados son veraces. La inscripción de mis participaciones se formaliza trimestralmente en el Libro de Socios (§ 30 Abs. 2 GenG).",
+      "declaration_body": "Declaro que solicito mi afiliación a Reforestal eG, que he leído y acepto los estatutos sociales, y que los datos facilitados son veraces. La inscripción de mis participaciones se formaliza periódicamente en el registro de socios.",
       "reading": "Tiempo de lectura",
       "continue": "Continuar al formulario",
-      "form_desc": "Datos legales para el registro de socio (§ 15 GenG).",
+      "form_desc": "Datos para el registro de socio.",
       "first_name": "Nombre",
       "last_name": "Apellidos",
       "street": "Calle y número",
@@ -2327,23 +2264,23 @@
       "city": "Ciudad",
       "country": "País",
       "birth_date": "Fecha de nacimiento",
-      "declaration_check": "Adhesión electrónica obligatoria: acepto los estatutos de Reforestal eG (§§ 15, 15b, 30 Abs. 2 GenG).",
-      "submit": "Verificar y adherirme (§15b GenG)",
-      "success_title": "¡Verificación GenG completada!",
-      "success_desc": "Tu membresía verificada (§15b GenG) ya está activa.",
+      "declaration_check": "Adhesión electrónica obligatoria: acepto los estatutos de Reforestal eG.",
+      "submit": "Verificar y adherirme",
+      "success_title": "¡Verificación completada!",
+      "success_desc": "Tu membresía verificada ya está activa.",
       "error_title": "Error en la verificación",
       "context": {
         "harvest": {
-          "title": "Cosecha §15b GenG — verificación necesaria",
-          "desc": "Para cosechar necesitas la membresía verificada §§ 15/15b GenG (modal de 60 segundos)."
+          "title": "Verificación necesaria",
+          "desc": "Para esta acción necesitas la membresía verificada (tarda unos 60 segundos)."
         },
         "subscription": {
           "title": "Activar suscripción — verificación necesaria",
-          "desc": "Los planes de pago se abren tras la verificación §§ 15/15b/30 Abs. 2 GenG."
+          "desc": "Las opciones de pago se abren tras completar la verificación."
         },
         "tranches": {
           "title": "Abrir tramo — verificación necesaria",
-          "desc": "Los pagos (1.ª participación / tramo) se abren tras la verificación §§ 15/15b/30 Abs. 2 GenG."
+          "desc": "Los pagos (primer aporte / tramo) se abren tras completar la verificación."
         }
       }
     },
@@ -2393,7 +2330,7 @@
     "subs": {
       "badge": "Suscripciones cooperativas oficiales",
       "title": "Planes cooperativos — calculadora m²/€",
-      "subtitle": "Cada plan suma suelo real (dm²/m²) y abre grados del micelio. Actívalo tras completar la verificación §§ 15/15b GenG.",
+      "subtitle": "Cada plan asegura m² de ecosistema real y abre grados del micelio. Actívalo tras completar la verificación.",
       "current": "Tu suscripción activa",
       "cancel_cta": "Cancelar (Kündigungsbremse)",
       "most_popular": "MÁS POPULAR",
@@ -2452,28 +2389,28 @@
       "eur_fee": "Tasa EUR (envío/impresión)",
       "ld_bills": "Land-Dollars prepagados",
       "wax_needed": "Se requiere sello de cera: {{tiers}} (certificación Feld-Pionier). Tu nivel: {{tier}}",
-      "verified_needed": "Requiere membresía verificada §15b GenG",
+      "verified_needed": "Requiere membresía verificada",
       "buy_cta": "Truequear · {{points}} P",
       "buy_blocked": "Compra bloqueada",
       "buy_ok_title": "¡Trueque completado!",
       "buy_ok_desc": "{{points}} P (en maduración) gastados{{bills}}. {{eur}} de tasa EUR van al micelio (cashflow 90/10).",
       "buy_error": "Error en el trueque",
       "reason": {
-        "PHYSICAL_REQUIRES_VERIFIED_MEMBER_15GENG": "Los artículos físicos requieren verificación §15b",
+        "PHYSICAL_REQUIRES_VERIFIED_MEMBER_15GENG": "Los artículos físicos requieren membresía verificada",
         "WAX_SEAL_PRIVILEGE_REQUIRED": "Se requiere privilegio de sello de cera"
       },
       "donate_title": "Tarjeta de Aporte al Fondo Comunitario de Padrinos",
       "donate_desc": "Cada aporte financia el siguiente Land-Dollar de un socio nuevo (Stop-Loss en cascada). Modo: 50/50 en EUR (50% al fondo + 50% en puntos al instante, reembolso personal, +30 XP C por dm²) o {{min}} P vía energía en maduración (requiere Nivel Community ≥ 2, +25 XP C).",
-      "donate_mode": "Modo de donación",
+      "donate_mode": "Modo de aporte",
       "mode_eur": "10 € · 50/50",
       "mode_points": "100 P · en maduración",
       "donate_cta": "Aportar al fondo de padrinos",
-      "donate_blocked": "Donación bloqueada",
+      "donate_blocked": "Aporte bloqueado",
       "donate_need_c2": "Nivel Community ≥ 2 requerido (tienes {{n}})",
       "donate_ok_title": "¡Aportación al Fondo de Padrinos!",
       "donate_ok_eur": "50/50: {{dm2}} dm² al fondo + 50% en puntos al instante (reembolso personal) + 30 XP C/dm².",
       "donate_ok_points": "{{dm2}} dm² al fondo vía energía en maduración + 25 XP C.",
-      "donate_error": "Error en la donación",
+      "donate_error": "Error en el aporte",
       "my_purchases": "Mis trueques",
       "kind_label": "Tipo",
       "coming_soon": "Próximamente",
@@ -2502,8 +2439,8 @@
     "serendipity": {
       "badge": "Fase 6 · Sorteos Comunitarios",
       "title": "Sorteos Comunitarios",
-      "subtitle": "Canjea boletos a {{price}} P (en maduración). Regla Boden-First: primero suelo (≥ {{dm2}} dm² consolidados + verificación §15b GenG).",
-      "verified": "Verificación §15b GenG",
+      "subtitle": "Canjea boletos a {{price}} P. Regla primero-suelo: primero m² consolidados (≥ {{dm2}} dm²) y membresía verificada.",
+      "verified": "Membresía verificada",
       "boden": "Suelo consolidado (Boden-First ≥ {{n}} dm²)",
       "month_cap": "Corredor Pionero: máx. {{cap}} boletos/mes",
       "price_overline": "Precio por boleto",
@@ -2514,7 +2451,7 @@
       "ok_desc": "{{price}} P (en maduración) · participas en el sorteo mensual.",
       "error": "No se pudo canjear el boleto",
       "reason": {
-        "verified": "Verificación §15b GenG requerida",
+        "verified": "Membresía verificada requerida",
         "boden": "Regla Boden-First: consolida primero ≥ {{n}} dm²",
         "cap": "Tope alcanzado: máx. {{cap}} boletos/mes en el Corredor Pionero"
       },
@@ -2699,7 +2636,7 @@
     },
     "tranches": {
       "title": "Tus participaciones cooperativas",
-      "body": "Aquí ves tus participaciones suscritas, tu capital social ingresado y tu contingente de fomento. Con los tramos suscribes más participaciones al 0 % IVA y 0 % de interés, vía SEPA y sin suscripción."
+      "body": "Aquí ves tus participaciones suscritas, tu capital social ingresado y tu contingente de fomento. Con los tramos suscribes más participaciones."
     }
   },
   "phase9": {
@@ -3055,7 +2992,7 @@
       "missions": "Catálogo de misiones: crea/edita misiones y actívalas o desactívalas (afecta al árbol de habilidades).",
       "network": "Red Myzel, libro oficial y campañas QR: consulta asientos y códigos de campaña.",
       "pioneers": "Pioneros: verifica reclamos legacy y gestiona el Corredor Pionero.",
-      "socios": "Socios §30 GenG: aprueba lotes trimestrales de suelo reservado.",
+      "socios": "Socios: aprueban lotes trimestrales de suelo reservado.",
       "sybil": "Reglas anti-abuso y eventos: límites de ritmo y lista blanca temporal de eventos.",
       "governance": "Propuestas y votaciones: crea propuestas, ciérralas y revisa los votos.",
       "trueque": "Catálogo del Mercado Comunitario: crea/edita productos y actívalos.",
@@ -3081,7 +3018,7 @@
     "flags": {
       "sorteos_comunitarios": {
         "name": "Sorteos Comunitarios",
-        "desc": "Sorteos mensuales: los socios canjean boletos con puntos (regla Boden-First + verificación §15b GenG).",
+        "desc": "Sorteos mensuales: los socios canjean boletos con Puntos (regla primero-suelo + membresía verificada).",
         "impact": "Los socios dejan de poder comprar boletos y ven «Próximamente». Los boletos ya comprados siguen válidos. El núcleo de puntos/misiones no se toca."
       },
       "field_pioneer_d2d": {
@@ -3138,7 +3075,7 @@
       "search": "Buscar",
       "new_search": "Nueva búsqueda",
       "reason": "Motivo (queda en la auditoría)",
-      "reason_ph": "p. ej.: verificación manual §15b, campaña de lanzamiento…",
+      "reason_ph": "p. ej.: verificación manual, campaña de lanzamiento…",
       "status_title": "1 · Estado de la cuenta",
       "suspend": "Suspender",
       "enable": "Habilitar",
@@ -3181,25 +3118,25 @@
     }
   },
   "tranches": {
-    "badge": "FGO · 0 % IVA · sin auto-renovación",
+    "badge": "Reforestal eG",
     "title": "Participaciones cooperativas y Tramos",
     "subtitle": "Tus participaciones de 0,01 € (1 dm² nominal) las pagas en tramos: 0 % IVA, 0 % de interés, por SEPA. Sin suscripciones: tú eliges cantidad y plazo.",
     "summary": {
       "title": "Tu resumen de participaciones",
       "signed": "Participaciones suscritas",
-      "full": "Rechnerisch voll eingezahlte Anteile (dm²/m² efectivos)",
-      "guthaben": "Geschäftsguthaben ingresado (€)",
-      "kontingent": "Förder-Bezugskontingent anual (€)"
+      "full": "Participaciones totales (dm²/m² efectivos)",
+      "guthaben": "Capital social aportado (€)",
+      "kontingent": "Cuota anual de subvención (€)"
     },
     "first": {
-      "title": "1.er aporte obligatorio (0,01 € + Agio de entrada)",
-      "desc": "Como socio verificado (§ 15 GenG) debes liquidar primero una participación de 0,01 € antes de abrir tramos. Puedes pagarla tú (SEPA) o con padrinazgo comunitario (Weg X, § 267 BGB).",
+      "title": "1º aporte (0,01 € + Agio de entrada)",
+      "desc": "Como socio verificado debes liquidar primero una participación de 0,01 € antes de abrir tramos. Puedes pagarla tú (SEPA) o con aporte comunitario de bienvenida.",
       "self": "Pago propio (Stripe SEPA)",
-      "wegx": "Padrinazgo comunitario (Weg X)",
-      "done": "1.er aporte obligatorio ya liquidado. Ya puedes abrir un tramo."
+      "wegx": "Aporte comunitario de bienvenida",
+      "done": "1º aporte liquidado. Ya puedes abrir un tramo."
     },
     "config": {
-      "title": "Configurador de tramos (0 % IVA · 0 % interés)",
+      "title": "Configurador de tramos",
       "desc": "Elige participaciones y plazo. El Agio se fija al crear el tramo según la configuración vigente; las cuotas se redondean a céntimos y la diferencia se ajusta en la última cuota.",
       "shares": "Participaciones (1 = 0,01 € nominal = 1 dm²)",
       "duration": "Plazo del tramo (meses, escalera individual)",
@@ -3207,31 +3144,31 @@
       "agio": "Agio garantizado (fijado al crear)",
       "total": "Total del tramo (0 % IVA)",
       "rate": "Cuota mensual (0 % interés)",
-      "declaration": "Declaración § 15b GenG",
-      "declaration_desc": "Declaro que solicito la suscripción de participaciones conforme a § 15b Abs. 2 GenG y acepto que solo puede haber un tramo abierto a la vez. La declaración y la admisión (§ 37 Abs. 3 GenG) quedan archivadas.",
+      "declaration": "Declaración de suscripción",
+      "declaration_desc": "Declaro que solicito la suscripción de participaciones de Reforestal eG y acepto que solo puede haber un tramo abierto a la vez. La declaración y la admisión quedan archivadas.",
       "submit": "Crear tramo y registrar mandato SEPA",
-      "need_first": "Liquida primero el 1.er aporte obligatorio (bloque superior).",
-      "need_first_desc": "El 1.er aporte debe quedar liquidado antes de abrir un tramo."
+      "need_first": "Liquida primero el 1º aporte (bloque superior).",
+      "need_first_desc": "El 1º aporte debe quedar liquidado antes de abrir un tramo."
     },
     "active": {
       "title": "Ya tienes un tramo abierto",
       "manage": "Gestiona tu tramo abierto",
-      "pause": "Solicitar pausa (§ 7 Nr. 1 GenG)",
-      "pause_months": "Meses de pausa (self-service)",
+      "pause": "Solicitar pausa",
+      "pause_months": "Meses de pausa",
       "payoff": "Liquidación anticipada (SEPA)",
       "payoff_preview": "Liquidación anticipada disponible",
       "payoff_rest": "Rest-Nennwert + Rest-Agio · 0 % IVA · 0 % interés"
     },
     "toast": {
       "paid": "Pago SEPA confirmado",
-      "paid_desc": "El webhook verificó el cobro: 0 % IVA, sin auto-renovación.",
+      "paid_desc": "El webhook verificó el cobro.",
       "cancelled": "Checkout cancelado",
       "cancelled_desc": "No se realizó ningún cobro.",
       "error": "Error",
       "created": "Tramo creado",
-      "created_desc": "Mandato SEPA registrado; la primera cuota se carga por SEPA (0 % IVA, 0 % interés).",
-      "first_done": "1.ª participación liquidada",
-      "first_done_desc": "Aporte obligatorio registrado vía padrinazgo comunitario (Weg X).",
+      "created_desc": "Mandato SEPA registrado; la primera cuota se carga por SEPA.",
+      "first_done": "1º participación liquidada",
+      "first_done_desc": "Primer aporte registrado vía aporte comunitario de bienvenida.",
       "paused": "Pausa aplicada",
       "paused_desc": "Cuotas marcadas como omitidas según los topes del tramo."
     },
@@ -3246,6 +3183,121 @@
       "PAUSED": "Pausado",
       "IN_DEFAULT": "En mora",
       "PAID_IN_FULL": "Pagado íntegramente"
+    }
+  },
+  "r3": {
+    "wallet": {
+      "overline": "Tu ecosistema · 4 estados",
+      "title": "Mi Cartera",
+      "subtitle": "Suelo firme en propiedad, puntos en maduración, puntos maduros de libre elección y tu saldo permanente del ecosistema.",
+      "total_points": "Puntos totales",
+      "verified": "Socio verificado",
+      "seed": "En verificación",
+      "soil": {
+        "title": "1 · Suelo Firme en Propiedad",
+        "eq_m2": "= {{m2}} m² de ecosistema creado",
+        "hint": "Tus participaciones cooperativas consolidadas: 1 participación = 0,01 € = 1 dm². {{perM2}} dm² = 1 m²."
+      },
+      "maturing": {
+        "title": "2 · Puntos Recientes en Maduración",
+        "window": "{{days}} días",
+        "days_left": "Próximo lote: {{days}} días restantes.",
+        "days_left_short": "{{days}} d",
+        "matures_tomorrow": "madura mañana",
+        "empty": "Aún no hay puntos en maduración.",
+        "note": "Al gastar, se utilizan primero los puntos más recientes; así se protegen los que están por madurar."
+      },
+      "mature": {
+        "title": "3 · Puntos Maduros · Libre Elección",
+        "window": "Ventana de libre elección: {{months}} meses.",
+        "days_left": "Te quedan {{days}} días para decidir.",
+        "days_left_tomorrow": "Te quedan días para decidir.",
+        "reserved": "Reservados para nuevas participaciones: {{p}} P"
+      },
+      "actions": {
+        "amount_ph": "Cantidad en Puntos",
+        "reserve": "Reservar",
+        "unreserve": "Liberar",
+        "convert": "Convertir a participaciones · descuento {{discount}} %",
+        "convert_confirm": "¿Convertir tus Puntos reservados en participaciones con el descuento activo del {{discount}} %?",
+        "amortize": "Amortizar cuotas",
+        "auto_amortize": "Amortización automática de cuotas",
+        "cashout": "Retiro SEPA",
+        "iban_ph": "IBAN ····",
+        "min_cashout": "Retiro bancario SEPA desde 25,00 €. Liquidación manual del Consejo.",
+        "no_tranche": "No tienes un tramo abierto para amortizar."
+      },
+      "permanent": {
+        "title": "4 · Saldo Permanente del Ecosistema",
+        "no_expiry": "Sin caducidad: nunca vencen.",
+        "hint": "Úsalos en productos del marketplace comunitario o para amortizar cuotas de tus tramos."
+      },
+      "tax": {
+        "title": "Indicador informativo anual de beneficios",
+        "line": "Este año: {{used}} € de {{limit}} € · quedan {{remaining}} € en el indicador.",
+        "note": "Barra informativa: tus movimientos con valor en euros (aportes comunitarios, amortizaciones, conversiones y retiros) se anotan en tu indicador anual de 256,00 €."
+      },
+      "history": {
+        "title": "Historial de movimientos",
+        "empty": "Aún no hay movimientos en tu cartera.",
+        "events": {
+          "ISSUE": "Puntos recibidos",
+          "MATURATION": "Puntos que terminaron de madurar",
+          "SPEND": "Puntos usados",
+          "PARK_WEG_B": "Reservados para nuevas participaciones",
+          "UNPARK_WEG_B": "Reserva liberada",
+          "WEG_B_CONVERSION": "Convertidos a participaciones",
+          "WEG_A_AMORTIZATION": "Cuota amortizada con Puntos",
+          "EARLY_MATURATION": "Aporte comunitario (maduración anticipada)",
+          "WEG_X_CONTRIBUTION": "Aporte comunitario de bienvenida",
+          "CASHOUT_LOCK": "Retiro bancario solicitado",
+          "STAGE_B_NOTICE": "Aviso: se acerca el fin de la ventana",
+          "STAGE_A_EXPIRED_TO_STAGE_B": "Pasaron al saldo permanente",
+          "LEGACY_BACKFILL": "Puntos migrados del saldo anterior"
+        }
+      },
+      "toast": {
+        "ok": "Hecho",
+        "err": "No se pudo completar la acción",
+        "parked": "{{p}} Puntos reservados para nuevas participaciones.",
+        "unparked": "{{p}} Puntos liberados de la reserva.",
+        "converted": "{{shares}} participaciones creadas con descuento activo.",
+        "amortized": "Cuotas amortizadas con {{p}} Puntos ({{eur}} €).",
+        "cashout": "Retiro de {{eur}} € solicitado. El Consejo lo liquida manualmente.",
+        "auto_on": "Amortización automática activada.",
+        "auto_off": "Amortización automática desactivada.",
+        "invalid_amount": "Introduce una cantidad válida de Puntos.",
+        "invalid_iban": "Introduce los últimos 4 dígitos de tu IBAN."
+      }
+    },
+    "myzel": {
+      "welcome": {
+        "title": "Aporte comunitario de bienvenida",
+        "desc": "Destina Puntos a la caja comunitaria de bienvenida. No hay destinatario: tu aporte otorga solo XP y reconocimiento comunitario (0 Puntos) y se anota en tu indicador anual de 256,00 €.",
+        "amount_ph": "Cantidad en Puntos",
+        "cta": "Aportar a la comunidad",
+        "note": "Sin destinatario · 0 Puntos para ti · solo XP y reconocimiento comunitario",
+        "ok_title": "Aporte registrado",
+        "ok_desc": "Aporte comunitario de {{eur}} € a la caja de bienvenida. Recibes solo reconocimiento (XP), 0 Puntos.",
+        "err_title": "No se pudo registrar el aporte",
+        "err_desc": "Error desconocido."
+      }
+    },
+    "admin": {
+      "pools": {
+        "internal": {
+          "title": "Caja Interna Comunitaria",
+          "hint": "Candado: esta caja jamás financia el primer aporte ni participaciones de socios. Solo lectura desde aquí.",
+          "label": "Saldo interno de la comunidad (Puntos) · libro interno comunitario",
+          "guide": "Guía de impacto: sostiene la operativa comunitaria interna. Nunca se usa para el primer aporte de un socio nuevo ni para suscribir participaciones."
+        },
+        "welcome": {
+          "title": "Caja de Bienvenida Comunitaria",
+          "hint": "Disponible para primeros aportes de bienvenida y para retiros pendientes de 25,00 € o más.",
+          "label": "Saldo de bienvenida (€) · aportes comunitarios sin destinatario",
+          "guide": "Guía de impacto: respalda la bienvenida de nuevos socios (primer aporte) y la liquidación de retiros pendientes desde 25,00 €."
+        }
+      }
     }
   }
 }

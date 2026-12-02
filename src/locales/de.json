@@ -233,7 +233,7 @@
     "vision": {
       "button": "Schließen",
       "pop_up_title1": "Unsere Mission – Garantierter Schutz Deiner Quadratmeter",
-      "pop_up_desc1": "Regeneration als Motor der Entwicklung. Wir setzen auf ein lebendiges Amazonien, in dem die Wiederherstellung von Ökosystemen gemeinsamen Wohlstand schafft. Wir ersetzen die extraktive Logik durch ein Modell, das den Lebensunterhalt der Landwirt:innen sichert und jedem Verbündeten und Hüter der Genossenschaft eine sinnstiftende Rendite bietet.",
+      "pop_up_desc1": "Ein lebendiges Amazonien als Entwicklungsmotor. Wir setzen auf Agroforstsysteme, die gemeinschaftlichen Wohlstand schaffen und lokale Gemeinschaften begleiten. Ein lebendiges Amazonien ist mehr wert als ein ausgebeutetes.",
       "pop_up_otherTitle1": "Vom Öko-Angstgefühl zur Öko-Handlungsmacht.",
       "pop_up_otherDesc1": "Wir verwandeln Lähmung in messbare Ergebnisse. Wir bieten Dir die Fähigkeit zu handeln, Dich durch die Bewahrung konkreter m² Amazonas-Regenwald als Hüterpartner zu engagieren: ein lebendiges Bekenntnis zur Biosphäre, das Deine eigene wirtschaftliche Sicherheit aufbaut.",
       "pop_up_title2": "Deutsche Genossenschaft (eG)",
@@ -243,7 +243,7 @@
       "title": "Wie Reforestal funktioniert",
       "subtitle": "Verstehe Schritt für Schritt unsere Mission",
       "step1_title": "Unsere Mission",
-      "step1_desc": "Wir sichern dauerhaft Quadratmeter (m²) des Amazonas – nicht nur, um Ökosysteme zu schaffen, sondern um Biodiversität zu garantieren.",
+      "step1_desc": "Wir sichern dauerhaft m² des Amazonas: Wir bewahren die Biodiversität und die lebenden Systeme, die ihn tragen.",
       "step2_title": "Deutsche Genossenschaft (eG)",
       "step2_desc": "Um dies transparent und sicher",
       "step3_title": "3. Erkunde und Simuliere",
@@ -1445,7 +1445,7 @@
     "badge_knowledge": "Wissensdatenbank",
     "faq_title": "Häufig gestellte Fragen",
     "faq_subtitle": "Verstehen Sie, wie wir den Naturschutz in ein wirklich nachhaltiges Wirtschaftsmodell verwandeln.",
-    "faq_q1": "Warum reichen Freiwilligenarbeit und Spenden nicht aus, um den Amazonas zu retten?",
+    "faq_q1": "Warum reichen Ehrenamt und Einzelbeiträge nicht, um den Amazonas zu stärken?",
     "faq_a1": "Die Abholzung ist nicht nur ein Problem mangelnden Umweltbewusstseins, sondern eine Frage des wirtschaftlichen Überlebens. Die Waldhüter in Pastaza stehen vor einem extremen Dilemma: von 20 Dollar im Monat leben oder extraktive Angebote in Höhe von 10.000 Dollar annehmen. Wir bei Reforestal verstehen, dass man den Dschungel nicht schützen kann, ohne die Wirtschaft der dort lebenden Menschen zu schützen.",
     "faq_q2": "Was ist das Amazonas-Chakra und wie generiert es Rentabilität ohne Ausbeutung?",
     "faq_a2": "Das Chakra ist ein widerstandsfähiges produktives Ökosystem, in dem Kakao und Vanille neben Pflanzen wachsen, die den Wald regenerieren. Die Rentabilität ergibt sich aus der organischen Produktivität: Hohe Biodiversität führt zu wirtschaftlicher Stabilität.",
@@ -1479,7 +1479,7 @@
     "s2": {
       "title": "2. Deine Anwartschaft und die Gründungsphase",
       "l1": "Wir bereiten den Impact vor: Im Moment findet auf der Plattform noch kein echter Kauf von Anteilen statt. Mit deiner Registrierung oder deinem Beitrag bei unserer Crowdfunding-Kampagne sicherst du dir eine Anwartschaft. Das bedeutet: Du reservierst dir schon jetzt deinen Platz für eine spätere Mitgliedschaft.",
-      "l2": "unserer Crowdfunding-Kampagne-Ziele & Risikoakzeptanz: Die ersten Beiträge aus dem Crowdfunding dienen ausschließlich der Schaffung der rechtlichen und digitalen Grundlagen (Satzungsprüfung, Infrastruktur). Als Guardian Ally akzeptierst du, dass dies keine unmittelbaren Investitionen sind, sondern der Strukturaufbau ist. Die ersten 10 Gründungspioniere bilden dabei das demokratische Fundament unseres Systems.",
+      "l2": "Ziele unserer Gemeinschaftskampagne und Risikohinweis: Die ersten Beiträge dienen ausschließlich dem Aufbau rechtlicher und digitaler Grundlagen (Satzungsprüfung, Infrastruktur). Als Guardian Ally akzeptierst du, dass es sich nicht um kurzfristige Finanzanlagen handelt, sondern um den Aufbau der Struktur. Die ersten 10 Gründerpioniere bilden die demokratische Basis unseres Systems.",
       "l3": "Virtuelles Dashboard: Alles, was du aktuell im Dashboard siehst (m², Bäume, Statistiken), ist virtuell und begründet noch keine rechtlichen Eigentums- oder Mitgliedschaftsrechte. Der echte Beitritt erfolgt erst nach der offiziellen Gründung durch eine formelle Beitrittserklärung."
     },
     "s3": {
@@ -1520,7 +1520,7 @@
       "title": "9. Plattformverfügbarkeit, Datenschutz und Haftungsausschluss",
       "l1": "Datenschutz & Cookies: Deine Daten werden streng nach der DSGVO verarbeitet. Mit der Nutzung stimmst du essenziellen Cookies zu, die für die Sitzung und deinen Fortschritt nötig sind.",
       "l2": "Verfügbarkeit & Haftung: Wir geben alles für eine 100%ige Verfügbarkeit, garantieren dies aber nicht. Wir haften nicht für technische Ausfälle oder Datenverlust, es sei denn, uns ist grobe Fahrlässigkeit oder Vorsatz vorzuwerfen.",
-      "l3": "Keine Anlageberatung: Alle Informationen dienen rein dem ökologischen Zweck und stellen keine Finanzberatung dar."
+      "l3": "Alle Informationen dienen ausschließlich Informations- und ökologischen Zwecken und stellen keine Finanzberatung dar."
     },
     "s10": {
       "title": "10. Gerichtsstand und Schlussbestimmungen",
@@ -1531,7 +1531,7 @@
     },
     "contact": {
       "title": "Kontaktinformationen und Impressum",
-      "company": "KRITISCHE MARKENRICHTLINIEN (Basierend auf den Reforestal Kommunikationsrichtlinien):\n\n1. TON: „Nahbar, aber staatsmännisch“ – warm und direkt, mit der unerschütterlichen Autorität und Präzision einer Zentralbank. Wir bitten NICHT um Spenden. Wir bieten eine solide Teilhabe an einer neuen Ära.\n\n2. KEINE WOHLTÄTIGKEITS-BEGRIFFE: NIEMALS Wörter wie „helfen“, „die Welt retten“, „Rettung“ oder „Gutes tun“ verwenden. Wir handeln aus einer Position der Stärke und ökonomischen Vernunft.\n\n3. KEINE BÄUME, NUR m²: NIEMALS von „Bäume pflanzen“ oder „Setzlingen“ sprechen. Wir schaffen und sichern „Quadratmeter (m²)“ Ökosystem. Ein Baum kann sterben – ein Quadratmeter bleibt bestehen.\n\n4. KEINE RENATURIERUNG: Wir „schützen“ NICHT den Regenwald oder „renaturieren“. Wir betreiben „regenerative Wirtschaft“ und „Agroforstwirtschaft“.\n\n5. DIE „PUNKTE“-REGEL: Unsere Bonuswährung heißt strikt „Punkte“ (Punkte auf DE, Points auf EN/FR, Puntos auf ES). NIEMALS „Credits“, „Coins“, „Tokens“ oder „Impact-Währung“ verwenden.\n\n6. SPRACHLICHE FEINHEITEN:\n   - Im Deutschen (de) IMMER das großgeschriebene informelle „Du“ (Du, Dein, Dir, Euch) nutzen.\n   - Im Französischen (fr) das informelle „tu/ton“ verwenden.\n   - Im Englischen (en) einen hochwertigen, autoritativen, aber einladenden Ton beibehalten.\n   - Im Spanischen (es) einen zugänglichen, aber höchst professionellen Ton wählen (tú, tuyo).",
+      "company": "Reforestal eG — regenerative Wirtschaftsgenossenschaft. Marke: Reforestal; terra utopia (immer kleingeschrieben). Punkte = Punkte (ES: Puntos, EN/FR: Points), niemals Credits/Coins/Tokens. Einheit: m² geschaffenes Ökosystem.",
       "board": "Peter Rosinski",
       "address": "Sitz: Rotenbergstr. 27, 66111 Saarbrücken, Deutschland",
       "email": "E-Mail: peter@reforest.al",
@@ -1625,7 +1625,7 @@
         "b) Recht auf Berichtigung (Art. 16 DS-GVO): Anpassbar in Ihrem Genesis-Profil.",
         "c) Recht auf Löschung / Vergessen werden (Art. 17 DS-GVO): Z.B. durch Löschung des Kontos.",
         "d) Recht auf Einschränkung der Verarbeitung (Art. 18 DS-GVO) und Datenübertragbarkeit (Art. 20 DS-GVO).",
-        "e) Recht auf Widerspruch (Art. 21 DS-GVO) und Widerruf einer Einwilligung (Art. 7 Abs. 3 DS-GVO).",
+        "e) Recht auf Widerspruch (Art. 21 DSGVO) und Widerruf einer Einwilligung (Art. 7 (3) DSGVO).",
         "f) Beschwerderecht: Sie haben zudem das Recht, sich bei einer Datenschutz-Aufsichtsbehörde zu beschweren (Art. 77 DS-GVO)."
       ]
     },
@@ -1685,7 +1685,7 @@
       "title": "18. Rechtsgrundlage der Verarbeitung & Internationale Datenübermittlung",
       "body": [
         "Die Verarbeitung basiert auf Art. 6(1)(a) DS-GVO (Einwilligung), Art. 6(1)(b) DS-GVO (Vertragserfüllung, bspw. Zuweisung des Land-Dollars) und Art. 6(1)(c) DS-GVO (rechtliche Verpflichtungen).",
-        "Internationale Übermittlung nach Ecuador: Zum Schutz des Amazonas-Regenwaldes (Provinz Pastaza) werden identifizierende Daten an das lokale Grundbuchamt und Notare in Ecuador übermittelt (gestützt auf Art. 49 Abs. 1 lit. b DS-GVO).",
+        "Internationale Übermittlung nach Ecuador: Zur Unterstützung der Arbeit in der Provinz Pastaza (Amazonas) werden Identifikationsdaten an das örtliche Register und an Notare in Ecuador übermittelt (auf Grundlage von Art. 49 (1) (b) DSGVO).",
         "Datenübermittlung in Drittländer (z. B. USA): Erfolgt auf Basis von Standardvertragsklauseln (SCCs) sowie dem EU-US Data Privacy Framework (Angemessenheitsbeschluss)."
       ]
     },
@@ -1857,7 +1857,7 @@
     "section1": {
       "title": "Was bewirkt dein Beitrag?",
       "subtitle": "Jeder Euro kommt an!",
-      "p1": "Alles, was gespendet wird, fließt in unser erstes großes Aufforstungsprojekt im Amazonas. Es ermöglicht den Erwerb von Landflächen sowie die Anschaffung von Werkzeugen und Setzlingen und finanziert die notwendige Arbeitskraft.",
+      "p1": "Alles, was beigetragen wird, fließt in unser erstes großes Agroforstprojekt im Amazonas: Es ermöglicht den Erwerb von Flächen und Werkzeugen und finanziert die nötige Arbeit.",
       "p2": "Am Anfang steht eine ausführliche Planung gemeinsam mit unseren Expertinnen vor Ort: den indigenen Gemeinschaften und unseren Forstingenieurinnen."
     },
     "section2": {
@@ -2029,7 +2029,7 @@
     "final_wallet": "in deiner Wallet (+{{n}} P Pate)",
     "final_level": "Stufe {{lvl}}",
     "cap_a": "Botanisches Chakra-Detail",
-    "cap_d": "Formaler GenG-Erntezugang",
+    "cap_d": "Erntezugang für verifizierte Mitglieder",
     "cap_c": "Persönlicher digitaler Land-Dollar",
     "final_cta": "Zum Genesis Quest",
     "cta_quest": "Zum Genesis Quest →",
@@ -2158,77 +2158,14 @@
     }
   },
   "phase6": {
-    "wallet": {
-      "overline": "Phase 6 · Wallet mit 3 Körben",
-      "title": "Die Wallet mit 3 Körben",
-      "subtitle": "Festes Bodeneigentum, unreife Punkte in Reifung und reife Punkte bereit für die Ernte §15b GenG.",
-      "total_points": "Gesamt",
-      "harvestable": "erntefähige dm²",
-      "panel_soil": "1 · Festes Bodeneigentum",
-      "seed": "Saat",
-      "soil_m2": "= {{m2}} m² · Nennwert {{eur}}/dm² · ≈ {{eurTotal}}",
-      "soil_reserved": "Quartalsreserve (Quartalsreserve)",
-      "soil_reserved_hint": "Geerntete, noch nicht freigegebene Anteile: für die vierteljährliche Eintragung reservierte Anteile (Konto Quartalsreserve → Geschäftskapital). {{dm2PerM2}} dm² = 1 m².",
-      "soil_geng": "Ernten nach §15b GenG ({{pointsPerDm2}} P = 1 dm²) landen in share_conversions und werden quartalsweise im Anteilbuch eingetragen (§ 30 Abs. 2 GenG).",
-      "panel_immature": "2a · Grüner Korb — Unreif < {{maturityDays}} Tage",
-      "lifo_tooltip_title": "Diese Punkte reifen noch",
-      "days": "Tage",
-      "lifo_tooltip_body": "Jedes unreifes Los braucht {{maturityDays}} Tage bis zum Goldenen Korb. Jeder digitale Verbrauch nimmt zuerst die neuesten Lose (Reife).",
-      "lifo_badge": "Sofort verfügbar",
-      "lifo_sub": "digitale Vorteile · Reife",
-      "pioneer_badge": "Pionierkorridor aktiv: 0 Tage Wartezeit bis zu deinem 1. m² (noch {{left}} dm² Korridor).",
-      "lots_unavailable": "Los-Aufschlüsselung nicht verfügbar. Der Saldo wird aus ic_ledger berechnet.",
-      "lots_empty": "Noch keine unreifen Punkte in Reifung. Schließe Missionen ab, um welche zu säen.",
-      "almost_ready": "fast reif",
-      "matures_tomorrow": "reift morgen",
-      "days_left": "{{days}} Tage bis zur Reife",
-      "lifo_note": "Strenges Reife: jeder digitale Verbrauch nimmt die neuesten Lose (Tag 1–{{maturityLastDay}}); alte Lose behalten ihr Fälligkeitsdatum.",
-      "panel_mature": "2b · Goldener Korb — Bereit ≥ {{maturityDays}} Tage",
-      "harvest_ready": "erntebereit",
-      "mature_hint": "Vollständig gereifte Punkte (≥ {{maturityDays}} Tage). Außerhalb des Pionierkorridors die einzigen umwandelbaren.",
-      "mature_hint_pioneer": "Bereite Punkte (≥ {{maturityDays}} d). Im Pionierkorridor zählen auch unreife: 0 Tage Wartezeit.",
-      "harvest_amount": "Menge ernten (1 dm² = {{pointsPerDm2}} P, mind. 1)",
-      "less": "Weniger",
-      "more": "Mehr",
-      "harvest_cost": "Kosten: {{points}} P · max. jetzt erntbar: {{max}} dm²",
-      "harvestable_now": "jetzt erntbar",
-      "harvest_cta": "dm² ernten",
-      "mature_note_verified": "Verifiziert §15b GenG: die Ernte wird sofort erfasst (share_conversions) und landet in der Quartalsreserve Quartalsreserve.",
-      "mature_note_unverified": "Beim Klick auf „Ernten“ öffnet sich zuerst das legale Tor §§ 15/15b/30 Abs. 2 GenG (60 s + Formular) vor harvest_mature_dm2.",
-      "limits_title": "Transparenz: Obergrenzen & Steuerschild",
-      "effort_cap": "Monatliches Aufwands-Limit",
-      "effort_hint": "Aufwandspunkte (Missionen, Check-in, Abstimmungen…) des laufenden Monats.",
-      "tax_shield": "Deutsches Steuerschild (§ 22 Nr. 3 EStG)",
-      "tax_shield_hint": "Eigenvergütung (§ 22 KStG) unbegrenzt steuerfrei · Netzwerk-Bonus mit Jahresobergrenze {{yearCapEur}} €. Passt diese Ernte? {{ok}}",
-      "harvest_toast_title": "Ernte §15b GenG erfasst!",
-      "harvest_toast_desc": "+{{dm2}} dm² — Quartalsreserve Quartalsreserve (für die vierteljährliche Eintragung reservierte Anteile).",
-      "harvest_error": "Fehler bei der Ernte",
-      "harvest_title": "Bodenernte §15b GenG",
-      "harvest_desc": "100 P gegen 1 dm² echten Boden tauschen. Erklärung §15b GenG bestätigt:",
-      "harvest_step1": "Gewählte Menge: {{dm2}} dm² = {{points}} P (du hast {{mature}} P reife{{pioneer}}).",
-      "harvest_step2": "§15b-GenG-Erklärung bereits akzeptiert (verifiziertes Mitglied): Ernte läuft über harvest_mature_dm2.",
-      "harvest_step3": "Die Quartalsreserve (Quartalsreserve für die vierteljährliche Eintragung reservierte Anteile) wird im Anteilbuch formalisiert (§ 30 Abs. 2 GenG).",
-      "harvest_step4": "Der Dezimeter wird auf deinen Namen im Genossenschaftsregister eingetragen und Pastaza (Ecuador) zugeordnet.",
-      "harvest_verified": "Deine GenG-Verifizierung ist abgeschlossen. Direkte Bestätigung der §-15b-Erklärung.",
-      "harvest_unverified": "Vor der Ernte ist die Verifizierung §§ 15/15b GenG erforderlich.",
-      "ernte_title": "Ernte §15b GenG abgeschlossen!",
-      "ernte_desc": "Deine Ernte liegt in der Quartalsreserve (Quartalsreserve für die vierteljährliche Eintragung reservierte Anteile) bis zum nächsten Anteilbuch-Schnitt (§ 30 Abs. 2 GenG) und wird auf deinen Namen in Pastaza (Ecuador) eingetragen.",
-      "ernte_ack": "Zurück zu meiner Wallet",
-      "ernte_cta": "Ernte §15b bestätigen ({{dm2}} dm²)",
-      "reason": {
-        "LEGAL_GATE_15_15B_30GENG": "Zuerst legales Tor §§ 15/15b/30 Abs. 2 GenG nötig",
-        "TAX_SHIELD_255EUR_YEAR_CAP_REACHED": "Jahresobergrenze 255,00 € erreicht",
-        "INSUFFICIENT_POINTS": "Zu wenig Punkte"
-      }
-    },
     "legal": {
-      "title": "Mitglieds-Verifizierung §§ 15/15b GenG",
+      "title": "Mitglieds-Verifizierung",
       "desc": "Bevor du fortfährst, musst du den Statuten elektronisch zustimmen.",
       "declaration_title": "Verbindliche Erklärung (Lesezeit: 60 Sekunden)",
-      "declaration_body": "Ich erkläre, dass ich die Aufnahme in die Reforestal eG gemäß §§ 15 und 15b GenG beantrage, die Satzung gelesen habe und ihr zustimme und dass meine Angaben wahrheitsgemäß sind. Die Eintragung meiner Geschäftsanteile erfolgt quartalsweise im Anteilbuch (§ 30 Abs. 2 GenG).",
+      "declaration_body": "Ich erkläre, dass ich die Aufnahme in die Reforestal eG beantrage, die Satzung gelesen und akzeptiert habe und dass meine Angaben wahrheitsgemäß sind. Die Eintragung meiner Geschäftsanteile wird regelmäßig im Mitgliederverzeichnis formalisiert.",
       "reading": "Lesezeit",
       "continue": "Weiter zum Formular",
-      "form_desc": "Gesetzliche Daten für die Mitgliedsregistrierung (§ 15 GenG).",
+      "form_desc": "Angaben für die Mitgliedsregistrierung.",
       "first_name": "Vorname",
       "last_name": "Nachname",
       "street": "Straße und Hausnummer",
@@ -2236,23 +2173,23 @@
       "city": "Stadt",
       "country": "Land",
       "birth_date": "Geburtsdatum",
-      "declaration_check": "Verbindliche elektronische Zustimmung: Ich stimme der Satzung der Reforestal eG zu (§§ 15, 15b, 30 Abs. 2 GenG).",
-      "submit": "Verifizieren & zustimmen (§15b GenG)",
-      "success_title": "GenG-Verifizierung abgeschlossen!",
-      "success_desc": "Deine verifizierte Mitgliedschaft (§15b GenG) ist jetzt aktiv.",
+      "declaration_check": "Verbindliche elektronische Zustimmung: Ich stimme der Satzung der Reforestal eG zu.",
+      "submit": "Verifizieren & beitreten",
+      "success_title": "Verifizierung abgeschlossen!",
+      "success_desc": "Deine verifizierte Mitgliedschaft ist jetzt aktiv.",
       "error_title": "Fehler bei der Verifizierung",
       "context": {
         "harvest": {
-          "title": "Ernte §15b GenG — Verifizierung nötig",
-          "desc": "Zum Ernten brauchst du die verifizierte Mitgliedschaft §§ 15/15b GenG (60-Sekunden-Modal)."
+          "title": "Verifizierung erforderlich",
+          "desc": "Für diese Aktion brauchst du die verifizierte Mitgliedschaft (dauert etwa 60 Sekunden)."
         },
         "subscription": {
           "title": "Abo aktivieren — Verifizierung nötig",
-          "desc": "Bezahloptionen öffnen sich nach der Verifizierung §§ 15/15b/30 Abs. 2 GenG."
+          "desc": "Zahloptionen öffnen sich nach der Verifizierung."
         },
         "tranches": {
-          "title": "Tramo eröffnen — Verifizierung nötig",
-          "desc": "Zahlungen (1. Anteil / Tramo) sind erst nach Verifizierung §§ 15/15b/30 Abs. 2 GenG möglich."
+          "title": "Tramo öffnen — Verifizierung nötig",
+          "desc": "Zahlungen (erster Anteil / Tramo) öffnen sich nach der Verifizierung."
         }
       }
     },
@@ -2302,7 +2239,7 @@
     "subs": {
       "badge": "Offizielle Genossenschafts-Abos",
       "title": "Genossenschafts-Pläne — m²/€-Rechner",
-      "subtitle": "Jeder Plan bringt echten Boden (dm²/m²) und öffnet Myzel-Grade. Aktivierung nach Verifizierung §§ 15/15b GenG.",
+      "subtitle": "Jeder Plan sichert echte m² Ökosystem und schaltet Myzel-Grade frei. Aktiviere ihn nach der Verifizierung.",
       "current": "Dein aktives Abo",
       "cancel_cta": "Kündigen (Kündigungsbremse)",
       "most_popular": "BELIEBTESTER",
@@ -2361,28 +2298,28 @@
       "eur_fee": "EUR-Gebühr (Versand/Druck)",
       "ld_bills": "Prepaid-Land-Dollar",
       "wax_needed": "Wachssiegel nötig: {{tiers}} (Feld-Pionier-Zertifizierung). Dein Tier: {{tier}}",
-      "verified_needed": "Verifizierte Mitgliedschaft §15b GenG nötig",
+      "verified_needed": "Verifizierte Mitgliedschaft erforderlich",
       "buy_cta": "Tauschen · {{points}} P",
       "buy_blocked": "Kauf blockiert",
       "buy_ok_title": "Trueque abgeschlossen!",
       "buy_ok_desc": "{{points}} P (Reife) ausgegeben{{bills}}. {{eur}} EUR-Gebühr fließt ins Myzel (Cashflow 90/10).",
       "buy_error": "Fehler beim Trueque",
       "reason": {
-        "PHYSICAL_REQUIRES_VERIFIED_MEMBER_15GENG": "Physische Artikel brauchen §15b-Verifizierung",
+        "PHYSICAL_REQUIRES_VERIFIED_MEMBER_15GENG": "Physische Artikel erfordern eine verifizierte Mitgliedschaft",
         "WAX_SEAL_PRIVILEGE_REQUIRED": "Wachssiegel-Privileg nötig"
       },
       "donate_title": " Beitragskarte zum Gemeinschaftsfonds der Paten",
       "donate_desc": "Jeder Beitrag finanziert den nächsten Land-Dollar eines neuen Mitglieds (Stop-Loss per Kaskade). Modus: 50/50 in EUR (50% Fonds + 50% sofort Punkte, Eigenvergütung, +30 XP C pro dm²) oder {{min}} P via Reife (Community-Level ≥ 2 nötig, +25 XP C).",
-      "donate_mode": "Spendenmodus",
+      "donate_mode": "Beitragsmodus",
       "mode_eur": "10 € · 50/50",
       "mode_points": "100 P · Reife",
       "donate_cta": "In den Paten-Fonds einzahlen",
-      "donate_blocked": "Spende blockiert",
+      "donate_blocked": "Beitrag blockiert",
       "donate_need_c2": "Community-Level ≥ 2 nötig (du hast {{n}})",
       "donate_ok_title": "Beitrag zum Paten-Fonds!",
       "donate_ok_eur": "50/50: {{dm2}} dm² in den Fonds + 50% sofort als Punkte (Eigenvergütung) + 30 XP C/dm².",
       "donate_ok_points": "{{dm2}} dm² in den Fonds via Reife + 25 XP C.",
-      "donate_error": "Fehler bei der Spende",
+      "donate_error": "Fehler beim Beitrag",
       "my_purchases": "Meine Trueques",
       "kind_label": "Art",
       "coming_soon": "Coming Soon",
@@ -2411,8 +2348,8 @@
     "serendipity": {
       "badge": "Phase 6 · Gemeinschafts-Verlosungen",
       "title": "Gemeinschafts-Verlosungen",
-      "subtitle": "Lose gegen {{price}} P (Reife) einlösen. Boden-zuerst-Regel: zuerst Boden (≥ {{dm2}} dm² konsolidiert + §15b-Verifizierung).",
-      "verified": "Verifizierung §15b GenG",
+      "subtitle": "Lose für {{price}} P einlösen. Boden-zuerst-Regel: zuerst konsolidierter Boden (≥ {{dm2}} dm²) und verifizierte Mitgliedschaft.",
+      "verified": "Verifizierte Mitgliedschaft",
       "boden": "Konsolidierter Boden (Boden-zuerst ≥ {{n}} dm²)",
       "month_cap": "Pionierkorridor: max. {{cap}} Lose/Monat",
       "price_overline": "Preis pro Los",
@@ -2423,7 +2360,7 @@
       "ok_desc": "{{price}} P (Reife) · du nimmst an der Monatsverlosung teil.",
       "error": "Los konnte nicht eingelöst werden",
       "reason": {
-        "verified": "§15b-GenG-Verifizierung nötig",
+        "verified": "Verifizierte Mitgliedschaft erforderlich",
         "boden": "Boden-zuerst-Regel: zuerst ≥ {{n}} dm² konsolidieren",
         "cap": "Limit erreicht: max. 2 Lose/Monat im Pionierkorridor"
       },
@@ -2964,7 +2901,7 @@
       "missions": "Missionskatalog: Missionen anlegen/bearbeiten und aktivieren bzw. deaktivieren (wirkt auf den Fertigkeitenbaum).",
       "network": "Myzel-Netz, Ledger und QR-Kampagnen: Einsicht in das offizielle Buch und die Kampagnen-Codes.",
       "pioneers": "Pioniere: Legacy-Claims prüfen und den Pionier-Korridor verwalten.",
-      "socios": "Mitglieder §30 GenG: quartalsweise Chargen reservierten Bodens genehmigen.",
+      "socios": "Mitglieder: genehmigen vierteljährliche Chargen reservierten Bodens.",
       "sybil": "Anti-Missbrauch-Regeln und Events: Rate-Limits und temporäre Event-Whitelist.",
       "governance": "Anträge und Abstimmungen: Anträge erstellen, schließen und Stimmen prüfen.",
       "trueque": "Katalog des Gemeinschaftsmarktes: Produkte anlegen/bearbeiten und aktivieren.",
@@ -2990,7 +2927,7 @@
     "flags": {
       "sorteos_comunitarios": {
         "name": "Gemeinschafts-Verlosungen",
-        "desc": "Monatliche Verlosungen: Mitglieder lösen Lose mit Punkten ein (Boden-First + Verifizierung §15b GenG).",
+        "desc": "Monatliche Verlosungen: Mitglieder lösen Lose mit Punkten ein (Boden-zuerst-Regel + verifizierte Mitgliedschaft).",
         "impact": "Mitglieder können keine Lose mehr kaufen und sehen «Coming Soon». Bereits gekaufte Lose bleiben gültig. Punkte-/Missions-Kern bleibt unberührt."
       },
       "field_pioneer_d2d": {
@@ -3047,7 +2984,7 @@
       "search": "Suchen",
       "new_search": "Neue Suche",
       "reason": "Begründung ( landet im Audit-Protokoll)",
-      "reason_ph": "z. B.: manuelle Prüfung §15b, Launch-Kampagne…",
+      "reason_ph": "z. B.: manuelle Prüfung, Launch-Kampagne…",
       "status_title": "1 · Kontostatus",
       "suspend": "Sperren",
       "enable": "Freischalten",
@@ -3102,22 +3039,22 @@
     },
     "first": {
       "title": "1. obligatorischer Anteil (0,01 € + Eintritts-Agio)",
-      "desc": "Als verifiziertes Mitglied (§ 15 GenG) musst du zuerst einen Anteil à 0,01 € zahlen, bevor du Tramos eröffnen kannst — entweder selbst (SEPA) oder über das Gemeinschafts-Paten-System (Weg X, § 267 BGB).",
+      "desc": "Als verifiziertes Mitglied musst du zuerst einen Anteil à 0,01 € zahlen, bevor du Tramos eröffnen kannst. Du kannst ihn selbst zahlen (SEPA) oder über den gemeinschaftlichen Willkommensbeitrag.",
       "self": "Eigene Zahlung (Stripe SEPA)",
-      "wegx": "Gemeinschafts-Pate (Weg X)",
+      "wegx": "Gemeinschaftlicher Willkommensbeitrag",
       "done": "1. obligatorischer Anteil bereits gezahlt. Du kannst jetzt einen Tramo eröffnen."
     },
     "config": {
       "title": "Tramo-Konfigurator (0 % MwSt · 0 % Zinsen)",
-      "desc": "Wähle Anteile und Laufzeit. Das Agio wird bei Erstellung des Tramos gemäß aktueller Konfiguration festgeschrieben; Raten werden auf Cent gerundet, die Differenz landet in der letzten Rate.",
+      "desc": "Wähle Anteile und Laufzeit. Das Agio wird bei Erstellung des Tramos gemäß aktueller Konfiguration festgelegt; die Raten werden auf Cent gerundet, die Differenz wird in der letzten Rate ausgeglichen.",
       "shares": "Anteile (1 = 0,01 € nominal = 1 dm²)",
       "duration": "Laufzeit des Tramos (Monate, individuelle Leiter)",
       "nominal": "Nominal gesamt",
       "agio": "Garantiertes Agio (beim Erstellen fixiert)",
       "total": "Tramo gesamt (0 % MwSt)",
       "rate": "Monatliche Rate (0 % Zinsen)",
-      "declaration": "Erklärung § 15b GenG",
-      "declaration_desc": "Ich beantrage die Zeichnung von Geschäftsanteilen gemäß § 15b Abs. 2 GenG und akzeptiere, dass nur ein offener Tramo gleichzeitig zulässig ist. Erklärung und Zulassung (§ 37 Abs. 3 GenG) werden archiviert.",
+      "declaration": "Zeichnungserklärung",
+      "declaration_desc": "Ich beantrage die Zeichnung von Geschäftsanteilen der Reforestal eG und akzeptiere, dass nur ein Tramo gleichzeitig offen sein kann. Erklärung und Aufnahme werden archiviert.",
       "submit": "Tramo erstellen & SEPA-Mandat einrichten",
       "need_first": "Zuerst den 1. obligatorischen Anteil zahlen (Block oben).",
       "need_first_desc": "Der 1. Anteil muss oben beglichen sein, bevor ein Tramo eröffnet werden kann."
@@ -3125,7 +3062,7 @@
     "active": {
       "title": "Du hast bereits einen offenen Tramo",
       "manage": "Offenen Tramo verwalten",
-      "pause": "Pause beantragen (§ 7 Nr. 1 GenG)",
+      "pause": "Pause beantragen",
       "pause_months": "Pausenmonate (Self-Service)",
       "payoff": "Vorzeitige Liquidation (SEPA)",
       "payoff_preview": "Vorzeitige Liquidation verfügbar",
@@ -3140,7 +3077,7 @@
       "created": "Tramo erstellt",
       "created_desc": "SEPA-Mandat eingerichtet; die erste Rate wird per SEPA eingezogen (0 % MwSt, 0 % Zinsen).",
       "first_done": "1. Anteil beglichen",
-      "first_done_desc": "Obligatorischer Anteil über Gemeinschafts-Pate (Weg X) verbucht.",
+      "first_done_desc": "Erster Anteil über den gemeinschaftlichen Willkommensbeitrag verbucht.",
       "paused": "Pause angewendet",
       "paused_desc": "Raten gemäß Tramo-Limits als ausgesetzt markiert."
     },
@@ -3155,6 +3092,121 @@
       "PAUSED": "Pausiert",
       "IN_DEFAULT": "In Verzug",
       "PAID_IN_FULL": "Vollständig bezahlt"
+    }
+  },
+  "r3": {
+    "wallet": {
+      "overline": "Dein Ökosystem · 4 Zustände",
+      "title": "Meine Brieftasche",
+      "subtitle": "Fester Boden in Eigentum, Punkte in Reifung, reife Punkte zur freien Wahl und Dein dauerhafter Ökosystem-Saldo.",
+      "total_points": "Punkte gesamt",
+      "verified": "Verifiziertes Mitglied",
+      "seed": "In Verifizierung",
+      "soil": {
+        "title": "1 · Fester Boden in Eigentum",
+        "eq_m2": "= {{m2}} m² geschaffenes Ökosystem",
+        "hint": "Deine konsolidierten Genossenschaftsanteile: 1 Anteil = 0,01 € = 1 dm². {{perM2}} dm² = 1 m²."
+      },
+      "maturing": {
+        "title": "2 · Frische Punkte in Reifung",
+        "window": "{{days}} Tage",
+        "days_left": "Nächste Charge: {{days}} Tage verbleibend.",
+        "days_left_short": "{{days}} T",
+        "matures_tomorrow": "reift morgen",
+        "empty": "Noch keine Punkte in Reifung.",
+        "note": "Beim Ausgeben werden zuerst die neuesten Punkte verwendet; so werden die geschützt, die bald reifen."
+      },
+      "mature": {
+        "title": "3 · Reife Punkte · Freie Wahl",
+        "window": "Fenster der freien Wahl: {{months}} Monate.",
+        "days_left": "Noch {{days}} Tage zum Entscheiden.",
+        "days_left_tomorrow": "Es bleiben nur noch wenige Tage zum Entscheiden.",
+        "reserved": "Für neue Beteiligungen reserviert: {{p}} P"
+      },
+      "actions": {
+        "amount_ph": "Anzahl in Punkten",
+        "reserve": "Reservieren",
+        "unreserve": "Freigeben",
+        "convert": "In Beteiligungen umwandeln · Rabatt {{discount}} %",
+        "convert_confirm": "Deine reservierten Punkte mit dem aktiven Rabatt von {{discount}} % in Beteiligungen umwandeln?",
+        "amortize": "Raten tilgen",
+        "auto_amortize": "Automatische Ratentilgung",
+        "cashout": "SEPA-Auszahlung",
+        "iban_ph": "IBAN ····",
+        "min_cashout": "SEPA-Banküberweisung ab 25,00 €. Manuelle Abwicklung durch den Vorstand.",
+        "no_tranche": "Du hast keinen offenen Tramo zum Tilgen."
+      },
+      "permanent": {
+        "title": "4 · Dauerhafter Ökosystem-Saldo",
+        "no_expiry": "Kein Verfallsdatum: verfällt nie.",
+        "hint": "Nutze sie für Produkte des Community-Marktplatzes oder zum Tilgen von Tramo-Raten."
+      },
+      "tax": {
+        "title": "Jährlicher Informationsbalken zu Vorteilen",
+        "line": "Dieses Jahr: {{used}} € von {{limit}} € · verbleibend im Indikator: {{remaining}} €.",
+        "note": "Informationsbalken: Deine Bewegungen mit Euro-Wert (Community-Beiträge, Tilgungen, Umwandlungen und Auszahlungen) werden in Deinem Jahressteuer-Indikator von 256,00 € erfasst."
+      },
+      "history": {
+        "title": "Bewegungshistorie",
+        "empty": "Noch keine Bewegungen in Deiner Brieftasche.",
+        "events": {
+          "ISSUE": "Punkte erhalten",
+          "MATURATION": "Punkte sind fertig gereift",
+          "SPEND": "Punkte verwendet",
+          "PARK_WEG_B": "Für neue Beteiligungen reserviert",
+          "UNPARK_WEG_B": "Reservierung freigegeben",
+          "WEG_B_CONVERSION": "In Beteiligungen umgewandelt",
+          "WEG_A_AMORTIZATION": "Rate mit Punkten getilgt",
+          "EARLY_MATURATION": "Community-Beitrag (vorzeitige Reifung)",
+          "WEG_X_CONTRIBUTION": "Willkommensbeitrag an die Community",
+          "CASHOUT_LOCK": "Bankauszahlung beantragt",
+          "STAGE_B_NOTICE": "Hinweis: Das Fenster läuft bald ab",
+          "STAGE_A_EXPIRED_TO_STAGE_B": "In den dauerhaften Saldo übergegangen",
+          "LEGACY_BACKFILL": "Punkte aus dem früheren Kontostand übernommen"
+        }
+      },
+      "toast": {
+        "ok": "Erledigt",
+        "err": "Aktion nicht möglich",
+        "parked": "{{p}} Punkte für neue Beteiligungen reserviert.",
+        "unparked": "{{p}} Punkte aus der Reservierung freigegeben.",
+        "converted": "{{shares}} Beteiligungen mit aktivem Rabatt erstellt.",
+        "amortized": "Raten mit {{p}} Punkten getilgt ({{eur}} €).",
+        "cashout": "Auszahlung über {{eur}} € beantragt. Der Vorstand wickelt sie manuell ab.",
+        "auto_on": "Automatische Tilgung aktiviert.",
+        "auto_off": "Automatische Tilgung deaktiviert.",
+        "invalid_amount": "Bitte eine gültige Punkteanzahl eingeben.",
+        "invalid_iban": "Bitte die letzten 4 Zeichen Deiner IBAN eingeben."
+      }
+    },
+    "myzel": {
+      "welcome": {
+        "title": "Gemeinschaftlicher Willkommensbeitrag",
+        "desc": "Leite Punkte in die Community-Willkommenskasse. Kein Empfänger: Dein Beitrag bringt nur XP und gemeinschaftliche Anerkennung (0 Punkte) und wird in Deinem Jahresindikator über 256,00 € erfasst.",
+        "amount_ph": "Anzahl in Punkten",
+        "cta": "An die Community beitragen",
+        "note": "Kein Empfänger · 0 Punkte für Dich · nur XP und Anerkennung",
+        "ok_title": "Beitrag erfasst",
+        "ok_desc": "Community-Beitrag von {{eur}} € in die Willkommenskasse. Du erhältst nur Anerkennung (XP), 0 Punkte.",
+        "err_title": "Beitrag konnte nicht erfasst werden",
+        "err_desc": "Unbekannter Fehler."
+      }
+    },
+    "admin": {
+      "pools": {
+        "internal": {
+          "title": "Interne Community-Kasse",
+          "hint": "Sperre: Diese Kasse finanziert niemals den ersten Beitrag oder Beteiligungen von Mitgliedern. Nur Lesezugriff von hier.",
+          "label": "Interner Community-Saldo (Punkte) · internes Community-Buch",
+          "guide": "Wirkungsleitfaden: trägt den internen Community-Betrieb. Wird nie für den ersten Beitrag eines neuen Mitglieds oder zum Zeichnen von Anteilen verwendet."
+        },
+        "welcome": {
+          "title": "Community-Willkommenskasse",
+          "hint": "Verfügbar für Willkommensbeiträge neuer Mitglieder und für ausstehende Auszahlungen ab 25,00 €.",
+          "label": "Willkommenssaldo (€) · Community-Beiträge ohne Empfänger",
+          "guide": "Wirkungsleitfaden: finanziert das Willkommen neuer Mitglieder (erster Beitrag) und die Abwicklung ausstehender Auszahlungen ab 25,00 €."
+        }
+      }
     }
   }
 }

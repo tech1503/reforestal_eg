@@ -11,10 +11,19 @@
  *  3) Los mapas locales tipo t(MAPA[var]) cuyas valores son literales
  *     (KIND_LABEL, CATEGORY_META, PILLARS.labelKey, translationKey, labelKey…)
  *     apuntan a claves string existentes en los 4 idiomas.
- *  4) Ningún valor de locale (fuera de phase7./admin./phase9.) contiene
- *     jerga interna (LIFO, FIFO, TOPF_A/B, SKR 04, 3510, 2900, SELF_REBATE,
- *     NETWORK_BOUNTY, RESERVED_QUARTERLY, SEEDLING_PROSPECT,
- *     VERIFIED_MEMBER_15GENG, Paten-Pool) ni "startnext".
+ *  4) Ningún valor de locale de USUARIO (fuera de phase7./admin./phase9.)
+ *     contiene jerga interna (LIFO, FIFO, TOPF_A/B, SKR 04, 3510, 2900,
+ *     SELF_REBATE, NETWORK_BOUNTY, RESERVED_QUARTERLY, SEEDLING_PROSPECT,
+ *     VERIFIED_MEMBER_15GENG, Paten-Pool), ni citas legales/§ (docs/
+ *     BRAND_SEO_I18N_RULES.md §1): §, Abs., GenG, BGB, EStG, KStG, UWG,
+ *     VermAnlG, SKR 04, GoBD, ni estados internos (UNMATURED, STAGE_A/B,
+ *     Weg A/B/X), ni los términos SEO prohibidos (invertir, inversión,
+ *     inversor, investieren, Investment, Geldanlage, Rendite, plantar
+ *     árboles, plántulas, plantones, Bäume pflanzen, renaturalización,
+ *     protección de la naturaleza/selva virgen, regenerar el bosque,
+ *     moneda de impacto, donación/expropiación para tierra, banco central,
+ *     hacer el bien, ForestFinance, The Generation Forest, Miller Forest,
+ *     Wir machen Wald, Slow Finance, un árbol a la vez) ni "startnext".
  *  5) "terra utopia" solo aparece en pageDe.* (página informativa Ecuador)
  *     y en la prompt de marca terms.contact.company.
  *
@@ -35,6 +44,10 @@ const SRC_DIR = path.join(ROOT, 'src');
 const LOCALES_DIR = path.join(SRC_DIR, 'locales');
 
 const JARGON_RE = /\bLIFO\b|\bFIFO\b|\bTOPF_[AB]\b|\bTOPF\b|\bSKR\s?04\b|\b3510\b|\b2900\b|SELF_REBATE|NETWORK_BOUNTY|RESERVED_QUARTERLY|SEEDLING_PROSPECT|VERIFIED_MEMBER_15GENG|Paten-?Pool/i;
+// R3-B — docs/BRAND_SEO_I18N_RULES.md §1: citas legales y estados internos prohibidos en claves de usuario
+const LEGAL_RE = /§|\bAbs\.\s|\bGenG\b|\bBGB\b|\bEStG\b|\bKStG\b|\bUWG\b|\bVermAnlG\b|\bSKR\s?04\b|\bGoBD\b|\bUNMATURED\b|\bSTAGE_[AB]\b|\bWeg [ABX]\b/i;
+// R3-B — términos SEO prohibidos en texto visible (de/es/en/fr)
+const SEO_RE = /invertir|inversi|investieren|investment|geldanlage|rendite|plantar árboles|plántulas|plantones|bäume pflanzen|renaturalizaci|protecci[oó]n de la naturaleza|protecci[oó]n de la selva|selva virgen|regenerar el bosque|moneda de impacto|donaci[oó]n|expropiaci|banco central|hacer el bien|forestfinance|generation forest|miller forest|wir machen wald|slow finance|árbol a la vez/i;
 const STARTNEXT_RE = /startnext/i;
 const TERRA_RE = /terra utopia/i;
 const ADMIN_NS_RE = /^(phase7|admin|phase9)\./;
@@ -129,6 +142,8 @@ export function runI18nAudit(rootDir = ROOT) {
       if (STARTNEXT_RE.test(value)) issues.push(`[${lang}] ${key}: contiene "startnext" → ${JSON.stringify(value.slice(0, 90))}`);
       if (TERRA_RE.test(value) && !TERRA_ALLOW(key)) issues.push(`[${lang}] ${key}: contiene "terra utopia" fuera de pageDe.* → ${JSON.stringify(value.slice(0, 90))}`);
       if (!ADMIN_NS_RE.test(key) && JARGON_RE.test(value)) issues.push(`[${lang}] ${key}: jerga interna visible → ${JSON.stringify(value.slice(0, 90))}`);
+      if (!ADMIN_NS_RE.test(key) && LEGAL_RE.test(value)) issues.push(`[${lang}] ${key}: cita legal/§ o estado interno prohibido en texto de usuario (BRAND_SEO_I18N_RULES §1) → ${JSON.stringify(value.slice(0, 90))}`);
+      if (!ADMIN_NS_RE.test(key) && SEO_RE.test(value)) issues.push(`[${lang}] ${key}: término SEO prohibido en texto de usuario (BRAND_SEO_I18N_RULES §1.3) → ${JSON.stringify(value.slice(0, 90))}`);
     }
   }
 
@@ -190,7 +205,7 @@ if (isMain) {
   const { issues, warnings } = runI18nAudit();
   for (const w of warnings) console.log(`WARN  ${w}`);
   if (issues.length === 0) {
-    console.log(`audit:i18n OK — 0 claves rotas, 0 nodos objeto en t(), 0 startnext/jerga en valores de locale (${warnings.length} avisos de paridad legacy).`);
+    console.log(`audit:i18n OK — 0 claves rotas, 0 nodos objeto en t(), 0 startnext/jerga/legal/SEO-prohibido en valores de locale de usuario (${warnings.length} avisos de paridad legacy).`);
     process.exit(0);
   } else {
     console.error(`audit:i18n FALLÓ — ${issues.length} issue(s):`);

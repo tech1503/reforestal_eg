@@ -182,7 +182,7 @@ const AgioAndTranchesAdmin = () => {
             <div>
               <label className="block text-[10px] font-bold uppercase tracking-wider text-muted-foreground mb-1">{t('phase9.agio.f_entry', 'Eintritts-Agio (€)')}</label>
               <input type="number" step="0.000001" min="0" className={inputCls} value={form.entry} onChange={(e) => setForm({ ...form, entry: e.target.value })} />
-              <p className="text-[11px] text-muted-foreground mt-1">ℹ️ {t('phase9.agio.impact_entry', 'Impacto: se suma al 1.er aporte obligatorio (0,01 €) que liquida cada socio nuevo; sin él no puede abrirse tramo.')}</p>
+              <p className="text-[11px] text-muted-foreground mt-1">ℹ️ {t('phase9.agio.impact_entry', 'Impacto: se suma al 1º aporte obligatorio (0,01 €) que liquida cada socio nuevo; sin él no puede abrirse tramo.')}</p>
             </div>
             <div>
               <label className="block text-[10px] font-bold uppercase tracking-wider text-muted-foreground mb-1">{t('phase9.agio.f_discount', 'Descuento Aktiven-Agio Weg B (%) · 5–10')}</label>
