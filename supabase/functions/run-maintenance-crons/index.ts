@@ -12,6 +12,9 @@
 //      la hace el webhook vía internal_settle_tranche_installment, 0 P)
 //   6) FGO mora: internal_mark_overdue_tranche_defaults (IN_DEFAULT tras
 //      > 14 días de mora; reanuda pausas cuya ventana ya pasó)
+//   7) FGO R3-A: maduración del ledger P de 4 estados
+//      (internal_process_p_maturations: UNMATURED→STAGE_A, aviso § 307 BGB
+//      a 30 días, STAGE_A vencido→STAGE_B)
 //
 // Programación: HTTP cada 24 h (ver docs/audits/PRODUCTION_READINESS_REPORT.md)
 //   curl -X POST https://<project-ref>.functions.supabase.co/run-maintenance-crons \
@@ -108,6 +111,11 @@ Deno.serve(async (req: Request) => {
   try {
     results.mark_overdue_defaults = await callRpc('internal_mark_overdue_tranche_defaults', { p_grace_days: 14 });
   } catch (e) { results.mark_overdue_defaults = { error: String(e) }; }
+
+  // --- 7) FGO R3-A: ciclo de vida del ledger P de 4 estados (cron) ---
+  try {
+    results.p_ledger_maturations = await callRpc('internal_process_p_maturations');
+  } catch (e) { results.p_ledger_maturations = { error: String(e) }; }
 
   // --- Aviso por correo a prospectos a los 90 días (una vez, sin duplicar) ---
   const emails: Array<{ user_id: string; to: string; provider_id?: string }> = [];
