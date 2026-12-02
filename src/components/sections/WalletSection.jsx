@@ -18,6 +18,9 @@ import {
   Unlock,
   Infinity as InfinityIcon,
   HeartHandshake,
+  ShoppingBag,
+  Zap,
+  Loader2,
 } from 'lucide-react';
 import { useAuth } from '@/contexts/SupabaseAuthContext';
 import { useToast } from '@/components/ui/use-toast';
@@ -34,6 +37,7 @@ import AnastomosePanel from '@/components/myzel/AnastomosePanel';
 import { useSystemConfig } from '@/contexts/SystemConfigContext';
 import {
   ruleNum,
+  ruleJson,
   dm2PerM2,
   dm2ToM2cfg,
   maturityDays,
@@ -41,11 +45,19 @@ import {
 
 const EASE_EXIT = [0.4, 0, 1, 1];
 
+// R4-B — etiquetas de tipo de artículo de la tienda digital
+const SHOP_KIND_KEY = {
+  XP_BOOST: 'r4.shop.kind_xp',
+  SLOT_ACCELERATOR: 'r4.shop.kind_slot',
+  MISSION_UNLOCK: 'r4.shop.kind_mission',
+  COSMETIC: 'r4.shop.kind_cosmetic',
+};
+
 // Clave local donde TranchesSection guarda el tramo abierto del socio
 const TRANCHE_STORAGE_KEY = 'fgo_open_tranche_id';
 
 export default function WalletSection() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { user, profile } = useAuth();
   const { toast } = useToast();
   const { config } = useSystemConfig();
@@ -59,6 +71,15 @@ export default function WalletSection() {
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState('');
   const [anaOpen, setAnaOpen] = useState(false);
+
+  // R4-B — tienda digital de Puntos (flag vivo desde ui_feature_flags)
+  const r4Flags = ruleJson(config, 'ui_feature_flags', {}) || {};
+  const shopEnabled = r4Flags.fgo_digital_shop_enabled !== false;
+  const [shopItems, setShopItems] = useState([]);
+  const [shopSlots, setShopSlots] = useState([]);
+  const [shopMissions, setShopMissions] = useState([]);
+  const [shopSlotPick, setShopSlotPick] = useState('');
+  const [shopMissionPick, setShopMissionPick] = useState('');
 
   // Controles de acciones (cantidades en Puntos, IBAN)
   const [parkAmount, setParkAmount] = useState('');
@@ -123,6 +144,58 @@ export default function WalletSection() {
       setLoading(false);
     }
   }, [user?.id]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // R4-B — catálogo activo de la tienda digital + slots activos + misiones con espera
+  const fetchShop = useCallback(async () => {
+    if (!user?.id) return;
+    try {
+      const [itemsRes, slotsRes, missionsRes] = await Promise.all([
+        supabase.from('digital_shop_catalog').select('id,sku,kind,title_es,title_de,description_es,description_de,price_micro_p,boost_add,duration_hours,effect_json').eq('is_active', true).order('price_micro_p', { ascending: true }),
+        supabase.from('user_unlock_slots').select('slot_index,state,node_id,maturing_ends_at').eq('user_id', user.id).eq('state', 'ACTIVE'),
+        supabase.from('genesis_missions').select('id,mission_code,title,cooldown_hours').eq('status', 'active'),
+      ]);
+      setShopItems(Array.isArray(itemsRes.data) ? itemsRes.data : []);
+      setShopSlots(Array.isArray(slotsRes.data) ? slotsRes.data : []);
+      setShopMissions(Array.isArray(missionsRes.data) ? missionsRes.data : []);
+    } catch (err) {
+      console.warn('[R4 Shop]', err?.message || err);
+    }
+  }, [user?.id]);
+
+  useEffect(() => { if (shopEnabled) fetchShop(); }, [fetchShop, shopEnabled]);
+
+  // R4-B — compra con cobro prioritario: primero los puntos recientes en maduración
+  const handleBuyShopItem = async (item) => {
+    if (busy) return;
+    if (item.kind === 'SLOT_ACCELERATOR' && !shopSlotPick) {
+      toast({ variant: 'destructive', title: t('r4.shop.err', 'No se pudo completar la compra'), description: t('r4.shop.no_slot', 'Elige primero un slot activo al que aplicar el acelerador.') });
+      return;
+    }
+    if (item.kind === 'MISSION_UNLOCK' && !shopMissionPick) {
+      toast({ variant: 'destructive', title: t('r4.shop.err', 'No se pudo completar la compra'), description: t('r4.shop.no_mission', 'Elige primero la misión que quieres desbloquear antes de tiempo.') });
+      return;
+    }
+    setBusy(`shop:${item.id}`);
+    try {
+      const { data, error } = await supabase.rpc('purchase_digital_shop_item', {
+        p_item_id: item.id,
+        p_target_slot_index: item.kind === 'SLOT_ACCELERATOR' ? Number(shopSlotPick) : null,
+        p_target_mission_id: item.kind === 'MISSION_UNLOCK' ? shopMissionPick : null,
+      });
+      if (error) throw error;
+      toast({
+        title: t('r4.shop.bought', 'Compra realizada'),
+        description: t('r4.shop.bought_desc', 'Gastaste {{p}} P y el efecto ya está activo.', { p: formatNumber(microToP(data?.spent_micro_p ?? item.price_micro_p)) }),
+        className: 'bg-[#1A1612] border-[#A3C9A8]/40 text-[#F4F1EA]',
+      });
+      await fetchAll();
+      await fetchShop();
+    } catch (err) {
+      toast({ variant: 'destructive', title: t('r4.shop.err', 'No se pudo completar la compra'), description: err?.message || String(err) });
+    } finally {
+      setBusy('');
+    }
+  };
 
   useEffect(() => { fetchAll(); }, [fetchAll]);
 
@@ -239,6 +312,24 @@ export default function WalletSection() {
 
   const cardCls = 'rounded-2xl border border-border bg-card p-5 flex flex-col shadow-sm relative overflow-hidden';
   const overlineCls = 'text-[10px] font-black uppercase tracking-[0.22em] inline-flex items-center gap-1.5';
+
+  // R4-B — textos de catálogo según idioma activo
+  const lang = (i18n.language || 'es').split('-')[0];
+  const shopTitle = (it) => (lang === 'de' ? (it.title_de || it.title_es) : (it.title_es || it.title_de)) || it.sku;
+  const shopDesc = (it) => (lang === 'de' ? (it.description_de || it.description_es) : (it.description_es || it.description_de)) || '';
+  const shopEffectNote = (it) => {
+    const fx = it.effect_json || {};
+    if (it.kind === 'SLOT_ACCELERATOR' && fx.mode === 'hours') {
+      return t('r4.shop.accel_hours', 'Resta {{v}} h a la maduración del slot elegido.', { v: Number(fx.value) || 0 });
+    }
+    if (it.kind === 'SLOT_ACCELERATOR' && fx.mode === 'pct') {
+      return t('r4.shop.accel_pct', 'Acelera un {{v}} % la maduración del slot elegido.', { v: Math.round((Number(fx.value) || 0) * 100) });
+    }
+    if (it.kind === 'XP_BOOST') {
+      return t('r4.shop.boost_note', 'Boost aditivo +{{v}} de XP durante {{h}} h (solo XP, nunca Puntos).', { v: Number(it.boost_add) || 0, h: Number(it.duration_hours) || 0 });
+    }
+    return null;
+  };
 
   return (
     <div className="space-y-6 pb-10">
@@ -471,6 +562,88 @@ export default function WalletSection() {
           </ul>
         )}
       </section>
+
+      {/* R4-B — Tienda digital de Puntos */}
+      {shopEnabled && (
+        <section aria-labelledby="r4-shop" className="rounded-2xl border border-border bg-card p-5 shadow-sm">
+          <p id="r4-shop" className={cn(overlineCls, 'text-[#5b8370] dark:text-[#A3C9A8] mb-1')}>
+            <ShoppingBag size={13} /> {t('r4.shop.overline', 'Tienda digital de Puntos')}
+          </p>
+          <h2 className="text-xl font-extrabold text-[#1A1612] dark:text-[#F4F1EA]">{t('r4.shop.title', 'Canjea tus Puntos en mejoras')}</h2>
+          <p className="text-xs text-muted-foreground mt-1 mb-4">
+            {t('r4.shop.sub', 'Al comprar se usan primero tus puntos recientes en maduración; así se protegen los puntos que ya están maduros.')}
+          </p>
+
+          {shopItems.length === 0 ? (
+            <p className="text-xs text-muted-foreground border border-dashed border-border rounded-2xl p-4 text-center">
+              {t('r4.shop.empty', 'La tienda digital aún no tiene artículos activos.')}
+            </p>
+          ) : (
+            <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4">
+              {shopItems.map((item) => {
+                const priceP = microToP(item.price_micro_p);
+                const needsSlot = item.kind === 'SLOT_ACCELERATOR';
+                const needsMission = item.kind === 'MISSION_UNLOCK';
+                return (
+                  <div key={item.id} className="rounded-2xl border border-border bg-muted/20 p-4 flex flex-col">
+                    <div className="flex items-center justify-between gap-2 mb-1.5">
+                      <Badge variant="outline" className="text-[9px] uppercase font-bold text-[#5b8370] border-[#5b8370]/30 bg-[#5b8370]/10">
+                        {t(SHOP_KIND_KEY[item.kind] || 'r4.shop.kind_cosmetic')}
+                      </Badge>
+                      <span className="inline-flex items-center gap-1 text-xs font-black text-gradient-gold tabular-nums">
+                        <Zap size={12} className="text-gold" /> {t('r4.shop.price', '{{p}} P', { p: formatNumber(priceP) })}
+                      </span>
+                    </div>
+                    <h3 className="text-sm font-black text-foreground leading-tight">{shopTitle(item)}</h3>
+                    <p className="text-[11px] text-muted-foreground mt-1 leading-snug">{shopDesc(item)}</p>
+                    {shopEffectNote(item) && (
+                      <p className="text-[10px] font-bold text-[#2E4F3E] dark:text-[#A3C9A8] mt-1.5">{shopEffectNote(item)}</p>
+                    )}
+
+                    {needsSlot && (
+                      <select
+                        value={shopSlotPick}
+                        onChange={(e) => setShopSlotPick(e.target.value)}
+                        className="mt-3 w-full h-8 rounded-lg border border-border bg-background px-2 text-[11px] font-bold"
+                        aria-label={t('r4.shop.pick_slot', 'Elige el slot a acelerar')}
+                      >
+                        <option value="">{shopSlots.length ? t('r4.shop.pick_slot', 'Elige el slot a acelerar') : t('r4.shop.no_slot', 'Necesitas un slot activo para este artículo')}</option>
+                        {shopSlots.map((s) => (
+                          <option key={s.slot_index} value={s.slot_index}>{t('r4.shop.slot_n', 'Slot {{n}}', { n: s.slot_index })}</option>
+                        ))}
+                      </select>
+                    )}
+                    {needsMission && (
+                      <select
+                        value={shopMissionPick}
+                        onChange={(e) => setShopMissionPick(e.target.value)}
+                        className="mt-3 w-full h-8 rounded-lg border border-border bg-background px-2 text-[11px] font-bold"
+                        aria-label={t('r4.shop.pick_mission', 'Elige la misión a desbloquear')}
+                      >
+                        <option value="">{t('r4.shop.pick_mission', 'Elige la misión a desbloquear')}</option>
+                        {shopMissions.map((m) => (
+                          <option key={m.id} value={m.id}>{m.mission_code || m.title}</option>
+                        ))}
+                      </select>
+                    )}
+
+                    <Button
+                      type="button"
+                      size="sm"
+                      onClick={() => handleBuyShopItem(item)}
+                      disabled={!!busy || (needsSlot && (!shopSlotPick || shopSlots.length === 0)) || (needsMission && !shopMissionPick)}
+                      className="mt-3 h-9 w-full bg-gradient-gold-brand text-[#063127] font-black text-xs hover:brightness-110"
+                    >
+                      {busy === `shop:${item.id}` ? <Loader2 size={13} className="animate-spin" /> : <ShoppingBag size={13} className="mr-1.5" />}
+                      {t('r4.shop.buy', 'Comprar con Puntos')}
+                    </Button>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </section>
+      )}
 
       {/* Fase 4 — Tarjeta Land-Dollar digital + Anastomose */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">

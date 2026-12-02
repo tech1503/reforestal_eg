@@ -5,7 +5,7 @@ import { useAuth } from '@/contexts/SupabaseAuthContext';
 import { useFinancial } from '@/contexts/FinancialContext';
 import { supabase } from '@/lib/customSupabaseClient';
 import { Button } from '@/components/ui/button';
-import { Zap, Lock, Rocket, Check, Trophy, Target, Loader2, FileText, ShoppingBag, ShieldAlert, Clock, History, ArrowUpRight, Sprout, Gift, Unlock, MapPin, Timer } from 'lucide-react';
+import { Zap, Lock, Rocket, Check, Trophy, Target, Loader2, FileText, ShoppingBag, ShieldAlert, Clock, History, ArrowUpRight, Sprout, Gift, Unlock, MapPin, Timer, Layers, Gauge } from 'lucide-react';
 import { useToast } from '@/components/ui/use-toast';
 import { cn, formatNumber } from '@/lib/utils';
 import { useNavigate } from 'react-router-dom';
@@ -17,6 +17,19 @@ import {
   waveTwoOpenMissions, hitoUnlocked, HITO_PATHS, HITO_MISSION_CODE,
   buyInQuote, missionAccess, weeklyCheckinState, WEEKLY_CHECKIN_DAYS, WEEKLY_CHECKIN_REWARD,
 } from '@/utils/phase5MissionsSkillTree';
+import { useSystemConfig } from '@/contexts/SystemConfigContext';
+import { ruleJson } from '@/utils/phase95SystemConfig';
+
+// R4-B — formato de cuenta atrás para la maduración de slots
+const fmtDur = (ms) => {
+    const totalMin = Math.floor(ms / 60000);
+    const d = Math.floor(totalMin / 1440);
+    const h = Math.floor((totalMin % 1440) / 60);
+    const m = totalMin % 60;
+    if (d > 0) return `${d} d ${h} h`;
+    if (h > 0) return `${h} h ${m} min`;
+    return `${m} min`;
+};
 
 /**
  * Fase 5 — Dashboard de Misiones por Olas (30 días):
@@ -49,6 +62,15 @@ const QuestsSection = () => {
   const [checkingIn, setCheckingIn] = useState(false);
 
   const [activeTab, setActiveTab] = useState('waves'); // 'waves' | 'active' | 'completed'
+
+  // R4-B — multiplicador XP aditivo + unlock-slots (flags vivos desde ui_feature_flags)
+  const { config } = useSystemConfig();
+  const r4Flags = ruleJson(config, 'ui_feature_flags', {}) || {};
+  const slotsEnabled = r4Flags.fgo_unlock_slots_enabled !== false;
+  const [r4, setR4] = useState({ mult: null, slots: [], nodes: [], done: new Set(), loading: true });
+  const [slotBusy, setSlotBusy] = useState('');
+  const [slotPick, setSlotPick] = useState({});
+  const [nowTs, setNowTs] = useState(Date.now());
 
   const hasGenesisProfile = !!profile?.genesis_profile;
   const showDiscoveryCard = !hasGenesisProfile;
@@ -178,6 +200,87 @@ const QuestsSection = () => {
     }
   }, [user.id, profile?.role, i18n.language, hasGenesisProfile, immatureBalance]);
 
+  // R4-B — carga viva del multiplicador XP y de los slots de desbloqueo
+  const fetchR4 = useCallback(async () => {
+    if (!user?.id) return;
+    try {
+        const [multRes, slotsRes, nodesRes, doneRes] = await Promise.all([
+            supabase.rpc('get_effective_xp_multiplier', { p_user_id: user.id }),
+            supabase.from('user_unlock_slots').select('slot_index,node_id,state,mode,tasks_done,timer_started_at,started_at,maturing_ends_at,is_grandfathered').eq('user_id', user.id),
+            supabase.from('unlock_nodes_catalog').select('id,code,title_es,title_de,xp_reward,min_level,duration_hours,is_active').eq('is_active', true),
+            supabase.from('user_completed_unlocks').select('node_id').eq('user_id', user.id),
+        ]);
+        setR4({
+            mult: multRes.error ? null : multRes.data,
+            slots: Array.isArray(slotsRes.data) ? slotsRes.data : [],
+            nodes: Array.isArray(nodesRes.data) ? nodesRes.data : [],
+            done: new Set((doneRes.data || []).map((r) => r.node_id)),
+            loading: false,
+        });
+    } catch (err) {
+        console.warn('[R4 slots]', err?.message || err);
+        setR4((p) => ({ ...p, loading: false }));
+    }
+  }, [user?.id]);
+
+  useEffect(() => { if (slotsEnabled && user?.id) fetchR4(); }, [slotsEnabled, user?.id, fetchR4]);
+
+  useEffect(() => {
+    if (!slotsEnabled || !user?.id) return undefined;
+    const ch = supabase.channel('r4_unlock_slots')
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'user_unlock_slots', filter: `user_id=eq.${user.id}` }, fetchR4)
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'user_completed_unlocks', filter: `user_id=eq.${user.id}` }, fetchR4)
+        .subscribe();
+    return () => { supabase.removeChannel(ch); };
+  }, [slotsEnabled, user?.id, fetchR4]);
+
+  // R4-B — reloj para la cuenta atrás de maduración de los slots
+  useEffect(() => {
+    if (!slotsEnabled) return undefined;
+    const iv = setInterval(() => setNowTs(Date.now()), 30000);
+    return () => clearInterval(iv);
+  }, [slotsEnabled]);
+
+  const handleStartSlot = async (slotIndex) => {
+    const nodeId = slotPick[slotIndex];
+    if (!nodeId || slotBusy) return;
+    setSlotBusy(slotIndex);
+    try {
+        const { error } = await supabase.rpc('start_unlock_slot', { p_slot_index: slotIndex, p_node_id: nodeId });
+        if (error) throw error;
+        toast({ title: t('r4.slots.started', 'Slot en marcha'), className: 'bg-[#1A1612] border-[#A3C9A8]/40 text-[#F4F1EA]' });
+        await fetchR4();
+    } catch (err) {
+        toast({ variant: 'destructive', title: t('r4.slots.err', 'No se pudo actualizar el slot'), description: err?.message || String(err) });
+    } finally { setSlotBusy(''); }
+  };
+
+  const handleAbandonSlot = async (slotIndex) => {
+    if (slotBusy) return;
+    setSlotBusy(slotIndex);
+    try {
+        const { error } = await supabase.rpc('abandon_unlock_slot', { p_slot_index: slotIndex });
+        if (error) throw error;
+        toast({ title: t('r4.slots.abandoned', 'Slot liberado'), className: 'bg-[#1A1612] border-[#A3C9A8]/40 text-[#F4F1EA]' });
+        await fetchR4();
+    } catch (err) {
+        toast({ variant: 'destructive', title: t('r4.slots.err', 'No se pudo actualizar el slot'), description: err?.message || String(err) });
+    } finally { setSlotBusy(''); }
+  };
+
+  const handleClaimSlot = async (slotIndex) => {
+    if (slotBusy) return;
+    setSlotBusy(slotIndex);
+    try {
+        const { error } = await supabase.rpc('claim_unlock_slot', { p_slot_index: slotIndex });
+        if (error) throw error;
+        toast({ title: t('r4.slots.claimed', 'Nodo desbloqueado de forma permanente'), className: 'bg-[#1A1612] border-[#A3C9A8]/40 text-[#F4F1EA]' });
+        await fetchR4();
+    } catch (err) {
+        toast({ variant: 'destructive', title: t('r4.slots.err', 'No se pudo actualizar el slot'), description: err?.message || String(err) });
+    } finally { setSlotBusy(''); }
+  };
+
   useEffect(() => {
     if (user?.id) {
         fetchAllMissions();
@@ -292,6 +395,13 @@ const QuestsSection = () => {
   const hitoReady = hitoUnlocked(wave2, completedIds, immatureBalance || 0);
   const checkin = weeklyCheckinState(lastCheckinAt);
   const pointsNow = immatureBalance || 0;
+
+  // R4-B — derivados del multiplicador XP y de los slots
+  const mult = r4.mult;
+  const allowedSlots = Math.min(4, Math.max(1, Number(mult?.allowed_slots) || 1));
+  const slotsByIndex = {};
+  (r4.slots || []).forEach((s) => { slotsByIndex[s.slot_index] = s; });
+  const nodeTitle = (n) => (i18n.language && i18n.language.split('-')[0] === 'de' ? (n.title_de || n.title_es) : (n.title_es || n.title_de)) || n.code;
 
   const accessFor = (m) => missionAccess(m, {
       hasSubscription: hasActiveTranche,
@@ -533,6 +643,127 @@ const QuestsSection = () => {
                 ))}
             </div>
         </div>
+
+        {/* ============ R4-B — MULTIPLICADOR XP + UNLOCK-SLOTS ============ */}
+        {slotsEnabled && (
+          <section aria-labelledby="r4-xp" className="rounded-2xl border border-border bg-muted/20 p-4 md:p-5">
+            <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
+              <p id="r4-xp" className="text-[10px] font-black uppercase tracking-[0.22em] text-[#5b8370] dark:text-[#A3C9A8] inline-flex items-center gap-1.5">
+                <Gauge size={12} /> {t('r4.xp.overline', 'Multiplicador de XP activo')}
+              </p>
+              {mult && (
+                <span className="text-lg font-black tabular-nums text-[#1A1612] dark:text-[#F4F1EA]">×{Number(mult.f_eff ?? 1).toFixed(2)}</span>
+              )}
+            </div>
+            {mult && (
+              <>
+                <p className="text-xs font-bold text-foreground">
+                  {t('r4.xp.formula', 'Nivel ×{{m}} + sinapsis +{{bSyn}} + tienda +{{bShop}} = ×{{f}} (tope ×{{cap}})', {
+                    m: Number(mult.m_stufe ?? 1).toFixed(1),
+                    bSyn: Number(mult.b_synergie ?? 0).toFixed(1),
+                    bShop: Number(mult.b_shop ?? 0).toFixed(2),
+                    f: Number(mult.f_eff ?? 1).toFixed(2),
+                    cap: Number(mult.f_cap ?? 4).toFixed(1),
+                  })}
+                </p>
+                <p className="text-[11px] text-muted-foreground mt-1">
+                  {t('r4.xp.only_xp', 'Este multiplicador solo aplica a la XP que ganas; nunca multiplica tus Puntos P.')}
+                </p>
+                <p className="text-[11px] text-muted-foreground">
+                  {t('r4.xp.level', 'Nivel XP total: {{n}} · slots de desbloqueo disponibles: {{s}} de 4', { n: mult.level ?? 1, s: allowedSlots })}
+                </p>
+                {mult.in_default === true && (
+                  <p className="mt-1.5 text-[11px] font-bold text-amber-600 dark:text-amber-400 inline-flex items-center gap-1.5">
+                    <ShieldAlert size={12} />
+                    {t('r4.xp.paused', 'Pausado por una cuota pendiente de pago: tu multiplicador vuelve a ×1,0 hasta regularizarla.')}
+                  </p>
+                )}
+              </>
+            )}
+
+            <div className="mt-4">
+              <h3 className="text-sm font-black text-foreground mb-1 inline-flex items-center gap-1.5">
+                <Layers size={14} /> {t('r4.slots.title', 'Slots de desbloqueo en paralelo ({{n}} de 4)', { n: allowedSlots })}
+              </h3>
+              <p className="text-[11px] text-muted-foreground mb-3">
+                {t('r4.slots.dual', 'Cada nodo avanza con sus misiones y con el temporizador a la vez.')}
+              </p>
+              <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3">
+                {[1, 2, 3, 4].map((idx) => {
+                  const slot = slotsByIndex[idx];
+                  const state = slot?.state || 'EMPTY';
+                  const node = slot?.node_id ? r4.nodes.find((n) => n.id === slot.node_id) : null;
+                  const allowed = idx <= allowedSlots;
+                  const remainingMs = slot?.maturing_ends_at ? Math.max(0, new Date(slot.maturing_ends_at).getTime() - nowTs) : null;
+                  const ready = state === 'READY_TO_CLAIM' || (state === 'ACTIVE' && slot?.tasks_done === true && remainingMs === 0);
+                  return (
+                    <div key={idx} className={cn('rounded-2xl border p-3 flex flex-col', state === 'EMPTY' ? 'border-dashed border-border bg-muted/30' : 'border-[#A3C9A8]/50 bg-[#A3C9A8]/5')}>
+                      <div className="flex items-center justify-between">
+                        <span className="text-[10px] font-black uppercase tracking-wider text-muted-foreground">{t('r4.slots.slot', 'Slot {{n}}', { n: idx })}</span>
+                        {!allowed && <Lock size={12} className="text-muted-foreground" />}
+                      </div>
+                      {state === 'EMPTY' && allowed && (
+                        <>
+                          <select
+                            value={slotPick[idx] || ''}
+                            onChange={(e) => setSlotPick((p) => ({ ...p, [idx]: e.target.value }))}
+                            className="mt-2 w-full h-8 rounded-lg border border-border bg-background px-2 text-[11px] font-bold"
+                            aria-label={t('r4.slots.assign', 'Elegir nodo para el slot {{n}}', { n: idx })}
+                          >
+                            <option value="">{t('r4.slots.assign_empty', 'Elegir nodo…')}</option>
+                            {r4.nodes
+                              .filter((n) => !r4.done.has(n.id) && Number(n.min_level || 1) <= Number(mult?.level || 1))
+                              .map((n) => (
+                                <option key={n.id} value={n.id}>{nodeTitle(n)} · +{n.xp_reward || 0} XP</option>
+                              ))}
+                          </select>
+                          <Button type="button" size="sm" disabled={!slotPick[idx] || !!slotBusy} onClick={() => handleStartSlot(idx)} className="mt-2 h-8 w-full bg-[#063127] text-white text-[11px] font-black hover:bg-[#5b8370]">
+                            {slotBusy === idx ? <Loader2 size={12} className="animate-spin" /> : t('r4.slots.start', 'Empezar')}
+                          </Button>
+                        </>
+                      )}
+                      {state === 'EMPTY' && !allowed && (
+                        <p className="mt-2 text-[10px] text-muted-foreground">{t('r4.slots.locked_slot', 'Sube tu nivel XP para usar este slot.')}</p>
+                      )}
+                      {state !== 'EMPTY' && node && (
+                        <>
+                          <p className="mt-2 text-xs font-black text-foreground leading-tight">{nodeTitle(node)}</p>
+                          <p className="text-[10px] text-muted-foreground mt-1">
+                            {t('r4.slots.tasks', 'Misiones: {{state}}', { state: slot?.tasks_done ? t('r4.slots.tasks_done', 'hechas') : t('r4.slots.tasks_pending', 'pendientes') })}
+                          </p>
+                          {state === 'ACTIVE' && remainingMs !== null && (
+                            <p className="text-[10px] text-muted-foreground inline-flex items-center gap-1 mt-0.5">
+                              <Timer size={11} /> {t('r4.slots.timer', 'Maduración: {{time}}', { time: fmtDur(remainingMs) })}
+                            </p>
+                          )}
+                          {ready ? (
+                            <Button type="button" size="sm" onClick={() => handleClaimSlot(idx)} disabled={!!slotBusy} className="mt-2 h-8 w-full bg-gradient-gold-brand text-[#063127] text-[11px] font-black hover:brightness-110">
+                              {slotBusy === idx ? <Loader2 size={12} className="animate-spin" /> : <Check size={12} className="mr-1" />}
+                              {t('r4.slots.claim', 'Reclamar')}
+                            </Button>
+                          ) : state === 'ACTIVE' ? (
+                            <Button type="button" size="sm" variant="outline" onClick={() => handleAbandonSlot(idx)} disabled={!!slotBusy} className="mt-2 h-8 w-full text-[11px] font-black border-border hover:border-rose-400/50 hover:text-rose-500">
+                              {t('r4.slots.abandon', 'Cancelar')}
+                            </Button>
+                          ) : null}
+                          <p className="text-[9px] text-muted-foreground mt-1.5">
+                            {t('r4.slots.xp_reward', '+{{xp}} XP al completarlo (solo XP, 0 Puntos)', { xp: node.xp_reward || 0 })}
+                          </p>
+                        </>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+              {r4.done.size > 0 && (
+                <p className="mt-3 text-[10px] font-bold text-[#2E4F3E] dark:text-[#A3C9A8] inline-flex items-center gap-1.5">
+                  <Check size={12} />
+                  {t('r4.slots.bestand', 'Protección permanente: los nodos ya desbloqueados ({{n}}) jamás se vuelven a bloquear.', { n: r4.done.size })}
+                </p>
+              )}
+            </div>
+          </section>
+        )}
 
         {/* ============ FASE 5 — VISTA OLAS ============ */}
         {activeTab === 'waves' && (

@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import SectionIntro from '@/components/sections/SectionIntro';
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
-import { Users, Gift, TrendingUp, Loader2, Lock, Unlock, Zap, Sparkles, Radio } from 'lucide-react';
+import { Users, Gift, TrendingUp, Loader2, Lock, Unlock, Zap, Sparkles, Radio, Link2, Gauge, RefreshCw, Send, Check, XCircle, HeartHandshake } from 'lucide-react';
 import { useAuth } from '@/contexts/SupabaseAuthContext';
 import { useFinancial } from '@/contexts/FinancialContext';
 import { supabase } from '@/lib/customSupabaseClient';
@@ -22,6 +22,9 @@ import {
   unlockPrice, guaranteeTarget, hardCapTarget, guaranteeProgressPct, canUnlockGrade, gradeUnlockCfg,
 } from '@/utils/phase6WalletTruequeGovernance';
 import { useSystemConfig } from '@/contexts/SystemConfigContext';
+import { ruleJson } from '@/utils/phase95SystemConfig';
+import { resolveQrCode, fetchPartnerPublicMeta } from '@/services/phygitalService';
+import { Input } from '@/components/ui/input';
 
 // ---------------------------------------------------------------
 // Grafo 2D SVG (zero WebGL): anillos concéntricos por grado 1-4
@@ -188,6 +191,94 @@ const ReferralSection = () => {
   const [activeSub, setActiveSub] = useState(null);
   const [unlocking, setUnlocking] = useState(null);
 
+  // R4-B — micelio P2P simétrico + permeabilidad (flags vivos desde ui_feature_flags)
+  const r4Flags = ruleJson(config, 'ui_feature_flags', {}) || {};
+  const p2pEnabled = r4Flags.fgo_symmetric_myzel_enabled !== false;
+  const [p2p, setP2p] = useState({ edges: [], handles: {}, perm: 1, maxG1: null, loading: true });
+  const [peerInput, setPeerInput] = useState('');
+  const [p2pBusy, setP2pBusy] = useState('');
+
+  const fetchP2P = useCallback(async () => {
+    if (!user?.id) return;
+    try {
+      const [permRes, maxRes, edgesRes] = await Promise.all([
+        supabase.rpc('get_myzel_permeability', { p_user_id: user.id }),
+        supabase.rpc('get_max_degree1_contacts', { p_user_id: user.id }),
+        supabase.from('mycelium_edges').select('id,user_low_id,user_high_id,origin,status,activated_at').or(`user_low_id.eq.${user.id},user_high_id.eq.${user.id}`),
+      ]);
+      const edges = Array.isArray(edgesRes.data) ? edgesRes.data : [];
+      const peerIds = [...new Set(edges.map((e) => (e.user_low_id === user.id ? e.user_high_id : e.user_low_id)))];
+      const handles = {};
+      await Promise.all(peerIds.map(async (pid) => {
+        const meta = await fetchPartnerPublicMeta(pid).catch(() => null);
+        handles[pid] = meta?.nickname ? `@${meta.nickname}` : (((meta?.name || '').split(' ')[0]) || 'socio');
+      }));
+      setP2p({
+        edges,
+        handles,
+        perm: permRes.error ? 1 : Number(permRes.data ?? 1),
+        maxG1: maxRes.error ? null : Number(maxRes.data),
+        loading: false,
+      });
+    } catch (err) {
+      console.warn('[R4 Myzel P2P]', err?.message || err);
+      setP2p((p) => ({ ...p, loading: false }));
+    }
+  }, [user?.id]);
+
+  const handleRefreshActivity = async () => {
+    if (p2pBusy) return;
+    setP2pBusy('refresh');
+    try {
+      const { data, error } = await supabase.rpc('refresh_myzel_activity', { p_mission_code: 'daily_refresh' });
+      if (error) throw error;
+      toast({
+        title: t('r4.myzel.perm_refreshed', 'Micelio al 100 % de nuevo'),
+        description: t('r4.myzel.perm_refreshed_desc', '+{{xp}} XP con tu multiplicador activo. Solo XP, nunca Puntos.', { xp: data?.xp_awarded ?? 10 }),
+        className: 'bg-[#1A1612] border-[#A3C9A8]/40 text-[#F4F1EA]',
+      });
+      await fetchP2P();
+    } catch (err) {
+      toast({ variant: 'destructive', title: t('r4.myzel.err', 'No se pudo completar la acción'), description: err?.message || String(err) });
+    } finally {
+      setP2pBusy('');
+    }
+  };
+
+  const handleRequestPeer = async () => {
+    const code = peerInput.trim().replace(/^@/, '');
+    if (!code || p2pBusy) return;
+    setP2pBusy('request');
+    try {
+      const res = await resolveQrCode(code).catch(() => null);
+      const targetId = res?.user_id || (/^[0-9a-f-]{36}$/i.test(code) ? code : null);
+      if (!targetId) throw new Error('TARGET_NOT_FOUND');
+      const { error } = await supabase.rpc('request_peer_connection', { p_target_user_id: targetId });
+      if (error) throw error;
+      toast({ title: t('r4.myzel.req_sent', 'Solicitud de conexión enviada'), className: 'bg-[#1A1612] border-[#A3C9A8]/40 text-[#F4F1EA]' });
+      setPeerInput('');
+      await fetchP2P();
+    } catch (err) {
+      toast({ variant: 'destructive', title: t('r4.myzel.err', 'No se pudo completar la acción'), description: err?.message || String(err) });
+    } finally {
+      setP2pBusy('');
+    }
+  };
+
+  const handleRespond = async (edgeId, accept) => {
+    if (p2pBusy) return;
+    setP2pBusy(edgeId);
+    try {
+      const { error } = await supabase.rpc('respond_peer_connection', { p_edge_id: edgeId, p_accept: accept });
+      if (error) throw error;
+      await fetchP2P();
+    } catch (err) {
+      toast({ variant: 'destructive', title: t('r4.myzel.err', 'No se pudo completar la acción'), description: err?.message || String(err) });
+    } finally {
+      setP2pBusy('');
+    }
+  };
+
   const levelC = Number(pillarLevels?.C) || 1;
   const hasActiveSubscription = !!activeSub;
 
@@ -207,6 +298,7 @@ const ReferralSection = () => {
 
   useEffect(() => {
     fetchGraph();
+    if (p2pEnabled) fetchP2P();
     if (!user?.id) return undefined;
     const channel = supabase
       .channel(`myzel2d_${user.id}`)
@@ -214,9 +306,10 @@ const ReferralSection = () => {
       .on('postgres_changes', { event: '*', schema: 'public', table: 'myzel_grade_unlocks', filter: `user_id=eq.${user.id}` }, fetchGraph)
       .on('postgres_changes', { event: '*', schema: 'public', table: 'anastomosis_log' }, fetchGraph)
       .on('postgres_changes', { event: '*', schema: 'public', table: 'subscriptions', filter: `user_id=eq.${user.id}` }, fetchGraph)
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'mycelium_edges' }, fetchP2P)
       .subscribe();
     return () => { supabase.removeChannel(channel); };
-  }, [user?.id, fetchGraph]);
+  }, [user?.id, fetchGraph, fetchP2P, p2pEnabled]);
 
   const handleUnlock = async (grade) => {
     if (unlocking) return;
@@ -246,6 +339,12 @@ const ReferralSection = () => {
   const grades = graph?.grades || [1, 2, 3, 4].map((g) => ({ grade: g, open: g === 1, via: g === 1 ? 'open' : null }));
   const openGrades = Number(graph?.self?.open_grades) || 1;
   const peerCount = (graph?.nodes || []).length;
+
+  // R4-B — red P2P simétrica (sin jerarquías: todas las aristas son iguales)
+  const activeEdges = p2p.edges.filter((e) => e.status === 'ACTIVE');
+  const pendingEdges = p2p.edges.filter((e) => e.status === 'PENDING');
+  const peerOf = (e) => (e.user_low_id === user?.id ? e.user_high_id : e.user_low_id);
+  const permPct = Math.max(0, Math.min(100, Math.round(Number(p2p.perm) * 100)));
 
   return (
     <div className="space-y-8 pb-10">
@@ -431,6 +530,116 @@ const ReferralSection = () => {
           })}
         </div>
       </section>
+
+      {/* R4-B — Red P2P simétrica + permeabilidad del micelio */}
+      {p2pEnabled && (
+        <section aria-labelledby="r4-p2p" className="rounded-2xl border border-border bg-card p-5 md:p-6 shadow-sm">
+          <p id="r4-p2p" className="text-[10px] font-black uppercase tracking-[0.22em] text-[#5b8370] dark:text-[#A3C9A8] mb-1 inline-flex items-center gap-1.5">
+            <Link2 size={12} /> {t('r4.myzel.p2p_overline', 'Micelio entre iguales')}
+          </p>
+          <h3 className="text-xl font-extrabold text-[#1A1612] dark:text-[#F4F1EA] mb-1">{t('r4.myzel.p2p_title', 'Tu red directa, sin jerarquías')}</h3>
+          <p className="text-xs text-muted-foreground mb-4">
+            {t('r4.myzel.p2p_sub', 'Todas las conexiones valen lo mismo: no hay aliados de nivel superior ni inferior, solo conexiones directas entre socios.')}
+          </p>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-5">
+            <div className="rounded-2xl border border-border bg-muted/20 p-4">
+              <p className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground inline-flex items-center gap-1.5">
+                <Users size={12} /> {t('r4.myzel.stat_allies', 'Aliados directos')}
+              </p>
+              <p className="text-3xl font-black mt-1 tabular-nums text-[#1A1612] dark:text-[#F4F1EA]">
+                {activeEdges.length}
+                {p2p.maxG1 !== null && <span className="text-base font-bold text-muted-foreground"> / {p2p.maxG1}</span>}
+              </p>
+              <p className="text-[10px] text-muted-foreground mt-1">{t('r4.myzel.stat_limit', 'Tope de aliados directos según tu nivel XP actual.')}</p>
+              {p2p.maxG1 !== null && activeEdges.length >= p2p.maxG1 && (
+                <p className="text-[10px] font-bold text-amber-600 dark:text-amber-400 mt-1">
+                  {t('r4.myzel.limit_reached', 'Has llegado al tope de tu nivel; al subir de nivel XP tu red puede crecer.')}
+                </p>
+              )}
+            </div>
+
+            <div className="rounded-2xl border border-border bg-muted/20 p-4 md:col-span-2">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <p className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground inline-flex items-center gap-1.5">
+                  <Gauge size={12} /> {t('r4.myzel.stat_perm', 'Permeabilidad del micelio')}
+                </p>
+                <span className="text-sm font-black tabular-nums">{permPct} %</span>
+              </div>
+              <Progress value={permPct} className="h-2 mt-2" indicatorClassName="bg-gradient-to-r from-[#2E4F3E] to-[#A3C9A8]" />
+              <p className="text-[10px] text-muted-foreground mt-1.5">
+                {t('r4.myzel.perm_hint', 'Días 0–7 al 100 %; a partir del día 8 sin actividad, baja poco a poco.')}
+              </p>
+              {permPct < 100 && (
+                <Button type="button" size="sm" onClick={handleRefreshActivity} disabled={!!p2pBusy} className="mt-2 h-8 bg-gradient-gold-brand text-[#063127] font-black hover:brightness-110">
+                  {p2pBusy === 'refresh' ? <Loader2 size={12} className="mr-1.5 animate-spin" /> : <RefreshCw size={12} className="mr-1.5" />}
+                  {t('r4.myzel.perm_refresh', 'Actividad diaria · volver al 100 %')}
+                </Button>
+              )}
+            </div>
+          </div>
+
+          {/* Solicitar conexión directa */}
+          <div className="flex flex-wrap gap-2 mb-5">
+            <Input
+              value={peerInput}
+              onChange={(e) => setPeerInput(e.target.value)}
+              placeholder={t('r4.myzel.req_ph', 'Handle o código del socio (p. ej. @nombre)')}
+              className="h-9 max-w-xs text-xs"
+            />
+            <Button type="button" onClick={handleRequestPeer} disabled={!peerInput.trim() || !!p2pBusy} className="h-9 bg-[#2E4F3E] text-[#F4F1EA] font-black text-xs hover:bg-[#A3C9A8] hover:text-[#1A1612]">
+              {p2pBusy === 'request' ? <Loader2 size={13} className="mr-1.5 animate-spin" /> : <Send size={13} className="mr-1.5" />}
+              {t('r4.myzel.req_button', 'Enviar solicitud')}
+            </Button>
+          </div>
+
+          {/* Conexiones activas (lista horizontal, todas iguales) */}
+          {activeEdges.length > 0 && (
+            <div className="mb-4">
+              <p className="text-[10px] font-black uppercase tracking-[0.2em] text-muted-foreground mb-2">{t('r4.myzel.active_title', 'Conexiones activas')}</p>
+              <div className="flex flex-wrap gap-2">
+                {activeEdges.map((e) => (
+                  <span key={e.id} className="inline-flex items-center gap-1.5 rounded-full border border-[#A3C9A8]/50 bg-[#A3C9A8]/10 px-3 py-1.5 text-[11px] font-bold text-[#2E4F3E] dark:text-[#A3C9A8]">
+                    <HeartHandshake size={12} /> {p2p.handles[peerOf(e)] || 'socio'}
+                    <span className="text-[9px] font-semibold text-muted-foreground">
+                      {e.origin === 'INVITE' ? t('r4.myzel.origin_invite', 'por invitación') : t('r4.myzel.origin_peer', 'conexión directa')}
+                    </span>
+                  </span>
+                ))}
+              </div>
+            </div>
+          )}
+          {!p2p.loading && activeEdges.length === 0 && pendingEdges.length === 0 && (
+            <p className="text-xs text-muted-foreground border border-dashed border-border rounded-2xl p-4 mb-4 text-center">
+              {t('r4.myzel.empty', 'Aún no tienes conexiones directas: invita a un socio o envía una solicitud arriba.')}
+            </p>
+          )}
+
+          {/* Solicitudes pendientes */}
+          {pendingEdges.length > 0 && (
+            <div>
+              <p className="text-[10px] font-black uppercase tracking-[0.2em] text-muted-foreground mb-2">{t('r4.myzel.pending_title', 'Solicitudes de conexión pendientes')}</p>
+              <div className="space-y-2">
+                {pendingEdges.map((e) => (
+                  <div key={e.id} className="flex flex-wrap items-center gap-3 rounded-xl border border-dashed border-border bg-muted/30 px-4 py-2.5">
+                    <span className="bio-pulse-dot h-2.5 w-2.5 rounded-full bg-[#cf9c2a] shrink-0" />
+                    <span className="text-xs font-bold">{p2p.handles[peerOf(e)] || 'socio'}</span>
+                    <span className="text-[10px] text-muted-foreground">{t('r4.myzel.waiting', 'Esperando respuesta')}</span>
+                    <div className="ml-auto flex gap-2">
+                      <Button type="button" size="sm" onClick={() => handleRespond(e.id, true)} disabled={!!p2pBusy} className="h-7 bg-[#2E4F3E] text-[#F4F1EA] text-[10px] font-black hover:bg-[#A3C9A8] hover:text-[#1A1612]">
+                        <Check size={12} className="mr-1" /> {t('r4.myzel.accept', 'Aceptar')}
+                      </Button>
+                      <Button type="button" size="sm" variant="outline" onClick={() => handleRespond(e.id, false)} disabled={!!p2pBusy} className="h-7 text-[10px] font-black border-rose-400/40 text-rose-500 hover:bg-rose-500/10">
+                        <XCircle size={12} className="mr-1" /> {t('r4.myzel.reject', 'Rechazar')}
+                      </Button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+        </section>
+      )}
 
       {/* Fase 4 — Tarjeta Land-Dollar + Regalo Myzel */}
       <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5 }} className="mt-8">

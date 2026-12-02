@@ -3,7 +3,7 @@ import { motion } from 'framer-motion';
 import {
   LayoutDashboard, Users, Sprout, Wallet, ScrollText, Activity, X, Settings, Globe, Share2, Loader2, ClipboardCheck,
   Bell, Shield, Landmark, Scroll, Lightbulb, Ban, ShoppingBag, Vote, Trophy, UserPlus, ChevronDown,
-  SlidersHorizontal, QrCode, Lock, UserCog
+  SlidersHorizontal, QrCode, Lock, UserCog, Unlock
 } from 'lucide-react';
 import { useAuth } from '@/contexts/SupabaseAuthContext';
 import { Button } from '@/components/ui/button';
@@ -45,6 +45,8 @@ const Phase95Campaigns = lazy(() => import('@/components/admin/phase95/Phase95Ca
 const Phase10ModuleVisibility = lazy(() => import('@/components/admin/phase10/Phase10ModuleVisibility'));
 const Phase10QrAndTokens = lazy(() => import('@/components/admin/phase10/Phase10QrAndTokens'));
 const Phase10UserSuperAdmin = lazy(() => import('@/components/admin/phase10/Phase10UserSuperAdmin'));
+// R4-B — editor de Nodos de Desbloqueo y Catálogo de la Tienda Digital
+const R4GamificationAdmin = lazy(() => import('@/components/admin/R4GamificationAdmin'));
 
 const AdminDashboard = () => {
   const [activeSection, setActiveSection] = useState('overview');
@@ -64,7 +66,7 @@ const AdminDashboard = () => {
 
   // Auto-Expand Logic
   useEffect(() => {
-    const coopSubItems = ['coop_financial', 'coop_socios', 'coop_cocreation', 'coop_pioneers', 'coop_sybil', 'coop_network', 'coop_missions', 'coop_governance', 'coop_trueque', 'coop_rules', 'coop_xplevels', 'coop_agio_tranches', 'coop_campaigns', 'coop_visibility', 'coop_qr_tokens', 'coop_superadmin'];
+    const coopSubItems = ['coop_financial', 'coop_socios', 'coop_cocreation', 'coop_pioneers', 'coop_sybil', 'coop_network', 'coop_missions', 'coop_governance', 'coop_trueque', 'coop_rules', 'coop_xplevels', 'coop_agio_tranches', 'coop_campaigns', 'coop_visibility', 'coop_qr_tokens', 'coop_superadmin', 'coop_r4'];
     if (coopSubItems.includes(activeSection)) setCoopExpanded(true);
     const settingsSubItems = ['validation', 'logs'];
     if (settingsSubItems.includes(activeSection)) setSettingsExpanded(true);
@@ -82,6 +84,7 @@ const AdminDashboard = () => {
     { id: 'coop_network', label: t('phase7.tabs.network', 'Myzel, Ledger & QR'), icon: Share2, component: Phase7NetworkLedger },
     { id: 'coop_rules', label: t('phase9.tabs.rules', 'Reglas del sistema'), icon: SlidersHorizontal, component: Phase95Rules },
     { id: 'coop_xplevels', label: t('phase9.tabs.xplevels', 'Niveles XP'), icon: Trophy, component: Phase95XpLevels },
+    { id: 'coop_r4', label: t('r4.admin.tab', 'Desbloqueos y Tienda'), icon: Unlock, component: R4GamificationAdmin },
     { id: 'coop_agio_tranches', label: t('phase9.tabs.agio_tranches', 'Agio & Tramos'), icon: Landmark, component: AgioAndTranchesAdmin },
     { id: 'coop_campaigns', label: t('phase9.tabs.campaigns', 'Campañas QR'), icon: QrCode, component: Phase95Campaigns },
     // Fase 10 — control de secciones «Próximamente», QR/tokens y gestión total de usuarios
