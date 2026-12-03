@@ -182,7 +182,7 @@ const Phase95Rules = () => {
 
       <div className="rounded-xl border border-border bg-card p-4">
         <p className="text-[11px] font-black uppercase tracking-[0.2em] text-muted-foreground mb-3 flex items-center gap-1.5">
-          <ScrollText className="w-3.5 h-3.5" /> {t('phase9.cfg.audit_title', 'Log de cambios admin (auditoría GenG)')}
+          <ScrollText className="w-3.5 h-3.5" /> {t('phase9.cfg.audit_title', 'Auditoría de cambios de administración')}
         </p>
         {audit.length === 0 ? (
           <p className="text-xs text-muted-foreground">{t('phase9.cfg.audit_empty', 'Aún no hay cambios registrados.')}</p>

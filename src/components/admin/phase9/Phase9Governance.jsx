@@ -48,7 +48,15 @@ const Phase9Governance = () => {
     }
   }, [toast, t]);
 
-  useEffect(() => { fetchData(); }, [fetchData]);
+  useEffect(() => {
+    fetchData();
+    // C4 — sincronización inmediata con la sección Gobernanza del socio
+    const ch = supabase.channel('c4_admin_proposals')
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'proposals' }, fetchData)
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'votes' }, fetchData)
+      .subscribe();
+    return () => { supabase.removeChannel(ch); };
+  }, [fetchData]);
 
   const openCreate = () => { setForm(EMPTY_FORM); setEditing(true); };
   const openEdit = (p) => {

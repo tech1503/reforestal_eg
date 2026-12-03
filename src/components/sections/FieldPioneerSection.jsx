@@ -43,18 +43,16 @@ const FieldPioneerSection = () => {
     const load = async () => {
       if (!user?.id) { setLoading(false); return; }
       try {
-        const [xpRes, missionRes, respRes] = await Promise.all([
-          supabase.from('user_xp').select('pillar, xp').eq('user_id', user.id),
+        // C4 — XP global FGO vía get_user_xp_and_progression_summary (profiles.xp);
+        // 0 lecturas a la tabla legacy user_xp.
+        const [sumRes, missionRes, respRes] = await Promise.all([
+          supabase.rpc('get_user_xp_and_progression_summary'),
           supabase.from('genesis_missions').select('id, mission_code, title').eq('mission_code', D2D_EHRENKODEX_CODE).eq('status', 'active').maybeSingle(),
           supabase.from('user_quest_responses').select('mission_id, review_status').eq('user_id', user.id).in('review_status', ['auto_approved', 'approved']),
         ]);
-        const map = { A: 0, D: 0, C: 0 };
-        (xpRes.data || []).forEach(row => {
-          if (row.pillar === 'environment') map.A = row.xp;
-          else if (row.pillar === 'data') map.D = row.xp;
-          else if (row.pillar === 'community') map.C = row.xp;
-        });
-        setXpByPillar(map);
+        if (sumRes.error) throw sumRes.error;
+        const totalXp = Number(sumRes.data?.xp) || 0;
+        setXpByPillar({ A: totalXp, D: 0, C: 0 });
         setKodexMission(missionRes.data || null);
         const doneIds = new Set((respRes.data || []).map(r => r.mission_id));
         setKodexDone(!!missionRes.data && doneIds.has(missionRes.data.id));
@@ -132,7 +130,7 @@ const FieldPioneerSection = () => {
               <ScrollText className="w-4 h-4 text-gold" /> {t('phase5.d2d.kodex_title', 'Der Ehrenkodex-Quest')}
             </h3>
             <div className="text-xs text-muted-foreground space-y-1.5 leading-relaxed">
-              <p>⚖️ §§ 55/56 GewO — {t('phase5.d2d.kodex_55', 'Reglas del Vertrieb')}</p>
+              <p>⚖️ {t('phase5.d2d.kodex_55', 'Reglas de la venta directa')}</p>
               <p>
                 🚫 {t('phase5.d2d.banned', 'Prohibido')}:
                 {' '}<span className="font-black text-red-500">{D2D_BANNED_TERMS.join(' / ')}</span>

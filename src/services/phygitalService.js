@@ -108,18 +108,17 @@ export const updateWalletDisplayNameMode = async (userId, mode) => {
   return data;
 };
 
-// --- XP por pilar (lectura own) + umbrales de nivel -----------------------
+// --- XP global FGO (profiles.xp; 0 user_xp) + umbrales de nivel -----------
 export const fetchPillarXp = async (userId) => {
   const { data, error } = await supabase
-    .from('user_xp')
-    .select('pillar, xp')
-    .eq('user_id', userId);
+    .from('profiles')
+    .select('xp')
+    .eq('id', userId)
+    .maybeSingle();
   if (error) throw error;
-  const map = { environment: 0, data: 0, community: 0 };
-  for (const row of data || []) {
-    if (row.pillar in map) map[row.pillar] = Number(row.xp) || 0;
-  }
-  return map;
+  const xp = Number(data?.xp) || 0;
+  // C4: XP global en profiles.xp — el total se distribuye en los 3 pilares
+  return { environment: xp, data: xp, community: xp };
 };
 
 export const fetchXpThresholds = async () => {

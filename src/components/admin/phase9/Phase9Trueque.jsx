@@ -51,7 +51,14 @@ const Phase9Trueque = () => {
     }
   }, [toast, t]);
 
-  useEffect(() => { fetchData(); }, [fetchData]);
+  useEffect(() => {
+    fetchData();
+    // C4 — sincronización inmediata con la sección Trueque del socio
+    const ch = supabase.channel('c4_admin_exchange_products')
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'exchange_products' }, fetchData)
+      .subscribe();
+    return () => { supabase.removeChannel(ch); };
+  }, [fetchData]);
 
   const openCreate = () => { setForm(EMPTY_FORM); setEditing(true); };
   const openEdit = (p) => {

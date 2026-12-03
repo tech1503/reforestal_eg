@@ -819,6 +819,17 @@
       "success_desc": "Your profile has been updated. Bonus Points will be awarded automatically.",
       "error_title": "Error",
       "success_bonus": "Profile update! You earned +{{credits}} Bonus Points."
+    },
+    "fgo": {
+      "title": "Your cooperative status",
+      "nickname": "Nickname",
+      "land_dollar": "Active Land-Dollars",
+      "xp": "Total XP",
+      "coop": "Cooperative status"
+    },
+    "history": {
+      "title": "Recent Points movements",
+      "empty": "No movements yet."
     }
   },
   "genesisQuest": {
@@ -2495,10 +2506,10 @@
   },
   "phase7": {
     "title": "Cooperative Admin Council",
-    "subtitle": "Financial monitor, Members' Book § 30 GenG, Co-Creation, Pioneers, Sybil firewall, Myzel network and missions",
+    "subtitle": "Financial monitor, Members' Book, Co-Creation, Pioneers, Sybil firewall, Myzel network and missions",
     "tabs": {
       "financial": "Financial Monitor & Solvency",
-      "socios": "Members' Book § 30 GenG",
+      "socios": "Members' Book",
       "cocreation": "Co-Creation",
       "pioneers": "Founding pioneers",
       "sybil": "Sybil Firewall & Events",
@@ -2515,7 +2526,7 @@
       "confirm": "Confirm",
       "cancel": "Cancel",
       "run": "Run",
-      "export_csv": "Export CSV (legal § 30 GenG)",
+      "export_csv": "Export CSV (Members' Book)",
       "approve": "Approve",
       "reject": "Reject",
       "grant": "Grant",
@@ -2548,7 +2559,7 @@
       "cron_log": "Cron log (admin_cron_runs)"
     },
     "socios": {
-      "title": "Members' Book & Quarterly Close (§ 30 GenG)",
+      "title": "Members' Book & Quarterly Close",
       "quarter": "Quarter",
       "approve_batch": "Approve quarter collectively (3510 → 2900)",
       "dm2": "dm²",
@@ -2810,11 +2821,11 @@
       "cat_day1": "Day 1",
       "cat_myzel": "Myzel network",
       "cat_anastomose": "Anastomosis",
-      "cat_lifo_legal": "Legal/Tax (LIFO)",
+      "cat_lifo_legal": "Legal & tax",
       "cat_sybil_entropy": "Sybil & entropy",
       "numeric_value": "Numeric value",
       "json_value": "JSON value (optional)",
-      "audit_title": "Admin change log (GenG audit)",
+      "audit_title": "Admin change log",
       "audit_empty": "No changes recorded yet.",
       "level": "Level",
       "xp_required": "Cumulative XP required",
@@ -3121,9 +3132,9 @@
       "deactivated": "Campaign deactivated"
     },
     "users": {
-      "title": "Direct user, gifts, quests & subscription management",
-      "sub": "Find a member by email/name/nickname and act on their account: status, gifts (points/Land-Dollars/dm²), quests and subscription plan. All via audited admin_* RPCs.",
-      "hint": "No action deletes data: suspending only blocks operational access, SOFT_DELETE anonymizes personal data (GDPR) and keeps cooperative accounting intact; gifts/quests/subscriptions go through the official channels (ic_ledger, mission_unlock_log, subscriptions).",
+      "title": "Direct member, gifts, quests & cooperative-status management",
+      "sub": "Find a member by email/name/nickname and act on their account: status, gifts (points/Land-Dollars/dm²), quests and cooperative status (360° FGO card). All via audited admin_* RPCs.",
+      "hint": "No action deletes data: suspending only blocks operational access, SOFT_DELETE anonymizes personal data (GDPR) and keeps cooperative accounting intact; gifts and quests are credited through the official FGO channels (Points lots and profile XP), audited in the admin book.",
       "search_ph": "Search by email, name or nickname… (min. 2 chars)",
       "search": "Search",
       "new_search": "New search",
@@ -3157,7 +3168,7 @@
       "mission_complete_hint": "Marks the quest completed (auto-approved: grants its XP per pillar) and pays its official points (+ sponsor echo if the quest defines it).",
       "unlock": "Unlock",
       "complete": "Complete & reward",
-      "sub_title": "4 · Manage subscription",
+      "sub_title": "4 · Member cooperative status",
       "sub_current": "Current:",
       "sub_action": "Action",
       "sub_activate": "ACTIVATE — activate/change plan",
@@ -3167,7 +3178,14 @@
       "sub_deactivate_hint": "Cancels the subscription applying the current unripe-points retention rule (keep_pct) and recycling the rest to the community fund.",
       "sub_apply": "Apply",
       "ok": "Action executed and audited",
-      "search_hint": "Searches profiles by email, name, nickname or referral code (admin only via RLS)."
+      "search_hint": "Searches profiles by email, name, nickname or referral code (admin only via RLS).",
+      "coop_status": "Cooperative status",
+      "shares_count": "registered shares",
+      "tranches_count": "tranches",
+      "lots_count": "active P lots",
+      "shares_title": "Shares",
+      "tranches_title": "Tranches",
+      "lots_title": "Points lots"
     }
   },
   "tranches": {

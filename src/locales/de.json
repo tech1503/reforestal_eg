@@ -819,6 +819,17 @@
       "success_desc": "Profil wurde aktualisiert. Bonuspunkte werden automatisch vergeben.",
       "error_title": "Fehler",
       "success_bonus": "Profil aktualisiert! Du hast +{{credits}} Bonuspunkte erhalten."
+    },
+    "fgo": {
+      "title": "Dein Kooperationsstatus",
+      "nickname": "Spitzname",
+      "land_dollar": "Aktive Land-Dollar",
+      "xp": "XP gesamt",
+      "coop": "Kooperationsstatus"
+    },
+    "history": {
+      "title": "Letzte Punkte-Bewegungen",
+      "empty": "Noch keine Bewegungen."
     }
   },
   "genesisQuest": {
@@ -2495,10 +2506,10 @@
   },
   "phase7": {
     "title": "Cooperativer Verwaltungsrat",
-    "subtitle": "Finanzmonitor, Socios-Buch § 30 GenG, Co-Creación, Pioniere, Sybil-Schutz, Myzel-Netzwerk und Missionen",
+    "subtitle": "Finanzmonitor, Socios-Buch, Co-Creación, Pioniere, Sybil-Schutz, Myzel-Netzwerk und Missionen",
     "tabs": {
       "financial": "Finanzmonitor & Solvenz",
-      "socios": "Socios-Buch § 30 GenG",
+      "socios": "Socios-Buch",
       "cocreation": "Co-Creación",
       "pioneers": "Gründungspioniere",
       "sybil": "Sybil-Firewall & Events",
@@ -2515,7 +2526,7 @@
       "confirm": "Bestätigen",
       "cancel": "Abbrechen",
       "run": "Ausführen",
-      "export_csv": "CSV exportieren (legal § 30 GenG)",
+      "export_csv": "CSV exportieren (Socios-Buch)",
       "approve": "Genehmigen",
       "reject": "Ablehnen",
       "grant": "Freischalten",
@@ -2548,7 +2559,7 @@
       "cron_log": "Cron-Log (admin_cron_runs)"
     },
     "socios": {
-      "title": "Socios-Buch & Quartalsabschluss (§ 30 GenG)",
+      "title": "Socios-Buch & Quartalsabschluss",
       "quarter": "Quartal",
       "approve_batch": "Quartal kollektiv genehmigen (3510 → 2900)",
       "dm2": "dm²",
@@ -2810,11 +2821,11 @@
       "cat_day1": "Tag 1",
       "cat_myzel": "Myzel-Netz",
       "cat_anastomose": "Anastomose",
-      "cat_lifo_legal": "Recht/Steuer (LIFO)",
+      "cat_lifo_legal": "Recht & Steuern",
       "cat_sybil_entropy": "Sybil & Entropie",
       "numeric_value": "Numerischer Wert",
       "json_value": "JSON-Wert (optional)",
-      "audit_title": "Admin-Änderungsprotokoll (GenG-Audit)",
+      "audit_title": "Admin-Änderungsprotokoll",
       "audit_empty": "Noch keine Änderungen protokolliert.",
       "level": "Level",
       "xp_required": "Erforderliche XP (kumuliert)",
@@ -3121,9 +3132,9 @@
       "deactivated": "Kampagne deaktiviert"
     },
     "users": {
-      "title": "Direktverwaltung von Benutzern, Geschenken, Missionen & Abos",
-      "sub": "Suche ein Mitglied per E-Mail/Name/Spitzname und handle direkt: Status, Geschenke (Punkte/Land-Dollar/dm²), Missionen und Abo-Plan. Alles über auditierte admin_*-RPCs.",
-      "hint": "Keine Aktion löscht Daten: Sperren blockiert nur den operativen Zugriff, SOFT_DELETE anonymisiert personenbezogene Daten (DSGVO) und lässt die Genossenschafts-Buchhaltung intakt; Geschenke/Missionen/Abos laufen über die offiziellen Kanäle (ic_ledger, mission_unlock_log, subscriptions).",
+      "title": "Direktverwaltung von Mitgliedern, Geschenken, Missionen & Kooperationsstatus",
+      "sub": "Suche ein Mitglied per E-Mail/Name/Spitzname und handle direkt: Status, Geschenke (Punkte/Land-Dollar/dm²), Missionen und Kooperationsstatus (360°-FGO-Karte). Alles über auditierte admin_*-RPCs.",
+      "hint": "Keine Aktion löscht Daten: Sperren blockiert nur den operativen Zugriff, SOFT_DELETE anonymisiert personenbezogene Daten (DSGVO) und lässt die genossenschaftliche Buchhaltung intakt; Geschenke und Missionen werden über die offiziellen FGO-Kanäle (Punkte-Lose und Profil-XP) gutgeschrieben und im Admin-Buch protokolliert.",
       "search_ph": "Per E-Mail, Name oder Spitzname suchen… (mind. 2 Zeichen)",
       "search": "Suchen",
       "new_search": "Neue Suche",
@@ -3157,7 +3168,7 @@
       "mission_complete_hint": "Markiert die Mission als abgeschlossen (auto-genehmigt: vergibt ihre XP je Säule) und zahlt ihre offiziellen Punkte (+ Echo an den Paten, falls definiert).",
       "unlock": "Freischalten",
       "complete": "Abschließen & belohnen",
-      "sub_title": "4 · Abo verwalten",
+      "sub_title": "4 · Kooperationsstatus des Mitglieds",
       "sub_current": "Aktuell:",
       "sub_action": "Aktion",
       "sub_activate": "ACTIVATE — Plan aktivieren/wechseln",
@@ -3167,7 +3178,14 @@
       "sub_deactivate_hint": "Kündigt das Abo unter Anwendung der geltenden Regel für unreife Punkte (keep_pct) und recycelt den Rest in den Community-Fonds.",
       "sub_apply": "Anwenden",
       "ok": "Aktion ausgeführt und auditiert",
-      "search_hint": "Sucht in profiles nach E-Mail, Name, Spitzname oder Weiterempfehlungscode (nur Admin über RLS)."
+      "search_hint": "Sucht in profiles nach E-Mail, Name, Spitzname oder Weiterempfehlungscode (nur Admin über RLS).",
+      "coop_status": "Kooperationsstatus",
+      "shares_count": "eingetragene Beteiligungen",
+      "tranches_count": "Tranchen",
+      "lots_count": "aktive P-Lose",
+      "shares_title": "Beteiligungen",
+      "tranches_title": "Tranchen",
+      "lots_title": "Punkte-Lose"
     }
   },
   "tranches": {

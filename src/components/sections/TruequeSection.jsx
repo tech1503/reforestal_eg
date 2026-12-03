@@ -5,6 +5,7 @@ import { ShoppingBag, Coins, Gift, TreePine, Award, Leaf, Lock, Loader2, Helping
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent } from '@/components/ui/card';
+import { supabase } from '@/lib/customSupabaseClient';
 import { useAuth } from '@/contexts/SupabaseAuthContext';
 import { useFinancial } from '@/contexts/FinancialContext';
 import { useToast } from '@/components/ui/use-toast';
@@ -79,6 +80,22 @@ const TruequeSection = () => {
   }, [user?.id]);
 
   useEffect(() => { load(); }, [load]);
+
+  // C4 — sincronización inmediata con /admin: realtime sobre exchange_products + recarga al enfocar
+  useEffect(() => {
+    if (!user?.id) return undefined;
+    const ch = supabase
+      .channel('c4_trueque_products')
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'exchange_products' }, () => load())
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'user_purchases', filter: `user_id=eq.${user.id}` }, () => load())
+      .subscribe();
+    const onFocus = () => load();
+    window.addEventListener('focus', onFocus);
+    return () => {
+      supabase.removeChannel(ch);
+      window.removeEventListener('focus', onFocus);
+    };
+  }, [user?.id, load]);
 
   // Fase 8 — confirmación post-checkout (?checkout=success|cancel)
   useEffect(() => {
@@ -309,7 +326,7 @@ const TruequeSection = () => {
                         <Lock size={10} />
                         {gate.reason === 'WAX_SEAL_PRIVILEGE_REQUIRED'
                           ? t('phase6.trueque.wax_needed', 'Requiere sello de cera: {{tiers}} (certificación Feld-Pionier). Tu nivel: {{tier}}', { tiers: WAX_SEAL_TIERS.join(' / '), tier: waxTier })
-                          : t('phase6.trueque.verified_needed', 'Requiere membresía verificada §15b GenG')}
+                          : t('phase6.trueque.verified_needed', 'Requiere membresía verificada')}
                       </p>
                     )}
 

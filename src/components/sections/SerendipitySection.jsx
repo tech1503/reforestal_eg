@@ -96,14 +96,14 @@ const SerendipitySection = () => {
           <Sparkles size={30} className="text-amber-500" /> {t('phase6.serendipity.title', 'Sorteos Comunitarios')}
         </h1>
         <p className="text-muted-foreground max-w-xl mx-auto">
-          {t('phase6.serendipity.subtitle', 'Canjea boletos a {{price}} P. Regla Boden-First: primero suelo (≥ {{dm2}} dm² consolidados + verificación §15b GenG).', { price: TICKET_P, dm2: MIN_DM2 })}
+          {t('phase6.serendipity.subtitle', 'Canjea boletos a {{price}} P. Regla primero-suelo: primero m² consolidados (≥ {{dm2}} dm²) y membresía verificada.', { price: TICKET_P, dm2: MIN_DM2 })}
         </p>
       </div>
 
       {/* Estado de la regla Boden-First */}
       <section className="rounded-2xl border border-border bg-card p-5 shadow-sm space-y-3">
         <div className="flex items-center justify-between text-sm">
-          <span className="inline-flex items-center gap-1.5 font-bold"><ShieldCheck size={14} className="text-[#2E4F3E] dark:text-[#A3C9A8]" /> {t('phase6.serendipity.verified', 'Verificación §15b GenG')}</span>
+          <span className="inline-flex items-center gap-1.5 font-bold"><ShieldCheck size={14} className="text-[#2E4F3E] dark:text-[#A3C9A8]" /> {t('phase6.serendipity.verified', 'Membresía verificada')}</span>
           <Badge className={stage === 'VERIFIED_MEMBER_15GENG' ? 'bg-[#2E4F3E] text-[#F4F1EA] border-0' : 'bg-amber-600/90 text-white border-0'}>
             {stage === 'VERIFIED_MEMBER_15GENG' ? t('common.yes', 'sí') : t('common.no', 'no')}
           </Badge>
@@ -154,7 +154,7 @@ const SerendipitySection = () => {
         {gateReason && (
           <p className="mt-3 inline-flex items-center gap-1.5 text-[11px] font-bold text-amber-600 dark:text-amber-400 rounded-lg border border-amber-500/30 bg-amber-50 dark:bg-amber-950/30 px-3 py-1.5">
             <Lock size={11} />
-            {gateReason === 'VERIFIED_MEMBER_15GENG_REQUIRED' && t('phase6.serendipity.reason.verified', 'Verificación §15b GenG requerida')}
+            {gateReason === 'VERIFIED_MEMBER_15GENG_REQUIRED' && t('phase6.serendipity.reason.verified', 'Membresía verificada requerida')}
             {gateReason.startsWith('BODEN_FIRST') && t('phase6.serendipity.reason.boden', 'Regla Boden-First: consolida primero ≥ {{n}} dm² de suelo', { n: MIN_DM2 })}
             {gateReason.startsWith('MAX_') && t('phase6.serendipity.reason.cap', 'Tope alcanzado: máx. {{cap}} boletos/mes dentro del Corredor Pionero', { cap: CAP_MONTH })}
           </p>

@@ -15,8 +15,9 @@ import { Badge } from '@/components/ui/badge';
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 //import ImpactProfileProgress from '@/components/ui/ImpactProfileProgress';
 import ThemeSwitcher from '@/components/ThemeSwitcher';
-import { cn } from '@/lib/utils';
+import { cn, formatNumber } from '@/lib/utils';
 import PillarXpBars from '../ui/PillarXpBars';
+import { pEventLabelKey } from '@/utils/pLedgerLabels';
 
 const staggerContainer = {
   hidden: {},
@@ -85,7 +86,8 @@ const FloatingField = ({ id, name, label, value, onChange, icon: Icon, required 
 const ProfileSettings = () => {
     const { t } = useTranslation();
     const { profile, user, fetchProfile } = useAuth();
-    const { refreshFinancials } = useFinancial(); 
+    const { refreshFinancials, nickname, prepaidLdCredits } = useFinancial();
+    const MICRO_P_PER_P = 1000; // 1 P = 1.000 Micro-P (regla fgo_micro_p_per_p)
     const { toast } = useToast();
     const shouldReduceMotion = useReducedMotion();
     //const navigate = useNavigate();
@@ -117,26 +119,30 @@ const ProfileSettings = () => {
             });
 
             setAvatarPreview(profile.avatar_url || '');
+            // C4 — estado real del bono de perfil desde profiles (0 gamification_history legacy)
+            setRewardClaimed(!!profile.profile_bonus_claimed);
         }
     }, [profile, user]);
 
+    // C4 — historial limpio de Puntos desde p_ledger_events (etiquetas vía pLedgerLabels)
+    const [pEvents, setPEvents] = useState([]);
     useEffect(() => {
-        if (user?.id) {
-            const checkRewardStatus = async () => {
-                const { data } = await supabase
-                    .from('gamification_history')
-                    .select('id')
-                    .eq('user_id', user.id)
-                    .eq('action_name', 'profile')
-                    .limit(1)
-                    .maybeSingle();
-
-                if (data) {
-                    setRewardClaimed(true);
-                }
-            };
-            checkRewardStatus();
-        }
+        if (!user?.id) return;
+        const fetchEvents = async () => {
+            const { data, error } = await supabase
+                .from('p_ledger_events')
+                .select('id, delta_micro_p, event_type, created_at')
+                .eq('user_id', user.id)
+                .order('created_at', { ascending: false })
+                .limit(12);
+            if (!error) setPEvents(data || []);
+        };
+        fetchEvents();
+        const ch = supabase
+            .channel('c4_profile_p_ledger')
+            .on('postgres_changes', { event: '*', schema: 'public', table: 'p_ledger_events', filter: `user_id=eq.${user.id}` }, fetchEvents)
+            .subscribe();
+        return () => { supabase.removeChannel(ch); };
     }, [user?.id]);
 
     const handleChange = (e) => {
@@ -439,8 +445,38 @@ const ProfileSettings = () => {
                                 </div>
 
                                 {/* AQUI ESTÁ EL NUEVO COMPONENTE DE BARRAS DE PROGRESO */}
-                                <motion.div variants={staggerItem} className="w-full mb-8 text-left">
+                                <motion.div variants={staggerItem} className="w-full mb-4 text-left">
                                     <PillarXpBars profile={profile} />
+                                </motion.div>
+
+                                {/* C4 — Estado real FGO del socio (nickname, Land-Dollar activo, XP, estado cooperativo) */}
+                                <motion.div variants={staggerItem} className="w-full mb-4 rounded-xl border border-[#A3C9A8]/20 bg-black/20 p-4 text-left space-y-1.5">
+                                    <p className="text-[10px] font-black uppercase tracking-widest text-gold mb-1">{t('profile.fgo.title', 'Tu estado cooperativo')}</p>
+                                    <p className="text-xs text-[#F4F1EA]/85">{t('profile.fgo.nickname', 'Apodo')}: <b className="font-mono text-gold">@{nickname || '—'}</b></p>
+                                    <p className="text-xs text-[#F4F1EA]/85">{t('profile.fgo.land_dollar', 'Land-Dollars activos')}: <b className="tabular-nums">{prepaidLdCredits ?? 0} LD</b></p>
+                                    <p className="text-xs text-[#F4F1EA]/85">{t('profile.fgo.xp', 'XP total')}: <b className="tabular-nums">{Number(profile?.xp) || 0} XP</b></p>
+                                    <p className="text-xs text-[#F4F1EA]/85">{t('profile.fgo.coop', 'Estado cooperativo')}: <b>{profile?.coop_membership_status || 'PROSPECT'}</b></p>
+                                </motion.div>
+
+                                {/* C4 — Historial limpio de Puntos desde p_ledger_events (pLedgerLabels) */}
+                                <motion.div variants={staggerItem} className="w-full mb-8 text-left">
+                                    <p className="text-[10px] font-black uppercase tracking-widest text-[#F4F1EA]/60 mb-2">{t('profile.history.title', 'Movimientos recientes de Puntos')}</p>
+                                    {pEvents.length === 0 ? (
+                                        <p className="text-xs text-[#F4F1EA]/50">{t('profile.history.empty', 'Aún no hay movimientos.')}</p>
+                                    ) : (
+                                        <ul className="space-y-1 max-h-40 overflow-y-auto custom-scrollbar">
+                                            {pEvents.map((ev) => {
+                                                const p = Number(ev.delta_micro_p || 0) / MICRO_P_PER_P;
+                                                return (
+                                                    <li key={ev.id} className="flex items-center justify-between gap-2 text-[11px] border-b border-[#A3C9A8]/10 pb-1">
+                                                        <span className="text-[#F4F1EA]/80">{t(pEventLabelKey(ev.event_type))}</span>
+                                                        <span className={`font-black tabular-nums ${p >= 0 ? 'text-[#A3C9A8]' : 'text-amber-400'}`}>{p >= 0 ? '+' : ''}{formatNumber(p)} P</span>
+                                                        <span className="text-[#F4F1EA]/40 tabular-nums">{new Date(ev.created_at).toLocaleDateString()}</span>
+                                                    </li>
+                                                );
+                                            })}
+                                        </ul>
+                                    )}
                                 </motion.div>
 
                                 {/* CONDICIONAL DEL PREMIO (se anima al reclamarse) */}

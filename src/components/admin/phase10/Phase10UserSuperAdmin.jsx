@@ -28,7 +28,7 @@ const PLANS = ['explorador', 'guardian', 'campeon', 'paladin'];
  *  - Estado de cuenta: SUSPEND / ENABLE / SOFT_DELETE (admin_set_user_status)
  *  - Regalos y puntos: admin_grant_user_gift (puntos, créditos LD, dm²)
  *  - Misiones: UNLOCK / COMPLETE_AND_REWARD (admin_grant_user_mission)
- *  - Suscripción: ACTIVATE / DEACTIVATE (admin_manage_user_subscription)
+ *  - Estado cooperativo: ACTIVATE / DEACTIVATE (admin_manage_user_subscription → profiles.coop_membership_status)
  * Cada botón explica qué ejecuta (title + guía bajo el formulario).
  */
 const Phase10UserSuperAdmin = () => {
@@ -38,7 +38,8 @@ const Phase10UserSuperAdmin = () => {
   const [results, setResults] = useState([]);
   const [selected, setSelected] = useState(null);
   const [missions, setMissions] = useState([]);
-  const [subs, setSubs] = useState([]);
+  // C4 — ficha 360° FGO (0 subscriptions / ic_ledger / user_xp)
+  const [fgo, setFgo] = useState({ shares: [], tranches: [], lots: [] });
   const [loading, setLoading] = useState(false);
   const [busy, setBusy] = useState(null);
 
@@ -58,7 +59,7 @@ const Phase10UserSuperAdmin = () => {
     try {
       const { data, error } = await supabase
         .from('profiles')
-        .select('id, email, name, nickname, referral_code, role, membership_stage, is_suspended, prepaid_ld_credits, created_at')
+        .select('id, email, name, nickname, referral_code, role, membership_stage, coop_membership_status, xp, is_suspended, prepaid_ld_credits, created_at')
         .or(`email.ilike.%${q}%,name.ilike.%${q}%,nickname.ilike.%${q}%,referral_code.ilike.%${q}%`)
         .order('created_at', { ascending: false })
         .limit(20);
@@ -75,12 +76,19 @@ const Phase10UserSuperAdmin = () => {
     setSelected(u);
     setReason('');
     try {
-      const [m, s] = await Promise.all([
+      // C4 — ficha 360° FGO: participaciones, tramos y lotes P (0 tablas legacy)
+      const [m, sh, tr, lo] = await Promise.all([
         supabase.from('genesis_missions').select('id, title, status, level, impact_credit_reward, referrer_reward').eq('status', 'active').order('level').order('title').limit(100),
-        supabase.from('subscriptions').select('id, plan_type, status, start_date, end_date').eq('user_id', u.id).order('start_date', { ascending: false }).limit(10),
+        supabase.from('member_share_register').select('id, shares_delta, nominal_eur, agio_eur, payment_source, created_at').eq('user_id', u.id).order('created_at', { ascending: false }).limit(10),
+        supabase.from('participation_tranches').select('id, status, duration_months, shares_count, locked_agio_per_share, created_at').eq('user_id', u.id).order('created_at', { ascending: false }).limit(10),
+        supabase.from('p_lots').select('id, micro_p_remaining, state, source_type, earned_at').eq('user_id', u.id).order('earned_at', { ascending: false }).limit(10),
       ]);
       if (!m.error) setMissions(m.data || []);
-      if (!s.error) setSubs(s.data || []);
+      setFgo({
+        shares: sh.error ? [] : (sh.data || []),
+        tranches: tr.error ? [] : (tr.data || []),
+        lots: lo.error ? [] : (lo.data || []),
+      });
     } catch (e) {
       console.warn('[Phase10UserSuperAdmin]', e?.message || e);
     }
@@ -124,14 +132,14 @@ const Phase10UserSuperAdmin = () => {
     <div className="space-y-5">
       <div>
         <h3 className="text-xl font-bold flex items-center gap-2 text-foreground">
-          <UserCog className="text-gold" /> {t('phase10.users.title', 'Gestión directa de usuarios, regalos, misiones y suscripciones')}
+          <UserCog className="text-gold" /> {t('phase10.users.title', 'Gestión directa de usuarios, regalos, misiones y estado cooperativo')}
         </h3>
         <p className="text-sm text-muted-foreground">
-          {t('phase10.users.sub', 'Busca un socio por email/nombre/apodo y actúa sobre su cuenta: estado, regalos de puntos/Land-Dollars/dm², misiones y plan de suscripción. Todo vía RPCs admin_* auditados.')}
+          {t('phase10.users.sub', 'Busca un socio por email/nombre/apodo y actúa sobre su cuenta: estado, regalos de puntos/Land-Dollars/dm², misiones y estado cooperativo (ficha 360° FGO). Todo vía RPCs admin_* auditados.')}
         </p>
       </div>
 
-      <AdminPanelHint text={t('phase10.users.hint', 'Ninguna acción borra datos: suspender bloquea el acceso operativo, la baja anonimizada (SOFT_DELETE) limpia los datos personales conforme DSGVO manteniendo intacta la contabilidad cooperativa, y los regalos/misiones/suscripciones se acreditan por los canales oficiales del ledger de puntos (p_ledger_events, mission_unlock_log).')} />
+      <AdminPanelHint text={t('phase10.users.hint', 'Ninguna acción borra datos: suspender bloquea el acceso operativo, la baja anonimizada (SOFT_DELETE) limpia los datos personales conforme DSGVO manteniendo intacta la contabilidad cooperativa, y los regalos y misiones se acreditan por los canales oficiales FGO (lotes de Puntos y XP del perfil), auditados en el libro de administración.')} />
 
       {/* Buscador */}
       <div className="flex gap-2">
@@ -179,7 +187,7 @@ const Phase10UserSuperAdmin = () => {
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
               <p className="font-black text-foreground">{selected.name || '—'} {selected.nickname ? <span className="font-mono text-xs text-gold">@{selected.nickname}</span> : null}</p>
-              <p className="text-xs text-muted-foreground">{selected.email} · {selected.membership_stage} · LD prepagados: {selected.prepaid_ld_credits ?? 0}</p>
+              <p className="text-xs text-muted-foreground">{selected.email} · {selected.membership_stage} · {t('phase10.users.coop_status', 'Estado cooperativo')}: <b>{selected.coop_membership_status || 'PROSPECT'}</b> · XP: {selected.xp ?? 0} · LD prepagados: {selected.prepaid_ld_credits ?? 0}</p>
               <p className="text-[10px] font-mono text-muted-foreground mt-0.5">{selected.id} · ref: {selected.referral_code || '—'}</p>
             </div>
             <Button variant="outline" size="sm" onClick={() => { setSelected(null); setResults([]); setQuery(''); }}>
@@ -189,7 +197,7 @@ const Phase10UserSuperAdmin = () => {
 
           <div>
             <label className={labelCls}>{t('phase10.users.reason', 'Motivo (queda en la auditoría)')}</label>
-            <input className={inputCls} value={reason} onChange={(e) => setReason(e.target.value)} placeholder={t('phase10.users.reason_ph', 'p. ej.: verificación manual §15b, campaña de lanzamiento…')} />
+            <input className={inputCls} value={reason} onChange={(e) => setReason(e.target.value)} placeholder={t('phase10.users.reason_ph', 'p. ej.: verificación manual, campaña de lanzamiento…')} />
           </div>
 
           {/* 1) Estado de cuenta */}
@@ -275,13 +283,33 @@ const Phase10UserSuperAdmin = () => {
             </div>
           </section>
 
-          {/* 4) Suscripción */}
+          {/* 4) Estado cooperativo (antes «suscripción»: 0 tabla subscriptions) */}
           <section className="rounded-xl border border-border p-4 space-y-2">
-            <p className="font-black text-sm text-foreground flex items-center gap-1.5"><CreditCard className="w-4 h-4 text-gold" /> {t('phase10.users.sub_title', '4 · Gestionar suscripción')}</p>
-            {subs.length > 0 && (
-              <p className="text-[11px] text-muted-foreground">
-                {t('phase10.users.sub_current', 'Actual:')} {subs.map((s) => `${s.plan_type} (${s.status})`).join(' · ')}
-              </p>
+            <p className="font-black text-sm text-foreground flex items-center gap-1.5"><CreditCard className="w-4 h-4 text-gold" /> {t('phase10.users.sub_title', '4 · Estado cooperativo del socio')}</p>
+            <p className="text-[11px] text-muted-foreground">
+              {t('phase10.users.sub_current', 'Actual:')} <b>{selected.coop_membership_status || 'PROSPECT'}</b> · {t('phase10.users.shares_count', 'participaciones registradas')}: {fgo.shares.reduce((a, s) => a + (Number(s.shares_delta) || 0), 0)} dm² · {t('phase10.users.tranches_count', 'tramos')}: {fgo.tranches.length} · {t('phase10.users.lots_count', 'lotes P activos')}: {fgo.lots.filter((l) => Number(l.micro_p_remaining) > 0).length}
+            </p>
+            {(fgo.shares.length > 0 || fgo.tranches.length > 0 || fgo.lots.length > 0) && (
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-2 text-[10px] text-muted-foreground">
+                <div className="rounded-lg border border-border bg-background/60 p-2">
+                  <p className="font-black text-foreground mb-1">{t('phase10.users.shares_title', 'Participaciones (member_share_register)')}</p>
+                  {fgo.shares.slice(0, 4).map((s) => (
+                    <p key={s.id} className="tabular-nums">{Number(s.shares_delta) > 0 ? '+' : ''}{s.shares_delta} dm² · {Number(s.nominal_eur || 0).toFixed(2)} € · {s.payment_source}</p>
+                  ))}
+                </div>
+                <div className="rounded-lg border border-border bg-background/60 p-2">
+                  <p className="font-black text-foreground mb-1">{t('phase10.users.tranches_title', 'Tramos (participation_tranches)')}</p>
+                  {fgo.tranches.slice(0, 4).map((t2) => (
+                    <p key={t2.id} className="tabular-nums">{t2.shares_count} dm² · {t2.duration_months} m · {t2.status}</p>
+                  ))}
+                </div>
+                <div className="rounded-lg border border-border bg-background/60 p-2">
+                  <p className="font-black text-foreground mb-1">{t('phase10.users.lots_title', 'Lotes de Puntos (p_lots)')}</p>
+                  {fgo.lots.slice(0, 4).map((l) => (
+                    <p key={l.id} className="tabular-nums">{(Number(l.micro_p_remaining) / 1000).toFixed(0)} P · {l.state} · {l.source_type}</p>
+                  ))}
+                </div>
+              </div>
             )}
             <div className="grid grid-cols-1 md:grid-cols-3 gap-2.5">
               <div>
@@ -300,8 +328,8 @@ const Phase10UserSuperAdmin = () => {
               <div className="flex items-end">
                 <Button size="sm" className="w-full"
                   title={subAction === 'ACTIVATE'
-                    ? t('phase10.users.sub_activate_hint', 'Activa (o cambia) el plan indicado del catálogo subscription_plans para este usuario, cancelando el plan activo previo.')
-                    : t('phase10.users.sub_deactivate_hint', 'Cancela la suscripción aplicando la regla vigente de conservación de puntos inmaduros (keep_pct) y reciclando el resto al fondo comunitario.')}
+                    ? t('phase10.users.sub_activate_hint', 'Marca al socio como miembro activo de la cooperativa (estado cooperativo ACTIVE_MEMBER); la etiqueta de plan queda solo en la auditoría.')
+                    : t('phase10.users.sub_deactivate_hint', 'Inicia el aviso de baja del socio (estado cooperativo NOTICE_GIVEN); la liquidación definitiva sigue el flujo del Consejo.')}
                   disabled={!!busy}
                   onClick={() => rpc('admin_manage_user_subscription', { p_target_user_id: selected.id, p_action: subAction, p_plan_code: subAction === 'ACTIVATE' ? planCode : null, p_reason: reason }, 'sub')}>
                   {busy === 'sub' ? <Loader2 className="w-3.5 h-3.5 mr-1 animate-spin" /> : <CreditCard className="w-3.5 h-3.5 mr-1" />}

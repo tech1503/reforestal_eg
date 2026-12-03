@@ -8,6 +8,7 @@ import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
+import { supabase } from '@/lib/customSupabaseClient';
 import { useAuth } from '@/contexts/SupabaseAuthContext';
 import { useFinancial } from '@/contexts/FinancialContext';
 import { useToast } from '@/components/ui/use-toast';
@@ -56,6 +57,22 @@ const GovernanceSection = () => {
   }, [user?.id]);
 
   useEffect(() => { load(); }, [load]);
+
+  // C4 — sincronización inmediata con /admin: realtime sobre proposals + votos + recarga al enfocar
+  useEffect(() => {
+    if (!user?.id) return undefined;
+    const ch = supabase
+      .channel('c4_governance_proposals')
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'proposals' }, () => load())
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'votes' }, () => load())
+      .subscribe();
+    const onFocus = () => load();
+    window.addEventListener('focus', onFocus);
+    return () => {
+      supabase.removeChannel(ch);
+      window.removeEventListener('focus', onFocus);
+    };
+  }, [user?.id, load]);
 
   const myVoteFor = (proposalId) => myVotes.find((v) => v.proposal_id === proposalId)?.vote;
 

@@ -843,6 +843,17 @@
       "success_desc": "Tu perfil ha sido actualizado. Los puntos de gamificación se otorgarán automáticamente.",
       "error_title": "Error",
       "success_bonus": "¡Actualización de perfil! Has ganado +{{credits}} Puntos de Bonificación."
+    },
+    "fgo": {
+      "title": "Tu estado cooperativo",
+      "nickname": "Apodo",
+      "land_dollar": "Land-Dollars activos",
+      "xp": "XP total",
+      "coop": "Estado cooperativo"
+    },
+    "history": {
+      "title": "Movimientos recientes de Puntos",
+      "empty": "Aún no hay movimientos."
     }
   },
   "genesisQuest": {
@@ -2586,10 +2597,10 @@
   },
   "phase7": {
     "title": "Consejo de Administración Cooperativo",
-    "subtitle": "Monitor financiero, Libro de Socios § 30 GenG, Co-Creación, Pioneros, cortafuegos Sybil, red Myzel y misiones",
+    "subtitle": "Monitor financiero, Libro de Socios, Co-Creación, Pioneros, cortafuegos Sybil, red Myzel y misiones",
     "tabs": {
       "financial": "Monitor Financiero & Solvencia",
-      "socios": "Libro de Socios § 30 GenG",
+      "socios": "Libro de Socios",
       "cocreation": "Co-Creación",
       "pioneers": "Pioneros fundadores",
       "sybil": "Cortafuegos Sybil & Eventos",
@@ -2606,7 +2617,7 @@
       "confirm": "Confirmar",
       "cancel": "Cancelar",
       "run": "Ejecutar",
-      "export_csv": "Exportar CSV (legal § 30 GenG)",
+      "export_csv": "Exportar CSV (Libro de Socios)",
       "approve": "Aprobar",
       "reject": "Rechazar",
       "grant": "Activar",
@@ -2639,7 +2650,7 @@
       "cron_log": "Log de crons (admin_cron_runs)"
     },
     "socios": {
-      "title": "Libro de Socios & Cierre Trimestral (§ 30 GenG)",
+      "title": "Libro de Socios y Cierre Trimestral",
       "quarter": "Trimestre",
       "approve_batch": "Aprobar trimestre colectivo (3510 → 2900)",
       "dm2": "dm²",
@@ -2901,11 +2912,11 @@
       "cat_day1": "Día 1",
       "cat_myzel": "Red Myzel",
       "cat_anastomose": "Anastomose",
-      "cat_lifo_legal": "Legal/Fiscal (LIFO)",
+      "cat_lifo_legal": "Legal y fiscal",
       "cat_sybil_entropy": "Sybil y Entropía",
       "numeric_value": "Valor numérico",
       "json_value": "Valor JSON (opcional)",
-      "audit_title": "Log de cambios admin (auditoría GenG)",
+      "audit_title": "Auditoría de cambios de administración",
       "audit_empty": "Aún no hay cambios registrados.",
       "level": "Nivel",
       "xp_required": "XP acumulada requerida",
@@ -3212,9 +3223,9 @@
       "deactivated": "Campaña desactivada"
     },
     "users": {
-      "title": "Gestión directa de usuarios, regalos, misiones y suscripciones",
-      "sub": "Busca un socio por email/nombre/apodo y actúa sobre su cuenta: estado, regalos (puntos/Land-Dollars/dm²), misiones y plan de suscripción. Todo vía RPCs admin_* auditados.",
-      "hint": "Ninguna acción borra datos: suspender bloquea solo el acceso operativo, SOFT_DELETE anonimiza los datos personales (DSGVO) y deja intacta la contabilidad cooperativa; regalos/misiones/suscripciones se acreditan por los canales oficiales (ic_ledger, mission_unlock_log, subscriptions).",
+      "title": "Gestión directa de usuarios, regalos, misiones y estado cooperativo",
+      "sub": "Busca un socio por email/nombre/apodo y actúa sobre su cuenta: estado, regalos (puntos/Land-Dollars/dm²), misiones y estado cooperativo (ficha 360° FGO). Todo vía RPCs admin_* auditados.",
+      "hint": "Ninguna acción borra datos: suspender bloquea solo el acceso operativo, la baja anonimizada (SOFT_DELETE) limpia los datos personales conforme al RGPD y deja intacta la contabilidad cooperativa; regalos y misiones se acreditan por los canales oficiales FGO (lotes de Puntos y XP del perfil), auditados en el libro de administración.",
       "search_ph": "Buscar por email, nombre o apodo… (mín. 2 caracteres)",
       "search": "Buscar",
       "new_search": "Nueva búsqueda",
@@ -3248,7 +3259,7 @@
       "mission_complete_hint": "Marca la misión completada (autoaprobada: acredita sus XP por pilar) y paga sus puntos oficiales (+ eco al padrino si la misión lo define).",
       "unlock": "Desbloquear",
       "complete": "Completar y recompensar",
-      "sub_title": "4 · Gestionar suscripción",
+      "sub_title": "4 · Estado cooperativo del socio",
       "sub_current": "Actual:",
       "sub_action": "Acción",
       "sub_activate": "ACTIVATE — activar/cambiar plan",
@@ -3258,7 +3269,14 @@
       "sub_deactivate_hint": "Cancela la suscripción aplicando la regla vigente de conservación de puntos inmaduros (keep_pct) y reciclando el resto al fondo comunitario.",
       "sub_apply": "Aplicar",
       "ok": "Acción ejecutada y auditada",
-      "search_hint": "Busca en profiles por email, nombre, apodo o código de referido (solo admin vía RLS)."
+      "search_hint": "Busca en profiles por email, nombre, apodo o código de referido (solo admin vía RLS).",
+      "coop_status": "Estado cooperativo",
+      "shares_count": "participaciones registradas",
+      "tranches_count": "tramos",
+      "lots_count": "lotes P activos",
+      "shares_title": "Participaciones",
+      "tranches_title": "Tramos",
+      "lots_title": "Lotes de Puntos"
     }
   },
   "tranches": {

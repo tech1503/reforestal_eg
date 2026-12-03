@@ -123,7 +123,6 @@ export const FinancialProvider = ({ children }) => {
         .on('postgres_changes', { event: '*', schema: 'public', table: 'contributions', filter: `user_id=eq.${user.id}` }, () => fetchFinancialData())
         .on('postgres_changes', { event: '*', schema: 'public', table: 'share_conversions', filter: `user_id=eq.${user.id}` }, () => fetchFinancialData())
         .on('postgres_changes', { event: '*', schema: 'public', table: 'profiles', filter: `id=eq.${user.id}` }, () => fetchFinancialData())
-        .on('postgres_changes', { event: '*', schema: 'public', table: 'user_xp', filter: `user_id=eq.${user.id}` }, () => fetchFinancialData())
         .on('postgres_changes', { event: '*', schema: 'public', table: 'node_brightness', filter: `node_id=eq.${user.id}` }, () => fetchFinancialData())
         .subscribe();
 
