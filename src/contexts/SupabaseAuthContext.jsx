@@ -2,7 +2,8 @@
 import React, { createContext, useContext, useEffect, useState, useCallback, useMemo, useRef } from 'react';
 import { supabase } from '@/lib/customSupabaseClient';
 import { useNavigate } from 'react-router-dom';
-import { processReferralOnSignup } from '@/services/referralService'; 
+import { processReferralOnSignup } from '@/services/referralService';
+import { readAttribution, clearAttribution } from '@/utils/phase4Phygital';
 
 const AuthContext = createContext(undefined);
 
@@ -108,8 +109,16 @@ export const AuthProvider = ({ children }) => {
   }, [navigate]);
 
   const completeOnboarding = useCallback(async (userId) => {
-    const { data, error } = await supabase.rpc('complete_onboarding', { p_idempotency_key: `golden_hour_endowment:${userId}` });
+    // C6 — código de invitación dinámico (/:code → Golden Hour → Genesis → alta):
+    // se lee de readAttribution() y se entrega al RPC de onboarding como
+    // p_invite_code; el storage solo se limpia tras confirmación del backend.
+    const inviteCode = readAttribution()?.code || null;
+    const { data, error } = await supabase.rpc('complete_onboarding', {
+      p_idempotency_key: `golden_hour_endowment:${userId}`,
+      p_invite_code: inviteCode,
+    });
     if (error) throw error;
+    if (data) clearAttribution();
     return data;
   }, []);
 
@@ -142,12 +151,13 @@ export const AuthProvider = ({ children }) => {
         }
 
         if (event === 'SIGNED_IN' && currentSession) {
-          
-          // LÓGICA DE REFERIDOS BLINDADA — solo en el primer registro
-          const storedRef = localStorage.getItem('reforestal_ref');
-          if (storedRef && isFreshRegistration(currentSession.user)) {
 
-              localStorage.removeItem('reforestal_ref');
+          // LÓGICA DE REFERIDOS BLINDADA — solo en el primer registro.
+          // C6: la atribución se lee de readAttribution() (ruta /:code) y el
+          // storage se limpia SOLO tras confirmación exitosa del backend
+          // (dentro de processReferralOnSignup, vía clearAttribution).
+          const storedRef = localStorage.getItem('reforestal_ref') || readAttribution()?.code || null;
+          if (storedRef && isFreshRegistration(currentSession.user)) {
               processReferralOnSignup(currentSession.user.id, storedRef)
                   .catch(err => console.error("Referral error:", err));
           }
@@ -203,19 +213,24 @@ export const AuthProvider = ({ children }) => {
     };
   }, [fetchProfile, completeOnboarding]); 
 
-  const signUp = useCallback(async (email, password, displayName, nickname) => {
+  const signUp = useCallback(async (email, password, displayName, nickname, inviteCode = null) => {
     const cleanNickname = (nickname || '').replace(/[^a-z0-9]/g, '').toLowerCase();
+    // C6 — atribución dinámica extremo a extremo: el código guardado por
+    // persistAttribution (/:code → Golden Hour) viaja en la metadata del alta
+    // como referrer_code/invite_code (el nickname propio sigue en referral_code).
+    const referrerCode = inviteCode || readAttribution()?.code || null;
 
-    const { data, error } = await supabase.auth.signUp({ 
-      email: email, 
-      password: password, 
-      options: { 
-        data: { 
-          name: displayName,       
-          referral_code: cleanNickname
+    const { data, error } = await supabase.auth.signUp({
+      email: email,
+      password: password,
+      options: {
+        data: {
+          name: displayName,
+          referral_code: cleanNickname,
+          ...(referrerCode ? { referrer_code: referrerCode, invite_code: referrerCode } : {}),
         },
         emailRedirectTo: `${window.location.origin}/auth`
-      } 
+      }
     });
     if (error) throw error;
     return data;

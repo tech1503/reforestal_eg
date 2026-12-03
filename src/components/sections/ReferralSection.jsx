@@ -142,6 +142,9 @@ const ReferralSection = () => {
     const channel = supabase
       .channel(`c3_myzel_p2p_${user.id}`)
       .on('postgres_changes', { event: '*', schema: 'public', table: 'mycelium_edges' }, fetchP2P)
+      // C6 — refresco cuando /admin actualiza system_rules_config (la curva de
+      // permeabilidad vive ahí y alimenta get_myzel_permeability en vivo)
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'system_rules_config' }, fetchP2P)
       .subscribe();
     return () => { window.removeEventListener('focus', onFocus); supabase.removeChannel(channel); };
   }, [user?.id, fetchP2P, fetchXpSummary, p2pEnabled]);
@@ -172,7 +175,10 @@ const ReferralSection = () => {
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
         {[
           { title: t('r4.myzel.stat_allies', 'Aliados directos'), value: `${activeEdges.length}${p2p.maxG1 !== null ? ` / ${p2p.maxG1}` : ''}`, icon: Users },
-          { title: t('r4.myzel.stat_perm', 'Permeabilidad del micelio'), value: `${permPct} %`, icon: Gauge },
+          // C6 — KPI superior lee EXACTAMENTE el mismo valor dinámico de
+          // get_myzel_permeability que alimenta la barra inferior (permPct),
+          // sin ningún número hardcodeado
+          { title: t('r4.myzel.stat_perm', 'Permeabilidad del micelio'), value: permPct, suffix: ' %', icon: Gauge },
           { title: t('c3.myzel.stat_pending', 'Solicitudes pendientes'), value: pendingEdges.length, icon: Radio },
         ].map((stat, index) => {
           const Icon = stat.icon;
@@ -182,7 +188,7 @@ const ReferralSection = () => {
                 <div>
                   <p className="text-muted-foreground text-sm font-medium uppercase tracking-wide">{stat.title}</p>
                   <p className="text-3xl font-black text-gradient-gold drop-shadow-md mt-1 tabular-nums">
-                    {p2p.loading ? <Loader2 className="h-6 w-6 animate-spin text-[#5b8370]" /> : formatNumber(stat.value)}
+                    {p2p.loading ? <Loader2 className="h-6 w-6 animate-spin text-[#5b8370]" /> : <span>{typeof stat.value === 'number' ? formatNumber(stat.value) : stat.value}{stat.suffix || ''}</span>}
                   </p>
                 </div>
                 <div className="p-3 rounded-xl bg-muted"><Icon className="w-6 h-6 text-emerald-600 dark:text-[#A3C9A8]" /></div>

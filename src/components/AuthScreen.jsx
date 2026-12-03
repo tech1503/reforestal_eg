@@ -14,6 +14,7 @@ import heroImg1 from '@/assets/hero-home-reforestal.webp';
 import { useNavigate } from 'react-router-dom'; 
 import ThemeSwitcher from '@/components/ThemeSwitcher';
 import { supabase } from '@/lib/customSupabaseClient';
+import { readAttribution } from '@/utils/phase4Phygital';
 import logoDorado from '@/assets/icons/Logo-Reforestal-1.svg';
 
 const AuthScreen = () => {
@@ -97,7 +98,10 @@ const AuthScreen = () => {
         if (error) throw error;
         toast({ title: t('auth.welcome'), description: t('auth.welcome_message', "Successfully signed in.") });
       } else {
-        const { data, error } = await signUp(email, password, name, nickname);
+        // C6 — el formulario de alta entrega el código de invitación persistido
+        // (/:code → Golden Hour → Genesis) para la vinculación dinámica en mycelium_edges
+        const inviteCode = readAttribution()?.code || null;
+        const { data, error } = await signUp(email, password, name, nickname, inviteCode);
         if (error) throw error;
         if (data?.session) {
             toast({ title: t('auth.account_created', "Account created!"), description: t('auth.welcome', "Welcome!") });

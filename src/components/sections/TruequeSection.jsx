@@ -258,17 +258,23 @@ const TruequeSection = () => {
                 category === c ? 'bg-[#2E4F3E] text-[#F4F1EA] border-[#2E4F3E]' : 'bg-card text-muted-foreground border-border hover:border-[#A3C9A8]/50'
               )}
             >
-              <Icon size={13} /> {t(meta.labelKey, c)}
+              <Icon size={13} /> <span>{t(meta.labelKey, c)}</span>
             </button>
           );
         })}
       </div>
 
-      {/* Catálogo */}
+      {/* Catálogo — C6: keys estables y distintos en carga vs. lista para evitar
+          removeChild sobre nodos de texto adyacentes a renderizados condicionales */}
       {loading ? (
-        <div className="flex justify-center py-16 text-muted-foreground"><Loader2 className="animate-spin mr-2" /> {t('common.loading', 'Cargando…')}</div>
+        <div key="trueque-loading" className="flex justify-center py-16 text-muted-foreground">
+          <span className="inline-flex items-center gap-2">
+            <Loader2 className="animate-spin" />
+            <span>{t('common.loading', 'Cargando…')}</span>
+          </span>
+        </div>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+        <div key="trueque-catalog" className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
           {visible.map((p) => {
             const gate = canBuyTrueque({ product: p, membershipStage: stage, waxSealTier: waxTier });
             const cost = truequeCost(p, 1);
@@ -290,7 +296,7 @@ const TruequeSection = () => {
                     {p.category && CATEGORY_META[p.category] && (
                       <span className="absolute left-3 top-3 inline-flex items-center gap-1 rounded-full bg-black/45 px-2.5 py-1 text-[9px] font-black uppercase tracking-[0.15em] text-[#F4F1EA] backdrop-blur">
                         {(() => { const Icon = CATEGORY_META[p.category].icon; return <Icon size={10} />; })()}
-                        {t(CATEGORY_META[p.category].labelKey, p.category)}
+                        <span>{t(CATEGORY_META[p.category].labelKey, p.category)}</span>
                       </span>
                     )}
                   </div>
@@ -299,12 +305,12 @@ const TruequeSection = () => {
                       <h3 className="font-black text-[#1A1612] dark:text-[#F4F1EA] leading-snug">{p.name}</h3>
                       {p.wax_seal && (
                         <Badge className="bg-gradient-gold text-[#1A1612] border-0 text-[9px] font-black shrink-0">
-                          <Sparkles size={10} className="mr-0.5" /> Wachssiegel
+                          <Sparkles size={10} className="mr-0.5" /> <span>Wachssiegel</span>
                         </Badge>
                       )}
                       {comingSoonPhysical && (
                         <Badge className="bg-amber-500/15 text-amber-600 dark:text-amber-300 border border-amber-500/40 text-[9px] font-black shrink-0">
-                          <Lock size={10} className="mr-0.5" /> {t('phase6.trueque.coming_soon', 'Próximamente')}
+                          <Lock size={10} className="mr-0.5" /> <span>{t('phase6.trueque.coming_soon', 'Próximamente')}</span>
                         </Badge>
                       )}
                     </div>
@@ -324,9 +330,11 @@ const TruequeSection = () => {
                     {!gate.ok && (
                       <p className="mb-2 inline-flex items-center gap-1 text-[10px] font-bold text-amber-600 dark:text-amber-400 rounded-lg border border-amber-500/30 bg-amber-50 dark:bg-amber-950/30 px-2 py-1.5">
                         <Lock size={10} />
-                        {gate.reason === 'WAX_SEAL_PRIVILEGE_REQUIRED'
-                          ? t('phase6.trueque.wax_needed', 'Requiere sello de cera: {{tiers}} (certificación Feld-Pionier). Tu nivel: {{tier}}', { tiers: WAX_SEAL_TIERS.join(' / '), tier: waxTier })
-                          : t('phase6.trueque.verified_needed', 'Requiere membresía verificada')}
+                        <span>
+                          {gate.reason === 'WAX_SEAL_PRIVILEGE_REQUIRED'
+                            ? t('phase6.trueque.wax_needed', 'Requiere sello de cera: {{tiers}} (certificación Feld-Pionier). Tu nivel: {{tier}}', { tiers: WAX_SEAL_TIERS.join(' / '), tier: waxTier })
+                            : t('phase6.trueque.verified_needed', 'Requiere membresía verificada')}
+                        </span>
                       </p>
                     )}
 
@@ -339,9 +347,11 @@ const TruequeSection = () => {
                         className="w-full font-black bg-gradient-to-b from-[#635BFF] to-[#4640c9] text-white hover:brightness-110 disabled:opacity-50"
                       >
                         {checkoutBusy === p.id ? <Loader2 size={14} className="mr-1.5 animate-spin" /> : <CreditCard size={14} className="mr-1.5" />}
-                        {comingSoonPhysical
-                          ? t('phase6.trueque.coming_soon', 'Próximamente')
-                          : t('phase8.trueque.pay_eur_stripe', 'Truequear · {{points}} P + {{eur}} con Stripe', { points: formatNumber(cost.points), eur: formatEur(cost.eurFee) })}
+                        <span>
+                          {comingSoonPhysical
+                            ? t('phase6.trueque.coming_soon', 'Próximamente')
+                            : t('phase8.trueque.pay_eur_stripe', 'Truequear · {{points}} P + {{eur}} con Stripe', { points: formatNumber(cost.points), eur: formatEur(cost.eurFee) })}
+                        </span>
                       </Button>
                     ) : (
                       <Button
@@ -351,9 +361,11 @@ const TruequeSection = () => {
                         className="w-full font-black bg-gradient-to-b from-[#A3C9A8] to-[#2E4F3E] text-[#1A1612] hover:brightness-110 disabled:opacity-50"
                       >
                         {buying === p.id ? <Loader2 size={14} className="mr-1.5 animate-spin" /> : <ShoppingBag size={14} className="mr-1.5" />}
-                        {comingSoonPhysical
-                          ? t('phase6.trueque.coming_soon', 'Próximamente')
-                          : t('phase6.trueque.buy_cta', 'Truequear · {{points}} P', { points: formatNumber(cost.points) })}
+                        <span>
+                          {comingSoonPhysical
+                            ? t('phase6.trueque.coming_soon', 'Próximamente')
+                            : t('phase6.trueque.buy_cta', 'Truequear · {{points}} P', { points: formatNumber(cost.points) })}
+                        </span>
                       </Button>
                     )}
                   </CardContent>
@@ -397,11 +409,11 @@ const TruequeSection = () => {
           </div>
           <Button onClick={handleDonate} disabled={donating} className="font-black bg-gradient-gold text-[#1A1612] hover:brightness-110">
             {donating ? <Loader2 size={14} className="mr-1.5 animate-spin" /> : <Package size={14} className="mr-1.5" />}
-            {t('phase6.trueque.donate_cta', 'Aportar al fondo de padrinos')}
+            <span>{t('phase6.trueque.donate_cta', 'Aportar al fondo de padrinos')}</span>
           </Button>
           {donationMode === 'points' && !donationRequiresLevel(levelC) && (
             <span className="text-[10px] font-bold text-amber-600 dark:text-amber-400 inline-flex items-center gap-1">
-              <Lock size={10} /> {t('phase6.trueque.donate_need_c2', 'Nivel Community ≥ 2 requerido (tienes {{n}})', { n: levelC })}
+              <Lock size={10} /> <span>{t('phase6.trueque.donate_need_c2', 'Nivel Community ≥ 2 requerido (tienes {{n}})', { n: levelC })}</span>
             </span>
           )}
         </div>

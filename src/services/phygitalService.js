@@ -30,12 +30,14 @@ export const submitGenesisQuest = ({ userId, profileResult, sessionId, idempoten
     p_answers: answers || null,
   });
 
-export const completeStep3Rooting = ({ sponsorCode = null, email = null, fingerprint = null, idempotencyKey = null }) =>
+export const completeStep3Rooting = ({ sponsorCode = null, email = null, fingerprint = null, idempotencyKey = null, inviteCode = null }) =>
   rpc('complete_step3_rooting', {
     p_sponsor_code: sponsorCode,
     p_email: email,
     p_fingerprint: fingerprint,
     p_idempotency_key: idempotencyKey,
+    // C6 — código de invitación dinámico (readAttribution) como parámetro opcional
+    p_invite_code: inviteCode,
   });
 
 export const submitMissionResponse = (missionId, responses, idempotencyKey = null) =>

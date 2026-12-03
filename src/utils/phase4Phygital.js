@@ -123,6 +123,21 @@ export const readAttribution = () => {
   return memoryAttribution;
 };
 
+/**
+ * Limpia la atribución persistida. SOLO debe llamarse tras la confirmación
+ * exitosa del backend (signUp/onboarding): mientras tanto el código de
+ * invitación debe seguir disponible para reintentos (C6).
+ */
+export const clearAttribution = () => {
+  memoryAttribution = null;
+  try {
+    sessionStorage.removeItem(ATTRIBUTION_KEY);
+    sessionStorage.removeItem('pending_referral_code');
+    localStorage.removeItem(ATTRIBUTION_KEY);
+    localStorage.removeItem('reforestal_ref');
+  } catch { /* storage no disponible */ }
+};
+
 // ---------------------------------------------------------------
 // Niveles XP (espejo de xp_level_thresholds / get_xp_level)
 // ---------------------------------------------------------------
