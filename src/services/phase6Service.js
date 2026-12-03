@@ -96,7 +96,7 @@ export const fetchQuarterlyReservedDm2 = async (userId) => {
 export const fetchTruequeProducts = async () => {
   const { data, error } = await supabase
     .from('exchange_products')
-    .select('id, name, description, category, price, price_points, eur_fee, kind, requires_verified, wax_seal, ld_bills_per_unit, is_active, stock, image_url')
+    .select('id, name, description, category, price, price_points, eur_fee, kind, requires_verified, wax_seal, ld_bills_per_unit, is_active, stock, image_url, bonus_pct')
     .eq('is_active', true)
     .not('price_points', 'is', null)
     .order('price_points', { ascending: true });

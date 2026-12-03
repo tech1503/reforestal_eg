@@ -447,6 +447,14 @@ const TranchesSection = () => {
             </div>
           </div>
 
+          {/* C7 — Agio vigente + alcance exacto del descuento activo (leído en vivo de get_active_agio_config) */}
+          <div className="rounded-xl border border-border bg-muted/30 p-3 text-[11px] text-muted-foreground flex items-start gap-2">
+            <ShieldCheck className="w-3.5 h-3.5 mt-0.5 shrink-0 text-emerald-600 dark:text-emerald-300" />
+            <span>
+              {t('tranches.config.aktiven_note', 'Agio vigente: €{{agio}} por participación (garantía de precio al crear el tramo). El descuento activo del {{disc}} % aplica solo al convertir tus puntos reservados en participaciones nuevas; los tramos en efectivo pagan el Agio completo.', { agio: agioPerShare.toFixed(6), disc: Number(agio?.aktiven_agio_discount_pct ?? 0).toFixed(2) })}
+            </span>
+          </div>
+
           <label className="flex items-start gap-3 rounded-xl border border-border bg-background/60 p-3 cursor-pointer">
             <Checkbox checked={declaration} onCheckedChange={(v) => setDeclaration(v === true)} className="mt-0.5" />
             <span className="text-sm text-foreground">

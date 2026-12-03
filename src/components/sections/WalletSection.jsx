@@ -193,6 +193,9 @@ export default function WalletSection() {
         p_item_id: item.id,
         p_target_slot_index: item.kind === 'SLOT_ACCELERATOR' ? Number(shopSlotPick) : null,
         p_target_mission_id: item.kind === 'MISSION_UNLOCK' ? shopMissionPick : null,
+        // C7: la misión bloqueada seleccionada viaja en p_metadata.mission_id;
+        // el backend escribe mission_unlock_log y QuestsSection se refresca en vivo
+        p_metadata: item.kind === 'MISSION_UNLOCK' && shopMissionPick ? { mission_id: shopMissionPick } : null,
       });
       if (error) throw error;
       toast({

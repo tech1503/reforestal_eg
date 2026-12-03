@@ -212,7 +212,7 @@
       "unique_id": "Eindeutige ID",
       "status_label": "Status",
       "verified_status": "Verifiziert",
-      "land_title": "Deine Land-Dollars"
+      "land_title": "Konsolidierter Boden"
     },
     "rewards": {
       "title": "Freigeschaltete Belohnungen",
@@ -299,7 +299,7 @@
     },
     "gift_modal": {
       "title": "Land-Dollar verschenken",
-      "desc": "Teile deinen persönlichen Link: Wer ihn öffnet, verwurzelt 1 dm² mit dir als Pate. 100 P = 1 dm².",
+      "desc": "Teile deinen persönlichen Link: Wer ihn öffnet, wird mit dir verwurzelt.",
       "open_panel": "Geschenk-Budget im Myzel-Netz festlegen"
     },
     "shares": {
@@ -2180,7 +2180,7 @@
     "explain4_body": "Dein Willkommens-Land-Dollar, Punkte, die {{maturityDays}} Tage reifen, und eine Community, die vom ersten Tag an mit dir wächst."
   },
   "phase5": {
-    "subtitle": "30-Tage-Katalog · Wellen 2–4 · Fertigkeitenbaum · Meilensteine",
+    "subtitle": "30-Tage-Katalog · Wellen {{waves}} · Fertigkeitenbaum · Meilensteine",
     "tab_waves": "Wellen 30 Tage",
     "theme": {
       "appearance": "Darstellung",
@@ -2292,6 +2292,9 @@
       "filter_q1": "Darf ich von „Preis/Gewinn“ sprechen? (Ja/Nein)",
       "filter_q2": "Ist das Boden-Zertifikat ein Bürger-Kontingent? (Ja/Nein)",
       "filter_ok": "Filter bestanden: nie „Preis/Gewinn“, immer „versiegeltes Boden-Zertifikat / Bürger-Kontingent“."
+    },
+    "wave": {
+      "title": "Welle {{n}}"
     }
   },
   "phase6": {
@@ -2460,7 +2463,10 @@
       "my_purchases": "Meine Trueques",
       "kind_label": "Art",
       "coming_soon": "Coming Soon",
-      "coming_soon_hint": "Physischer Versand kommt bald: heute kannst du digitale Land-Dollar tauschen und in den Community-Fonds einzahlen."
+      "coming_soon_hint": "Physischer Versand kommt bald: heute kannst du digitale Land-Dollar tauschen und in den Community-Fonds einzahlen.",
+      "bonus_badge": "−{{pct}} % kooperativ",
+      "matured_note": "Der Tausch wird nur mit gereiften Punkten bezahlt; Punkte in Reifung werden hier nicht ausgegeben.",
+      "insufficient_matured": "Zu wenig gereifte Punkte: du hast {{have}} P gereift, das Produkt kostet {{need}} P."
     },
     "gov": {
       "badge": "Phase 6 · Genossenschaftliche Governance",
@@ -2806,7 +2812,11 @@
         "land_dollar": "Land-Dollar physisch",
         "seguridad": "Physisch/verifiziert",
         "all": "Alle"
-      }
+      },
+      "bonus_pct": "Bonus pro Produkt (%)",
+      "bonus_pct_hint": "Leer übernimmt den globalen Bonus (0–50 %).",
+      "bonus_global": "Globaler Bonus (%)",
+      "bonus_global_hint": "0–50 %. Wird als Kooperationsbonus-Regel gespeichert und wirkt sofort im Trueque des Mitglieds."
     },
     "cfg": {
       "rules_title": "Systemregeln (Tokenomics · Recht · Netz)",
@@ -3219,7 +3229,8 @@
       "declaration_desc": "Ich beantrage die Zeichnung von Geschäftsanteilen der Reforestal eG und akzeptiere, dass nur ein Tramo gleichzeitig offen sein kann. Erklärung und Aufnahme werden archiviert.",
       "submit": "Tramo erstellen & SEPA-Mandat einrichten",
       "need_first": "Zuerst den 1. obligatorischen Anteil zahlen (Block oben).",
-      "need_first_desc": "Der 1. Anteil muss oben beglichen sein, bevor ein Tramo eröffnet werden kann."
+      "need_first_desc": "Der 1. Anteil muss oben beglichen sein, bevor ein Tramo eröffnet werden kann.",
+      "aktiven_note": "Aktuelles Agio: €{{agio}} pro Beteiligung (Preisgarantie beim Anlegen der Tranche). Der aktive Rabatt von {{disc}} % gilt nur beim Umwandeln deiner vorgemerkten Punkte in neue Beteiligungen; Bar-Tranchen zahlen das volle Agio."
     },
     "active": {
       "title": "Du hast bereits einen offenen Tramo",
@@ -3424,7 +3435,8 @@
       "formula": "Stufe ×{{m}} + Synergie +{{bSyn}} + Shop +{{bShop}} = ×{{f}} (Cap ×{{cap}})",
       "only_xp": "Dieser Multiplikator gilt nur für XP, die Du verdienst; er multipliziert niemals Deine Punkte P.",
       "level": "XP-Gesamtlevel: {{n}} · verfügbare Freischalt-Slots: {{s}} von 4",
-      "paused": "Pausiert wegen einer offenen Rate: Dein Multiplikator fällt auf ×1,0 zurück, bis Du sie ausgeglichen hast."
+      "paused": "Pausiert wegen einer offenen Rate: Dein Multiplikator fällt auf ×1,0 zurück, bis Du sie ausgeglichen hast.",
+      "shares": "Stufe {{tier}} nach anrechenbaren Beteiligungen: {{n}} (eingezahlt + vorgemerkt) · Slots: {{s}} von 4"
     },
     "slots": {
       "title": "Parallele Freischalt-Slots ({{n}} von 4)",
@@ -3442,7 +3454,7 @@
       "claimed": "Knoten dauerhaft freigeschaltet",
       "abandon": "Abbrechen",
       "abandoned": "Slot freigegeben",
-      "locked_slot": "Steige im XP-Level auf, um diesen Slot zu nutzen.",
+      "locked_slot": "Dieser Slot schaltet sich frei, sobald deine Beteiligungsstufe steigt (eingezahlt + vorgemerkt).",
       "xp_reward": "+{{xp}} XP beim Abschluss (nur XP, 0 Punkte)",
       "bestand": "Dauerhafter Schutz: bereits freigeschaltete Knoten ({{n}}) werden niemals wieder gesperrt.",
       "err": "Slot konnte nicht aktualisiert werden"
@@ -3574,7 +3586,7 @@
   "c3": {
     "tree": {
       "title": "Freischalt-Baum",
-      "subtitle": "XP-Stufe {{level}} · {{xp}} XP · Multiplikator ×{{f}} · {{slots}} von 4 Slots verfügbar",
+      "subtitle": "XP-Stufe {{level}} · {{xp}} XP · Multiplikator ×{{f}} · {{slots}} von 4 Slots · {{shares}} anrechenbare Beteiligungen",
       "overline": "Myzel-Freischaltungen (live)",
       "only_xp": "Freischaltungen vergeben nur XP; niemals Punkte.",
       "slots_title": "Parallele Freischalt-Slots ({{n}} von 4)",
@@ -3591,7 +3603,7 @@
       "timer": "Reifezeit: {{time}}",
       "xp_reward": "+{{xp}} XP beim Abschluss (nur XP, 0 Punkte)",
       "bestand": "Dauerhafter Schutz: bereits freigeschaltete Knoten ({{n}}) werden nie wieder gesperrt.",
-      "locked_slot": "Steige in der XP-Stufe auf, um diesen Slot zu nutzen.",
+      "locked_slot": "Dieser Slot schaltet sich frei, sobald deine Beteiligungsstufe steigt (eingezahlt + vorgemerkt).",
       "catalog_title": "Knoten-Katalog",
       "catalog_sub": "Live vom Vorstand bearbeitet; Änderungen erreichen dich sofort.",
       "cat_myzel": "Myzel",

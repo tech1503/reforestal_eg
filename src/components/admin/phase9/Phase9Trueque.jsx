@@ -14,6 +14,7 @@ const EMPTY_FORM = {
   id: null, name: '', description: '', category: 'amazonas', kind: 'AMAZON',
   price_points: 100, eur_fee: 0, requires_verified: false, wax_seal: false,
   ld_bills_per_unit: 1, image_url: '', stock: -1, is_active: true, impact_description: '',
+  bonus_pct: '', // C7 — vacío = hereda el bono global (fgo_product_bonus_pct)
 };
 
 const KINDS = ['AMAZON', 'LD_PHYSICAL', 'LD_WAX', 'PHYSICAL'];
@@ -33,13 +34,16 @@ const Phase9Trueque = () => {
   const [toggling, setToggling] = useState(null);
   const [form, setForm] = useState(EMPTY_FORM);
   const [editing, setEditing] = useState(false);
+  // C7 — bono cooperativo global (fgo_product_bonus_pct en system_rules_config)
+  const [globalBonus, setGlobalBonus] = useState('');
+  const [savingBonus, setSavingBonus] = useState(false);
 
   const fetchData = useCallback(async () => {
     setLoading(true);
     try {
       const { data, error } = await supabase
         .from('exchange_products')
-        .select('id, name, description, category, kind, price_points, eur_fee, requires_verified, wax_seal, ld_bills_per_unit, image_url, stock, is_active')
+        .select('id, name, description, category, kind, price_points, eur_fee, requires_verified, wax_seal, ld_bills_per_unit, image_url, stock, is_active, bonus_pct')
         .order('price_points', { ascending: true })
         .limit(200);
       if (error) throw error;
@@ -51,14 +55,52 @@ const Phase9Trueque = () => {
     }
   }, [toast, t]);
 
+  const fetchGlobalBonus = useCallback(async () => {
+    try {
+      const { data, error } = await supabase
+        .from('system_rules_config')
+        .select('rule_key, numeric_value')
+        .eq('rule_key', 'fgo_product_bonus_pct')
+        .maybeSingle();
+      if (error) throw error;
+      setGlobalBonus(data?.numeric_value != null ? String(data.numeric_value) : '');
+    } catch { /* regla aún no sembrada */ }
+  }, []);
+
   useEffect(() => {
     fetchData();
+    fetchGlobalBonus();
     // C4 — sincronización inmediata con la sección Trueque del socio
     const ch = supabase.channel('c4_admin_exchange_products')
       .on('postgres_changes', { event: '*', schema: 'public', table: 'exchange_products' }, fetchData)
+      // C7 — el bono global y por producto se propagan en vivo al Trueque del socio
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'system_rules_config' }, fetchGlobalBonus)
       .subscribe();
     return () => { supabase.removeChannel(ch); };
-  }, [fetchData]);
+  }, [fetchData, fetchGlobalBonus]);
+
+  // C7 — guardar el bono cooperativo global (editable vía admin_update_system_rule)
+  const saveGlobalBonus = async () => {
+    const raw = String(globalBonus).trim().replace(',', '.');
+    const val = raw === '' ? null : Number(raw);
+    if (val !== null && (!Number.isFinite(val) || val < 0 || val > 50)) {
+      toast({ variant: 'destructive', title: t('phase9.common.error', 'Error'), description: '0–50 %' });
+      return;
+    }
+    setSavingBonus(true);
+    try {
+      const { error } = await supabase.rpc('admin_update_system_rule', {
+        p_key: 'fgo_product_bonus_pct', p_numeric: val, p_json: null,
+      });
+      if (error) throw error;
+      toast({ title: t('phase9.common.saved', 'Guardado'), description: 'fgo_product_bonus_pct' });
+      await fetchGlobalBonus();
+    } catch (e) {
+      toast({ variant: 'destructive', title: t('phase9.common.error', 'Error'), description: e.message });
+    } finally {
+      setSavingBonus(false);
+    }
+  };
 
   const openCreate = () => { setForm(EMPTY_FORM); setEditing(true); };
   const openEdit = (p) => {
@@ -67,6 +109,7 @@ const Phase9Trueque = () => {
       kind: p.kind || 'AMAZON', price_points: p.price_points ?? 0, eur_fee: p.eur_fee ?? 0,
       requires_verified: !!p.requires_verified, wax_seal: !!p.wax_seal, ld_bills_per_unit: p.ld_bills_per_unit ?? 1,
       image_url: p.image_url || '', stock: p.stock ?? -1, is_active: !!p.is_active, impact_description: p.impact_description || '',
+      bonus_pct: p.bonus_pct != null ? String(p.bonus_pct) : '',
     });
     setEditing(true);
   };
@@ -92,6 +135,18 @@ const Phase9Trueque = () => {
         p_impact_description: form.impact_description || null,
       });
       if (error) throw error;
+      // C7 — bono por producto (vacío = hereda el global); propagación realtime a TruequeSection
+      if (form.id) {
+        const raw = String(form.bonus_pct).trim().replace(',', '.');
+        const bonusVal = raw === '' ? null : Number(raw);
+        if (bonusVal !== null && (!Number.isFinite(bonusVal) || bonusVal < 0 || bonusVal > 50)) {
+          throw new Error('BONUS_PCT_INVALID: 0–50 % (vacío = global)');
+        }
+        const { error: bonusErr } = await supabase.rpc('admin_update_trueque_product_bonus', {
+          p_product_id: form.id, p_bonus_pct: bonusVal,
+        });
+        if (bonusErr) throw bonusErr;
+      }
       toast({ title: t('phase9.common.saved', 'Guardado'), description: form.name });
       setEditing(false);
       await fetchData();
@@ -129,8 +184,26 @@ const Phase9Trueque = () => {
           <h3 className="text-xl font-bold flex items-center gap-2 text-foreground"><ShoppingBag className="text-gold" />{t('phase9.trueque.title', 'Catálogo del Mercado Comunitario')}</h3>
           <p className="text-xs text-muted-foreground mt-1">{t('phase9.trueque.desc', 'Productos con imagen que aparecen al instante en el Trueque del socio.')}</p>
         </div>
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-3 flex-wrap">
           <Badge variant="outline">{products.length} {t('phase9.trueque.list', 'Productos')}</Badge>
+          {/* C7 — bono cooperativo global (se lee en vivo en el Trueque del socio) */}
+          <div className="flex items-center gap-1.5 rounded-lg border border-border bg-background px-2 py-1">
+            <label className="text-[10px] font-black uppercase tracking-wider text-muted-foreground" htmlFor="global-bonus-pct">
+              {t('phase9.trueque.bonus_global', 'Bono global (%)')}
+            </label>
+            <input
+              id="global-bonus-pct"
+              type="number" min="0" max="50" step="0.5"
+              className="w-16 rounded-md border border-border bg-background px-1.5 py-0.5 text-xs font-bold tabular-nums text-foreground focus:border-gold focus:outline-none"
+              value={globalBonus}
+              onChange={(e) => setGlobalBonus(e.target.value)}
+              title={t('phase9.trueque.bonus_global_hint', '0–50 %. Se guarda en la regla fgo_product_bonus_pct y se aplica al instante en el Trueque.')}
+            />
+            <Button variant="outline" size="sm" disabled={savingBonus} onClick={saveGlobalBonus}>
+              {savingBonus ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : null}
+              {t('phase9.common.save', 'Guardar')}
+            </Button>
+          </div>
           <Button variant="outline" size="sm" onClick={fetchData}><RefreshCw className="h-4 w-4 mr-2" />{t('phase9.common.refresh', 'Actualizar')}</Button>
           <Button size="sm" onClick={openCreate} className="bg-gradient-gold text-[#063127] font-bold"><Plus className="h-4 w-4 mr-2" />{t('phase9.trueque.new', 'Nuevo producto')}</Button>
         </div>
@@ -172,6 +245,11 @@ const Phase9Trueque = () => {
               <div>
                 <label className={labelCls}>{t('phase9.trueque.price_points', 'Precio en Puntos')}</label>
                 <input type="number" min="0" className={inputCls} value={form.price_points} onChange={(e) => setForm({ ...form, price_points: e.target.value })} />
+              </div>
+              <div>
+                <label className={labelCls}>{t('phase9.trueque.bonus_pct', 'Bono por producto (%)')}</label>
+                <input type="number" min="0" max="50" step="0.5" className={inputCls} value={form.bonus_pct} onChange={(e) => setForm({ ...form, bonus_pct: e.target.value })} placeholder={t('phase9.trueque.bonus_pct_hint', 'vacío = bono global')} />
+                <p className="text-[10px] text-muted-foreground mt-1">{t('phase9.trueque.bonus_pct_hint', 'Vacío hereda el bono global fgo_product_bonus_pct (0–50 %).')}</p>
               </div>
               <div>
                 <label className={labelCls}>{t('phase9.trueque.eur_fee', 'Tasa EUR (envío/impresión)')}</label>
@@ -221,13 +299,14 @@ const Phase9Trueque = () => {
                     <TableHead>{t('phase9.trueque.name', 'Nombre')}</TableHead>
                     <TableHead>{t('phase9.trueque.kind', 'Tipo')}</TableHead>
                     <TableHead>{t('phase9.trueque.price_points', 'Puntos')}</TableHead>
+                    <TableHead>{t('phase9.trueque.bonus_pct', 'Bono %')}</TableHead>
                     <TableHead>EUR</TableHead>
                     <TableHead>{t('phase9.trueque.active', 'Activo')}</TableHead>
                     <TableHead></TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
-                  {products.length === 0 && <TableRow><TableCell colSpan={7} className="text-center text-muted-foreground">{t('phase9.common.empty', 'Sin entradas')}</TableCell></TableRow>}
+                  {products.length === 0 && <TableRow><TableCell colSpan={8} className="text-center text-muted-foreground">{t('phase9.common.empty', 'Sin entradas')}</TableCell></TableRow>}
                   {products.map((p) => (
                     <TableRow key={p.id}>
                       <TableCell>
@@ -238,6 +317,7 @@ const Phase9Trueque = () => {
                       <TableCell className="font-medium text-sm max-w-[220px] truncate">{p.name}</TableCell>
                       <TableCell><Badge variant="outline" className="text-[10px]">{t(`phase9.trueque.kinds.${String(p.kind || 'amazon').toLowerCase()}`, p.kind)}</Badge></TableCell>
                       <TableCell className="text-xs tabular-nums">{p.price_points} P</TableCell>
+                      <TableCell className="text-xs tabular-nums">{p.bonus_pct != null ? `${Number(p.bonus_pct)} %` : '—'}</TableCell>
                       <TableCell className="text-xs tabular-nums">{Number(p.eur_fee || 0).toFixed(2)} €</TableCell>
                       <TableCell>
                         <div className="flex items-center gap-2">

@@ -212,7 +212,7 @@
       "unique_id": "Unique ID",
       "status_label": "Status",
       "verified_status": "Verified",
-      "land_title": "Your Land-Dollars"
+      "land_title": "Consolidated Land"
     },
     "rewards": {
       "title": "Unlocked Rewards",
@@ -299,7 +299,7 @@
     },
     "gift_modal": {
       "title": "Gift a Land-Dollar",
-      "desc": "Share your personal link: whoever opens it roots 1 dm² with you as sponsor. 100 P = 1 dm².",
+      "desc": "Share your personal link: anyone who opens it will become linked to you.",
       "open_panel": "Set gift budget in the Myzel network"
     },
     "shares": {
@@ -2180,7 +2180,7 @@
     "explain4_body": "Your welcome Land-Dollar bill, Points ripening for {{maturityDays}} days, and a community that grows with you from day one."
   },
   "phase5": {
-    "subtitle": "30-day catalog · Waves 2–4 · Skill-Tree · Milestones",
+    "subtitle": "30-day catalog · Waves {{waves}} · Skill-Tree · Milestones",
     "tab_waves": "Waves 30 days",
     "theme": {
       "appearance": "Appearance",
@@ -2292,6 +2292,9 @@
       "filter_q1": "May I speak of \"price/profit\"? (Yes/No)",
       "filter_q2": "Is the soil certificate a citizen quota? (Yes/No)",
       "filter_ok": "Filter passed: never \"price/profit\", always \"sealed soil certificate / citizen quota\"."
+    },
+    "wave": {
+      "title": "Wave {{n}}"
     }
   },
   "phase6": {
@@ -2460,7 +2463,10 @@
       "my_purchases": "My barters",
       "kind_label": "Type",
       "coming_soon": "Coming soon",
-      "coming_soon_hint": "Physical shipping is coming soon: today you can redeem digital Land-Dollars and contribute to the Community Fund."
+      "coming_soon_hint": "Physical shipping is coming soon: today you can redeem digital Land-Dollars and contribute to the Community Fund.",
+      "bonus_badge": "−{{pct}} % cooperative",
+      "matured_note": "Barter is paid only with matured points; points still ripening are never spent here.",
+      "insufficient_matured": "Not enough matured points: you have {{have}} matured P and this product costs {{need}} P."
     },
     "gov": {
       "badge": "Phase 6 · Cooperative governance",
@@ -2806,7 +2812,11 @@
         "land_dollar": "Physical Land-Dollar",
         "seguridad": "Physical/verified",
         "all": "All"
-      }
+      },
+      "bonus_pct": "Bonus per product (%)",
+      "bonus_pct_hint": "Empty inherits the global bonus (0–50 %).",
+      "bonus_global": "Global bonus (%)",
+      "bonus_global_hint": "0–50 %. Saved as the cooperative bonus rule and applied instantly in the member Trueque."
     },
     "cfg": {
       "rules_title": "System rules (tokenomics · legal · network)",
@@ -3219,7 +3229,8 @@
       "declaration_desc": "I request the subscription of shares in Reforestal eG and accept that only one tranche can be open at a time. The declaration and admission are archived.",
       "submit": "Create tranche & set up SEPA mandate",
       "need_first": "Settle the 1st mandatory share first (block above).",
-      "need_first_desc": "The 1st share must be settled before opening a tranche."
+      "need_first_desc": "The 1st share must be settled before opening a tranche.",
+      "aktiven_note": "Current agio: €{{agio}} per share (price guarantee when creating the tranche). The active {{disc}} % discount applies only when converting your reserved points into new shares; cash tranches pay the full agio."
     },
     "active": {
       "title": "You already have an open tranche",
@@ -3421,10 +3432,11 @@
     },
     "xp": {
       "overline": "Active XP multiplier",
-      "formula": "Level ×{{m}} + synergy +{{bSyn}} + shop +{{bShop}} = ×{{f}} (cap ×{{cap}})",
+      "formula": "Stage ×{{m}} + synergy +{{bSyn}} + shop +{{bShop}} = ×{{f}} (cap ×{{cap}})",
       "only_xp": "This multiplier only applies to the XP you earn; it never multiplies your Points P.",
       "level": "Total XP level: {{n}} · unlock slots available: {{s}} of 4",
-      "paused": "Paused due to an outstanding instalment: your multiplier drops back to ×1.0 until you settle it."
+      "paused": "Paused due to an outstanding instalment: your multiplier drops back to ×1.0 until you settle it.",
+      "shares": "Stage {{tier}} by computable shares: {{n}} (paid + reserved) · slots: {{s}} of 4"
     },
     "slots": {
       "title": "Parallel unlock slots ({{n}} of 4)",
@@ -3442,7 +3454,7 @@
       "claimed": "Node unlocked permanently",
       "abandon": "Cancel",
       "abandoned": "Slot freed",
-      "locked_slot": "Level up your XP to use this slot.",
+      "locked_slot": "This slot unlocks as your share stage grows (paid + reserved).",
       "xp_reward": "+{{xp}} XP on completion (XP only, 0 Points)",
       "bestand": "Permanent protection: nodes already unlocked ({{n}}) never lock again.",
       "err": "The slot could not be updated"
@@ -3574,7 +3586,7 @@
   "c3": {
     "tree": {
       "title": "Unlock tree",
-      "subtitle": "XP level {{level}} · {{xp}} XP · multiplier ×{{f}} · {{slots}} of 4 slots available",
+      "subtitle": "XP level {{level}} · {{xp}} XP · multiplier ×{{f}} · {{slots}} of 4 slots · {{shares}} computable shares",
       "overline": "Myzel unlocks (live)",
       "only_xp": "Unlocks grant XP only; never Points.",
       "slots_title": "Parallel unlock slots ({{n}} of 4)",
@@ -3591,7 +3603,7 @@
       "timer": "Ripening: {{time}}",
       "xp_reward": "+{{xp}} XP on completion (XP only, 0 Points)",
       "bestand": "Permanent protection: nodes already unlocked ({{n}}) never lock again.",
-      "locked_slot": "Raise your XP level to use this slot.",
+      "locked_slot": "This slot unlocks as your share stage grows (paid + reserved).",
       "catalog_title": "Node catalog",
       "catalog_sub": "Edited live by the council; changes reach you instantly.",
       "cat_myzel": "Myzel",

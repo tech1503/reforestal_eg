@@ -386,15 +386,17 @@ const QuestsSection = () => {
   const activeQuests = quests.filter(q => !q.completed && !q.isPending);
   const completedQuests = quests.filter(q => q.completed || q.isPending);
 
-  // ---------- Fase 5: derivaciones de olas ----------
+  // ---------- Fase 5/C7: derivación DINÁMICA de olas desde las misiones activas ----------
+  // (rango Ola 1-4 derivado del catálogo; cero «Olas 2-4» hardcodeado)
+  const waveNumbers = [...new Set(waveMissions.map(m => m.wave))].sort((a, b) => a - b);
+  const waveRange = waveNumbers.length ? `${waveNumbers[0]}–${waveNumbers[waveNumbers.length - 1]}` : '';
   const wave2 = waveMissions.filter(m => m.wave === 2);
-  const wave3 = waveMissions.filter(m => m.wave === 3);
-  const wave4 = waveMissions.filter(m => m.wave === 4);
   const hitoMission = wave2.find(m => m.code === HITO_MISSION_CODE);
   const roll = waveTwoOpenMissions(wave2, completedIds);
   const hitoReady = hitoUnlocked(wave2, completedIds, immatureBalance || 0);
   const checkin = weeklyCheckinState(lastCheckinAt);
   const pointsNow = immatureBalance || 0;
+  const catalogExtras = waveMissions.filter(m => m.wave === 2 && m.code !== HITO_MISSION_CODE && !['2.1', '2.2', '2.3', '2.4'].includes(m.code));
 
   // R4-B — derivados del multiplicador XP y de los slots
   const mult = r4.mult;
@@ -607,7 +609,7 @@ const QuestsSection = () => {
                 </div>
                 <div>
                   <h2 className="text-xl md:text-2xl font-bold text-foreground">{t('quest.title', 'Misiones y Logros')}</h2>
-                  <p className="text-xs md:text-sm text-muted-foreground">{t('phase5.subtitle', 'Catálogo de 30 días · Olas 2–4 · Skill-Tree · Hitos')}</p>
+                  <p className="text-xs md:text-sm text-muted-foreground">{t('phase5.subtitle', { waves: waveRange, defaultValue: `Catálogo de 30 días · Olas ${waveRange || '1–4'} · Árbol de habilidades · Hitos` })}</p>
                 </div>
             </div>
 
@@ -653,7 +655,7 @@ const QuestsSection = () => {
             {mult && (
               <>
                 <p className="text-xs font-bold text-foreground">
-                  {t('r4.xp.formula', 'Nivel ×{{m}} + sinapsis +{{bSyn}} + tienda +{{bShop}} = ×{{f}} (tope ×{{cap}})', {
+                  {t('r4.xp.formula', 'Etapa ×{{m}} + sinergia +{{bSyn}} + tienda +{{bShop}} = ×{{f}} (tope ×{{cap}})', {
                     m: Number(mult.m_stufe ?? 1).toFixed(1),
                     bSyn: Number(mult.b_synergie ?? 0).toFixed(1),
                     bShop: Number(mult.b_shop ?? 0).toFixed(2),
@@ -666,6 +668,9 @@ const QuestsSection = () => {
                 </p>
                 <p className="text-[11px] text-muted-foreground">
                   {t('r4.xp.level', 'Nivel XP total: {{n}} · slots de desbloqueo disponibles: {{s}} de 4', { n: mult.level ?? 1, s: allowedSlots })}
+                </p>
+                <p className="text-[11px] text-muted-foreground">
+                  {t('r4.xp.shares', 'Etapa {{tier}} por participaciones computables: {{n}} (pagadas + reservadas) · slots: {{s}} de 4', { tier: mult.tier ?? '1', n: Number(mult.computable_shares ?? mult.anteile_total ?? 0), s: allowedSlots })}
                 </p>
                 {mult.in_default === true && (
                   <p className="mt-1.5 text-[11px] font-bold text-amber-600 dark:text-amber-400 inline-flex items-center gap-1.5">
@@ -718,7 +723,7 @@ const QuestsSection = () => {
                         </>
                       )}
                       {state === 'EMPTY' && !allowed && (
-                        <p className="mt-2 text-[10px] text-muted-foreground">{t('r4.slots.locked_slot', 'Sube tu nivel XP para usar este slot.')}</p>
+                        <p className="mt-2 text-[10px] text-muted-foreground">{t('r4.slots.locked_slot', 'Este slot se desbloquea al subir tu etapa de participaciones (pagadas + reservadas).')}</p>
                       )}
                       {state !== 'EMPTY' && node && (
                         <>
@@ -775,64 +780,55 @@ const QuestsSection = () => {
                 {renderCheckinCard()}
                 {renderHitoCard()}
 
-                {/* Ola 2 — rodillo "siempre 2 abiertas" */}
-                <div>
-                    <div className="flex items-center gap-2 mb-3">
-                        <h3 className="text-lg font-black text-foreground">{t('phase5.wave2.title', 'Ola 2 · Nivel 2 — "Siempre 2 abiertas"')}</h3>
-                        <Badge variant="outline" className="text-[9px] uppercase font-bold text-emerald-500 border-emerald-500/30 bg-emerald-500/10">{t('phase5.wave2.badge', 'sin espera ni costo')}</Badge>
-                    </div>
-                    <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4 md:gap-5">
-                        <AnimatePresence mode="popLayout">
-                            {roll.active.map(m => renderWaveCard(m, { isRollActive: true }))}
-                            {roll.waiting.map(m => renderWaveCard(m, { isRollActive: false }))}
-                        </AnimatePresence>
-                    </div>
-                    {roll.active.length === 0 && roll.waiting.length === 0 && (
-                        <p className="text-sm text-muted-foreground border border-dashed border-border rounded-2xl p-6 text-center">{t('phase5.wave2.empty', 'Completa las misiones del Día 1 para abrir la Ola 2.')}</p>
-                    )}
-                </div>
-
-                {/* Ola 3 */}
-                {wave3.length > 0 && (
-                <div>
-                    <div className="flex items-center gap-2 mb-3 flex-wrap">
-                        <h3 className="text-lg font-black text-foreground">{t('phase5.wave3.title', 'Ola 3 · Nivel 3')}</h3>
-                        <Badge variant="outline" className="text-[9px] uppercase font-bold text-gold border-gold/30 bg-gold/10">{t('phase5.wave3.badge', 'Cooldown 3–4 días vs. desbloqueo inmediato con puntos')}</Badge>
-                    </div>
-                    <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4 md:gap-5">
-                        <AnimatePresence mode="popLayout">
-                            {wave3.map(m => renderWaveCard(m))}
-                        </AnimatePresence>
-                    </div>
-                </div>
-                )}
-
-                {/* Ola 4 */}
-                {wave4.length > 0 && (
-                <div>
-                    <div className="flex items-center gap-2 mb-3 flex-wrap">
-                        <h3 className="text-lg font-black text-foreground">{t('phase5.wave4.title', 'Ola 4 · Nivel 4 — Quests Profundas I–IV')}</h3>
-                        <Badge variant="outline" className="text-[9px] uppercase font-bold text-gold border-gold/30 bg-gold/10">{t('c3.quests.wave4_badge', 'Desbloqueo inmediato con Puntos · reparto 50/50 al completar')}</Badge>
-                    </div>
-                    <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4 md:gap-5">
-                        <AnimatePresence mode="popLayout">
-                            {wave4.map(m => renderWaveCard(m))}
-                        </AnimatePresence>
-                    </div>
-                </div>
-                )}
-
-                {/* Catálogo complementario */}
-                {waveMissions.filter(m => m.wave === 2 && m.code !== HITO_MISSION_CODE && !['2.1','2.2','2.3','2.4'].includes(m.code)).length > 0 && (
-                <div>
-                    <h3 className="text-lg font-black text-foreground mb-3">{t('phase5.catalog.title', 'Catálogo complementario')}</h3>
-                    <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4 md:gap-5">
-                        <AnimatePresence mode="popLayout">
-                            {waveMissions.filter(m => m.wave === 2 && m.code !== HITO_MISSION_CODE && !['2.1','2.2','2.3','2.4'].includes(m.code)).map(m => renderWaveCard(m))}
-                        </AnimatePresence>
-                    </div>
-                </div>
-                )}
+                {/* C7 — olas derivadas dinámicamente del catálogo activo (Ola 1–4) */}
+                {waveNumbers.map((w) => {
+                    if (w === 2) {
+                        return (
+                            <div key={w}>
+                                <div className="flex items-center gap-2 mb-3">
+                                    <h3 className="text-lg font-black text-foreground">{t('phase5.wave.title', 'Ola {{n}}', { n: w })}</h3>
+                                    <Badge variant="outline" className="text-[9px] uppercase font-bold text-emerald-500 border-emerald-500/30 bg-emerald-500/10">{t('phase5.wave2.badge', 'sin espera ni costo')}</Badge>
+                                </div>
+                                <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4 md:gap-5">
+                                    <AnimatePresence mode="popLayout">
+                                        {roll.active.map(m => renderWaveCard(m, { isRollActive: true }))}
+                                        {roll.waiting.map(m => renderWaveCard(m, { isRollActive: false }))}
+                                    </AnimatePresence>
+                                </div>
+                                {roll.active.length === 0 && roll.waiting.length === 0 && (
+                                    <p className="text-sm text-muted-foreground border border-dashed border-border rounded-2xl p-6 text-center">{t('phase5.wave2.empty', 'Completa las misiones del Día 1 para abrir la Ola 2.')}</p>
+                                )}
+                                {catalogExtras.length > 0 && (
+                                    <div className="mt-6">
+                                        <h3 className="text-lg font-black text-foreground mb-3">{t('phase5.catalog.title', 'Catálogo complementario')}</h3>
+                                        <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4 md:gap-5">
+                                            <AnimatePresence mode="popLayout">
+                                                {catalogExtras.map(m => renderWaveCard(m))}
+                                            </AnimatePresence>
+                                        </div>
+                                    </div>
+                                )}
+                            </div>
+                        );
+                    }
+                    const inWave = waveMissions.filter(m => m.wave === w);
+                    if (inWave.length === 0) return null;
+                    return (
+                        <div key={w}>
+                            <div className="flex items-center gap-2 mb-3 flex-wrap">
+                                <h3 className="text-lg font-black text-foreground">{t('phase5.wave.title', 'Ola {{n}}', { n: w })}</h3>
+                                {w >= 3 && (
+                                    <Badge variant="outline" className="text-[9px] uppercase font-bold text-gold border-gold/30 bg-gold/10">{t('phase5.wave3.badge', 'Cooldown 3–4 días vs. desbloqueo inmediato con puntos')}</Badge>
+                                )}
+                            </div>
+                            <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4 md:gap-5">
+                                <AnimatePresence mode="popLayout">
+                                    {inWave.map(m => renderWaveCard(m))}
+                                </AnimatePresence>
+                            </div>
+                        </div>
+                    );
+                })}
             </div>
         )}
 

@@ -24,7 +24,7 @@ import {
 } from '@/utils/phase6WalletTruequeGovernance';
 import { buildCheckoutPayload, parseCheckoutResult } from '@/utils/phase8StripeWallet';
 import { useSystemConfig } from '@/contexts/SystemConfigContext';
-import { uiFeatureFlags } from '@/utils/phase95SystemConfig';
+import { uiFeatureFlags, ruleNum } from '@/utils/phase95SystemConfig';
 
 const CATEGORY_META = {
   amazonas: { icon: TreePine, labelKey: 'phase6.trueque.cat.amazonas' },
@@ -45,7 +45,7 @@ const TruequeSection = () => {
   const { t } = useTranslation();
   const { user, profile } = useAuth();
   const { toast } = useToast();
-  const { membershipStage, prepaidLdCredits, pillarLevels, balance, refreshFinancials } = useFinancial();
+  const { membershipStage, prepaidLdCredits, pillarLevels, balance, matureBalance, refreshFinancials } = useFinancial();
   // Fase 10: envío físico con candado «Próximamente» (trueque_physical_shipping)
   const { config } = useSystemConfig();
   const flags = uiFeatureFlags(config);
@@ -59,21 +59,30 @@ const TruequeSection = () => {
   const [donating, setDonating] = useState(false);
   const [donationMode, setDonationMode] = useState('points'); // 'points' | 'eur'
   const [checkoutBusy, setCheckoutBusy] = useState(null); // product id o 'donate'
+  // C7 — saldo maduro gastable en el trueque (solo puntos maduros, nunca en maduración)
+  const [walletSum, setWalletSum] = useState(null);
 
   const stage = membershipStage || profile?.membership_stage || 'SEEDLING_PROSPECT';
   const waxTier = profile?.wax_seal_privilege_tier || 'NONE';
   const levelC = Number(pillarLevels?.C) || 1;
+  // C7 — bono cooperativo global leído en vivo de system_rules_config (realtime vía SystemConfigContext)
+  const globalBonusPct = Number(ruleNum(config, 'fgo_product_bonus_pct', 0)) || 0;
+  const maturedSpendableP = walletSum?.ok
+    ? (Number(walletSum.matured_stage_a_p) || 0) + (Number(walletSum.matured_stage_b_p) || 0)
+    : (Number(matureBalance) || 0);
 
   const load = useCallback(async () => {
     if (!user?.id) return;
     setLoading(true);
     try {
-      const [prods, myPurchases] = await Promise.all([
+      const [prods, myPurchases, walletRes] = await Promise.all([
         fetchTruequeProducts().catch(() => []),
         fetchMyPurchases(user.id).catch(() => []),
+        supabase.rpc('get_p_wallet_summary').catch(() => ({ data: null })),
       ]);
       setProducts(prods);
       setPurchases(myPurchases);
+      setWalletSum(walletRes?.data?.ok ? walletRes.data : null);
     } finally {
       setLoading(false);
     }
@@ -88,6 +97,9 @@ const TruequeSection = () => {
       .channel('c4_trueque_products')
       .on('postgres_changes', { event: '*', schema: 'public', table: 'exchange_products' }, () => load())
       .on('postgres_changes', { event: '*', schema: 'public', table: 'user_purchases', filter: `user_id=eq.${user.id}` }, () => load())
+      // C7 — bono global (system_rules_config) y lotes maduros llegan en vivo
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'system_rules_config' }, () => load())
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'p_lots', filter: `user_id=eq.${user.id}` }, () => load())
       .subscribe();
     const onFocus = () => load();
     window.addEventListener('focus', onFocus);
@@ -278,6 +290,11 @@ const TruequeSection = () => {
           {visible.map((p) => {
             const gate = canBuyTrueque({ product: p, membershipStage: stage, waxSealTier: waxTier });
             const cost = truequeCost(p, 1);
+            // C7 — bono cooperativo en vivo: por producto (bonus_pct) o global (fgo_product_bonus_pct)
+            const bonusPct = p.bonus_pct != null ? Number(p.bonus_pct) : globalBonusPct;
+            const finalPoints = Math.max(0, Math.round((Number(p.price_points) || 0) * (100 - (Number.isFinite(bonusPct) ? bonusPct : 0)) / 100));
+            // C7 — el canje consume SOLO puntos maduros (nunca en maduración)
+            const insufficientMatured = maturedSpendableP < finalPoints;
             // Fase 10: artículos con envío físico → candado «Próximamente» si la flag está en false
             const comingSoonPhysical = !physicalShippingEnabled && (p.kind === 'PHYSICAL');
             return (
@@ -318,7 +335,18 @@ const TruequeSection = () => {
 
                     <div className="space-y-1 text-[11px] mb-3">
                       <p className="flex justify-between"><span className="text-muted-foreground">{t('phase6.trueque.kind_label', 'Tipo')}</span><span className="font-bold">{t(KIND_LABEL[p.kind] || KIND_LABEL.AMAZON, p.kind)}</span></p>
-                      <p className="flex justify-between"><span className="text-muted-foreground">{t('phase6.trueque.price_points', 'Precio en puntos')}</span><span className="font-black tabular-nums">{formatNumber(p.price_points)} P</span></p>
+                      <p className="flex justify-between items-center gap-2">
+                        <span className="text-muted-foreground">{t('phase6.trueque.price_points', 'Precio en puntos')}</span>
+                        <span className="font-black tabular-nums inline-flex items-center gap-1.5">
+                          {bonusPct > 0 && <span className="line-through text-muted-foreground font-bold">{formatNumber(p.price_points)} P</span>}
+                          <span>{formatNumber(finalPoints)} P</span>
+                          {bonusPct > 0 && (
+                            <Badge className="bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30 text-[9px] font-black shrink-0">
+                              {t('phase6.trueque.bonus_badge', '−{{pct}} % cooperativo', { pct: Math.round(bonusPct) })}
+                            </Badge>
+                          )}
+                        </span>
+                      </p>
                       {cost.eurFee > 0 && (
                         <p className="flex justify-between"><span className="text-muted-foreground">{t('phase6.trueque.eur_fee', 'Tasa EUR (envío/impresión)')}</span><span className="font-bold tabular-nums">{formatEur(cost.eurFee)}</span></p>
                       )}
@@ -326,6 +354,15 @@ const TruequeSection = () => {
                         <p className="flex justify-between"><span className="text-muted-foreground">{t('phase6.trueque.ld_bills', 'Land-Dollars prepagados')}</span><span className="font-black tabular-nums text-[#2E4F3E] dark:text-[#A3C9A8]">+{cost.ldBills} LD</span></p>
                       )}
                     </div>
+
+                    {/* C7 — transparencia del bono y de la protección de madurez */}
+                    <p className="text-[10px] text-muted-foreground mb-1.5">{t('phase6.trueque.matured_note', 'El trueque se paga solo con puntos maduros; los puntos en maduración no se gastan aquí.')}</p>
+                    {insufficientMatured && (
+                      <p className="mb-2 inline-flex items-center gap-1 text-[10px] font-bold text-amber-600 dark:text-amber-400 rounded-lg border border-amber-500/30 bg-amber-50 dark:bg-amber-950/30 px-2 py-1.5">
+                        <Lock size={10} />
+                        <span>{t('phase6.trueque.insufficient_matured', 'Saldo maduro insuficiente: tienes {{have}} P maduros y este producto cuesta {{need}} P.', { have: formatNumber(maturedSpendableP), need: formatNumber(finalPoints) })}</span>
+                      </p>
+                    )}
 
                     {!gate.ok && (
                       <p className="mb-2 inline-flex items-center gap-1 text-[10px] font-bold text-amber-600 dark:text-amber-400 rounded-lg border border-amber-500/30 bg-amber-50 dark:bg-amber-950/30 px-2 py-1.5">
@@ -342,7 +379,7 @@ const TruequeSection = () => {
                       // Fase 8 — tasa EUR cobrada por Stripe (el webhook liquida puntos + EUR)
                       <Button
                         onClick={() => handleBuyStripe(p)}
-                        disabled={!gate.ok || comingSoonPhysical || checkoutBusy === p.id || (Number(balance) || 0) < cost.points}
+                        disabled={!gate.ok || comingSoonPhysical || checkoutBusy === p.id || insufficientMatured}
                         title={comingSoonPhysical ? t('phase6.trueque.coming_soon_hint', 'El envío físico llega pronto: hoy puedes canjear Land-Dollars digitales y aportar al Fondo Comunitario.') : undefined}
                         className="w-full font-black bg-gradient-to-b from-[#635BFF] to-[#4640c9] text-white hover:brightness-110 disabled:opacity-50"
                       >
@@ -350,13 +387,13 @@ const TruequeSection = () => {
                         <span>
                           {comingSoonPhysical
                             ? t('phase6.trueque.coming_soon', 'Próximamente')
-                            : t('phase8.trueque.pay_eur_stripe', 'Truequear · {{points}} P + {{eur}} con Stripe', { points: formatNumber(cost.points), eur: formatEur(cost.eurFee) })}
+                            : t('phase8.trueque.pay_eur_stripe', 'Truequear · {{points}} P + {{eur}} con Stripe', { points: formatNumber(finalPoints), eur: formatEur(cost.eurFee) })}
                         </span>
                       </Button>
                     ) : (
                       <Button
                         onClick={() => handleBuy(p)}
-                        disabled={!gate.ok || comingSoonPhysical || buying === p.id || (Number(balance) || 0) < cost.points}
+                        disabled={!gate.ok || comingSoonPhysical || buying === p.id || insufficientMatured}
                         title={comingSoonPhysical ? t('phase6.trueque.coming_soon_hint', 'El envío físico llega pronto: hoy puedes canjear Land-Dollars digitales y aportar al Fondo Comunitario.') : undefined}
                         className="w-full font-black bg-gradient-to-b from-[#A3C9A8] to-[#2E4F3E] text-[#1A1612] hover:brightness-110 disabled:opacity-50"
                       >
@@ -364,7 +401,7 @@ const TruequeSection = () => {
                         <span>
                           {comingSoonPhysical
                             ? t('phase6.trueque.coming_soon', 'Próximamente')
-                            : t('phase6.trueque.buy_cta', 'Truequear · {{points}} P', { points: formatNumber(cost.points) })}
+                            : t('phase6.trueque.buy_cta', 'Truequear · {{points}} P', { points: formatNumber(finalPoints) })}
                         </span>
                       </Button>
                     )}

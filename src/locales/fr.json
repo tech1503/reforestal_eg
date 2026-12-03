@@ -212,7 +212,7 @@
       "unique_id": "ID Unique",
       "status_label": "Statut",
       "verified_status": "Vérifié",
-      "land_title": "Tes Land-Dollars"
+      "land_title": "Sol consolidé"
     },
     "rewards": {
       "title": "Récompenses Débloquées",
@@ -299,7 +299,7 @@
     },
     "gift_modal": {
       "title": "Offrir un Land-Dollar",
-      "desc": "Partage ton lien personnel : quiconque l’ouvre enracine 1 dm² avec toi comme parrain. 100 P = 1 dm².",
+      "desc": "Partage ton lien personnel : quiconque l'ouvrira sera lié à toi.",
       "open_panel": "Définir le budget du cadeau dans le réseau Myzel"
     },
     "shares": {
@@ -2180,7 +2180,7 @@
     "explain4_body": "Ton billet de bienvenue Land-Dollar, des Points qui mûrissent en {{maturityDays}} jours et une communauté qui grandit avec toi dès le premier jour."
   },
   "phase5": {
-    "subtitle": "Catalogue 30 jours · Vagues 2–4 · Arbre de compétences · Jalons",
+    "subtitle": "Catalogue 30 jours · Vagues {{waves}} · Arbre de compétences · Jalons",
     "tab_waves": "Vagues 30 jours",
     "theme": {
       "appearance": "Apparence",
@@ -2292,6 +2292,9 @@
       "filter_q1": "Puis-je parler de « prix/profit » ? (Oui/Non)",
       "filter_q2": "Le certificat de sol est-il un contingent citoyen ? (Oui/Non)",
       "filter_ok": "Filtre réussi : jamais « prix/profit », toujours « certificat de sol scellé / contingent citoyen »."
+    },
+    "wave": {
+      "title": "Vague {{n}}"
     }
   },
   "phase6": {
@@ -2460,7 +2463,10 @@
       "my_purchases": "Mes trocs",
       "kind_label": "Type",
       "coming_soon": "Bientôt",
-      "coming_soon_hint": "La livraison physique arrive bientôt : aujourd’hui, tu peux échanger des Land-Dollars numériques et contribuer au Fonds Communautaire."
+      "coming_soon_hint": "La livraison physique arrive bientôt : aujourd’hui, tu peux échanger des Land-Dollars numériques et contribuer au Fonds Communautaire.",
+      "bonus_badge": "−{{pct}} % coopératif",
+      "matured_note": "Le troc se paie uniquement avec des points mûrs ; les points en maturation ne sont pas dépensés ici.",
+      "insufficient_matured": "Solde mûr insuffisant : tu as {{have}} P mûrs et ce produit coûte {{need}} P."
     },
     "gov": {
       "badge": "Phase 6 · Gouvernance coopérative",
@@ -2806,7 +2812,11 @@
         "land_dollar": "Land-Dollar physique",
         "seguridad": "Physique/vérifié",
         "all": "Tous"
-      }
+      },
+      "bonus_pct": "Bonus par produit (%)",
+      "bonus_pct_hint": "Vide hérite du bonus global (0–50 %).",
+      "bonus_global": "Bonus global (%)",
+      "bonus_global_hint": "0–50 %. Enregistré comme règle de bonus coopératif et appliqué aussitôt dans le troc du membre."
     },
     "cfg": {
       "rules_title": "Règles système (tokenomie · légal · réseau)",
@@ -3219,7 +3229,8 @@
       "declaration_desc": "Je demande la souscription de parts de Reforestal eG et j'accepte qu'un seul tramo soit ouvert à la fois. La déclaration et l'admission sont archivées.",
       "submit": "Créer la tranche & enregistrer le mandat SEPA",
       "need_first": "Règle d’abord la 1ʳᵉ participation obligatoire (bloc ci-dessus).",
-      "need_first_desc": "La 1ʳᵉ participation doit être réglée avant d’ouvrir une tranche."
+      "need_first_desc": "La 1ʳᵉ participation doit être réglée avant d’ouvrir une tranche.",
+      "aktiven_note": "Agio en vigueur : €{{agio}} par participation (garantie de prix à la création de la tranche). La remise active de {{disc}} % s'applique uniquement en convertissant tes points réservés en nouvelles participations ; les tranches en espèces paient l'agio complet."
     },
     "active": {
       "title": "Tu as déjà une tranche ouverte",
@@ -3421,10 +3432,11 @@
     },
     "xp": {
       "overline": "Multiplicateur d'XP actif",
-      "formula": "Niveau ×{{m}} + synergie +{{bSyn}} + boutique +{{bShop}} = ×{{f}} (plafond ×{{cap}})",
+      "formula": "Étape ×{{m}} + synergie +{{bSyn}} + boutique +{{bShop}} = ×{{f}} (plafond ×{{cap}})",
       "only_xp": "Ce multiplicateur ne s'applique qu'à l'XP que tu gagnes ; il ne multiplie jamais tes Points P.",
       "level": "Niveau XP total : {{n}} · slots de déblocage disponibles : {{s}} sur 4",
-      "paused": "En pause à cause d'une échéance impayée : ton multiplicateur retombe à ×1,0 jusqu'à régularisation."
+      "paused": "En pause à cause d'une échéance impayée : ton multiplicateur retombe à ×1,0 jusqu'à régularisation.",
+      "shares": "Étape {{tier}} selon les participations comptabilisables : {{n}} (payées + réservées) · slots : {{s}} sur 4"
     },
     "slots": {
       "title": "Slots de déblocage parallèles ({{n}} sur 4)",
@@ -3442,7 +3454,7 @@
       "claimed": "Nœud débloqué définitivement",
       "abandon": "Annuler",
       "abandoned": "Slot libéré",
-      "locked_slot": "Monte ton niveau XP pour utiliser ce slot.",
+      "locked_slot": "Ce slot se débloque quand ton étape de participations augmente (payées + réservées).",
       "xp_reward": "+{{xp}} XP à la complétion (XP uniquement, 0 Point)",
       "bestand": "Protection permanente : les nœuds déjà débloqués ({{n}}) ne se reverrouillent jamais.",
       "err": "Le slot n'a pas pu être mis à jour"
@@ -3574,7 +3586,7 @@
   "c3": {
     "tree": {
       "title": "Arbre de déblocage",
-      "subtitle": "Niveau XP {{level}} · {{xp}} XP · multiplicateur ×{{f}} · {{slots}} slots sur 4 disponibles",
+      "subtitle": "Niveau XP {{level}} · {{xp}} XP · multiplicateur ×{{f}} · {{slots}} slots sur 4 · {{shares}} participations comptabilisables",
       "overline": "Déblocages du mycélium (en direct)",
       "only_xp": "Les déblocages ne donnent que de l’XP ; jamais de Points.",
       "slots_title": "Slots de déblocage en parallèle ({{n}} sur 4)",
@@ -3591,7 +3603,7 @@
       "timer": "Maturation : {{time}}",
       "xp_reward": "+{{xp}} XP à la complétion (XP uniquement, 0 Point)",
       "bestand": "Protection permanente : les nœuds déjà débloqués ({{n}}) ne se reverrouillent jamais.",
-      "locked_slot": "Monte de niveau XP pour utiliser ce slot.",
+      "locked_slot": "Ce slot se débloque quand ton étape de participations augmente (payées + réservées).",
       "catalog_title": "Catalogue de nœuds",
       "catalog_sub": "Édité en direct par le conseil ; les changements arrivent instantanément.",
       "cat_myzel": "Mycélium",

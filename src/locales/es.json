@@ -242,7 +242,7 @@
       "unique_id": "ID Único",
       "status_label": "Estado",
       "verified_status": "Verificado",
-      "land_title": "Tus Land-Dollars"
+      "land_title": "Suelo Consolidado"
     },
     "rewards": {
       "title": "Recompensas Desbloqueadas",
@@ -323,9 +323,9 @@
       "quests_hint": "Abre tus misiones: desbloquea niveles y gana XP en Ecología, Transparencia y Comunidad."
     },
     "gift_modal": {
-      "title": "Regalar un Land-Dollar (100 P)",
-      "desc": "Comparte tu enlace personal: quien lo abra enraíza 1 dm² contigo como padrino. 100 P = 1 dm².",
-      "open_panel": "Configurar presupuesto de regalo en la Red Myzel"
+      "title": "Regalar un Land-Dollar",
+      "desc": "Comparte tu enlace personal: quien lo abra enraíza contigo.",
+      "open_panel": "Puedes configurar presupuesto de regalo en la Red Myzel"
     },
     "shares": {
       "title": "Participaciones y Tramos",
@@ -2271,7 +2271,7 @@
     "explain4_body": "Tu billete de bienvenida Land-Dollar, Puntos que maduran en {{maturityDays}} días y una comunidad que crece contigo desde el primer día."
   },
   "phase5": {
-    "subtitle": "Catálogo de 30 días · Olas 2–4 · Árbol de habilidades · Hitos",
+    "subtitle": "Catálogo de 30 días · Olas {{waves}} · Árbol de habilidades · Hitos",
     "tab_waves": "Olas 30 días",
     "theme": {
       "appearance": "Apariencia",
@@ -2383,6 +2383,9 @@
       "filter_q1": "¿Puedo hablar de \"precio/ganancia\"? (Sí/No)",
       "filter_q2": "¿El certificado de suelo es un contingente ciudadano? (Sí/No)",
       "filter_ok": "Filtro superado: nunca \"precio/ganancia\", siempre \"certificado de suelo sellado / contingente ciudadano\"."
+    },
+    "wave": {
+      "title": "Ola {{n}}"
     }
   },
   "phase6": {
@@ -2551,7 +2554,10 @@
       "my_purchases": "Mis trueques",
       "kind_label": "Tipo",
       "coming_soon": "Próximamente",
-      "coming_soon_hint": "El envío físico llega pronto: hoy puedes canjear Land-Dollars digitales y aportar al Fondo Comunitario."
+      "coming_soon_hint": "El envío físico llega pronto: hoy puedes canjear Land-Dollars digitales y aportar al Fondo Comunitario.",
+      "bonus_badge": "−{{pct}} % cooperativo",
+      "matured_note": "El trueque se paga solo con puntos maduros; los puntos en maduración no se gastan aquí.",
+      "insufficient_matured": "Saldo maduro insuficiente: tienes {{have}} P maduros y este producto cuesta {{need}} P."
     },
     "gov": {
       "badge": "Fase 6 · Gobernanza cooperativa",
@@ -2897,7 +2903,11 @@
         "land_dollar": "Land-Dollar físico",
         "seguridad": "Físico/verificado",
         "all": "Todos"
-      }
+      },
+      "bonus_pct": "Bono por producto (%)",
+      "bonus_pct_hint": "Vacío hereda el bono global (0–50 %).",
+      "bonus_global": "Bono global (%)",
+      "bonus_global_hint": "0–50 %. Se guarda en la regla del bono cooperativo y se aplica al instante en el Trueque del socio."
     },
     "cfg": {
       "rules_title": "Reglas del sistema (tokenomics · legal · red)",
@@ -3310,7 +3320,8 @@
       "declaration_desc": "Declaro que solicito la suscripción de participaciones de Reforestal eG y acepto que solo puede haber un tramo abierto a la vez. La declaración y la admisión quedan archivadas.",
       "submit": "Crear tramo y registrar mandato SEPA",
       "need_first": "Liquida primero el 1º aporte (bloque superior).",
-      "need_first_desc": "El 1º aporte debe quedar liquidado antes de abrir un tramo."
+      "need_first_desc": "El 1º aporte debe quedar liquidado antes de abrir un tramo.",
+      "aktiven_note": "Agio vigente: €{{agio}} por participación (garantía de precio al crear el tramo). El descuento activo del {{disc}} % aplica solo al convertir tus puntos reservados en participaciones nuevas; los tramos en efectivo pagan el Agio completo."
     },
     "active": {
       "title": "Ya tienes un tramo abierto",
@@ -3512,10 +3523,11 @@
     },
     "xp": {
       "overline": "Multiplicador de XP activo",
-      "formula": "Nivel ×{{m}} + sinapsis +{{bSyn}} + tienda +{{bShop}} = ×{{f}} (tope ×{{cap}})",
+      "formula": "Etapa ×{{m}} + sinergia +{{bSyn}} + tienda +{{bShop}} = ×{{f}} (tope ×{{cap}})",
       "only_xp": "Este multiplicador solo aplica a la XP que ganas; nunca multiplica tus Puntos P.",
       "level": "Nivel XP total: {{n}} · slots de desbloqueo disponibles: {{s}} de 4",
-      "paused": "Pausado por una cuota pendiente de pago: tu multiplicador vuelve a ×1,0 hasta regularizarla."
+      "paused": "Pausado por una cuota pendiente de pago: tu multiplicador vuelve a ×1,0 hasta regularizarla.",
+      "shares": "Etapa {{tier}} por participaciones computables: {{n}} (pagadas + reservadas) · slots: {{s}} de 4"
     },
     "slots": {
       "title": "Slots de desbloqueo en paralelo ({{n}} de 4)",
@@ -3533,7 +3545,7 @@
       "claimed": "Nodo desbloqueado de forma permanente",
       "abandon": "Cancelar",
       "abandoned": "Slot liberado",
-      "locked_slot": "Sube tu nivel XP para usar este slot.",
+      "locked_slot": "Este slot se desbloquea al subir tu etapa de participaciones (pagadas + reservadas).",
       "xp_reward": "+{{xp}} XP al completarlo (solo XP, 0 Puntos)",
       "bestand": "Protección permanente: los nodos ya desbloqueados ({{n}}) jamás se vuelven a bloquear.",
       "err": "No se pudo actualizar el slot"
@@ -3665,7 +3677,7 @@
   "c3": {
     "tree": {
       "title": "Árbol de desbloqueos",
-      "subtitle": "Nivel XP {{level}} · {{xp}} XP · multiplicador ×{{f}} · {{slots}} de 4 slots disponibles",
+      "subtitle": "Nivel XP {{level}} · {{xp}} XP · multiplicador ×{{f}} · {{slots}} de 4 slots · {{shares}} participaciones computables",
       "overline": "Desbloqueos del micelio (en vivo)",
       "only_xp": "Los desbloqueos otorgan solo XP; nunca Puntos.",
       "slots_title": "Slots de desbloqueo en paralelo ({{n}} de 4)",
@@ -3682,7 +3694,7 @@
       "timer": "Maduración: {{time}}",
       "xp_reward": "+{{xp}} XP al completarlo (solo XP, 0 Puntos)",
       "bestand": "Protección permanente: los nodos ya desbloqueados ({{n}}) jamás se vuelven a bloquear.",
-      "locked_slot": "Sube tu nivel XP para usar este slot.",
+      "locked_slot": "Este slot se desbloquea al subir tu etapa de participaciones (pagadas + reservadas).",
       "catalog_title": "Catálogo de nodos",
       "catalog_sub": "Editado en vivo desde el consejo; los cambios llegan al instante.",
       "cat_myzel": "Micelio",

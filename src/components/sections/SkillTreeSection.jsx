@@ -169,7 +169,7 @@ const SkillTreeSection = () => {
           <div>
             <h2 className="text-xl md:text-2xl font-bold text-foreground">{t('c3.tree.title', 'Árbol de desbloqueos')}</h2>
             <p className="text-xs md:text-sm text-muted-foreground">
-              {t('c3.tree.subtitle', 'Nivel XP {{level}} · {{xp}} XP · multiplicador ×{{f}} · {{slots}} de 4 slots disponibles', { level, xp, f: fEff.toFixed(2), slots: allowedSlots })}
+              {t('c3.tree.subtitle', 'Nivel XP {{level}} · {{xp}} XP · multiplicador ×{{f}} · {{slots}} de 4 slots · {{shares}} participaciones computables', { level, xp, f: fEff.toFixed(2), slots: allowedSlots, shares: Number(mult?.computable_shares ?? mult?.anteile_total ?? 0) })}
             </p>
           </div>
         </div>
@@ -227,7 +227,7 @@ const SkillTreeSection = () => {
                       </>
                     )}
                     {state === 'EMPTY' && !allowed && (
-                      <p className="mt-2 text-[10px] text-muted-foreground">{t('c3.tree.locked_slot', 'Sube tu nivel XP para usar este slot.')}</p>
+                      <p className="mt-2 text-[10px] text-muted-foreground">{t('c3.tree.locked_slot', 'Este slot se desbloquea al subir tu etapa de participaciones (pagadas + reservadas).')}</p>
                     )}
                     {state !== 'EMPTY' && node && (
                       <>
