@@ -2,6 +2,7 @@
 import { motion, useReducedMotion } from 'framer-motion';
 import SectionIntro from '@/components/sections/SectionIntro';
 import ConceptRoadmapWidget from '@/components/sections/ConceptRoadmapWidget';
+import XpProgressionPanel from '@/components/sections/XpProgressionPanel';
 import {
   Info, ShieldCheck, Coins, Leaf, Zap, Wallet, Calendar, Activity, TreePine,
   Target, Users, ArrowRight, Loader2, Gift, ShoppingBag, Unlock, Copy, Check, Landmark
@@ -181,7 +182,13 @@ const DashboardSection = () => {
         <motion.header
           initial={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: 24, filter: 'blur(8px)' }}
           animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
-          transition={shouldReduceMotion ? { duration: 0.2 } : { type: 'spring', stiffness: 160, damping: 22 }}
+          // S3: el filtro usa una transición por duración (sin overshoot de spring):
+          // así el desenfoque jamas baja de 0px (evita el keyframe inválido negativo)
+          transition={shouldReduceMotion ? { duration: 0.2 } : {
+            opacity: { duration: 0.3, ease: 'easeOut' },
+            y: { type: 'spring', stiffness: 160, damping: 22 },
+            filter: { duration: 0.45, ease: 'easeOut' },
+          }}
           className="flex flex-col sm:flex-row justify-between items-center gap-6 py-4"
         >
           <div className="text-center sm:text-left">
@@ -348,6 +355,9 @@ const DashboardSection = () => {
                 </Card>
             </div>
         </motion.section>
+
+        {/* S3 — Tabla de Progresión de Niveles XP + aviso transparente de permeabilidad */}
+        <XpProgressionPanel summary={xpSummary} />
 
         {/* 3. CÓMO FUNCIONA REFORESTAL — explicación del modelo */}
         <ProjectVisionWidget t={t} />

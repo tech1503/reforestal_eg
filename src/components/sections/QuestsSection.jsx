@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import SectionIntro from '@/components/sections/SectionIntro';
+import XpProgressionPanel from '@/components/sections/XpProgressionPanel';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '@/contexts/SupabaseAuthContext';
 import { useFinancial } from '@/contexts/FinancialContext';
@@ -764,6 +765,9 @@ const QuestsSection = () => {
             </div>
           </section>
         )}
+
+        {/* ============ S3 — TABLA DE PROGRESIÓN DE NIVELES XP ============ */}
+        <XpProgressionPanel />
 
         {/* ============ FASE 5 — VISTA OLAS ============ */}
         {activeTab === 'waves' && (

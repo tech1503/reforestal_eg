@@ -3445,5 +3445,59 @@
       "saved_desc": "Die Änderung wird sofort in der ganzen App wirksam.",
       "err": "Speichern fehlgeschlagen"
     }
+  },
+  "s3": {
+    "progression": {
+      "overline": "XP-Stufenverlauf",
+      "title": "Deine Stufe, Dein Netz und Deine Freischaltungen",
+      "current": "Stufe {{level}} · {{xp}} XP gesammelt",
+      "next": "Nächste Stufe: {{xp}} XP",
+      "progress_label": "{{done}} / {{total}} XP",
+      "g1": "Direkte Partner (Grad 1): {{current}} / {{max}}",
+      "table_title": "XP-Stufentabelle",
+      "th_level": "Stufe",
+      "th_min_xp": "Mindest-XP",
+      "th_g1": "Max. direkte Partner",
+      "th_unlock": "Freischaltungen der Stufe",
+      "no_p": "Stufenaufstieg gibt 0 Punkte: nur XP, Partnerlimit und Freischaltungen über Slots.",
+      "loading": "Dein Verlauf wird geladen…",
+      "empty": "Die Stufentabelle ist noch nicht konfiguriert."
+    },
+    "missed": {
+      "notice": "Mit 1 kurzen Aktualisierung hättest Du in den letzten 7 Tagen {{p}} P zusätzlich erhalten.",
+      "cta": "Jetzt auf 100 % aktualisieren",
+      "done_title": "Myzel wieder bei 100 %",
+      "done_desc": "+{{xp}} XP mit Deinem aktiven Multiplikator. Nur XP, niemals Punkte."
+    },
+    "admin": {
+      "cfg_title": "Globaler Belohnungs-Konfigurator",
+      "cfg_sub": "Basis-Belohnungen in Punkten (P) und XP, XP-Stufentabelle, Geschwindigkeitsstufen (Slots 1–4) und Myzel-Permeabilitätskurve.",
+      "cfg_impact": "Wirkung: Alle Parameter werden live aus der Datenbank angepasst, ohne Code-Deploy; jedes Speichern wird protokolliert. Stufenaufstieg gibt niemals Punkte.",
+      "f_genesis_p": "Genesis Quest — Punkte (P)",
+      "f_genesis_xp": "Genesis Quest — XP-Basis",
+      "f_profile_p": "Profil vervollständigt — Punkte (P)",
+      "f_profile_xp": "Profil vervollständigt — XP-Basis",
+      "f_daily_xp": "Tägliche Aktualisierung — XP-Basis",
+      "f_levels_json": "XP-Stufentabelle (JSON)",
+      "f_levels_hint": "Array mit level, min_xp, max_degree1_contacts, unlock_summary_es und unlock_summary_de pro Stufe.",
+      "f_tiers_json": "Geschwindigkeitsstufen und Slots 1–4 (JSON)",
+      "f_tiers_hint": "Objekt mit xp, Multiplikator und Slots pro Geschwindigkeitsstufe.",
+      "f_curve_json": "Myzel-Permeabilitätskurve (JSON)",
+      "f_curve_hint": "Permeabilität je inaktiven Tagen, z. B. {\"0-7\":1,\"8-14\":0.75}.",
+      "cfg_save": "Globale Konfiguration speichern",
+      "cfg_saved": "Globale Konfiguration gespeichert",
+      "cfg_saved_desc": "Die neuen Parameter gelten jetzt in der ganzen App.",
+      "cfg_invalid_json": "Ungültiges JSON in {{field}}",
+      "audit_title": "Audit der vergebenen Punkte und XP",
+      "audit_sub": "Zuletzt erstellte Punkte-Lose: Nutzer, Quelle, Punkte (P), Status und aktueller XP. Nur Lesezugriff für den Vorstand.",
+      "audit_refresh": "Audit aktualisieren",
+      "audit_empty": "Es sind noch keine Belohnungen erfasst.",
+      "th_user": "Nutzer",
+      "th_source": "Quelle",
+      "th_points": "Punkte (P)",
+      "th_state": "Status",
+      "th_xp": "Aktueller XP",
+      "th_date": "Datum"
+    }
   }
 }

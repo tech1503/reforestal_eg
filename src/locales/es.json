@@ -3536,5 +3536,59 @@
       "saved_desc": "El cambio se propaga al instante a toda la app.",
       "err": "No se pudo guardar"
     }
+  },
+  "s3": {
+    "progression": {
+      "overline": "Progresión de niveles XP",
+      "title": "Tu nivel, tu red y tus desbloqueos",
+      "current": "Nivel {{level}} · {{xp}} XP acumulados",
+      "next": "Siguiente nivel: {{xp}} XP",
+      "progress_label": "{{done}} / {{total}} XP",
+      "g1": "Aliados directos (Grado 1): {{current}} / {{max}}",
+      "table_title": "Tabla de niveles XP",
+      "th_level": "Nivel",
+      "th_min_xp": "XP mínimos",
+      "th_g1": "Aliados directos máx.",
+      "th_unlock": "Desbloqueos del nivel",
+      "no_p": "Subir de nivel otorga 0 Puntos: solo XP, cupo de aliados directos y desbloqueos mediante slots.",
+      "loading": "Cargando tu progresión…",
+      "empty": "La tabla de niveles aún no está configurada."
+    },
+    "missed": {
+      "notice": "Con 1 breve actualización habrías recibido {{p}} P adicionales en los últimos 7 días.",
+      "cta": "Actualizar ahora al 100 %",
+      "done_title": "Micelio al 100 % de nuevo",
+      "done_desc": "+{{xp}} XP con tu multiplicador activo. Solo XP, nunca Puntos."
+    },
+    "admin": {
+      "cfg_title": "Configurador global de recompensas",
+      "cfg_sub": "Recompensas base en Puntos (P) y XP, tabla de niveles XP, niveles de velocidad (slots 1–4) y curva de permeabilidad del micelio.",
+      "cfg_impact": "Impacto: todos los parámetros se ajustan en vivo desde la base de datos, sin redesplegar código; cada guardado queda registrado en la auditoría. Subir de nivel nunca otorga Puntos.",
+      "f_genesis_p": "Genesis Quest — Puntos (P)",
+      "f_genesis_xp": "Genesis Quest — XP base",
+      "f_profile_p": "Perfil completado — Puntos (P)",
+      "f_profile_xp": "Perfil completado — XP base",
+      "f_daily_xp": "Actualización diaria — XP base",
+      "f_levels_json": "Tabla de niveles XP (JSON)",
+      "f_levels_hint": "Array con level, min_xp, max_degree1_contacts, unlock_summary_es y unlock_summary_de por nivel.",
+      "f_tiers_json": "Niveles de velocidad y slots 1–4 (JSON)",
+      "f_tiers_hint": "Objeto con xp, multiplicador y slots por nivel de velocidad.",
+      "f_curve_json": "Curva de permeabilidad del micelio (JSON)",
+      "f_curve_hint": "Permeabilidad por días sin actividad, p. ej. {\"0-7\":1,\"8-14\":0.75}.",
+      "cfg_save": "Guardar configuración global",
+      "cfg_saved": "Configuración global guardada",
+      "cfg_saved_desc": "Los nuevos parámetros ya aplican en toda la app.",
+      "cfg_invalid_json": "JSON inválido en {{field}}",
+      "audit_title": "Auditoría de Puntos y XP entregados",
+      "audit_sub": "Últimos lotes de Puntos creados: usuario, origen, Puntos (P), estado y XP actual. Solo lectura para el consejo.",
+      "audit_refresh": "Actualizar auditoría",
+      "audit_empty": "Aún no hay recompensas registradas.",
+      "th_user": "Usuario",
+      "th_source": "Origen",
+      "th_points": "Puntos (P)",
+      "th_state": "Estado",
+      "th_xp": "XP actual",
+      "th_date": "Fecha"
+    }
   }
 }

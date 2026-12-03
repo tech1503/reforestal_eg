@@ -3445,5 +3445,59 @@
       "saved_desc": "The change rolls out to the whole app instantly.",
       "err": "Could not save"
     }
+  },
+  "s3": {
+    "progression": {
+      "overline": "XP level progression",
+      "title": "Your level, your network and your unlocks",
+      "current": "Level {{level}} · {{xp}} XP earned",
+      "next": "Next level: {{xp}} XP",
+      "progress_label": "{{done}} / {{total}} XP",
+      "g1": "Direct allies (Grade 1): {{current}} / {{max}}",
+      "table_title": "XP level table",
+      "th_level": "Level",
+      "th_min_xp": "Minimum XP",
+      "th_g1": "Max. direct allies",
+      "th_unlock": "Level unlocks",
+      "no_p": "Leveling up grants 0 Points: only XP, the direct-ally cap and unlocks via slots.",
+      "loading": "Loading your progression…",
+      "empty": "The level table is not configured yet."
+    },
+    "missed": {
+      "notice": "With 1 quick update you would have received {{p}} additional P in the last 7 days.",
+      "cta": "Update to 100 % now",
+      "done_title": "Mycelium back at 100 %",
+      "done_desc": "+{{xp}} XP with your active multiplier. Only XP, never Points."
+    },
+    "admin": {
+      "cfg_title": "Global rewards configurator",
+      "cfg_sub": "Base rewards in Points (P) and XP, XP level table, speed levels (slots 1–4) and mycelium permeability curve.",
+      "cfg_impact": "Impact: every parameter is adjusted live from the database, no code deploy needed; each save is audited. Leveling up never grants Points.",
+      "f_genesis_p": "Genesis Quest — Points (P)",
+      "f_genesis_xp": "Genesis Quest — base XP",
+      "f_profile_p": "Profile completed — Points (P)",
+      "f_profile_xp": "Profile completed — base XP",
+      "f_daily_xp": "Daily update — base XP",
+      "f_levels_json": "XP level table (JSON)",
+      "f_levels_hint": "Array with level, min_xp, max_degree1_contacts, unlock_summary_es and unlock_summary_de per level.",
+      "f_tiers_json": "Speed levels and slots 1–4 (JSON)",
+      "f_tiers_hint": "Object with xp, multiplier and slots per speed level.",
+      "f_curve_json": "Mycelium permeability curve (JSON)",
+      "f_curve_hint": "Permeability per inactive days, e.g. {\"0-7\":1,\"8-14\":0.75}.",
+      "cfg_save": "Save global configuration",
+      "cfg_saved": "Global configuration saved",
+      "cfg_saved_desc": "The new parameters now apply across the whole app.",
+      "cfg_invalid_json": "Invalid JSON in {{field}}",
+      "audit_title": "Audit of Points and XP delivered",
+      "audit_sub": "Latest created point lots: user, source, Points (P), state and current XP. Read-only for the board.",
+      "audit_refresh": "Refresh audit",
+      "audit_empty": "No rewards recorded yet.",
+      "th_user": "User",
+      "th_source": "Source",
+      "th_points": "Points (P)",
+      "th_state": "State",
+      "th_xp": "Current XP",
+      "th_date": "Date"
+    }
   }
 }

@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Layers, ShoppingBag, Loader2, Save, Plus, Pencil } from 'lucide-react';
+import { Layers, ShoppingBag, Loader2, Save, Plus, Pencil, SlidersHorizontal, ScrollText } from 'lucide-react';
 import { supabase } from '@/lib/customSupabaseClient';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -18,8 +18,27 @@ import { cn } from '@/lib/utils';
  */
 const SHOP_KINDS = ['XP_BOOST', 'SLOT_ACCELERATOR', 'MISSION_UNLOCK', 'COSMETIC'];
 
+// S3 — claves de system_rules_config que el configurador global lee/escribe
+const RULE_KEYS_NUM = ['fgo_genesis_quest_reward_p', 'fgo_genesis_quest_reward_xp', 'fgo_profile_complete_reward_p', 'fgo_profile_complete_reward_xp', 'fgo_daily_refresh_reward_xp'];
+const RULE_KEYS_JSON = ['fgo_xp_levels_table', 'fgo_tier_thresholds', 'fgo_myzel_permeability_curve'];
+const RULE_KEYS = [...RULE_KEYS_NUM, ...RULE_KEYS_JSON];
+
 const emptyNodeForm = { code: '', title_es: '', title_de: '', description_es: '', description_de: '', xp_reward: 0, min_level: 1, duration_hours: '', is_active: true };
 const emptyItemForm = { sku: '', kind: 'XP_BOOST', title_es: '', title_de: '', description_es: '', description_de: '', price_micro_p: '', boost_add: '', duration_hours: '', is_active: true, effect_json: '{}' };
+const emptyCfgForm = {
+  fgo_genesis_quest_reward_p: '', fgo_genesis_quest_reward_xp: '',
+  fgo_profile_complete_reward_p: '', fgo_profile_complete_reward_xp: '',
+  fgo_daily_refresh_reward_xp: '',
+  fgo_xp_levels_table: '[]', fgo_tier_thresholds: '{}', fgo_myzel_permeability_curve: '{}',
+};
+
+// S3 — estados del ledger de Puntos mostrados con las claves ya existentes del dashboard
+const LOT_STATE_KEY = {
+  UNMATURED: 'dashboard.points_card.maturing',
+  MATURED_STAGE_A: 'dashboard.points_card.free_choice',
+  PARKED_WEG_B: 'dashboard.points_card.reserved',
+  MATURED_STAGE_B: 'dashboard.points_card.permanent',
+};
 
 const R4GamificationAdmin = () => {
   const { t, i18n } = useTranslation();
@@ -34,16 +53,29 @@ const R4GamificationAdmin = () => {
   const [editingItem, setEditingItem] = useState(null);
   const [busy, setBusy] = useState('');
   const [loading, setLoading] = useState(true);
+  // S3 — configurador global de recompensas (P/XP) + auditoría de recompensas
+  const [cfgForm, setCfgForm] = useState(emptyCfgForm);
+  const [rewards, setRewards] = useState([]);
 
   const fetchAll = useCallback(async () => {
     setLoading(true);
     try {
-      const [nodesRes, shopRes] = await Promise.all([
+      const [nodesRes, shopRes, rulesRes, rewardsRes] = await Promise.all([
         supabase.from('unlock_nodes_catalog').select('id,code,title_es,title_de,description_es,description_de,xp_reward,min_level,duration_hours,is_active').order('code', { ascending: true }),
         supabase.from('digital_shop_catalog').select('id,sku,kind,title_es,title_de,description_es,description_de,price_micro_p,boost_add,duration_hours,is_active,effect_json').order('sku', { ascending: true }),
+        supabase.from('system_rules_config').select('rule_key,numeric_value,json_value').in('rule_key', RULE_KEYS),
+        supabase.rpc('admin_get_recent_rewards_log', { p_limit: 50 }),
       ]);
       setNodes(Array.isArray(nodesRes.data) ? nodesRes.data : []);
       setShop(Array.isArray(shopRes.data) ? shopRes.data : []);
+      // S3 — precargar el configurador global con los valores vigentes
+      const next = { ...emptyCfgForm };
+      (Array.isArray(rulesRes.data) ? rulesRes.data : []).forEach((r) => {
+        if (RULE_KEYS_NUM.includes(r.rule_key)) next[r.rule_key] = r.numeric_value ?? '';
+        if (RULE_KEYS_JSON.includes(r.rule_key)) next[r.rule_key] = JSON.stringify(r.json_value ?? (r.rule_key === 'fgo_xp_levels_table' ? [] : {}), null, 2);
+      });
+      setCfgForm(next);
+      setRewards(rewardsRes?.data?.ok ? (Array.isArray(rewardsRes.data.rewards) ? rewardsRes.data.rewards : []) : []);
     } catch (err) {
       console.warn('[R4 admin]', err?.message || err);
     } finally {
@@ -139,6 +171,55 @@ const R4GamificationAdmin = () => {
       setItemForm(emptyItemForm);
       setEditingItem(null);
       await fetchAll();
+    } catch (err) {
+      toast({ variant: 'destructive', title: t('r4.admin.err', 'No se pudo guardar'), description: err?.message || String(err) });
+    } finally {
+      setBusy('');
+    }
+  };
+
+  // S3 — configurador global conectado a admin_update_fgo_gamification_config
+  const setCF = (k, v) => setCfgForm((f) => ({ ...f, [k]: v }));
+
+  const handleSaveConfig = async () => {
+    if (busy) return;
+    setBusy('cfg');
+    try {
+      const parseJson = (key) => {
+        try {
+          return JSON.parse(cfgForm[key] || (key === 'fgo_xp_levels_table' ? '[]' : '{}'));
+        } catch {
+          throw new Error(t('s3.admin.cfg_invalid_json', 'JSON inválido en {{field}}', { field: key }));
+        }
+      };
+      const { error } = await supabase.rpc('admin_update_fgo_gamification_config', {
+        p_genesis_p: Number(cfgForm.fgo_genesis_quest_reward_p) || 0,
+        p_genesis_xp: Number(cfgForm.fgo_genesis_quest_reward_xp) || 0,
+        p_profile_p: Number(cfgForm.fgo_profile_complete_reward_p) || 0,
+        p_profile_xp: Number(cfgForm.fgo_profile_complete_reward_xp) || 0,
+        p_daily_refresh_xp: Number(cfgForm.fgo_daily_refresh_reward_xp) || 0,
+        p_xp_levels_table: parseJson('fgo_xp_levels_table'),
+        p_tier_thresholds: parseJson('fgo_tier_thresholds'),
+        p_permeability_curve: parseJson('fgo_myzel_permeability_curve'),
+      });
+      if (error) throw error;
+      toast({ title: t('s3.admin.cfg_saved', 'Configuración global guardada'), description: t('s3.admin.cfg_saved_desc', 'Los nuevos parámetros ya aplican en toda la app.'), className: 'bg-[#1A1612] border-[#A3C9A8]/40 text-[#F4F1EA]' });
+      await fetchAll();
+    } catch (err) {
+      toast({ variant: 'destructive', title: t('r4.admin.err', 'No se pudo guardar'), description: err?.message || String(err) });
+    } finally {
+      setBusy('');
+    }
+  };
+
+  // S3 — auditoría conectada a admin_get_recent_rewards_log
+  const handleLoadRewards = async () => {
+    if (busy) return;
+    setBusy('audit');
+    try {
+      const { data, error } = await supabase.rpc('admin_get_recent_rewards_log', { p_limit: 50 });
+      if (error) throw error;
+      setRewards(data?.ok && Array.isArray(data.rewards) ? data.rewards : []);
     } catch (err) {
       toast({ variant: 'destructive', title: t('r4.admin.err', 'No se pudo guardar'), description: err?.message || String(err) });
     } finally {
@@ -341,6 +422,92 @@ const R4GamificationAdmin = () => {
             {t('r4.admin.save_item', 'Guardar artículo')}
           </Button>
         </div>
+      </section>
+
+      {/* ============ S3 — Configurador global de recompensas (P/XP), niveles XP, velocidad y curva ============ */}
+      <section className="rounded-2xl border border-border bg-card p-5 shadow-sm space-y-4">
+        <div className="flex items-center gap-2">
+          <SlidersHorizontal size={18} className="text-[#5b8370] dark:text-[#A3C9A8]" />
+          <div>
+            <h3 className="text-lg font-extrabold text-foreground">{t('s3.admin.cfg_title', 'Configurador global de recompensas')}</h3>
+            <p className="text-xs text-muted-foreground">{t('s3.admin.cfg_sub', 'Recompensas base en Puntos (P) y XP, tabla de niveles XP, niveles de velocidad (slots 1–4) y curva de permeabilidad del micelio.')}</p>
+            <p className="text-[11px] text-amber-600 dark:text-amber-400 font-semibold mt-0.5">{t('s3.admin.cfg_impact', 'Impacto: todos los parámetros se ajustan en vivo desde la base de datos, sin redesplegar código; cada guardado queda registrado en la auditoría. Subir de nivel nunca otorga Puntos.')}</p>
+          </div>
+        </div>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
+          {RULE_KEYS_NUM.map((k) => (
+            <div key={k}>
+              <p className={labelCls}>{t(`s3.admin.${k === 'fgo_genesis_quest_reward_p' ? 'f_genesis_p' : k === 'fgo_genesis_quest_reward_xp' ? 'f_genesis_xp' : k === 'fgo_profile_complete_reward_p' ? 'f_profile_p' : k === 'fgo_profile_complete_reward_xp' ? 'f_profile_xp' : 'f_daily_xp'}`)}</p>
+              <Input type="number" min="0" step="0.5" value={cfgForm[k]} onChange={(e) => setCF(k, e.target.value)} className={inputCls} />
+            </div>
+          ))}
+        </div>
+        <div className="grid grid-cols-1 gap-2">
+          {RULE_KEYS_JSON.map((k) => (
+            <div key={k}>
+              <p className={labelCls}>{t(`s3.admin.${k === 'fgo_xp_levels_table' ? 'f_levels_json' : k === 'fgo_tier_thresholds' ? 'f_tiers_json' : 'f_curve_json'}`)}</p>
+              <textarea
+                value={cfgForm[k]}
+                onChange={(e) => setCF(k, e.target.value)}
+                rows={5}
+                spellCheck={false}
+                className="w-full rounded-md border border-border bg-background px-2 py-1.5 font-mono text-[10px] leading-relaxed"
+              />
+              <p className="text-[9px] text-muted-foreground mt-0.5">{t(`s3.admin.${k === 'fgo_xp_levels_table' ? 'f_levels_hint' : k === 'fgo_tier_thresholds' ? 'f_tiers_hint' : 'f_curve_hint'}`)}</p>
+            </div>
+          ))}
+        </div>
+        <Button type="button" onClick={handleSaveConfig} disabled={busy === 'cfg'} className="h-9 bg-[#2E4F3E] text-[#F4F1EA] font-black text-xs hover:bg-[#A3C9A8] hover:text-[#1A1612]">
+          {busy === 'cfg' ? <Loader2 size={13} className="mr-1.5 animate-spin" /> : <Save size={13} className="mr-1.5" />}
+          {t('s3.admin.cfg_save', 'Guardar configuración global')}
+        </Button>
+      </section>
+
+      {/* ============ S3 — Auditoría de Puntos (P) y XP entregados por usuario ============ */}
+      <section className="rounded-2xl border border-border bg-card p-5 shadow-sm space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex items-center gap-2">
+            <ScrollText size={18} className="text-[#5b8370] dark:text-[#A3C9A8]" />
+            <div>
+              <h3 className="text-lg font-extrabold text-foreground">{t('s3.admin.audit_title', 'Auditoría de Puntos y XP entregados')}</h3>
+              <p className="text-xs text-muted-foreground">{t('s3.admin.audit_sub', 'Últimos lotes de Puntos creados: usuario, origen, Puntos (P), estado y XP actual. Solo lectura para el consejo.')}</p>
+            </div>
+          </div>
+          <Button type="button" size="sm" variant="outline" onClick={handleLoadRewards} disabled={busy === 'audit'} className="h-8 text-[11px] font-black">
+            {busy === 'audit' ? <Loader2 size={12} className="mr-1.5 animate-spin" /> : null}
+            {t('s3.admin.audit_refresh', 'Actualizar auditoría')}
+          </Button>
+        </div>
+        {rewards.length === 0 ? (
+          <p className="text-xs text-muted-foreground border border-dashed border-border rounded-xl p-3">{t('s3.admin.audit_empty', 'Aún no hay recompensas registradas.')}</p>
+        ) : (
+          <div className="overflow-x-auto rounded-xl border border-border">
+            <table className="w-full text-xs">
+              <thead>
+                <tr className="bg-muted/50 text-left text-[10px] uppercase tracking-wider text-muted-foreground">
+                  <th className="px-3 py-2 font-black">{t('s3.admin.th_user', 'Usuario')}</th>
+                  <th className="px-3 py-2 font-black">{t('s3.admin.th_source', 'Origen')}</th>
+                  <th className="px-3 py-2 font-black">{t('s3.admin.th_points', 'Puntos (P)')}</th>
+                  <th className="px-3 py-2 font-black">{t('s3.admin.th_state', 'Estado')}</th>
+                  <th className="px-3 py-2 font-black">{t('s3.admin.th_xp', 'XP actual')}</th>
+                  <th className="px-3 py-2 font-black">{t('s3.admin.th_date', 'Fecha')}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {rewards.map((r) => (
+                  <tr key={r.lot_id} className="border-t border-border/60">
+                    <td className="px-3 py-2 font-bold">{r.nickname ? `@${r.nickname}` : (r.name || r.user_id)}</td>
+                    <td className="px-3 py-2 text-muted-foreground">{r.source_type}</td>
+                    <td className="px-3 py-2 font-black tabular-nums">{formatNumber(Number(r.points_p) || 0)} P</td>
+                    <td className="px-3 py-2"><Badge variant="outline" className="text-[9px]">{t(LOT_STATE_KEY[r.state] || 'dashboard.points_card.maturing')}</Badge></td>
+                    <td className="px-3 py-2 tabular-nums">{formatNumber(Number(r.xp_actual) || 0)}</td>
+                    <td className="px-3 py-2 text-muted-foreground whitespace-nowrap">{r.earned_at ? new Date(r.earned_at).toLocaleString() : '—'}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
       </section>
     </div>
   );

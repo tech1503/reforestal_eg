@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import SectionIntro from '@/components/sections/SectionIntro';
+import XpProgressionPanel from '@/components/sections/XpProgressionPanel';
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import { Users, Gift, TrendingUp, Loader2, Lock, Unlock, Zap, Sparkles, Radio, Link2, Gauge, RefreshCw, Send, Check, XCircle, HeartHandshake } from 'lucide-react';
 import { useAuth } from '@/contexts/SupabaseAuthContext';
@@ -197,6 +198,18 @@ const ReferralSection = () => {
   const [p2p, setP2p] = useState({ edges: [], handles: {}, perm: 1, maxG1: null, loading: true });
   const [peerInput, setPeerInput] = useState('');
   const [p2pBusy, setP2pBusy] = useState('');
+  // S3 — resumen XP/progresión (tabla de niveles + puntos no captados por permeabilidad < 100 %)
+  const [xpSummary, setXpSummary] = useState(null);
+
+  const fetchXpSummary = useCallback(async () => {
+    if (!user?.id) return;
+    try {
+      const { data, error } = await supabase.rpc('get_user_xp_and_progression_summary');
+      if (!error && data?.ok) setXpSummary(data);
+    } catch (err) {
+      console.warn('[S3 xp summary]', err?.message || err);
+    }
+  }, [user?.id]);
 
   const fetchP2P = useCallback(async () => {
     if (!user?.id) return;
@@ -238,6 +251,7 @@ const ReferralSection = () => {
         className: 'bg-[#1A1612] border-[#A3C9A8]/40 text-[#F4F1EA]',
       });
       await fetchP2P();
+      await fetchXpSummary();
     } catch (err) {
       toast({ variant: 'destructive', title: t('r4.myzel.err', 'No se pudo completar la acción'), description: err?.message || String(err) });
     } finally {
@@ -298,7 +312,7 @@ const ReferralSection = () => {
 
   useEffect(() => {
     fetchGraph();
-    if (p2pEnabled) fetchP2P();
+    if (p2pEnabled) { fetchP2P(); fetchXpSummary(); }
     if (!user?.id) return undefined;
     const channel = supabase
       .channel(`myzel2d_${user.id}`)
@@ -345,6 +359,8 @@ const ReferralSection = () => {
   const pendingEdges = p2p.edges.filter((e) => e.status === 'PENDING');
   const peerOf = (e) => (e.user_low_id === user?.id ? e.user_high_id : e.user_low_id);
   const permPct = Math.max(0, Math.min(100, Math.round(Number(p2p.perm) * 100)));
+  // S3 — puntos no captados en los últimos 7 días por permeabilidad < 100 %
+  const missedP = Number(xpSummary?.missed_p_last_7d) || 0;
 
   return (
     <div className="space-y-8 pb-10">
@@ -570,6 +586,11 @@ const ReferralSection = () => {
               <p className="text-[10px] text-muted-foreground mt-1.5">
                 {t('r4.myzel.perm_hint', 'Días 0–7 al 100 %; a partir del día 8 sin actividad, baja poco a poco.')}
               </p>
+              {permPct < 100 && missedP > 0 && (
+                <p className="text-[10px] font-bold text-amber-600 dark:text-amber-400 mt-1.5">
+                  {t('s3.missed.notice', 'Con 1 breve actualización habrías recibido {{p}} P adicionales en los últimos 7 días.', { p: formatNumber(missedP) })}
+                </p>
+              )}
               {permPct < 100 && (
                 <Button type="button" size="sm" onClick={handleRefreshActivity} disabled={!!p2pBusy} className="mt-2 h-8 bg-gradient-gold-brand text-[#063127] font-black hover:brightness-110">
                   {p2pBusy === 'refresh' ? <Loader2 size={12} className="mr-1.5 animate-spin" /> : <RefreshCw size={12} className="mr-1.5" />}
@@ -640,6 +661,9 @@ const ReferralSection = () => {
           )}
         </section>
       )}
+
+      {/* S3 — Tabla de Progresión de Niveles XP + aviso D_Myzel */}
+      {p2pEnabled && <XpProgressionPanel summary={xpSummary} onRefreshed={fetchXpSummary} />}
 
       {/* Fase 4 — Tarjeta Land-Dollar + Regalo Myzel */}
       <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5 }} className="mt-8">

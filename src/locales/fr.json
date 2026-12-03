@@ -3445,5 +3445,59 @@
       "saved_desc": "Le changement se propage instantanément à toute l'app.",
       "err": "Échec de l'enregistrement"
     }
+  },
+  "s3": {
+    "progression": {
+      "overline": "Progression des niveaux XP",
+      "title": "Ton niveau, ton réseau et tes déblocages",
+      "current": "Niveau {{level}} · {{xp}} XP cumulés",
+      "next": "Niveau suivant : {{xp}} XP",
+      "progress_label": "{{done}} / {{total}} XP",
+      "g1": "Alliés directs (Degré 1) : {{current}} / {{max}}",
+      "table_title": "Tableau des niveaux XP",
+      "th_level": "Niveau",
+      "th_min_xp": "XP minimum",
+      "th_g1": "Max. d'alliés directs",
+      "th_unlock": "Déblocages du niveau",
+      "no_p": "Monter de niveau rapporte 0 Point : uniquement de l'XP, le quota d'alliés directs et les déblocages via les slots.",
+      "loading": "Chargement de ta progression…",
+      "empty": "Le tableau des niveaux n'est pas encore configuré."
+    },
+    "missed": {
+      "notice": "Avec 1 courte mise à jour, tu aurais reçu {{p}} P supplémentaires ces 7 derniers jours.",
+      "cta": "Mettre à jour à 100 % maintenant",
+      "done_title": "Mycélium de nouveau à 100 %",
+      "done_desc": "+{{xp}} XP avec ton multiplicateur actif. Uniquement de l'XP, jamais des Points."
+    },
+    "admin": {
+      "cfg_title": "Configurateur global de récompenses",
+      "cfg_sub": "Récompenses de base en Points (P) et XP, tableau des niveaux XP, niveaux de vitesse (slots 1–4) et courbe de perméabilité du mycélium.",
+      "cfg_impact": "Impact : tous les paramètres se règlent en direct depuis la base de données, sans redéployer de code ; chaque sauvegarde est auditée. Monter de niveau ne rapporte jamais de Points.",
+      "f_genesis_p": "Genesis Quest — Points (P)",
+      "f_genesis_xp": "Genesis Quest — XP de base",
+      "f_profile_p": "Profil complété — Points (P)",
+      "f_profile_xp": "Profil complété — XP de base",
+      "f_daily_xp": "Mise à jour quotidienne — XP de base",
+      "f_levels_json": "Tableau des niveaux XP (JSON)",
+      "f_levels_hint": "Tableau avec level, min_xp, max_degree1_contacts, unlock_summary_es et unlock_summary_de par niveau.",
+      "f_tiers_json": "Niveaux de vitesse et slots 1–4 (JSON)",
+      "f_tiers_hint": "Objet avec xp, multiplicateur et slots par niveau de vitesse.",
+      "f_curve_json": "Courbe de perméabilité du mycélium (JSON)",
+      "f_curve_hint": "Perméabilité selon les jours sans activité, p. ex. {\"0-7\":1,\"8-14\":0.75}.",
+      "cfg_save": "Enregistrer la configuration globale",
+      "cfg_saved": "Configuration globale enregistrée",
+      "cfg_saved_desc": "Les nouveaux paramètres s'appliquent désormais à toute l'app.",
+      "cfg_invalid_json": "JSON invalide dans {{field}}",
+      "audit_title": "Audit des Points et XP distribués",
+      "audit_sub": "Derniers lots de Points créés : utilisateur, source, Points (P), état et XP actuel. Lecture seule pour le conseil.",
+      "audit_refresh": "Actualiser l'audit",
+      "audit_empty": "Aucune récompense enregistrée pour le moment.",
+      "th_user": "Utilisateur",
+      "th_source": "Source",
+      "th_points": "Points (P)",
+      "th_state": "État",
+      "th_xp": "XP actuel",
+      "th_date": "Date"
+    }
   }
 }
