@@ -2675,14 +2675,26 @@
       "rate_limits": "Rate-limits Sybil"
     },
     "network": {
-      "title": "Red Myzel (4 grados), Ledger IC y Campañas QR",
+      "title": "Red entre iguales, ledger de Puntos y campañas QR",
       "self_rebate": "SELF_REBATE",
       "network_bounty": "NETWORK_BOUNTY",
       "campaigns": "Campañas (www.reforest.al/[slug])",
       "slug": "Slug",
       "link": "Enlace",
       "graph": "Grafo Myzel 2D (tus 4 grados)",
-      "ledger_desc": "Ledger append-only de puntos (Micro-P) por tipo de evento"
+      "ledger_desc": "Ledger de Points par type d’événement (étiquettes lisibles, en direct)",
+      "filter_all": "Tous",
+      "user_col": "Membre",
+      "delta_col": "Delta (P)",
+      "event_col": "Événement",
+      "eur_col": "Valeur informative (€)",
+      "created_col": "Date",
+      "edges_title": "Connexions entre membres (en direct)",
+      "edges_desc": "{{n}} connexions P2P symétriques : invitations et demandes acceptées.",
+      "origin_invite": "invitation",
+      "origin_peer": "demande",
+      "status_active": "active",
+      "status_pending": "en attente"
     },
     "missions": {
       "title": "Gestor de Misiones (genesis_missions)",
@@ -2816,7 +2828,12 @@
       "required": "Obligatorio",
       "remove": "Quitar",
       "translations": "Traducciones (vacío = texto base)",
-      "bonus_hint": "El bono de Co-Creación (+50 a +100 P) se otorga desde la pestaña Co-Creación."
+      "bonus_hint": "El bono de Co-Creación (+50 a +100 P) se otorga desde la pestaña Co-Creación.",
+      "hint_c3": "Reparto 50/50 al completar: la mitad en Puntos para quien la hace y la mitad entre su red y la caja comunitaria. La XP se acredita con el multiplicador activo del socio (×F).",
+      "reward_hint": "Puntos para el socio que completa la misión; la otra mitad va a su red y a la caja (50/50).",
+      "xp_total": "XP base (total)",
+      "xp_total_hint": "Se acredita como XP × multiplicador activo del socio; nunca Puntos.",
+      "split_cell": "{{p}} P socio · buy-in {{b}} P · 50/50 al completar"
     },
     "gov": {
       "title": "Votaciones y Gobernanza",
@@ -3383,7 +3400,10 @@
           "LEGACY_BACKFILL": "Puntos migrados del saldo anterior",
           "STAGE_A_CASHOUT_REQUESTED": "Retiro bancario solicitado",
           "DIGITAL_SHOP_PURCHASE": "Compra en la tienda digital",
-          "OTHER": "Movimiento de Puntos"
+          "OTHER": "Movimiento de Puntos",
+          "MYZEL_ACTIVITY": "Activité de ton réseau",
+          "MISSION_BUYIN": "Déblocage de mission",
+          "MISSION_ENTRY": "Accès à la mission"
         }
       },
       "toast": {
@@ -3622,6 +3642,74 @@
       "th_state": "Estado",
       "th_xp": "XP actual",
       "th_date": "Fecha"
+    }
+  },
+  "c3": {
+    "tree": {
+      "title": "Árbol de desbloqueos",
+      "subtitle": "Nivel XP {{level}} · {{xp}} XP · multiplicador ×{{f}} · {{slots}} de 4 slots disponibles",
+      "overline": "Desbloqueos del micelio (en vivo)",
+      "only_xp": "Los desbloqueos otorgan solo XP; nunca Puntos.",
+      "slots_title": "Slots de desbloqueo en paralelo ({{n}} de 4)",
+      "slots_sub": "Cada nodo avanza con sus misiones y con el temporizador a la vez.",
+      "slot": "Slot {{n}}",
+      "choose": "Elegir nodo para el slot {{n}}",
+      "choose_empty": "Elegir nodo…",
+      "start": "Empezar",
+      "abandon": "Cancelar",
+      "claim": "Reclamar",
+      "tasks": "Misiones: {{state}}",
+      "tasks_done": "hechas",
+      "tasks_pending": "pendientes",
+      "timer": "Maduración: {{time}}",
+      "xp_reward": "+{{xp}} XP al completarlo (solo XP, 0 Puntos)",
+      "bestand": "Protección permanente: los nodos ya desbloqueados ({{n}}) jamás se vuelven a bloquear.",
+      "locked_slot": "Sube tu nivel XP para usar este slot.",
+      "catalog_title": "Catálogo de nodos",
+      "catalog_sub": "Editado en vivo desde el consejo; los cambios llegan al instante.",
+      "cat_myzel": "Micelio",
+      "cat_satellite": "Capas satelitales",
+      "cat_governance": "Gobernanza",
+      "cat_other": "Otros",
+      "level_min": "Nivel mínimo {{n}}",
+      "node_done": "Desbloqueado permanente",
+      "empty_nodes": "Aún no hay nodos activos en el catálogo.",
+      "started": "Slot en marcha",
+      "abandoned": "Slot liberado",
+      "claimed": "Nodo desbloqueado de forma permanente",
+      "err": "No se pudo actualizar el slot"
+    },
+    "quests": {
+      "split": "Reparto real al completar una misión: 50 % para ti en Puntos (sin multiplicador) y 50 % entre tu red directa y la caja comunitaria. La XP se acredita con tu multiplicador ×{{f}}.",
+      "cooldown_hint": "O esperas gratis, o desbloqueas al instante con tus Puntos.",
+      "buyin_done": "Desbloqueaste la misión con {{cost}} P. Al completarla se reparte 50/50: la mitad para ti y la mitad para tu red y la caja comunitaria.",
+      "buyin_button": "Desbloquear ahora por {{cost}} P",
+      "wave4_badge": "Desbloqueo inmediato con Puntos · reparto 50/50 al completar",
+      "checkin_desc": "1× cada {{days}} días: +{{a}} P para ti, +{{m}} P para tu red y la caja, +{{xp}} XP × tu multiplicador — tu nodo vuelve al 100 %.",
+      "checkin_done": "+{{a}} P para ti, +{{m}} P para tu red y la caja, +{{xp}} XP × multiplicador. Tu nodo brilla al 100 %."
+    },
+    "myzel": {
+      "title": "Mi Red — micelio entre iguales",
+      "subtitle": "Conexiones directas sin jerarquías: cada conexión vale lo mismo y tu permeabilidad ({{perm}} %) decide cuánto se refleja la actividad de tu red en ti.",
+      "stat_pending": "Solicitudes pendientes"
+    },
+    "gift": {
+      "title": "Mi Red / Aportes",
+      "subtitle": "Tu saldo de Puntos y el aporte anónimo a la caja comunitaria de bienvenida.",
+      "wallet_title": "Tu saldo de Puntos",
+      "wallet_sub": "Saldo real leído desde la misma fuente que usa tu panel principal.",
+      "wallet_label": "Puntos disponibles",
+      "wallet_hint": "Disponibles para aportar a la caja comunitaria de bienvenida.",
+      "welcome_title": "Aporte comunitario de bienvenida",
+      "welcome_desc": "Destina Puntos a la caja comunitaria de bienvenida. No hay destinatario: tu aporte otorga solo XP y reconocimiento (0 Puntos para ti).",
+      "amount_ph": "Cantidad en Puntos",
+      "cta": "Aportar a la comunidad",
+      "note": "Sin destinatario · 0 Puntos para ti · solo XP y reconocimiento comunitario",
+      "limit_note": "Aviso informativo anual: límite de 256,00 € por socio y año natural.",
+      "ok_title": "Aporte registrado",
+      "ok_desc": "Aporte de {{eur}} € a la caja de bienvenida. Has recibido +{{xp}} XP (0 Puntos). Este año: {{year}} € de 256,00 €.",
+      "err_title": "No se pudo registrar el aporte",
+      "err_desc": "Error desconocido."
     }
   }
 }

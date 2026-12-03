@@ -85,6 +85,19 @@ const R4GamificationAdmin = () => {
 
   useEffect(() => { fetchAll(); }, [fetchAll]);
 
+  // C3 — realtime + foco: los cambios del catálogo/tienda/reglas llegan al instante
+  // (sincroniza con el árbol de desbloqueos de los socios)
+  useEffect(() => {
+    const onFocus = () => fetchAll();
+    window.addEventListener('focus', onFocus);
+    const ch = supabase.channel('c3_admin_gamification_sync')
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'unlock_nodes_catalog' }, fetchAll)
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'digital_shop_catalog' }, fetchAll)
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'system_rules_config' }, fetchAll)
+      .subscribe();
+    return () => { window.removeEventListener('focus', onFocus); supabase.removeChannel(ch); };
+  }, [fetchAll]);
+
   const setNF = (k, v) => setNodeForm((f) => ({ ...f, [k]: v }));
   const setIF = (k, v) => setItemForm((f) => ({ ...f, [k]: v }));
 

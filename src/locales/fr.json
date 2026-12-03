@@ -2584,14 +2584,26 @@
       "rate_limits": "Rate-limits Sybil"
     },
     "network": {
-      "title": "Réseau Myzel (4 degrés), Ledger IC et Campagnes QR",
+      "title": "Réseau d’égal à égal, ledger de Points et campagnes QR",
       "self_rebate": "SELF_REBATE",
       "network_bounty": "NETWORK_BOUNTY",
       "campaigns": "Campagnes (www.reforest.al/[slug])",
       "slug": "Slug",
       "link": "Lien",
       "graph": "Graphe Myzel 2D (vos 4 degrés)",
-      "ledger_desc": "Ledger append-only des points (micro-P) par type d’événement"
+      "ledger_desc": "Ledger de Points par type d’événement (étiquettes lisibles, en direct)",
+      "filter_all": "Tous",
+      "user_col": "Membre",
+      "delta_col": "Delta (P)",
+      "event_col": "Événement",
+      "eur_col": "Valeur informative (€)",
+      "created_col": "Date",
+      "edges_title": "Connexions entre membres (en direct)",
+      "edges_desc": "{{n}} connexions P2P symétriques : invitations et demandes acceptées.",
+      "origin_invite": "invitation",
+      "origin_peer": "demande",
+      "status_active": "active",
+      "status_pending": "en attente"
     },
     "missions": {
       "title": "Gestionnaire de Missions (genesis_missions)",
@@ -2725,7 +2737,12 @@
       "required": "Obligatoire",
       "remove": "Supprimer",
       "translations": "Traductions (vide = texte de base)",
-      "bonus_hint": "Le bonus de co-création (+50 à +100 P) est attribué depuis l’onglet Co-création."
+      "bonus_hint": "Le bonus de co-création (+50 à +100 P) est attribué depuis l’onglet Co-création.",
+      "hint_c3": "Répartition 50/50 à la complétion : la moitié en Points pour qui la réalise, l’autre moitié entre son réseau et la caisse communautaire. L’XP est créditée avec le multiplicateur actif du membre (×F).",
+      "reward_hint": "Points pour le membre qui termine la mission ; l’autre moitié va à son réseau et à la caisse (50/50).",
+      "xp_total": "XP de base (total)",
+      "xp_total_hint": "Créditée en XP × multiplicateur actif du membre ; jamais de Points.",
+      "split_cell": "{{p}} P membre · buy-in {{b}} P · 50/50 à la complétion"
     },
     "gov": {
       "title": "Votes et gouvernance",
@@ -3292,7 +3309,10 @@
           "LEGACY_BACKFILL": "Points migrés de l’ancien solde",
           "STAGE_A_CASHOUT_REQUESTED": "Retrait bancaire demandé",
           "DIGITAL_SHOP_PURCHASE": "Achat dans la boutique numérique",
-          "OTHER": "Mouvement de Points"
+          "OTHER": "Mouvement de Points",
+          "MYZEL_ACTIVITY": "Activité de ton réseau",
+          "MISSION_BUYIN": "Déblocage de mission",
+          "MISSION_ENTRY": "Accès à la mission"
         }
       },
       "toast": {
@@ -3531,6 +3551,74 @@
       "th_state": "État",
       "th_xp": "XP actuel",
       "th_date": "Date"
+    }
+  },
+  "c3": {
+    "tree": {
+      "title": "Arbre de déblocage",
+      "subtitle": "Niveau XP {{level}} · {{xp}} XP · multiplicateur ×{{f}} · {{slots}} slots sur 4 disponibles",
+      "overline": "Déblocages du mycélium (en direct)",
+      "only_xp": "Les déblocages ne donnent que de l’XP ; jamais de Points.",
+      "slots_title": "Slots de déblocage en parallèle ({{n}} sur 4)",
+      "slots_sub": "Chaque nœud avance avec ses missions et le minuteur en même temps.",
+      "slot": "Slot {{n}}",
+      "choose": "Choisir un nœud pour le slot {{n}}",
+      "choose_empty": "Choisir un nœud…",
+      "start": "Commencer",
+      "abandon": "Annuler",
+      "claim": "Réclamer",
+      "tasks": "Missions : {{state}}",
+      "tasks_done": "faites",
+      "tasks_pending": "en cours",
+      "timer": "Maturation : {{time}}",
+      "xp_reward": "+{{xp}} XP à la complétion (XP uniquement, 0 Point)",
+      "bestand": "Protection permanente : les nœuds déjà débloqués ({{n}}) ne se reverrouillent jamais.",
+      "locked_slot": "Monte de niveau XP pour utiliser ce slot.",
+      "catalog_title": "Catalogue de nœuds",
+      "catalog_sub": "Édité en direct par le conseil ; les changements arrivent instantanément.",
+      "cat_myzel": "Mycélium",
+      "cat_satellite": "Couches satellites",
+      "cat_governance": "Gouvernance",
+      "cat_other": "Autres",
+      "level_min": "Niveau minimum {{n}}",
+      "node_done": "Débloqué en permanence",
+      "empty_nodes": "Aucun nœud actif dans le catalogue pour le moment.",
+      "started": "Slot lancé",
+      "abandoned": "Slot libéré",
+      "claimed": "Nœud débloqué définitivement",
+      "err": "Impossible de mettre à jour le slot"
+    },
+    "quests": {
+      "split": "Répartition réelle à la complétion d’une mission : 50 % pour toi en Points (sans multiplicateur) et 50 % entre ton réseau direct et la caisse communautaire. L’XP est créditée avec ton multiplicateur ×{{f}}.",
+      "cooldown_hint": "Soit tu attends gratuitement, soit tu débloques instantanément avec tes Points.",
+      "buyin_done": "Mission débloquée pour {{cost}} P. À la complétion, répartition 50/50 : moitié pour toi, moitié pour ton réseau et la caisse communautaire.",
+      "buyin_button": "Débloquer maintenant pour {{cost}} P",
+      "wave4_badge": "Déblocage immédiat avec des Points · répartition 50/50 à la complétion",
+      "checkin_desc": "1× tous les {{days}} jours : +{{a}} P pour toi, +{{m}} P pour ton réseau et la caisse, +{{xp}} XP × ton multiplicateur — ton nœud revient à 100 %.",
+      "checkin_done": "+{{a}} P pour toi, +{{m}} P pour ton réseau et la caisse, +{{xp}} XP × multiplicateur. Ton nœud brille à 100 %."
+    },
+    "myzel": {
+      "title": "Mon Réseau — mycélium d’égal à égal",
+      "subtitle": "Connexions directes sans hiérarchie : chaque connexion vaut autant, et ta perméabilité ({{perm}} %) décide combien l’activité de ton réseau se reflète chez toi.",
+      "stat_pending": "Demandes en attente"
+    },
+    "gift": {
+      "title": "Mon Réseau / Contributions",
+      "subtitle": "Ton solde de Points et la contribution anonyme à la caisse de bienvenue communautaire.",
+      "wallet_title": "Ton solde de Points",
+      "wallet_sub": "Solde réel lu depuis la même source que ton panneau principal.",
+      "wallet_label": "Points disponibles",
+      "wallet_hint": "Disponibles pour contribuer à la caisse de bienvenue communautaire.",
+      "welcome_title": "Contribution communautaire de bienvenue",
+      "welcome_desc": "Envoie des Points à la caisse de bienvenue communautaire. Aucun destinataire : ta contribution n’accorde que de l’XP et de la reconnaissance (0 Point pour toi).",
+      "amount_ph": "Montant en Points",
+      "cta": "Contribuer à la communauté",
+      "note": "Sans destinataire · 0 Point pour toi · XP et reconnaissance uniquement",
+      "limit_note": "Avis informatif annuel : limite de 256,00 € par membre et année civile.",
+      "ok_title": "Contribution enregistrée",
+      "ok_desc": "Contribution de {{eur}} € à la caisse de bienvenue. Tu as reçu +{{xp}} XP (0 Point). Cette année : {{year}} € sur 256,00 €.",
+      "err_title": "La contribution n’a pas pu être enregistrée",
+      "err_desc": "Erreur inconnue."
     }
   }
 }

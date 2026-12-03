@@ -81,15 +81,17 @@ describe('R3-B — WalletSection: cartera de 4 estados conectada al backend R3-A
   });
 });
 
-describe('R3-B — MyzelGiftPanel: aporte comunitario de bienvenida (Weg X sin destinatario)', () => {
+describe('R3-B/C3 — MyzelGiftPanel: aporte comunitario de bienvenida (sin destinatario)', () => {
   const src = read('src/components/sections/MyzelGiftPanel.jsx');
 
-  it('conecta contribute_p_weg_x solo con p_micro_p (sin destinatario, 0 P, XP)', () => {
-    expect(src).toContain("rpc('contribute_p_weg_x'");
+  it('conecta SOLO contribute_p_to_welcome_pool con p_micro_p (C3: sin destinatario, 0 P, solo XP)', () => {
+    expect(src).toContain("rpc('contribute_p_to_welcome_pool'");
+    expect(src).not.toContain("rpc('contribute_p_weg_x'");
+    expect(src).not.toContain('generate_points_gift_link');
     expect(src).toContain('p_micro_p');
     expect(src).not.toMatch(/p_recipient|p_destinatario|p_to_user/);
-    expect(src).toContain('r3.myzel.welcome.title');
-    expect(src).toContain('256,00 €');
+    expect(src).toContain('c3.gift.welcome_title');
+    expect(src).toContain('256,00');
   });
 });
 

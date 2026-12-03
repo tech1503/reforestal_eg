@@ -2584,14 +2584,26 @@
       "rate_limits": "Sybil rate limits"
     },
     "network": {
-      "title": "Myzel Network (4 degrees), IC Ledger & QR campaigns",
+      "title": "Peer-to-peer network, Points ledger and QR campaigns",
       "self_rebate": "SELF_REBATE",
       "network_bounty": "NETWORK_BOUNTY",
       "campaigns": "Campaigns (www.reforest.al/[slug])",
       "slug": "Slug",
       "link": "Link",
       "graph": "Myzel 2D graph (your 4 degrees)",
-      "ledger_desc": "Append-only points ledger (micro-P) by event type"
+      "ledger_desc": "Points ledger by event type (readable labels, live)",
+      "filter_all": "All",
+      "user_col": "Member",
+      "delta_col": "Delta (P)",
+      "event_col": "Event",
+      "eur_col": "Informational value (€)",
+      "created_col": "Date",
+      "edges_title": "Connections between members (live)",
+      "edges_desc": "{{n}} symmetric P2P connections: invitations and accepted requests.",
+      "origin_invite": "invitation",
+      "origin_peer": "request",
+      "status_active": "active",
+      "status_pending": "pending"
     },
     "missions": {
       "title": "Mission Manager (genesis_missions)",
@@ -2725,7 +2737,12 @@
       "required": "Required",
       "remove": "Remove",
       "translations": "Translations (empty = base text)",
-      "bonus_hint": "Co-Creation bonus (+50 to +100 P) is granted from the Co-Creation tab."
+      "bonus_hint": "Co-Creation bonus (+50 to +100 P) is granted from the Co-Creation tab.",
+      "hint_c3": "50/50 split on completion: half in Points for the person who completes it and half to their network and the community box. XP is credited with the member’s active multiplier (×F).",
+      "reward_hint": "Points for the member who completes the mission; the other half goes to their network and the box (50/50).",
+      "xp_total": "Base XP (total)",
+      "xp_total_hint": "Credited as XP × the member’s active multiplier; never Points.",
+      "split_cell": "{{p}} P member · buy-in {{b}} P · 50/50 on completion"
     },
     "gov": {
       "title": "Voting & Governance",
@@ -3292,7 +3309,10 @@
           "LEGACY_BACKFILL": "Points migrated from the previous balance",
           "STAGE_A_CASHOUT_REQUESTED": "Bank payout requested",
           "DIGITAL_SHOP_PURCHASE": "Digital shop purchase",
-          "OTHER": "Points movement"
+          "OTHER": "Points movement",
+          "MYZEL_ACTIVITY": "Network activity",
+          "MISSION_BUYIN": "Mission unlock",
+          "MISSION_ENTRY": "Mission entry"
         }
       },
       "toast": {
@@ -3531,6 +3551,74 @@
       "th_state": "State",
       "th_xp": "Current XP",
       "th_date": "Date"
+    }
+  },
+  "c3": {
+    "tree": {
+      "title": "Unlock tree",
+      "subtitle": "XP level {{level}} · {{xp}} XP · multiplier ×{{f}} · {{slots}} of 4 slots available",
+      "overline": "Myzel unlocks (live)",
+      "only_xp": "Unlocks grant XP only; never Points.",
+      "slots_title": "Parallel unlock slots ({{n}} of 4)",
+      "slots_sub": "Each node advances with its missions and the timer at the same time.",
+      "slot": "Slot {{n}}",
+      "choose": "Choose a node for slot {{n}}",
+      "choose_empty": "Choose a node…",
+      "start": "Start",
+      "abandon": "Cancel",
+      "claim": "Claim",
+      "tasks": "Missions: {{state}}",
+      "tasks_done": "done",
+      "tasks_pending": "pending",
+      "timer": "Ripening: {{time}}",
+      "xp_reward": "+{{xp}} XP on completion (XP only, 0 Points)",
+      "bestand": "Permanent protection: nodes already unlocked ({{n}}) never lock again.",
+      "locked_slot": "Raise your XP level to use this slot.",
+      "catalog_title": "Node catalog",
+      "catalog_sub": "Edited live by the council; changes reach you instantly.",
+      "cat_myzel": "Myzel",
+      "cat_satellite": "Satellite layers",
+      "cat_governance": "Governance",
+      "cat_other": "Other",
+      "level_min": "Minimum level {{n}}",
+      "node_done": "Permanently unlocked",
+      "empty_nodes": "There are no active nodes in the catalog yet.",
+      "started": "Slot started",
+      "abandoned": "Slot released",
+      "claimed": "Node permanently unlocked",
+      "err": "Slot could not be updated"
+    },
+    "quests": {
+      "split": "Real split when completing a mission: 50 % for you in Points (no multiplier) and 50 % between your direct network and the community box. XP is credited with your multiplier ×{{f}}.",
+      "cooldown_hint": "Either wait for free or unlock instantly with your Points.",
+      "buyin_done": "Mission unlocked for {{cost}} P. On completion it splits 50/50: half for you and half for your network and the community box.",
+      "buyin_button": "Unlock now for {{cost}} P",
+      "wave4_badge": "Instant unlock with Points · 50/50 split on completion",
+      "checkin_desc": "1× every {{days}} days: +{{a}} P for you, +{{m}} P for your network and the box, +{{xp}} XP × your multiplier — your node returns to 100 %.",
+      "checkin_done": "+{{a}} P for you, +{{m}} P for your network and the box, +{{xp}} XP × multiplier. Your node shines at 100 %."
+    },
+    "myzel": {
+      "title": "My Network — mycelium peer to peer",
+      "subtitle": "Direct connections without hierarchy: every connection counts the same, and your permeability ({{perm}} %) decides how much of your network’s activity reaches you.",
+      "stat_pending": "Pending requests"
+    },
+    "gift": {
+      "title": "My Network / Contributions",
+      "subtitle": "Your Points balance and the anonymous contribution to the community welcome box.",
+      "wallet_title": "Your Points balance",
+      "wallet_sub": "Real balance read from the same source as your main panel.",
+      "wallet_label": "Points available",
+      "wallet_hint": "Available to contribute to the community welcome box.",
+      "welcome_title": "Community welcome contribution",
+      "welcome_desc": "Send Points to the community welcome box. No recipient: your contribution grants only XP and recognition (0 Points for you).",
+      "amount_ph": "Amount in Points",
+      "cta": "Contribute to the community",
+      "note": "No recipient · 0 Points for you · XP and recognition only",
+      "limit_note": "Informational annual notice: limit of €256.00 per member and calendar year.",
+      "ok_title": "Contribution recorded",
+      "ok_desc": "Contribution of €{{eur}} to the welcome box. You received +{{xp}} XP (0 Points). This year: €{{year}} of €256.00.",
+      "err_title": "Contribution could not be recorded",
+      "err_desc": "Unknown error."
     }
   }
 }

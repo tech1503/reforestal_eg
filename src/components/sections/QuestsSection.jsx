@@ -13,7 +13,6 @@ import { useNavigate } from 'react-router-dom';
 import { executeGamificationAction } from '@/utils/gamificationEngine';
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import { Badge } from '@/components/ui/badge';
-import PillarIcon from '@/components/icons/PillarIcons';
 import {
   waveTwoOpenMissions, hitoUnlocked, HITO_PATHS, HITO_MISSION_CODE,
   buyInQuote, missionAccess, weeklyCheckinState, WEEKLY_CHECKIN_DAYS, WEEKLY_CHECKIN_REWARD,
@@ -180,7 +179,7 @@ const QuestsSection = () => {
                 category: q.category, level: q.level, gradeUnlock: q.grade_unlock,
                 pointsCost, canAfford,
                 // Fase 5 — metadatos de ola
-                wave: q.wave_number || 0, code: q.mission_code, pillar: q.pillar_primary,
+                wave: q.wave_number || 0, code: q.mission_code,
                 buyIn: q.buy_in_points || 0, cooldownHours: q.cooldown_hours || 0, sortOrder: q.sort_order || 0,
                 xpRewards: q.xp_rewards || {},
             };
@@ -285,17 +284,21 @@ const QuestsSection = () => {
   useEffect(() => {
     if (user?.id) {
         fetchAllMissions();
+        // C3 — foco: al volver a la pestaña se refrescan misiones y saldos
+        const onFocus = () => { fetchAllMissions(); refreshFinancials(); };
+        window.addEventListener('focus', onFocus);
         const sub1 = supabase.channel('gamification_updates').on('postgres_changes', { event: '*', schema: 'public', table: 'gamification_actions' }, () => fetchAllMissions()).subscribe();
         const sub2 = supabase.channel('genesis_updates').on('postgres_changes', { event: '*', schema: 'public', table: 'genesis_missions' }, () => fetchAllMissions()).subscribe();
         const sub3 = supabase.channel('purchases_updates').on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'user_purchases', filter: `user_id=eq.${user.id}` }, () => fetchAllMissions()).subscribe();
-        const sub4 = supabase.channel('user_responses_updates').on('postgres_changes', { event: '*', schema: 'public', table: 'user_quest_responses', filter: `user_id=eq.${user.id}` }, () => fetchAllMissions()).subscribe();
+        // C3 — al completar una misión se refrescan también los saldos (P en p_lots + XP)
+        const sub4 = supabase.channel('user_responses_updates').on('postgres_changes', { event: '*', schema: 'public', table: 'user_quest_responses', filter: `user_id=eq.${user.id}` }, () => { fetchAllMissions(); refreshFinancials(); }).subscribe();
         const sub5 = supabase.channel('unlock_updates').on('postgres_changes', { event: '*', schema: 'public', table: 'mission_unlock_log', filter: `user_id=eq.${user.id}` }, () => fetchAllMissions()).subscribe();
         const sub6 = supabase.channel('checkin_updates').on('postgres_changes', { event: '*', schema: 'public', table: 'weekly_field_checkins', filter: `user_id=eq.${user.id}` }, () => fetchAllMissions()).subscribe();
-        return () => { [sub1, sub2, sub3, sub4, sub5, sub6].forEach(s => supabase.removeChannel(s)); }
+        return () => { window.removeEventListener('focus', onFocus); [sub1, sub2, sub3, sub4, sub5, sub6].forEach(s => supabase.removeChannel(s)); }
     } else {
         setLoading(false);
     }
-  }, [user?.id, fetchAllMissions]);
+  }, [user?.id, fetchAllMissions, refreshFinancials]);
 
   const handleInteraction = async (quest) => {
       if (quest.completed || quest.isPending || quest.isLocked) return;
@@ -321,22 +324,18 @@ const QuestsSection = () => {
       setProcessingId(null);
   };
 
-  // Fase 5 — Buy-In LIFO (Nivel 3/4): 50% de la recompensa bruta, 100% → Topf B
+  // C3 — Buy-In FGO (olas 3/4): consume puntos reales de tus lotes, sin suscripciones
   const handleUnlockBuyIn = async (mission) => {
       setProcessingId(mission.id);
       try {
           const { data, error } = await supabase.rpc('unlock_mission_lifo_buyin', { p_mission_id: mission.id });
           if (error) throw error;
-          if (data?.status === 'subscription_free') {
-              toast({ title: t('phase5.buyin.subscription_title', 'Suscripción activa'), description: t('phase5.buyin.subscription_desc', 'Con tu suscripción todas las misiones están abiertas sin espera ni costo.') });
-          } else {
-              const q = buyInQuote(mission);
-              toast({
-                  title: t('phase5.buyin.unlocked_title', 'Misión desbloqueada'),
-                  description: t('phase5.buyin.unlocked_desc', { cost: data?.paid_points ?? q.cost, net: data?.net_reward ?? q.net, defaultValue: `Pagaste {{cost}} P (reciclados al fondo comunitario). Recompensa neta: +{{net}} P.` }),
-                  className: "bg-[#063127] text-white"
-              });
-          }
+          const q = buyInQuote(mission);
+          toast({
+              title: t('phase5.buyin.unlocked_title', 'Misión desbloqueada'),
+              description: t('c3.quests.buyin_done', { cost: data?.paid_points ?? q.cost, defaultValue: `Desbloqueaste la misión con {{cost}} P. Al completarla se reparte 50/50: la mitad para ti y la mitad para tu red y la caja comunitaria.` }),
+              className: "bg-[#063127] text-white"
+          });
           await refreshFinancials();
           await fetchAllMissions();
       } catch (err) {
@@ -354,7 +353,7 @@ const QuestsSection = () => {
           if (error) throw error;
           toast({
               title: t('phase5.checkin.title', '🌿 Check-in de campo registrado'),
-              description: t('phase5.checkin.desc', { a: WEEKLY_CHECKIN_REWARD.actorPoints, m: WEEKLY_CHECKIN_REWARD.myzelPoints, xp: WEEKLY_CHECKIN_REWARD.xpA, defaultValue: `+${WEEKLY_CHECKIN_REWARD.actorPoints} P actor, +${WEEKLY_CHECKIN_REWARD.myzelPoints} P micelio, +${WEEKLY_CHECKIN_REWARD.xpA} XP A. Tu nodo brilla al 100%.` }),
+              description: t('c3.quests.checkin_done', { a: WEEKLY_CHECKIN_REWARD.actorPoints, m: WEEKLY_CHECKIN_REWARD.myzelPoints, xp: data?.xp_awarded ?? WEEKLY_CHECKIN_REWARD.xpA, defaultValue: `+${WEEKLY_CHECKIN_REWARD.actorPoints} P para ti, +${WEEKLY_CHECKIN_REWARD.myzelPoints} P para tu red y la caja, +${WEEKLY_CHECKIN_REWARD.xpA} XP × multiplicador. Tu nodo brilla al 100 %.` }),
               className: "bg-[#063127] text-white"
           });
           await refreshFinancials();
@@ -443,16 +442,11 @@ const QuestsSection = () => {
                               : lockedByCooldown ? 'bg-muted text-muted-foreground shadow-none'
                               : 'bg-gradient-gold-brand text-[#063127]'
                           )}>
-                              {m.pillar ? <PillarIcon pillar={m.pillar} size={18} animate={false} /> : <FileText className="w-4 h-4" />}
+                              <FileText className="w-4 h-4" />
                           </div>
                           <Badge variant="outline" className="text-[9px] uppercase font-bold text-gold border-gold/30 bg-gold/10">
                               {m.code || `L${m.level}`}
                           </Badge>
-                          {m.pillar && (
-                              <Badge variant="outline" className="text-[9px] uppercase font-bold border-border text-muted-foreground">
-                                  {m.pillar === 'A' ? 'Umwelt' : m.pillar === 'D' ? 'Daten' : 'Community'}
-                              </Badge>
-                          )}
                           {Object.keys(m.xpRewards || {}).length > 0 && (
                               <Badge variant="outline" className="text-[9px] uppercase font-bold text-emerald-500 bg-emerald-500/10 border-emerald-500/30">
                                   +{Object.values(m.xpRewards).reduce((a, b) => a + (Number(b) || 0), 0)} XP
@@ -478,7 +472,7 @@ const QuestsSection = () => {
                           <Clock className="w-3.5 h-3.5 mt-0.5 shrink-0 text-gold" />
                           <span>
                               {t('phase5.cooldown.wait', { hours: Math.ceil(access.remainingHours), defaultValue: `Espera gratuita: ~${Math.ceil(access.remainingHours)} h` })}
-                              {' '}<span className="opacity-80">{t('phase5.cooldown.hint', 'Con suscripción desde 4,99 €/mes todas las misiones están abiertas sin espera.')}</span>
+                              {' '}<span className="opacity-80">{t('c3.quests.cooldown_hint', 'O esperas gratis, o desbloqueas al instante con tus Puntos.')}</span>
                           </span>
                       </div>
                   )}
@@ -494,7 +488,7 @@ const QuestsSection = () => {
                           {processingId === m.id ? <Loader2 className="w-4 h-4 animate-spin" /> : (
                               <span className="flex items-center justify-center gap-1.5">
                                   <Unlock className="w-3.5 h-3.5" />
-                                  {t('phase5.buyin.button', { cost: quote.cost, defaultValue: `Desbloquear ahora por ${quote.cost} P` })}
+                                  {t('c3.quests.buyin_button', { cost: quote.cost, defaultValue: `Desbloquear ahora por ${quote.cost} P` })}
                               </span>
                           )}
                       </Button>
@@ -578,7 +572,7 @@ const QuestsSection = () => {
               <div>
                   <h3 className="font-black text-foreground text-base">{t('phase5.checkin.card_title', 'Check-in semanal de campo — Pastaza')}</h3>
                   <p className="text-xs text-muted-foreground mt-0.5">
-                      {t('phase5.checkin.card_desc', { days: WEEKLY_CHECKIN_DAYS, a: WEEKLY_CHECKIN_REWARD.actorPoints, m: WEEKLY_CHECKIN_REWARD.myzelPoints, xp: WEEKLY_CHECKIN_REWARD.xpA, defaultValue: `1× cada ${WEEKLY_CHECKIN_DAYS} días: +${WEEKLY_CHECKIN_REWARD.actorPoints} P actor, +${WEEKLY_CHECKIN_REWARD.myzelPoints} P micelio, +${WEEKLY_CHECKIN_REWARD.xpA} XP A — tu parcela cura al 100%.` })}
+                      {t('c3.quests.checkin_desc', { days: WEEKLY_CHECKIN_DAYS, a: WEEKLY_CHECKIN_REWARD.actorPoints, m: WEEKLY_CHECKIN_REWARD.myzelPoints, xp: WEEKLY_CHECKIN_REWARD.xpA, defaultValue: `1× cada ${WEEKLY_CHECKIN_DAYS} días: +${WEEKLY_CHECKIN_REWARD.actorPoints} P para ti, +${WEEKLY_CHECKIN_REWARD.myzelPoints} P para tu red y la caja, +${WEEKLY_CHECKIN_REWARD.xpA} XP × tu multiplicador — tu nodo vuelve al 100 %.` })}
                   </p>
               </div>
           </div>
@@ -772,6 +766,12 @@ const QuestsSection = () => {
         {/* ============ FASE 5 — VISTA OLAS ============ */}
         {activeTab === 'waves' && (
             <div className="space-y-8">
+                <p className="text-[11px] md:text-xs font-medium text-muted-foreground rounded-xl border border-border bg-muted/30 px-3.5 py-2.5 inline-flex items-start gap-2">
+                    <Zap className="w-3.5 h-3.5 mt-0.5 shrink-0 text-gold" />
+                    <span>
+                        {t('c3.quests.split', { f: Number(mult?.f_eff ?? 1).toFixed(2), defaultValue: 'Reparto real al completar una misión: 50 % para ti en Puntos (sin multiplicador) y 50 % entre tu red directa y la caja comunitaria. La XP se acredita con tu multiplicador ×{{f}}.' })}
+                    </span>
+                </p>
                 {renderCheckinCard()}
                 {renderHitoCard()}
 
@@ -812,7 +812,7 @@ const QuestsSection = () => {
                 <div>
                     <div className="flex items-center gap-2 mb-3 flex-wrap">
                         <h3 className="text-lg font-black text-foreground">{t('phase5.wave4.title', 'Ola 4 · Nivel 4 — Quests Profundas I–IV')}</h3>
-                        <Badge variant="outline" className="text-[9px] uppercase font-bold text-gold border-gold/30 bg-gold/10">{t('phase5.wave4.badge', 'Buy-In 5–10 P → 25 P brutos / +50 XP')}</Badge>
+                        <Badge variant="outline" className="text-[9px] uppercase font-bold text-gold border-gold/30 bg-gold/10">{t('c3.quests.wave4_badge', 'Desbloqueo inmediato con Puntos · reparto 50/50 al completar')}</Badge>
                     </div>
                     <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4 md:gap-5">
                         <AnimatePresence mode="popLayout">

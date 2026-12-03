@@ -2584,14 +2584,26 @@
       "rate_limits": "Sybil-Rate-Limits"
     },
     "network": {
-      "title": "Myzel-Netzwerk (4 Grade), IC-Ledger & QR-Kampagnen",
+      "title": "Netz auf Augenhöhe, Punkte-Ledger und QR-Kampagnen",
       "self_rebate": "SELF_REBATE",
       "network_bounty": "NETWORK_BOUNTY",
       "campaigns": "Kampagnen (www.reforest.al/[slug])",
       "slug": "Slug",
       "link": "Link",
       "graph": "Myzel-Graph 2D (eigene 4 Grade)",
-      "ledger_desc": "Append-only-Ledger der Punkte (Micro-P) nach Ereignistyp"
+      "ledger_desc": "Punkte-Ledger nach Ereignistyp (lesbare Labels, live)",
+      "filter_all": "Alle",
+      "user_col": "Mitglied",
+      "delta_col": "Delta (P)",
+      "event_col": "Ereignis",
+      "eur_col": "Informationswert (€)",
+      "created_col": "Datum",
+      "edges_title": "Verbindungen zwischen Mitgliedern (live)",
+      "edges_desc": "{{n}} symmetrische P2P-Verbindungen: Einladungen und angenommene Anfragen.",
+      "origin_invite": "Einladung",
+      "origin_peer": "Anfrage",
+      "status_active": "aktiv",
+      "status_pending": "ausstehend"
     },
     "missions": {
       "title": "Missions-Manager (genesis_missions)",
@@ -2725,7 +2737,12 @@
       "required": "Pflicht",
       "remove": "Entfernen",
       "translations": "Übersetzungen (leer = Basistext)",
-      "bonus_hint": "Co-Creation-Bonus (+50 bis +100 P) wird im Tab Co-Creation vergeben."
+      "bonus_hint": "Co-Creation-Bonus (+50 bis +100 P) wird im Tab Co-Creation vergeben.",
+      "hint_c3": "50/50 beim Abschluss: die Hälfte in Punkten für die teilnehmende Person, die andere Hälfte auf ihr Netz und die Gemeinschaftskasse. XP wird mit dem aktiven Multiplikator des Mitglieds gutgeschrieben (×F).",
+      "reward_hint": "Punkte für das Mitglied, das die Mission abschließt; die andere Hälfte geht an sein Netz und die Kasse (50/50).",
+      "xp_total": "XP-Basis (gesamt)",
+      "xp_total_hint": "Wird als XP × aktiver Multiplikator des Mitglieds gutgeschrieben; niemals Punkte.",
+      "split_cell": "{{p}} P Mitglied · Buy-in {{b}} P · 50/50 beim Abschluss"
     },
     "gov": {
       "title": "Abstimmungen & Governance",
@@ -3292,7 +3309,10 @@
           "LEGACY_BACKFILL": "Punkte aus dem früheren Kontostand übernommen",
           "STAGE_A_CASHOUT_REQUESTED": "Bankauszahlung beantragt",
           "DIGITAL_SHOP_PURCHASE": "Kauf im digitalen Shop",
-          "OTHER": "Punktebewegung"
+          "OTHER": "Punktebewegung",
+          "MYZEL_ACTIVITY": "Netzwerk-Aktivität",
+          "MISSION_BUYIN": "Missions-Freischaltung",
+          "MISSION_ENTRY": "Missions-Zugang"
         }
       },
       "toast": {
@@ -3531,6 +3551,74 @@
       "th_state": "Status",
       "th_xp": "Aktueller XP",
       "th_date": "Datum"
+    }
+  },
+  "c3": {
+    "tree": {
+      "title": "Freischalt-Baum",
+      "subtitle": "XP-Stufe {{level}} · {{xp}} XP · Multiplikator ×{{f}} · {{slots}} von 4 Slots verfügbar",
+      "overline": "Myzel-Freischaltungen (live)",
+      "only_xp": "Freischaltungen vergeben nur XP; niemals Punkte.",
+      "slots_title": "Parallele Freischalt-Slots ({{n}} von 4)",
+      "slots_sub": "Jeder Knoten läuft über seine Missionen und den Timer gleichzeitig.",
+      "slot": "Slot {{n}}",
+      "choose": "Knoten für Slot {{n}} wählen",
+      "choose_empty": "Knoten wählen…",
+      "start": "Starten",
+      "abandon": "Abbrechen",
+      "claim": "Einlösen",
+      "tasks": "Missionen: {{state}}",
+      "tasks_done": "erledigt",
+      "tasks_pending": "offen",
+      "timer": "Reifezeit: {{time}}",
+      "xp_reward": "+{{xp}} XP beim Abschluss (nur XP, 0 Punkte)",
+      "bestand": "Dauerhafter Schutz: bereits freigeschaltete Knoten ({{n}}) werden nie wieder gesperrt.",
+      "locked_slot": "Steige in der XP-Stufe auf, um diesen Slot zu nutzen.",
+      "catalog_title": "Knoten-Katalog",
+      "catalog_sub": "Live vom Vorstand bearbeitet; Änderungen erreichen dich sofort.",
+      "cat_myzel": "Myzel",
+      "cat_satellite": "Satellitenschichten",
+      "cat_governance": "Governance",
+      "cat_other": "Sonstige",
+      "level_min": "Mindeststufe {{n}}",
+      "node_done": "Dauerhaft freigeschaltet",
+      "empty_nodes": "Im Katalog sind noch keine aktiven Knoten.",
+      "started": "Slot läuft",
+      "abandoned": "Slot freigegeben",
+      "claimed": "Knoten dauerhaft freigeschaltet",
+      "err": "Slot konnte nicht aktualisiert werden"
+    },
+    "quests": {
+      "split": "Echte Aufteilung beim Abschluss einer Mission: 50 % für dich in Punkten (ohne Multiplikator) und 50 % auf dein direktes Netz und die Gemeinschaftskasse. Die XP wird mit Deinem Multiplikator ×{{f}} gutgeschrieben.",
+      "cooldown_hint": "Entweder gratis warten oder sofort mit Deinen Punkten freischalten.",
+      "buyin_done": "Mission für {{cost}} P freigeschaltet. Beim Abschluss 50/50: die Hälfte für dich, die Hälfte für Dein Netz und die Gemeinschaftskasse.",
+      "buyin_button": "Jetzt für {{cost}} P freischalten",
+      "wave4_badge": "Sofort-Freischaltung mit Punkten · 50/50 beim Abschluss",
+      "checkin_desc": "1× alle {{days}} Tage: +{{a}} P für dich, +{{m}} P für Dein Netz und die Kasse, +{{xp}} XP × Dein Multiplikator — Dein Knoten leuchtet wieder zu 100 %.",
+      "checkin_done": "+{{a}} P für dich, +{{m}} P für Dein Netz und die Kasse, +{{xp}} XP × Multiplikator. Dein Knoten leuchtet zu 100 %."
+    },
+    "myzel": {
+      "title": "Mein Netz — Myzel auf Augenhöhe",
+      "subtitle": "Direkte Verbindungen ohne Hierarchie: jede Verbindung zählt gleich, und Deine Permeabilität ({{perm}} %) entscheidet, wie stark die Aktivität Deines Netzes bei Dir ankommt.",
+      "stat_pending": "Offene Anfragen"
+    },
+    "gift": {
+      "title": "Mein Netz / Beiträge",
+      "subtitle": "Dein Punktesaldo und der anonyme Beitrag zur Willkommenskasse der Gemeinschaft.",
+      "wallet_title": "Dein Punktesaldo",
+      "wallet_sub": "Echter Saldo aus derselben Quelle wie Dein Hauptpanel.",
+      "wallet_label": "Verfügbare Punkte",
+      "wallet_hint": "Verfügbar für Beiträge zur Willkommenskasse der Gemeinschaft.",
+      "welcome_title": "Gemeinschaftlicher Willkommensbeitrag",
+      "welcome_desc": "Leite Punkte in die Willkommenskasse der Gemeinschaft. Kein Empfänger: Dein Beitrag bringt nur XP und Anerkennung (0 Punkte für dich).",
+      "amount_ph": "Anzahl in Punkten",
+      "cta": "An die Gemeinschaft beitragen",
+      "note": "Ohne Empfänger · 0 Punkte für dich · nur XP und Anerkennung",
+      "limit_note": "Hinweis zum Jahreslimit: 256,00 € pro Mitglied und Kalenderjahr (informativ).",
+      "ok_title": "Beitrag erfasst",
+      "ok_desc": "Beitrag von {{eur}} € an die Willkommenskasse. Du erhältst +{{xp}} XP (0 Punkte). Dieses Jahr: {{year}} € von 256,00 €.",
+      "err_title": "Beitrag konnte nicht erfasst werden",
+      "err_desc": "Unbekannter Fehler."
     }
   }
 }

@@ -28,10 +28,12 @@ const BLOCK_LABEL = {
 const LANGS = ['de', 'es', 'en', 'fr'];
 
 const EMPTY_BLOCK = { ui_type: 'multiple_choice', question: '', optionsText: '', polesText: '', min_chars: 15, is_required: true };
+// C3: category queda como valor interno legacy de la columna (NOT NULL en la tabla);
+// la UI ya no muestra pilares y la XP es un único total (se guarda como recompensa global).
 const EMPTY_FORM = {
   id: null, mission_code: '', title: '', description: '', subtitle: '',
-  wave_number: 2, category: 'A', impact_credit_reward: 15,
-  xp_a: 0, xp_d: 0, xp_c: 0, buy_in_points: 0, sort_order: 0, is_active: true,
+  wave_number: 2, impact_credit_reward: 15,
+  xp_total: 0, buy_in_points: 0, sort_order: 0, is_active: true,
   blocks: [], translations: {},
 };
 
@@ -89,11 +91,8 @@ const Phase7Missions = () => {
       description: m.description || '',
       subtitle: m.subtitle || '',
       wave_number: m.wave_number ?? 2,
-      category: m.category || 'A',
       impact_credit_reward: m.impact_credit_reward ?? 0,
-      xp_a: m.xp_rewards?.environment ?? m.xp_rewards?.A ?? 0,
-      xp_d: m.xp_rewards?.data ?? m.xp_rewards?.D ?? 0,
-      xp_c: m.xp_rewards?.community ?? m.xp_rewards?.C ?? 0,
+      xp_total: Object.values(m.xp_rewards || {}).reduce((a, b) => a + (Number(b) || 0), 0),
       buy_in_points: m.buy_in_points ?? 0,
       sort_order: m.sort_order ?? 0,
       is_active: !!m.is_active,
@@ -143,13 +142,9 @@ const Phase7Missions = () => {
         p_description: form.description || null,
         p_subtitle: form.subtitle || null,
         p_wave_number: Number(form.wave_number) || 1,
-        p_category: form.category,
+        p_category: 'A', // C3: valor interno legacy de la columna; la UI no usa pilares
         p_impact_credit_reward: Number(form.impact_credit_reward) || 0,
-        p_xp_rewards: {
-          environment: Number(form.xp_a) || 0,
-          data: Number(form.xp_d) || 0,
-          community: Number(form.xp_c) || 0,
-        },
+        p_xp_rewards: { community: Number(form.xp_total) || 0 },
         p_buy_in_points: Number(form.buy_in_points) || 0,
         p_steps: buildSteps(),
         p_is_active: !!form.is_active,
@@ -189,7 +184,7 @@ const Phase7Missions = () => {
         <Card className="border-gold/40 bg-card/90 backdrop-blur-sm shadow-glow">
           <CardHeader>
             <CardTitle className="text-base">genesis_missions + genesis_mission_translations</CardTitle>
-            <CardDescription>{t('phase9.missions.bonus_hint', 'El bono de Co-Creación (+50 a +100 P) se otorga desde la pestaña Co-Creación.')}</CardDescription>
+            <CardDescription>{t('phase9.missions.hint_c3', 'Reparto 50/50 al completar: la mitad en Puntos para quien la hace y la mitad entre su red y la caja comunitaria. La XP se acredita con el multiplicador activo del socio (×F).')}</CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
@@ -216,26 +211,14 @@ const Phase7Missions = () => {
                 </select>
               </div>
               <div>
-                <label className={labelCls}>{t('phase9.missions.category', 'Pilar (A/D/C)')}</label>
-                <select className={inputCls} value={form.category} onChange={(e) => setForm({ ...form, category: e.target.value })}>
-                  <option value="A">A</option><option value="D">D</option><option value="C">C</option>
-                </select>
-              </div>
-              <div>
                 <label className={labelCls}>{t('phase9.missions.reward', 'Recompensa en Puntos')}</label>
                 <input type="number" min="0" className={inputCls} value={form.impact_credit_reward} onChange={(e) => setForm({ ...form, impact_credit_reward: e.target.value })} />
+                <p className="text-[9px] text-muted-foreground mt-0.5">{t('phase9.missions.reward_hint', 'Puntos para quien completa la misión; la otra mitad va a su red y a la caja (50/50).')}</p>
               </div>
               <div>
-                <label className={labelCls}>{t('phase9.missions.xp_a', 'XP A')}</label>
-                <input type="number" min="0" className={inputCls} value={form.xp_a} onChange={(e) => setForm({ ...form, xp_a: e.target.value })} />
-              </div>
-              <div>
-                <label className={labelCls}>{t('phase9.missions.xp_d', 'XP D')}</label>
-                <input type="number" min="0" className={inputCls} value={form.xp_d} onChange={(e) => setForm({ ...form, xp_d: e.target.value })} />
-              </div>
-              <div>
-                <label className={labelCls}>{t('phase9.missions.xp_c', 'XP C')}</label>
-                <input type="number" min="0" className={inputCls} value={form.xp_c} onChange={(e) => setForm({ ...form, xp_c: e.target.value })} />
+                <label className={labelCls}>{t('phase9.missions.xp_total', 'XP base (total)')}</label>
+                <input type="number" min="0" className={inputCls} value={form.xp_total} onChange={(e) => setForm({ ...form, xp_total: e.target.value })} />
+                <p className="text-[9px] text-muted-foreground mt-0.5">{t('phase9.missions.xp_total_hint', 'Se acredita como XP × multiplicador activo del socio; nunca Puntos.')}</p>
               </div>
               <div>
                 <label className={labelCls}>{t('phase9.missions.buyin', 'Buy-In en Puntos')}</label>
@@ -346,8 +329,8 @@ const Phase7Missions = () => {
                       <TableCell className="font-mono text-xs">{m.mission_code || m.id.slice(0, 8)}</TableCell>
                       <TableCell className="font-medium text-sm max-w-[240px] truncate">{m.title}</TableCell>
                       <TableCell><Badge variant="outline">W{m.wave_number ?? '—'}</Badge></TableCell>
-                      <TableCell className="text-xs">{m.impact_credit_reward ?? 0} P · buy-in {m.buy_in_points ?? 0} P</TableCell>
-                      <TableCell className="text-xs font-mono">{JSON.stringify(m.xp_rewards || {})}</TableCell>
+                      <TableCell className="text-xs">{t('phase9.missions.split_cell', '{{p}} P socio · buy-in {{b}} P · 50/50 al completar', { p: m.impact_credit_reward ?? 0, b: m.buy_in_points ?? 0 })}</TableCell>
+                      <TableCell className="text-xs font-mono">{Object.values(m.xp_rewards || {}).reduce((a, b) => a + (Number(b) || 0), 0)} XP</TableCell>
                       <TableCell>
                         <div className="flex items-center gap-2">
                           <Switch checked={!!m.is_active} disabled={toggling === m.id} onCheckedChange={() => toggle(m)} />

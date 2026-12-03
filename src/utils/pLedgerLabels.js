@@ -28,6 +28,9 @@ const EVENT_LABEL_KEY = {
   STAGE_A_EXPIRED_TO_STAGE_B: 'r3.wallet.history.events.STAGE_A_EXPIRED_TO_STAGE_B',
   DIGITAL_SHOP_PURCHASE: 'r3.wallet.history.events.DIGITAL_SHOP_PURCHASE',
   LEGACY_BACKFILL: 'r3.wallet.history.events.LEGACY_BACKFILL',
+  MYZEL_ACTIVITY: 'r3.wallet.history.events.MYZEL_ACTIVITY',
+  MISSION_BUYIN: 'r3.wallet.history.events.MISSION_BUYIN',
+  MISSION_ENTRY: 'r3.wallet.history.events.MISSION_ENTRY',
 };
 
 export const EVENT_OTHER_KEY = 'r3.wallet.history.events.OTHER';
