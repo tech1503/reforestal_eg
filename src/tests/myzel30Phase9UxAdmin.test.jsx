@@ -112,10 +112,11 @@ describe('Fase 9 — Separación GoldenHour (visual) vs /genesis-quest (pregunta
     }
   });
 
-  it('GenesisQuest conserva su flujo y acredita vía submit_genesis_quest (+XP A base +5/pilar)', () => {
+  it('GenesisQuest conserva su flujo y acredita vía submit_genesis_quest (S2: reward_p + xp_awarded reales)', () => {
     const src = read('src/components/GenesisQuest.jsx');
     expect(src).toContain("rpc('submit_genesis_quest'");
-    expect(src).toContain('parked_points');
+    expect(src).toContain('genesisResult?.reward_p');
+    expect(src).toContain('genesisResult?.xp_awarded');
   });
 });
 

@@ -164,7 +164,10 @@
       "button_info": "Cerrar",
       "button_quest": "¿Qué es el Land Dollar?",
       "linked": "Vinculado a tu cuenta",
-      "needs_verification": "Verifícate para vincularlo"
+      "needs_verification": "Verifícate para vincularlo",
+      "active_state": "Activo: tu QR y tu enlace personal están enlazados",
+      "backing": "Respaldo cooperativo",
+      "cta_tranches": "Ampliar participaciones"
     },
     "benefits": {
       "title": "Tus ventajas como socio",
@@ -212,7 +215,8 @@
       "cap_hint": "Máximo de puntos que puedes regalar al mes.",
       "saving": "Guardando...",
       "network": "Mi red Myzel",
-      "luminosity": "Luminosidad"
+      "luminosity": "Luminosidad",
+      "permeability": "Permeabilidad del micelio"
     },
     "explorer": {
       "title": "Niveles Explorer",
@@ -326,11 +330,32 @@
     "shares": {
       "title": "Participaciones y Tramos",
       "signed": "Suscritas",
-      "full": "Voll eingezahlt (dm²/m²)",
-      "guthaben": "Guthaben (€)",
-      "kontingent": "Förder-Kontingent (€)",
+      "full": "Pagadas en su totalidad (dm²/m²)",
+      "guthaben": "Saldo (€)",
+      "kontingent": "Contingente de apoyo (€)",
       "cta": "Gestionar participaciones y tramos (0 % IVA)"
+    },
+    "points_card": {
+      "title": "Puntos (P)",
+      "total": "Saldo total de Puntos (P)",
+      "maturing": "En maduración (30 días)",
+      "free_choice": "Maduros de libre elección (12 meses)",
+      "reserved": "Reservados",
+      "permanent": "Saldo permanente",
+      "no_multiplier": "Sin multiplicador sobre los Puntos (P)"
+    },
+    "xp_card": {
+      "title": "Experiencia (XP)",
+      "total": "XP total",
+      "level": "Nivel",
+      "next_level": "Siguiente nivel",
+      "multiplier": "Multiplicador activo (solo aplica a XP)",
+      "permeability": "Permeabilidad del micelio"
     }
+  },
+  "s2": {
+    "reward_p": "+{{p}} Puntos (P) acreditados (en maduración 30 días)",
+    "reward_xp": "+{{xp}} XP acreditados (×{{f}} solo sobre XP)"
   },
   "admin": {
     "title": "Panel de Administración",

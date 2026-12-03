@@ -158,7 +158,10 @@
       "button_info": "Close",
       "button_quest": "What is the Land Dollar?",
       "linked": "Linked to your account",
-      "needs_verification": "Please verify to link it"
+      "needs_verification": "Please verify to link it",
+      "active_state": "Active: your QR and personal link are linked",
+      "backing": "Cooperative backing",
+      "cta_tranches": "Expand participations"
     },
     "benefits": {
       "title": "Your member benefits",
@@ -283,7 +286,8 @@
     },
     "myzel": {
       "network": "My Myzel network",
-      "luminosity": "Luminosity"
+      "luminosity": "Luminosity",
+      "permeability": "Mycelium permeability"
     },
     "direct": {
       "gift": "Gift a Land-Dollar",
@@ -306,7 +310,28 @@
       "kontingent": "Funding allowance (€)",
       "cta": "Manage shares & tranches (0 % VAT)"
     },
-    "points_balance": "Points"
+    "points_balance": "Points",
+    "points_card": {
+      "title": "Points (P)",
+      "total": "Total Points (P) balance",
+      "maturing": "Maturing (30 days)",
+      "free_choice": "Mature, freely choosable (12 months)",
+      "reserved": "Reserved",
+      "permanent": "Permanent balance",
+      "no_multiplier": "No multiplier on Points (P)"
+    },
+    "xp_card": {
+      "title": "Experience (XP)",
+      "total": "Total XP",
+      "level": "Level",
+      "next_level": "Next level",
+      "multiplier": "Active multiplier (applies to XP only)",
+      "permeability": "Mycelium permeability"
+    }
+  },
+  "s2": {
+    "reward_p": "+{{p}} Points (P) credited (maturing 30 days)",
+    "reward_xp": "+{{xp}} XP credited (×{{f}} on XP only)"
   },
   "admin": {
     "title": "Admin Panel",

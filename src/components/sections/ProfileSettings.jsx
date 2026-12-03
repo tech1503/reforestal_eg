@@ -2,8 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '@/contexts/SupabaseAuthContext';
 import { supabase } from '@/lib/customSupabaseClient';
-import { useFinancial } from '@/contexts/FinancialContext'; 
-import { executeGamificationAction } from '@/utils/gamificationEngine'; 
+import { useFinancial } from '@/contexts/FinancialContext';
 import { useToast } from '@/components/ui/use-toast';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -230,21 +229,24 @@ const ProfileSettings = () => {
             await fetchProfile(user.id);
 
             if (!rewardClaimed) {
-            const result = await executeGamificationAction(
-                user.id, 
-                'profile', 
-                { notes: 'Profile details updated via settings page' }
-            );
+            // S2 — recompensa real del perfil vía complete_onboarding (S1): P en el ledger de 4 estados + XP con F_eff
+            const { data: onbResult, error: onbError } = await supabase.rpc('complete_onboarding', {
+                p_idempotency_key: `profile_completion:${user.id}`
+            });
+            if (onbError) throw onbError;
 
-            if (result.success) {
-                setRewardClaimed(true); 
-                await refreshFinancials(); 
-                toast({
-                    title: t('common.success'), 
-                    description: `Profile updated! You earned +${result.creditsAwarded} Bonus Points.`, 
-                    className: "bg-gradient-to-br from-[#0d4030] via-[#063127] to-[#04241c] text-[#F4F1EA] border-[#A3C9A8]/30"
-                });
-            } else {
+            setRewardClaimed(true);
+            await refreshFinancials();
+            try { await supabase.rpc('get_user_xp_and_progression_summary'); } catch (e) { /* noop */ }
+            const rewardP = Number(onbResult?.reward_p ?? 0);
+            const xpAwarded = Number(onbResult?.xp_awarded ?? 0);
+            const fEff = Number(onbResult?.f_eff ?? 1);
+            toast({
+                title: t('common.success'),
+                description: `${t('s2.reward_p', '+{{p}} Puntos (P) acreditados (en maduración 30 días)', { p: rewardP })} · ${t('s2.reward_xp', '+{{xp}} XP acreditados (×{{f}} solo sobre XP)', { xp: xpAwarded, f: fEff })}`,
+                className: "bg-gradient-to-br from-[#0d4030] via-[#063127] to-[#04241c] text-[#F4F1EA] border-[#A3C9A8]/30"
+            });
+            if (false) {
                 toast({
                     title: t('common.success'),
                     description: t('profile.toasts.success_desc', 'Profile updated successfully.'),

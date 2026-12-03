@@ -158,7 +158,10 @@
       "button_info": "Schließen",
       "button_quest": "Was ist der Land Dollar?\n\n(Anmerkung: Da der Begriff \"Land Dollar\" ein spezifischer Marken- oder Konzeptname von Reforestal ist, wurde er nicht übersetzt, um die Markenkonsistenz zu wahren. Falls es sich um einen feststehenden Begriff handelt, sollte er wie \"Points\" behandelt und nicht übersetzt werden.)",
       "linked": "Mit deinem Konto verknüpft",
-      "needs_verification": "Zur Verknüpfung bitte verifizieren"
+      "needs_verification": "Zur Verknüpfung bitte verifizieren",
+      "active_state": "Aktiv: Dein QR-Code und dein persönlicher Link sind verknüpft",
+      "backing": "Genossenschaftliche Deckung",
+      "cta_tranches": "Beteiligungen erweitern"
     },
     "benefits": {
       "title": "Deine Vorteile als Mitglied",
@@ -283,7 +286,8 @@
     },
     "myzel": {
       "network": "Mein Myzel-Netzwerk",
-      "luminosity": "Leuchtkraft"
+      "luminosity": "Leuchtkraft",
+      "permeability": "Myzel-Durchlässigkeit"
     },
     "direct": {
       "gift": "Land-Dollar verschenken",
@@ -306,7 +310,28 @@
       "kontingent": "Förder-Kontingent (€)",
       "cta": "Beteiligungen & Tramos verwalten (0 % MwSt)"
     },
-    "points_balance": "Punkte"
+    "points_balance": "Punkte",
+    "points_card": {
+      "title": "Punkte (P)",
+      "total": "Gesamtpunktestand (P)",
+      "maturing": "In Reifung (30 Tage)",
+      "free_choice": "Reif, frei wählbar (12 Monate)",
+      "reserved": "Reserviert",
+      "permanent": "Dauerhaftes Guthaben",
+      "no_multiplier": "Kein Multiplikator auf Punkte (P)"
+    },
+    "xp_card": {
+      "title": "Erfahrung (XP)",
+      "total": "XP gesamt",
+      "level": "Level",
+      "next_level": "Nächstes Level",
+      "multiplier": "Aktiver Multiplikator (gilt nur für XP)",
+      "permeability": "Myzel-Durchlässigkeit"
+    }
+  },
+  "s2": {
+    "reward_p": "+{{p}} Punkte (P) gutgeschrieben (30 Tage in Reifung)",
+    "reward_xp": "+{{xp}} XP gutgeschrieben (×{{f}} nur auf XP)"
   },
   "admin": {
     "title": "Admin-Panel",

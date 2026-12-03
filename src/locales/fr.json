@@ -158,7 +158,10 @@
       "button_quest": "Qu’est-ce que le Land Dollar ?",
       "q2_title": "Que représente-t-il ?",
       "linked": "Lié à ton compte",
-      "needs_verification": "Veuillez vérifier pour le lier"
+      "needs_verification": "Veuillez vérifier pour le lier",
+      "active_state": "Actif : ton QR et ton lien personnel sont reliés",
+      "backing": "Couverture coopérative",
+      "cta_tranches": "Élargir les participations"
     },
     "benefits": {
       "title": "Tes avantages membre",
@@ -283,7 +286,8 @@
     },
     "myzel": {
       "network": "Mon réseau Myzel",
-      "luminosity": "Luminosité"
+      "luminosity": "Luminosité",
+      "permeability": "Permeabilité du mycélium"
     },
     "direct": {
       "gift": "Offrir un Land-Dollar",
@@ -306,7 +310,28 @@
       "kontingent": "Contingent (€)",
       "cta": "Gérer participations et tranches (0 % TVA)"
     },
-    "points_balance": "Points"
+    "points_balance": "Points",
+    "points_card": {
+      "title": "Points (P)",
+      "total": "Solde total de Points (P)",
+      "maturing": "En maturation (30 jours)",
+      "free_choice": "Mûrs, au libre choix (12 mois)",
+      "reserved": "Réservés",
+      "permanent": "Solde permanent",
+      "no_multiplier": "Aucun multiplicateur sur les Points (P)"
+    },
+    "xp_card": {
+      "title": "Expérience (XP)",
+      "total": "XP total",
+      "level": "Niveau",
+      "next_level": "Niveau suivant",
+      "multiplier": "Multiplicateur actif (s'applique uniquement aux XP)",
+      "permeability": "Permeabilité du mycélium"
+    }
+  },
+  "s2": {
+    "reward_p": "+{{p}} Points (P) crédités (maturation 30 jours)",
+    "reward_xp": "+{{xp}} XP crédités (×{{f}} uniquement sur les XP)"
   },
   "admin": {
     "title": "Panneau d'Administration",

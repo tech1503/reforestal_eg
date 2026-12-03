@@ -37,7 +37,8 @@ const toastVariants = cva(
 /**
  * Componente Toast para mostrar notificaciones temporales.
  */
-const Toast = React.forwardRef(({ className, variant, ...props }, ref) => {
+const Toast = React.forwardRef(({ className, variant, dismiss: _dismiss, ...props }, ref) => {
+    // `dismiss` es del store interno de use-toast: jamas debe llegar al <li> de Radix
     return (
         <ToastPrimitives.Root
             ref={ref}

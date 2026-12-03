@@ -37,7 +37,6 @@ import CookieBanner from './components/ui/CookieBanner';
 // Contextos y Hooks
 import { useAuth } from '@/contexts/SupabaseAuthContext';
 import { useAnalyticsFeedback } from '@/hooks/useAnalyticsFeedback';
-import { runDataIntegrityCheck } from '@/utils/dataIntegrityCheck';
 import { useGenesisSync } from '@/hooks/useGenesisSync';
 
 const AppWithAnalytics = ({ children }) => {
@@ -90,7 +89,6 @@ const AppContent = () => {
     && (typeof window === 'undefined' || window.localStorage?.getItem('onboarding_completed') !== 'true');
 
   useGenesisSync();
-  useEffect(() => { runDataIntegrityCheck(); }, []);
 
   // Fase 4: enlaces directos con ?ref=... persisten la atribución (compatibilidad rfr.st)
   useEffect(() => {

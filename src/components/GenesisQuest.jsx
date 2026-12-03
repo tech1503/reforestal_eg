@@ -14,6 +14,7 @@ import {
 } from "@/components/ui/dialog";
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '@/contexts/SupabaseAuthContext';
+import { useFinancial } from '@/contexts/FinancialContext';
 import { useSystemConfig } from '@/contexts/SystemConfigContext';
 import { ruleNum } from '@/utils/phase95SystemConfig';
 import LanguageSwitcher from '@/components/ui/LanguageSwitcher';
@@ -221,6 +222,8 @@ const GenesisQuest = ({ forceShowResult = false }) => {
   const { t } = useTranslation();
   const { toast } = useToast();
   const { user, fetchProfile } = useAuth();
+  // S2 — recarga de saldos (P) tras submit_genesis_quest
+  const financialCtx = useFinancial();
   // Fase 9.5 — recompensas del Día 1 leídas en vivo desde system_rules_config
   const { config } = useSystemConfig();
   
@@ -345,11 +348,12 @@ const GenesisQuest = ({ forceShowResult = false }) => {
 
             if (genesisError) throw genesisError;
 
-            const parked = Number(genesisResult?.parked_points ?? ruleNum(config, 'day1_genesis_quest_points', 15));
-            const baseXpA = Number(genesisResult?.base_xp_a ?? ruleNum(config, 'day1_genesis_base_xp_a', 20));
-            const choiceXp = Number(genesisResult?.choice_xp ?? ruleNum(config, 'day1_genesis_choice_xp', 5));
+            // S2 — recompensas reales devueltas por submit_genesis_quest (S1): P en el ledger de 4 estados + XP con F_eff
+            const rewardP = Number(genesisResult?.reward_p ?? 0);
+            const xpAwarded = Number(genesisResult?.xp_awarded ?? 0);
+            const fEff = Number(genesisResult?.f_eff ?? 1);
             const rewardMsg = genesisResult?.status === 'ok'
-                ? ` (+${parked} P aparcados · +${baseXpA} XP A + ${choiceXp} XP/pilar)`
+                ? ` · ${t('s2.reward_p', '+{{p}} Puntos (P) acreditados (en maduración 30 días)', { p: rewardP })} · ${t('s2.reward_xp', '+{{xp}} XP acreditados (×{{f}} solo sobre XP)', { xp: xpAwarded, f: fEff })}`
                 : '';
 
             toast({
@@ -361,6 +365,15 @@ const GenesisQuest = ({ forceShowResult = false }) => {
             if (typeof fetchProfile === 'function') {
                 await fetchProfile(user.id);
             }
+
+            // S2 — recarga inmediata de FinancialContext (get_p_wallet_summary) y del resumen XP
+            try {
+                const { refreshFinancials } = financialCtx;
+                if (typeof refreshFinancials === 'function') await refreshFinancials();
+            } catch (e) { /* noop */ }
+            try {
+                await supabase.rpc('get_user_xp_and_progression_summary');
+            } catch (e) { /* noop */ }
 
             try { localStorage.setItem('onboarding_completed', 'true'); } catch (e) {}
 

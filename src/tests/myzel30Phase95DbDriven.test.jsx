@@ -277,11 +277,13 @@ describe('Fase 9.5 — Frontend 100% Supabase + control total en /admin', () => 
     }
   });
 
-  it('/genesis-quest conserva su UI (sin cambios de layout) y lee recompensas de la config', () => {
+  it('/genesis-quest conserva su UI (sin cambios de layout) y acredita con los campos S1 devueltos por el RPC', () => {
     const src = read('src/components/GenesisQuest.jsx');
     expect(src).toContain("rpc('submit_genesis_quest'");
-    expect(src).toContain('parked_points');
-    expect(src).toContain("ruleNum(config, 'day1_genesis_quest_points'");
+    expect(src).toContain('genesisResult?.reward_p');
+    expect(src).toContain('genesisResult?.xp_awarded');
+    expect(src).toContain('refreshFinancials');
+    expect(src).not.toContain('parked_points');
     expect(src).not.toContain('?? 100} P'); // sin fallback +100 P
   });
 
