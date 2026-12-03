@@ -531,6 +531,7 @@
     "none": "Keines",
     "financials": {
       "title": "Finanzmanagement",
+      "sub": "Kontrollzentrum für Community-Kassen, Land-Dollars und Bewegungen der Genossenschaft.",
       "tabs": {
         "overview": "Übersicht",
         "land_dollars": "Land Dollars",
@@ -2840,7 +2841,7 @@
       "f_months": "Offene Laufzeiten (Monate)",
       "f_valid_from": "Gültig ab (optional)",
       "publish_cta": "Neue Agio-Version veröffentlichen",
-      "impact_agio": "Wirkt auf das garantierte Agio jedes neuen Tramos (beim Erstellen gesperrt, als Kapitalrücklage § 39a getrennt vom Nominal, 0 % MwSt).",
+      "impact_agio": "Wirkt auf das garantierte Agio jedes neuen Tramos (beim Erstellen gesperrt, als Kapitalrücklage getrennt vom Nominal, 0 % MwSt).",
       "impact_entry": "Wirkt auf den 1. Pflichtanteil (0,01 €), den jedes neue Mitglied zahlen muss; ohne ihn kein Tramo.",
       "impact_discount": "Rabatt-Prozentsatz des Agios für Aktive über Weg B; der Server erzwingt 5–10 %.",
       "impact_months": "Nur diese Laufzeiten sind zeichenbar; die individuelle Leiter (1/3 → 6 → 12 → 24 → 30) wird zusätzlich pro vorherigem Tramo geprüft.",
@@ -3259,7 +3260,7 @@
         "auto_amortize": "Automatische Ratentilgung",
         "cashout": "SEPA-Auszahlung",
         "iban_ph": "IBAN ····",
-        "min_cashout": "SEPA-Banküberweisung ab 25,00 €. Manuelle Abwicklung durch den Vorstand.",
+        "min_cashout": "SEPA-Banküberweisung ab {{min}}. Manuelle Abwicklung durch den Vorstand.",
         "no_tranche": "Du hast keinen offenen Tramo zum Tilgen."
       },
       "permanent": {
@@ -3270,7 +3271,7 @@
       "tax": {
         "title": "Jährlicher Informationsbalken zu Vorteilen",
         "line": "Dieses Jahr: {{used}} € von {{limit}} € · verbleibend im Indikator: {{remaining}} €.",
-        "note": "Informationsbalken: Deine Bewegungen mit Euro-Wert (Community-Beiträge, Tilgungen, Umwandlungen und Auszahlungen) werden in Deinem Jahressteuer-Indikator von 256,00 € erfasst."
+        "note": "Informationsbalken: Deine Bewegungen mit Euro-Wert (Community-Beiträge, Tilgungen, Umwandlungen und Auszahlungen) werden in Deinem Jahressteuer-Indikator von {{limit}} erfasst."
       },
       "history": {
         "title": "Bewegungshistorie",
@@ -3288,7 +3289,10 @@
           "CASHOUT_LOCK": "Bankauszahlung beantragt",
           "STAGE_B_NOTICE": "Hinweis: Das Fenster läuft bald ab",
           "STAGE_A_EXPIRED_TO_STAGE_B": "In den dauerhaften Saldo übergegangen",
-          "LEGACY_BACKFILL": "Punkte aus dem früheren Kontostand übernommen"
+          "LEGACY_BACKFILL": "Punkte aus dem früheren Kontostand übernommen",
+          "STAGE_A_CASHOUT_REQUESTED": "Bankauszahlung beantragt",
+          "DIGITAL_SHOP_PURCHASE": "Kauf im digitalen Shop",
+          "OTHER": "Punktebewegung"
         }
       },
       "toast": {
@@ -3302,7 +3306,8 @@
         "auto_on": "Automatische Tilgung aktiviert.",
         "auto_off": "Automatische Tilgung deaktiviert.",
         "invalid_amount": "Bitte eine gültige Punkteanzahl eingeben.",
-        "invalid_iban": "Bitte die letzten 4 Zeichen Deiner IBAN eingeben."
+        "invalid_iban": "Bitte die letzten 4 Zeichen Deiner IBAN eingeben.",
+        "min_cashout": "Das Auszahlungsminimum beträgt {{min}}."
       }
     },
     "myzel": {
@@ -3332,6 +3337,21 @@
           "label": "Willkommenssaldo (€) · Community-Beiträge ohne Empfänger",
           "guide": "Wirkungsleitfaden: finanziert das Willkommen neuer Mitglieder (erster Beitrag) und die Abwicklung ausstehender Auszahlungen ab 25,00 €."
         }
+      },
+      "withdrawals": {
+        "title": "Ausstehende Auszahlungen",
+        "hint": "Offene Auszahlungsanträge zur manuellen Abwicklung (gültiges Minimum: {{min}}).",
+        "count": "{{count}} offene Anträge",
+        "total": "Offen gesamt: {{eur}} €",
+        "empty": "Keine ausstehenden Auszahlungen.",
+        "min": "Gültiges Auszahlungsminimum: {{min}}"
+      },
+      "events": {
+        "title": "Letzte Punktebewegungen",
+        "empty": "Keine kürzlichen Bewegungen."
+      },
+      "queue": {
+        "withdrawals": "Ausstehende Auszahlungen: {{count}}"
       }
     }
   },

@@ -129,10 +129,10 @@ const Dashboard = () => {
                   {/* Fase 5 — Skill-Tree 2.5D y módulo D2D Feld-Pionier */}
                   <Route path="skilltree" element={<SkillTreeSection />} />
                   <Route path="field-pioneer" element={<GatedSection flagKey="field_pioneer_d2d"><FieldPioneerSection /></GatedSection>} />
-                  {/* R2-B — Participaciones y Tramos: ruta canónica + alias legacy, mismo módulo (sin duplicados) */}
+                  {/* R2-B/C2 — Participaciones y Tramos: ruta canónica; alias legacy redirigen sin montar vistas duplicadas */}
                   <Route path="tranches" element={<TranchesSection />} />
-                  <Route path="subscriptions" element={<TranchesSection />} />
-                  <Route path="subscription" element={<TranchesSection />} />
+                  <Route path="subscriptions" element={<Navigate to="/dashboard/tranches" replace />} />
+                  <Route path="subscription" element={<Navigate to="/dashboard/tranches" replace />} />
                   {/* Fase 6/10 — Trueque, Gobernanza y Sorteos Comunitarios */}
                   <Route path="trueque" element={<TruequeSection />} />
                   <Route path="governance" element={<GatedSection flagKey="governance_voting"><GovernanceSection /></GatedSection>} />

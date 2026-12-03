@@ -766,7 +766,7 @@ export default function MyzelGraph({
             <div className="space-y-2.5 px-6 py-4">
               <motion.button
                 type="button"
-                onClick={() => navigate('/dashboard/subscription')}
+                onClick={() => navigate('/dashboard/tranches')}
                 className="group flex w-full items-center gap-3 rounded-2xl border border-[#A3C9A8]/45 bg-gradient-to-r from-[#2E4F3E]/60 to-[#1A1612] p-3 text-left transition-colors duration-300 hover:border-[#A3C9A8] hover:shadow-[0_0_28px_-8px_rgba(163,201,168,0.55)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#A3C9A8]"
                 whileHover={shouldReduceMotion ? undefined : { scale: 1.02, y: -2 }}
                 whileTap={shouldReduceMotion ? undefined : { scale: 0.97 }}

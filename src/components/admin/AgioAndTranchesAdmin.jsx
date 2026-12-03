@@ -177,7 +177,7 @@ const AgioAndTranchesAdmin = () => {
             <div>
               <label className="block text-[10px] font-bold uppercase tracking-wider text-muted-foreground mb-1">{t('phase9.agio.f_agio', 'Agio por participación (€, 6 decimales)')}</label>
               <input type="number" step="0.000001" min="0" className={inputCls} value={form.agio} onChange={(e) => setForm({ ...form, agio: e.target.value })} />
-              <p className="text-[11px] text-muted-foreground mt-1">ℹ️ {t('phase9.agio.impact_agio', 'Impacto: fija el Agio garantizado de cada tramo nuevo (se bloquea al crearse el tramo y se separa del nominal como reserva de capital § 39a, 0 % IVA).')}</p>
+              <p className="text-[11px] text-muted-foreground mt-1">ℹ️ {t('phase9.agio.impact_agio', 'Impacto: fija el Agio garantizado de cada tramo nuevo (se bloquea al crearse el tramo y se separa del nominal como reserva de capital, 0 % IVA).')}</p>
             </div>
             <div>
               <label className="block text-[10px] font-bold uppercase tracking-wider text-muted-foreground mb-1">{t('phase9.agio.f_entry', 'Eintritts-Agio (€)')}</label>

@@ -42,6 +42,7 @@ import {
   dm2ToM2cfg,
   maturityDays,
 } from '@/utils/phase95SystemConfig';
+import { LOT_STATE_IN_MATURATION, pEventLabelKey } from '@/utils/pLedgerLabels';
 
 const EASE_EXIT = [0.4, 0, 1, 1];
 
@@ -162,7 +163,18 @@ export default function WalletSection() {
     }
   }, [user?.id]);
 
-  useEffect(() => { if (shopEnabled) fetchShop(); }, [fetchShop, shopEnabled]);
+  // C2 — catálogo de la tienda digital y resumen se refrescan en vivo (cambios desde R4GamificationAdmin)
+  useEffect(() => {
+    if (!shopEnabled) return undefined;
+    fetchShop();
+    const ch = supabase
+      .channel('r4_shop_catalog_live')
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'digital_shop_catalog' }, () => fetchShop())
+      .subscribe();
+    const onFocus = () => { fetchAll(); fetchShop(); };
+    window.addEventListener('focus', onFocus);
+    return () => { supabase.removeChannel(ch); window.removeEventListener('focus', onFocus); };
+  }, [fetchShop, fetchAll, shopEnabled]);
 
   // R4-B — compra con cobro prioritario: primero los puntos recientes en maduración
   const handleBuyShopItem = async (item) => {
@@ -279,6 +291,10 @@ export default function WalletSection() {
 
   const handleCashout = () => {
     const micro = needAmount(cashoutAmount); if (micro === null) return;
+    if (eur(micro) < minCashoutEur) {
+      toast({ variant: 'destructive', title: t('r3.wallet.toast.err', 'Error'), description: t('r3.wallet.toast.min_cashout', 'El retiro mínimo es de {{min}}.', { min: fmtEur(minCashoutEur) }) });
+      return;
+    }
     const last4 = (ibanLast4 || '').trim();
     if (!/^[A-Za-z0-9]{4}$/.test(last4)) {
       toast({ variant: 'destructive', title: t('r3.wallet.toast.err', 'Error'), description: t('r3.wallet.toast.invalid_iban', 'Introduce los últimos 4 dígitos de tu IBAN.') });
@@ -298,10 +314,13 @@ export default function WalletSection() {
   const totalP = microToP(summary?.total_micro_p);
   const daysToMaturity = summary?.days_to_maturity ?? null;
   const daysToStageB = summary?.days_to_stage_b ?? null;
-  const tax = summary?.tax_info_22_nr_3_estg || { year_eur: 0, limit_eur: 256, remaining_eur: 256 };
+  const taxLimitEur = ruleNum(config, 'fgo_tax_info_limit_eur', 256);
+  const tax = summary?.tax_info_22_nr_3_estg || { year_eur: 0, limit_eur: taxLimitEur, remaining_eur: taxLimitEur };
   const discountPct = Number(agio?.aktiven_agio_discount_pct) || 0;
+  // Umbral de retiro leído en vivo desde la config (cero hardcode)
+  const minCashoutEur = ruleNum(config, 'fgo_min_cashout_eur', 25);
 
-  const unmaturedLots = useMemo(() => lots.filter((l) => l.state === 'UNMATURED' && Number(l.micro_p_remaining) > 0), [lots]);
+  const unmaturedLots = useMemo(() => lots.filter((l) => l.state === LOT_STATE_IN_MATURATION && Number(l.micro_p_remaining) > 0), [lots]);
   const daysLeftOf = (ts) => {
     if (!ts) return null;
     return Math.max(0, Math.ceil((new Date(ts).getTime() - Date.now()) / 86400000));
@@ -493,7 +512,7 @@ export default function WalletSection() {
                 <Banknote size={12} className="mr-1" /> {t('r3.wallet.actions.cashout', 'Retiro SEPA')}
               </Button>
             </div>
-            <p className="text-[9px] text-amber-100/50">{t('r3.wallet.actions.min_cashout', 'Retiro bancario SEPA desde 25,00 €. Liquidación manual del Consejo.')}</p>
+            <p className="text-[9px] text-amber-100/50">{t('r3.wallet.actions.min_cashout', 'Retiro bancario SEPA desde 25,00 €. Liquidación manual del Consejo.', { min: fmtEur(minCashoutEur) })}</p>
           </div>
         </section>
 
@@ -531,7 +550,7 @@ export default function WalletSection() {
           </div>
         </div>
         <p className="text-[11px] text-muted-foreground mt-2">
-          {t('r3.wallet.tax.note', 'Barra informativa: tus movimientos con valor en euros (aportes comunitarios, amortizaciones, conversiones y retiros) se anotan en tu indicador anual de 256,00 €.')}
+          {t('r3.wallet.tax.note', 'Barra informativa: tus movimientos con valor en euros (aportes comunitarios, amortizaciones, conversiones y retiros) se anotan en tu indicador anual de 256,00 €.', { limit: fmtEur(tax.limit_eur) })}
         </p>
       </section>
 
@@ -548,7 +567,7 @@ export default function WalletSection() {
               const p = microToP(ev.delta_micro_p);
               return (
                 <li key={ev.id} className="flex items-center gap-3 text-xs border-b border-border/40 pb-1.5">
-                  <Badge variant="outline" className="shrink-0">{t(`r3.wallet.history.events.${ev.event_type}`, ev.event_type)}</Badge>
+                  <Badge variant="outline" className="shrink-0">{t(pEventLabelKey(ev.event_type), t('r3.wallet.history.events.OTHER', 'Movimiento de Puntos'))}</Badge>
                   <span className={cn('font-black tabular-nums', p >= 0 ? 'text-[#2E4F3E] dark:text-[#A3C9A8]' : 'text-amber-700 dark:text-amber-400')}>
                     {p >= 0 ? '+' : '−'}{formatNumber(Math.abs(p))} P
                   </span>

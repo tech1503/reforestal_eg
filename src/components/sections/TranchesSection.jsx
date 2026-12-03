@@ -94,6 +94,17 @@ const TranchesSection = () => {
 
   useEffect(() => { load(); }, [load]);
 
+  // C2 — el Agio publicado desde el panel admin se refleja en vivo aquí
+  useEffect(() => {
+    const ch = supabase
+      .channel('tranches_agio_live')
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'agio_config_history' }, () => load())
+      .subscribe();
+    const onFocus = () => load();
+    window.addEventListener('focus', onFocus);
+    return () => { supabase.removeChannel(ch); window.removeEventListener('focus', onFocus); };
+  }, [load]);
+
   // Preview de liquidación anticipada del tramo abierto (si lo hay)
   useEffect(() => {
     if (!user?.id || !openTrancheId) { setPayoff(null); return; }
@@ -164,7 +175,7 @@ const TranchesSection = () => {
     }
   };
 
-  // Bloque 2 — 1.er aporte obligatorio: padrinazgo comunitario (Weg X, § 267 BGB)
+  // Bloque 2 — 1.er aporte obligatorio: aporte comunitario de bienvenida (Caja de Bienvenida Comunitaria)
   const handleMandatoryWegX = async () => {
     if (busy) return;
     if (legalGate) { setLegalOpen(true); return; }
@@ -172,10 +183,10 @@ const TranchesSection = () => {
     try {
       const { data, error } = await supabase.rpc('settle_mandatory_first_share', {
         p_payment_source: 'WELCOME_SPONSORSHIP_POOL',
-        p_gobd_payload: { via: 'ui_tranches_weg_x', vat_eur: 0, points_emitted: 0 },
+        p_gobd_payload: { via: 'ui_tranches_welcome_pool', vat_eur: 0, points_emitted: 0 },
       });
       if (error) throw error;
-      toast({ title: t('tranches.toast.first_done', '1.ª participación liquidada'), description: t('tranches.toast.first_done_desc', 'Aporte obligatorio registrado vía padrinazgo comunitario (Weg X).') });
+      toast({ title: t('tranches.toast.first_done', '1.ª participación liquidada'), description: t('tranches.toast.first_done_desc', 'Primer aporte registrado vía aporte comunitario de bienvenida.') });
       await load();
       if (typeof refreshFinancials === 'function') await refreshFinancials();
     } catch (err) {
@@ -194,7 +205,7 @@ const TranchesSection = () => {
       return;
     }
     if (!declaration) {
-      toast({ variant: 'destructive', title: t('tranches.config.declaration', 'Declaración § 15b GenG requerida'), description: t('tranches.config.declaration_desc', 'Confirma la casilla legal antes de continuar.') });
+      toast({ variant: 'destructive', title: t('tranches.config.declaration', 'Declaración de suscripción'), description: t('tranches.config.need_first_desc', 'Confirma la casilla antes de continuar.') });
       return;
     }
     setBusy('create');
@@ -233,7 +244,7 @@ const TranchesSection = () => {
     }
   };
 
-  // Bloque 3 — pausa self-service (§ 7 Nr. 1 GenG)
+  // Bloque 3 — pausa self-service del tramo abierto
   const handlePause = async () => {
     if (busy || !openTrancheId) return;
     setBusy('pause');
@@ -325,22 +336,22 @@ const TranchesSection = () => {
               <p className="text-2xl font-black tabular-nums text-[#1A1612] dark:text-white">{formatNumber(signed)}</p>
             </div>
             <div className="rounded-xl bg-muted/50 border border-border p-3">
-              <p className="text-[10px] font-black uppercase tracking-wider text-muted-foreground mb-1">{t('tranches.summary.full', 'Rechnerisch voll eingezahlte Anteile (dm²/m² efectivos)')}</p>
+              <p className="text-[10px] font-black uppercase tracking-wider text-muted-foreground mb-1">{t('tranches.summary.full', 'Participaciones totales (dm²/m² efectivos)')}</p>
               <p className="text-2xl font-black tabular-nums text-[#1A1612] dark:text-white">{formatNumber(fullShares)} <span className="text-xs font-bold text-muted-foreground">dm² · {(fullShares / dm2m2).toFixed(2)} m²</span></p>
             </div>
             <div className="rounded-xl bg-muted/50 border border-border p-3">
-              <p className="text-[10px] font-black uppercase tracking-wider text-muted-foreground mb-1">{t('tranches.summary.guthaben', 'Geschäftsguthaben eingezahlt (€)')}</p>
+              <p className="text-[10px] font-black uppercase tracking-wider text-muted-foreground mb-1">{t('tranches.summary.guthaben', 'Capital social aportado (€)')}</p>
               <p className="text-2xl font-black tabular-nums text-[#1A1612] dark:text-white">€{guthaben.toFixed(2)}</p>
             </div>
             <div className="rounded-xl bg-muted/50 border border-border p-3">
-              <p className="text-[10px] font-black uppercase tracking-wider text-muted-foreground mb-1">{t('tranches.summary.kontingent', 'Förder-Bezugskontingent anual (€)')}</p>
+              <p className="text-[10px] font-black uppercase tracking-wider text-muted-foreground mb-1">{t('tranches.summary.kontingent', 'Cuota anual de subvención (€)')}</p>
               <p className="text-2xl font-black tabular-nums text-[#2E4F3E] dark:text-[#A3C9A8]">€{kontingent.toFixed(4)} <span className="text-xs font-bold text-muted-foreground">· €{perShareKontingent.toFixed(2)}/Anteil</span></p>
             </div>
           </div>
         </CardContent>
       </Card>
 
-      {/* BLOQUE 2 — 1.er aporte obligatorio (§ 2 FGO / § 267 BGB) */}
+      {/* BLOQUE 2 — 1.er aporte obligatorio (pago propio o Caja de Bienvenida Comunitaria) */}
       {!firstSettled && (
         <Card className="border-amber-400/40 bg-amber-500/5">
           <CardContent className="p-6 space-y-4">
@@ -349,7 +360,7 @@ const TranchesSection = () => {
               <div>
                 <h2 className="text-lg font-black text-[#1A1612] dark:text-[#F4F1EA]">{t('tranches.first.title', '1.er aporte obligatorio (0,01 € + Agio de entrada)')}</h2>
                 <p className="text-sm text-muted-foreground">
-                  {t('tranches.first.desc', 'Como socio verificado (§ 15 GenG) debes liquidar tu primera participación de 0,01 € antes de abrir tramos. Puedes pagarla tú (SEPA) o con padrinazgo comunitario (Weg X, § 267 BGB).')}
+                  {t('tranches.first.desc', 'Como socio verificado debes liquidar primero una participación de 0,01 € antes de abrir tramos. Puedes pagarla tú (SEPA) o con aporte comunitario de bienvenida.')}
                 </p>
               </div>
             </div>
@@ -360,7 +371,7 @@ const TranchesSection = () => {
               </Button>
               <Button onClick={handleMandatoryWegX} disabled={!!busy} variant="outline" className="border-emerald-500/40 text-emerald-700 dark:text-emerald-300 font-black hover:bg-emerald-500/10">
                 {busy === 'wegx' ? <Loader2 className="w-4 h-4 mr-1.5 animate-spin" /> : <Users className="w-4 h-4 mr-1.5" />}
-                {t('tranches.first.wegx', 'Padrinazgo comunitario (Weg X)')}
+                {t('tranches.first.wegx', 'Aporte comunitario de bienvenida')}
               </Button>
             </div>
           </CardContent>
@@ -439,8 +450,8 @@ const TranchesSection = () => {
           <label className="flex items-start gap-3 rounded-xl border border-border bg-background/60 p-3 cursor-pointer">
             <Checkbox checked={declaration} onCheckedChange={(v) => setDeclaration(v === true)} className="mt-0.5" />
             <span className="text-sm text-foreground">
-              <span className="font-black flex items-center gap-1.5"><ShieldCheck className="w-4 h-4 text-emerald-600" />{t('tranches.config.declaration', 'Declaración § 15b GenG')}</span>
-              <span className="text-muted-foreground">{t('tranches.config.declaration_desc', 'Declaro que solicito la suscripción de participaciones conforme a § 15b Abs. 2 GenG y acepto que solo puede haber un tramo abierto a la vez. La declaración y la admisión (§ 37 Abs. 3 GenG) quedan archivadas.')}</span>
+              <span className="font-black flex items-center gap-1.5"><ShieldCheck className="w-4 h-4 text-emerald-600" />{t('tranches.config.declaration', 'Declaración de suscripción')}</span>
+              <span className="text-muted-foreground">{t('tranches.config.declaration_desc', 'Declaro que solicito la suscripción de participaciones de Reforestal eG y acepto que solo puede haber un tramo abierto a la vez. La declaración y la admisión quedan archivadas.')}</span>
             </span>
           </label>
 
@@ -496,7 +507,7 @@ const TranchesSection = () => {
               </div>
               <Button onClick={handlePause} disabled={!!busy} variant="outline" className="border-amber-500/40 text-amber-700 dark:text-amber-300 font-black hover:bg-amber-500/10">
                 {busy === 'pause' ? <Loader2 className="w-4 h-4 mr-1.5 animate-spin" /> : <PauseCircle className="w-4 h-4 mr-1.5" />}
-                {t('tranches.active.pause', 'Solicitar pausa (§ 7 Nr. 1 GenG)')}
+                {t('tranches.active.pause', 'Solicitar pausa')}
               </Button>
               <Button onClick={handlePayoff} disabled={!!busy} className="bg-[#2E4F3E] text-[#F4F1EA] hover:bg-[#A3C9A8] hover:text-[#1A1612] font-black">
                 {busy === 'payoff' ? <Loader2 className="w-4 h-4 mr-1.5 animate-spin" /> : <Wallet className="w-4 h-4 mr-1.5" />}
@@ -507,7 +518,7 @@ const TranchesSection = () => {
         </Card>
       )}
 
-      {/* Modal legal §§ 15/15b antes de cualquier pago real */}
+      {/* Modal de verificación del socio antes de cualquier pago real */}
       <LegalGateModal open={legalOpen} onClose={() => setLegalOpen(false)} onVerified={handleLegalVerified} context="tranches" />
 
       {/* Guía cuando Stripe aún no está configurado en el entorno */}

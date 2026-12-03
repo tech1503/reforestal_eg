@@ -2,7 +2,8 @@
  * FASE R2-B — Contrato de frontend del reemplazo en sitio de suscripciones
  * por el módulo de Participaciones y Tramos (0 % IVA) + panel admin Agio.
  *
- * Valida: rutas /dashboard/tranches y /dashboard/subscriptions al mismo módulo,
+ * Valida: ruta canónica /dashboard/tranches con alias legacy /subscriptions y
+ * /subscription redirigiendo (C2),
  * purga de isPremium, contrato exacto de RPCs/modos FGO, paridad de locales
  * (de/es/en/fr) en los namespaces nuevos y ausencia de archivos legacy.
  */
@@ -27,11 +28,13 @@ const flatten = (obj, prefix = '') =>
 describe('R2-B — Rutas del dashboard de usuario', () => {
   const dash = read('src/components/Dashboard.jsx');
 
-  it('mantiene /dashboard/subscriptions y añade /dashboard/tranches apuntando al mismo módulo (sin duplicados)', () => {
+  it('ruta canónica /dashboard/tranches y alias legacy /subscriptions y /subscription redirigen sin montar vistas duplicadas (C2)', () => {
     expect(dash).toContain('import TranchesSection from');
-    expect(dash).toContain('path="tranches" element={<TranchesSection />}');
-    expect(dash).toContain('path="subscriptions" element={<TranchesSection />}');
-    expect(dash).toContain('path="subscription" element={<TranchesSection />}'); // alias legacy
+    expect(dash).toContain('path="tranches" element={<TranchesSection />}'); // única ruta que monta el módulo
+    expect(dash).toContain('path="subscriptions" element={<Navigate to="/dashboard/tranches" replace />}'); // alias legacy → redirect
+    expect(dash).toContain('path="subscription" element={<Navigate to="/dashboard/tranches" replace />}'); // alias legacy → redirect
+    expect(dash).not.toContain('path="subscriptions" element={<TranchesSection />}'); // sin vistas duplicadas
+    expect(dash).not.toContain('path="subscription" element={<TranchesSection />}'); // sin vistas duplicadas
     // un solo archivo de módulo: no quedan archivos duplicados
     expect(fs.existsSync(path.join(ROOT, 'src/components/sections/SubscriptionSection.jsx'))).toBe(false);
     expect(fs.existsSync(path.join(ROOT, 'src/components/sections/TranchesSection.jsx'))).toBe(true);
@@ -92,10 +95,11 @@ describe('R2-B — Contrato exacto de RPCs y modos FGO en el módulo de tramos',
     expect(src).not.toContain("'sponsor_pool_eur'");
   });
 
-  it('plazos del configurador: 1/3/6/12/24/30 y checkbox legal § 15b', () => {
+  it('plazos del configurador: 1/3/6/12/24/30 y casilla de declaración sin citas legales (C2)', () => {
     expect(src).toContain('[1, 3, 6, 12, 24, 30]');
     expect(src).toContain('open_tranche_months');
-    expect(src).toContain('15b');
+    expect(src).toContain('tranches.config.declaration');
+    expect(src).not.toMatch(/§|\bGenG\b|\bBGB\b|\bUNMATURED\b|\bSTAGE_[AB]\b|\bLIFO\b|\bFIFO\b|\bWeg [ABX]\b/i);
   });
 });
 

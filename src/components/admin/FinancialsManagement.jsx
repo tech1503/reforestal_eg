@@ -23,7 +23,7 @@ const FinancialsManagement = () => {
           {t('admin.financials.title')}
         </h2>
         <p className="text-muted-foreground">
-          Comprehensive control center for all platform currencies and transactions
+          {t('admin.financials.sub', 'Centro de control de las cajas comunitarias, Land-Dollars y movimientos de la cooperativa.')}
         </p>
       </div>
 

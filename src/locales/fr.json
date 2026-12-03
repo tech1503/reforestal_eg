@@ -531,6 +531,7 @@
     "none": "Aucun",
     "financials": {
       "title": "Gestion Financière",
+      "sub": "Centre de contrôle des caisses communautaires, des Land-Dollars et des mouvements de la coopérative.",
       "tabs": {
         "overview": "Vue d'ensemble",
         "land_dollars": "Land Dollars",
@@ -2840,7 +2841,7 @@
       "f_months": "Durées ouvertes (mois)",
       "f_valid_from": "Valable à partir de (optionnel)",
       "publish_cta": "Publier une nouvelle version d’agio",
-      "impact_agio": "Impact : fixe l’agio garanti de chaque nouvelle tranche (verrouillé à la création, séparé du nominal comme réserve de capital § 39a, 0 % TVA).",
+      "impact_agio": "Impact : fixe l’agio garanti de chaque nouvelle tranche (verrouillé à la création, séparé du nominal comme réserve de capital, 0 % TVA).",
       "impact_entry": "Impact : s’ajoute à la 1ʳᵉ participation obligatoire (0,01 €) de chaque nouveau membre ; sans elle, pas de tranche.",
       "impact_discount": "Impact : pourcentage de remise d’agio pour les actifs via la voie B ; le serveur impose 5–10 %.",
       "impact_months": "Impact : seules ces durées sont souscriptibles ; l’échelle individuelle (1/3 → 6 → 12 → 24 → 30) est aussi validée par tranche précédente.",
@@ -3259,7 +3260,7 @@
         "auto_amortize": "Amortissement automatique des mensualités",
         "cashout": "Virement SEPA",
         "iban_ph": "IBAN ····",
-        "min_cashout": "Virement bancaire SEPA à partir de 25,00 €. Règlement manuel par le Conseil.",
+        "min_cashout": "Virement bancaire SEPA à partir de {{min}}. Règlement manuel par le Conseil.",
         "no_tranche": "Tu n'as pas de tramo ouvert à amortir."
       },
       "permanent": {
@@ -3270,7 +3271,7 @@
       "tax": {
         "title": "Barre d’information annuelle des avantages",
         "line": "Cette année : {{used}} € sur {{limit}} € · il reste {{remaining}} € dans l’indicateur.",
-        "note": "Barre informative : tes mouvements avec une valeur en euros (contributions communautaires, amortissements, conversions et retraits) sont enregistrés dans ton indicateur annuel de 256,00 €."
+        "note": "Barre informative : tes mouvements avec une valeur en euros (contributions communautaires, amortissements, conversions et retraits) sont enregistrés dans ton indicateur annuel de {{limit}}."
       },
       "history": {
         "title": "Historique des mouvements",
@@ -3288,7 +3289,10 @@
           "CASHOUT_LOCK": "Retrait bancaire demandé",
           "STAGE_B_NOTICE": "Avertissement : la fenêtre se termine bientôt",
           "STAGE_A_EXPIRED_TO_STAGE_B": "Passés au solde permanent",
-          "LEGACY_BACKFILL": "Points migrés de l’ancien solde"
+          "LEGACY_BACKFILL": "Points migrés de l’ancien solde",
+          "STAGE_A_CASHOUT_REQUESTED": "Retrait bancaire demandé",
+          "DIGITAL_SHOP_PURCHASE": "Achat dans la boutique numérique",
+          "OTHER": "Mouvement de Points"
         }
       },
       "toast": {
@@ -3302,7 +3306,8 @@
         "auto_on": "Amortissement automatique activé.",
         "auto_off": "Amortissement automatique désactivé.",
         "invalid_amount": "Saisis un montant valide de Points.",
-        "invalid_iban": "Saisis les 4 derniers caractères de ton IBAN."
+        "invalid_iban": "Saisis les 4 derniers caractères de ton IBAN.",
+        "min_cashout": "Le retrait minimum est de {{min}}."
       }
     },
     "myzel": {
@@ -3332,6 +3337,21 @@
           "label": "Solde de bienvenue (€) · contributions communautaires sans destinataire",
           "guide": "Guide d'impact : soutient l'accueil des nouveaux membres (première contribution) et le règlement des retraits en attente à partir de 25,00 €."
         }
+      },
+      "withdrawals": {
+        "title": "Retraits en attente",
+        "hint": "Demandes de retrait bancaire en attente de règlement (minimum en vigueur : {{min}}).",
+        "count": "{{count}} demandes en attente",
+        "total": "Total en attente : {{eur}} €",
+        "empty": "Aucun retrait en attente.",
+        "min": "Minimum de retrait en vigueur : {{min}}"
+      },
+      "events": {
+        "title": "Derniers mouvements de Points",
+        "empty": "Aucun mouvement récent."
+      },
+      "queue": {
+        "withdrawals": "Retraits en attente : {{count}}"
       }
     }
   },
