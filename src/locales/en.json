@@ -2050,9 +2050,9 @@
       "unknown": "Code not recognized — taking you to the start of the myzel.",
       "redirecting": "Entering the Golden Hour…",
       "gate_title": "The digital handshake is close",
-      "gate_body": "The Myzel handshake requires both of you at Community Level 4 (250 XP). You have {{have}} XP — {{missing}} XP to go.",
-      "gate_progress": "Level C {{level}} · {{have}}/{{need}} XP",
-      "gate_cta": "Keep growing in the myzel"
+      "gate_body": "This code connects you with the Reforestal eG community. Join in and grow your myzel alongside @{{code}}.",
+      "gate_cta": "Go to my network",
+      "gate_cta_secondary": "Back to my dashboard"
     },
     "claim": {
       "title": "Link this physical Land-Dollar to your profile?",
@@ -2120,9 +2120,9 @@
     }
   },
   "goldenHour": {
-    "welcome_sponsor": "Welcome to the Myzel – invited by {{name}}",
-    "welcome_community": "Welcome to the Myzel – your first piece of living soil",
-    "cta_root": "Discover my impact profile",
+    "welcome_sponsor": "Welcome to the Reforestal eG myzel – invited by {{name}}",
+    "welcome_community": "Welcome to the Reforestal eG myzel – your welcome Land-Dollar awaits",
+    "cta_root": "Join Reforestal eG",
     "genesis_overline": "Level 0 · Genesis Quest — {{n}}/3",
     "genesis_axis": "What foundation guides your impact? ({{axis}})",
     "account_overline": "Level 1a · Secure your account",
@@ -2161,7 +2161,7 @@
     "mission_auth": "Sign in to save the mission",
     "mission_error": "Could not send mission",
     "next": "Next",
-    "final_title": "🌱 Day 1 complete — Triple Level-Up",
+    "final_title": "🌱 Your soil is waiting for you",
     "final_soil": "Initial soil",
     "final_wallet": "in your wallet (+{{n}} P sponsor)",
     "final_level": "Level {{lvl}}",
@@ -2177,7 +2177,7 @@
     "explain3_title": "How your forest grows",
     "explain3_body": "Your learning and participation grow your forest and nourish your contacts in the horizontal Myzel network: what you cultivate multiplies across the community.",
     "explain4_title": "What you gain",
-    "explain4_body": "Points that ripen for {{maturityDays}} days, XP across three pillars (Environment, Data, Community) and the Pioneer Corridor: up to your first m² you can harvest immediately, no waiting."
+    "explain4_body": "Your welcome Land-Dollar bill, Points ripening for {{maturityDays}} days, and a community that grows with you from day one."
   },
   "phase5": {
     "subtitle": "30-day catalog · Waves 2–4 · Skill-Tree · Milestones",

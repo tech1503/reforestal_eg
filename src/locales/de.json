@@ -2050,9 +2050,9 @@
       "unknown": "Code nicht erkannt — wir bringen dich zum Beginn des Myzels.",
       "redirecting": "Golden Hour wird geöffnet…",
       "gate_title": "Der digitale Handschlag ist nah",
-      "gate_body": "Für den Myzel-Handschlag braucht ihr beide Stufe 4 in Community (250 XP). Du hast {{have}} XP — es fehlen noch {{missing}} XP.",
-      "gate_progress": "Stufe C {{level}} · {{have}}/{{need}} XP",
-      "gate_cta": "Weiter im Myzel wachsen"
+      "gate_body": "Dieser Code verbindet dich mit der Community von Reforestal eG. Tritt bei und lass dein Myzel neben @{{code}} wachsen.",
+      "gate_cta": "Zu meinem Myzel",
+      "gate_cta_secondary": "Zurück zu meinem Dashboard"
     },
     "claim": {
       "title": "Diesen physischen Land-Dollar mit deinem Profil verknüpfen?",
@@ -2120,9 +2120,9 @@
     }
   },
   "goldenHour": {
-    "welcome_sponsor": "Willkommen im Myzel – eingeladen von {{name}}",
-    "welcome_community": "Willkommen im Myzel – dein erstes Stück lebendiger Erde",
-    "cta_root": "Mein Impact-Profil entdecken",
+    "welcome_sponsor": "Willkommen im Myzel von Reforestal eG – eingeladen von {{name}}",
+    "welcome_community": "Willkommen im Myzel von Reforestal eG – dein Willkommens-Land-Dollar wartet auf dich",
+    "cta_root": "Reforestal eG beitreten",
     "genesis_overline": "Stufe 0 · Genesis Quest — {{n}}/3",
     "genesis_axis": "Welches Fundament trägt deinen Impact? ({{axis}})",
     "account_overline": "Stufe 1a · Konto sichern",
@@ -2161,7 +2161,7 @@
     "mission_auth": "Melde dich an, um die Mission zu speichern",
     "mission_error": "Mission konnte nicht gesendet werden",
     "next": "Weiter",
-    "final_title": "🌱 Tag 1 abgeschlossen — Dreifaches Level-Up",
+    "final_title": "🌱 Dein Boden wartet auf dich",
     "final_soil": "Startboden",
     "final_wallet": "in deiner Wallet (+{{n}} P Pate)",
     "final_level": "Stufe {{lvl}}",
@@ -2177,7 +2177,7 @@
     "explain3_title": "So wächst dein Wald",
     "explain3_body": "Dein Lernen und deine Teilnahme lassen deinen Wald wachsen und nähren deine Kontakte im horizontalen Myzel-Netzwerk: Was du kultivierst, vervielfacht sich in der Community.",
     "explain4_title": "Was du gewinnst",
-    "explain4_body": "Punkte, die {{maturityDays}} Tage reifen, XP in drei Säulen (Umwelt, Daten, Community) und den Pionier-Korridor: bis zu deinem ersten m² kannst du sofort ernten, ohne zu warten."
+    "explain4_body": "Dein Willkommens-Land-Dollar, Punkte, die {{maturityDays}} Tage reifen, und eine Community, die vom ersten Tag an mit dir wächst."
   },
   "phase5": {
     "subtitle": "30-Tage-Katalog · Wellen 2–4 · Fertigkeitenbaum · Meilensteine",

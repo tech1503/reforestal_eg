@@ -2141,9 +2141,9 @@
       "unknown": "Código no reconocido — te llevamos al inicio del micelio.",
       "redirecting": "Entrando en la Golden Hour…",
       "gate_title": "El apretón de manos digital está cerca",
-      "gate_body": "Para el Myzel-Handschlag necesitáis ambos Nivel 4 en Comunidad (250 XP). Tú llevas {{have}} XP — te faltan {{missing}} XP.",
-      "gate_progress": "Nivel C {{level}} · {{have}}/{{need}} XP",
-      "gate_cta": "Seguir creciendo en el micelio"
+      "gate_body": "Este código te conecta con la comunidad de Reforestal eG. Únete y haz crecer tu micelio junto a @{{code}}.",
+      "gate_cta": "Ir a Mi Red",
+      "gate_cta_secondary": "Volver a mi panel"
     },
     "claim": {
       "title": "¿Vincular este Land-Dollar físico a tu perfil?",
@@ -2211,9 +2211,9 @@
     }
   },
   "goldenHour": {
-    "welcome_sponsor": "Bienvenido al Micelio – invitado por {{name}}",
-    "welcome_community": "Bienvenido al Micelio – tu primer pedazo de tierra viva",
-    "cta_root": "Descubrir mi perfil de impacto",
+    "welcome_sponsor": "Bienvenido al micelio de Reforestal eG – invitado por {{name}}",
+    "welcome_community": "Bienvenido al micelio de Reforestal eG – tu Land-Dollar de bienvenida te espera",
+    "cta_root": "Unirme a Reforestal eG",
     "genesis_overline": "Nivel 0 · Genesis Quest — {{n}}/3",
     "genesis_axis": "¿Qué fundamento guía tu impacto? ({{axis}})",
     "account_overline": "Nivel 1a · Asegura tu cuenta",
@@ -2252,7 +2252,7 @@
     "mission_auth": "Inicia sesión para guardar la misión",
     "mission_error": "No se pudo enviar la misión",
     "next": "Siguiente",
-    "final_title": "🌱 Día 1 completado — Triple Level-Up",
+    "final_title": "🌱 Tu suelo te espera",
     "final_soil": "Suelo inicial",
     "final_wallet": "en tu wallet (+{{n}} P padrino)",
     "final_level": "Nivel {{lvl}}",
@@ -2268,7 +2268,7 @@
     "explain3_title": "Cómo crece tu bosque",
     "explain3_body": "Tu aprendizaje y tu participación hacen crecer tu bosque y nutren a tus contactos en la red horizontal Myzel: lo que tú cultivas se multiplica en la comunidad.",
     "explain4_title": "Qué ganas al unirte",
-    "explain4_body": "Puntos que maduran en {{maturityDays}} días, XP en tres pilares (Medioambiente, Datos y Comunidad) y el Corredor Pionero: hasta tu primer m² puedes cosechar de inmediato, sin esperar."
+    "explain4_body": "Tu billete de bienvenida Land-Dollar, Puntos que maduran en {{maturityDays}} días y una comunidad que crece contigo desde el primer día."
   },
   "phase5": {
     "subtitle": "Catálogo de 30 días · Olas 2–4 · Árbol de habilidades · Hitos",

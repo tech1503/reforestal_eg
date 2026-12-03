@@ -2050,9 +2050,9 @@
       "unknown": "Code non reconnu — direction le début du myzel.",
       "redirecting": "Entrée dans la Golden Hour…",
       "gate_title": "La poignée de main digitale est proche",
-      "gate_body": "Pour la poignée Myzel, il vous faut tous deux le niveau 4 en Communauté (250 XP). Tu as {{have}} XP — il en manque {{missing}}.",
-      "gate_progress": "Niveau C {{level}} · {{have}}/{{need}} XP",
-      "gate_cta": "Continuer à grandir dans le myzel"
+      "gate_body": "Ce code te connecte à la communauté de Reforestal eG. Rejoins-nous et fais grandir ton myzel aux côtés de @{{code}}.",
+      "gate_cta": "Voir mon réseau",
+      "gate_cta_secondary": "Retour à mon tableau de bord"
     },
     "claim": {
       "title": "Lier ce Land-Dollar physique à ton profil ?",
@@ -2120,9 +2120,9 @@
     }
   },
   "goldenHour": {
-    "welcome_sponsor": "Bienvenue dans le Myzel – invité par {{name}}",
-    "welcome_community": "Bienvenue dans le Myzel – ton premier morceau de terre vivante",
-    "cta_root": "Découvrir mon profil d’impact",
+    "welcome_sponsor": "Bienvenue dans le myzel de Reforestal eG – invité par {{name}}",
+    "welcome_community": "Bienvenue dans le myzel de Reforestal eG – ton Land-Dollar de bienvenue t’attend",
+    "cta_root": "Rejoindre Reforestal eG",
     "genesis_overline": "Niveau 0 · Genesis Quest — {{n}}/3",
     "genesis_axis": "Quel fondement guide ton impact ? ({{axis}})",
     "account_overline": "Niveau 1a · Sécurise ton compte",
@@ -2161,7 +2161,7 @@
     "mission_auth": "Connecte-toi pour enregistrer la mission",
     "mission_error": "Mission non envoyée",
     "next": "Suivant",
-    "final_title": "🌱 Jour 1 terminé — Triple level-up",
+    "final_title": "🌱 Ton sol t’attend",
     "final_soil": "Sol initial",
     "final_wallet": "dans ton wallet (+{{n}} P parrain)",
     "final_level": "Niveau {{lvl}}",
@@ -2177,7 +2177,7 @@
     "explain3_title": "Comment ta forêt grandit",
     "explain3_body": "Ton apprentissage et ta participation font grandir ta forêt et nourrissent tes contacts dans le réseau horizontal Myzel : ce que tu cultives se multiplie dans la communauté.",
     "explain4_title": "Ce que tu gagnes",
-    "explain4_body": "Des Points qui mûrissent en {{maturityDays}} jours, de l’XP sur trois piliers (Environnement, Données, Communauté) et le Couloir Pionnier : jusqu’à ton premier m², tu récoltes immédiatement, sans attendre."
+    "explain4_body": "Ton billet de bienvenue Land-Dollar, des Points qui mûrissent en {{maturityDays}} jours et une communauté qui grandit avec toi dès le premier jour."
   },
   "phase5": {
     "subtitle": "Catalogue 30 jours · Vagues 2–4 · Arbre de compétences · Jalons",
