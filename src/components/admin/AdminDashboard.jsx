@@ -1,9 +1,9 @@
 import React, { useState, useEffect, Suspense, lazy } from 'react';
 import { motion } from 'framer-motion';
 import {
-  LayoutDashboard, Users, Sprout, Wallet, ScrollText, Activity, X, Settings, Globe, Share2, Loader2, ClipboardCheck,
-  Bell, Shield, Landmark, Scroll, Lightbulb, Ban, ShoppingBag, Vote, Trophy, UserPlus, ChevronDown,
-  SlidersHorizontal, QrCode, Lock, UserCog, Unlock, BookOpenCheck
+  LayoutDashboard, Users, Sprout, Wallet, ScrollText, Activity, X, Settings, Globe, Share2, Loader2,
+  Bell, Shield, Landmark, Lightbulb, Ban, ShoppingBag, Vote, UserPlus, ChevronDown,
+  SlidersHorizontal, QrCode, UserCog, Unlock, BookOpenCheck
 } from 'lucide-react';
 import { useAuth } from '@/contexts/SupabaseAuthContext';
 import { Button } from '@/components/ui/button';
@@ -20,15 +20,12 @@ const UserManagement = lazy(() => import('@/components/admin/UserManagement'));
 const FinancialsManagement = lazy(() => import('@/components/admin/FinancialsManagement'));
 const ContentManagement = lazy(() => import('@/components/admin/ContentManagement'));
 const SystemLogs = lazy(() => import('@/components/admin/SystemLogs'));
-const SystemValidationReport = lazy(() => import('@/components/admin/SystemValidationReport'));
 const PendingRegistrations = lazy(() => import('@/components/admin/PendingRegistrations'));
 const AdminNotificationCenter = lazy(() => import('@/components/admin/AdminNotificationCenter'));
 
 // Fase 7/9 — Panel Cooperativo (módulos operativos reales contra Supabase)
 const Phase7FinancialMonitor = lazy(() => import('@/components/admin/phase7/Phase7FinancialMonitor'));
-const Phase7SociosBatch = lazy(() => import('@/components/admin/phase7/Phase7SociosBatch'));
 const Phase7Cocreation = lazy(() => import('@/components/admin/phase7/Phase7Cocreation'));
-const Phase7Pioneers = lazy(() => import('@/components/admin/phase7/Phase7Pioneers'));
 const Phase7Sybil = lazy(() => import('@/components/admin/phase7/Phase7Sybil'));
 const Phase7NetworkLedger = lazy(() => import('@/components/admin/phase7/Phase7NetworkLedger'));
 const Phase7Missions = lazy(() => import('@/components/admin/phase7/Phase7Missions'));
@@ -37,12 +34,10 @@ const Phase9Governance = lazy(() => import('@/components/admin/phase9/Phase9Gove
 const Phase9Trueque = lazy(() => import('@/components/admin/phase9/Phase9Trueque'));
 // Fase 9.5 — Gobierno total database-driven (reglas, XP, planes, campañas QR)
 const Phase95Rules = lazy(() => import('@/components/admin/phase95/Phase95Rules'));
-const Phase95XpLevels = lazy(() => import('@/components/admin/phase95/Phase95XpLevels'));
 // R2-B — Agio dinámico + gestión de tramos (reemplaza al catálogo de planes de suscripción)
 const AgioAndTranchesAdmin = lazy(() => import('@/components/admin/AgioAndTranchesAdmin'));
 const Phase95Campaigns = lazy(() => import('@/components/admin/phase95/Phase95Campaigns'));
 // Fase 10 — candados «Próximamente», QR/tokens www.reforest.al y super-admin de usuarios
-const Phase10ModuleVisibility = lazy(() => import('@/components/admin/phase10/Phase10ModuleVisibility'));
 const Phase10QrAndTokens = lazy(() => import('@/components/admin/phase10/Phase10QrAndTokens'));
 const Phase10UserSuperAdmin = lazy(() => import('@/components/admin/phase10/Phase10UserSuperAdmin'));
 // R4-B — editor de Nodos de Desbloqueo y Catálogo de la Tienda Digital
@@ -68,9 +63,11 @@ const AdminDashboard = () => {
 
   // Auto-Expand Logic
   useEffect(() => {
-    const coopSubItems = ['coop_board_r5', 'coop_financial', 'coop_socios', 'coop_cocreation', 'coop_pioneers', 'coop_sybil', 'coop_network', 'coop_missions', 'coop_governance', 'coop_trueque', 'coop_rules', 'coop_xplevels', 'coop_agio_tranches', 'coop_campaigns', 'coop_visibility', 'coop_qr_tokens', 'coop_superadmin', 'coop_r4'];
+    // C1: corte legacy — fuera del menú las pestañas duplicadas/obsoletas
+    // (coop_socios, coop_xplevels, coop_visibility, coop_pioneers, validation)
+    const coopSubItems = ['coop_board_r5', 'coop_financial', 'coop_cocreation', 'coop_sybil', 'coop_network', 'coop_missions', 'coop_governance', 'coop_trueque', 'coop_rules', 'coop_agio_tranches', 'coop_campaigns', 'coop_qr_tokens', 'coop_superadmin', 'coop_r4'];
     if (coopSubItems.includes(activeSection)) setCoopExpanded(true);
-    const settingsSubItems = ['validation', 'logs'];
+    const settingsSubItems = ['logs'];
     if (settingsSubItems.includes(activeSection)) setSettingsExpanded(true);
   }, [activeSection]);
 
@@ -80,18 +77,14 @@ const AdminDashboard = () => {
     { id: 'coop_governance', label: t('phase7.tabs.governance', 'Votaciones'), icon: Vote, component: Phase9Governance },
     { id: 'coop_trueque', label: t('phase7.tabs.trueque', 'Mercado Comunitario'), icon: ShoppingBag, component: Phase9Trueque },
     { id: 'coop_financial', label: t('phase7.tabs.financial', 'Finanzmonitor'), icon: Landmark, component: Phase7FinancialMonitor },
-    { id: 'coop_socios', label: t('phase7.tabs.socios', 'Socios'), icon: Scroll, component: Phase7SociosBatch },
     { id: 'coop_cocreation', label: t('phase7.tabs.cocreation', 'Co-Creación'), icon: Lightbulb, component: Phase7Cocreation },
-    { id: 'coop_pioneers', label: t('phase7.tabs.pioneers', 'Pioneros'), icon: Trophy, component: Phase7Pioneers },
     { id: 'coop_sybil', label: t('phase7.tabs.sybil', 'Sybil & Eventos'), icon: Ban, component: Phase7Sybil },
     { id: 'coop_network', label: t('phase7.tabs.network', 'Myzel, Ledger & QR'), icon: Share2, component: Phase7NetworkLedger },
     { id: 'coop_rules', label: t('phase9.tabs.rules', 'Reglas del sistema'), icon: SlidersHorizontal, component: Phase95Rules },
-    { id: 'coop_xplevels', label: t('phase9.tabs.xplevels', 'Niveles XP'), icon: Trophy, component: Phase95XpLevels },
     { id: 'coop_r4', label: t('r4.admin.tab', 'Desbloqueos y Tienda'), icon: Unlock, component: R4GamificationAdmin },
     { id: 'coop_agio_tranches', label: t('phase9.tabs.agio_tranches', 'Agio & Tramos'), icon: Landmark, component: AgioAndTranchesAdmin },
     { id: 'coop_campaigns', label: t('phase9.tabs.campaigns', 'Campañas QR'), icon: QrCode, component: Phase95Campaigns },
-    // Fase 10 — control de secciones «Próximamente», QR/tokens y gestión total de usuarios
-    { id: 'coop_visibility', label: t('phase10.tabs.visibility', 'Secciones (Próximamente)'), icon: Lock, component: Phase10ModuleVisibility },
+    // Fase 10 — QR/tokens y gestión total de usuarios (la pestaña de secciones «Próximamente» quedó fuera en C1)
     { id: 'coop_qr_tokens', label: t('phase10.tabs.qr_tokens', 'QR & Tokens www.reforest.al'), icon: QrCode, component: Phase10QrAndTokens },
     { id: 'coop_superadmin', label: t('phase10.tabs.superadmin', 'Usuarios (Super Admin)'), icon: UserCog, component: Phase10UserSuperAdmin },
   ];
@@ -116,7 +109,6 @@ const AdminDashboard = () => {
       icon: Settings,
       state: [settingsExpanded, setSettingsExpanded],
       children: [
-        { id: 'validation', label: t('admin.system_health', 'System Health'), icon: ClipboardCheck, component: SystemValidationReport },
         { id: 'logs', label: t('admin.logs', 'Logs'), icon: Activity, component: SystemLogs },
       ]
     },

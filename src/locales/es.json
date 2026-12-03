@@ -771,6 +771,19 @@
       "reject": "Rechazar",
       "tier": "Nivel"
     },
+    "c1": {
+      "socios_total": "Socios totales",
+      "socios_prospect": "Socios en prospección",
+      "socios_active": "Socios activos",
+      "land_dollars_activos": "Land-Dollars activos",
+      "puntos_emitidos": "Puntos (P) emitidos",
+      "caja_comunitaria": "Caja comunitaria (P)",
+      "caja_bienvenida": "Caja de bienvenida (€)",
+      "socios_por_estado": "Socios por estado",
+      "dos_cajas": "Las dos cajas",
+      "estado_socio": "Estado de socio",
+      "sin_datos": "Sin datos disponibles"
+    },
     "evaluation": "Evaluación",
     "ranking": "Ranking",
     "scoring": "Puntuación",

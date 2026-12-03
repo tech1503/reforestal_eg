@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import { Search, Edit, Trash2, Download, RefreshCw, Loader2, Leaf, Coins, Wallet, Ban, Users, Shield, AlertTriangle } from 'lucide-react';
+import { Search, Edit, Trash2, Download, RefreshCw, Loader2, Coins, Wallet, Ban, Users, Shield, AlertTriangle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { useToast } from '@/components/ui/use-toast';
@@ -29,19 +29,12 @@ const UserManagement = () => {
   const [isDeleteOpen, setIsDeleteOpen] = useState(false);
   const [processing, setProcessing] = useState(false);
 
-  const [availableTiers, setAvailableTiers] = useState([]);
-
-  const profileIcons = { lena: Leaf, markus: Shield, david: Users };
+  const profileIcons = { lena: Users, markus: Shield, david: Users };
   const profileColors = {
     lena: 'bg-emerald-100 text-emerald-800 border-emerald-200',
     markus: 'bg-blue-100 text-blue-800 border-blue-200',
     david: 'bg-orange-100 text-orange-800 border-orange-200',
     none: 'bg-slate-100 text-slate-500 border-slate-200'
-  };
-
-  const formatTierName = (slug) => {
-      if (!slug) return 'Standard';
-      return slug.replace(/explorer[-_]/i, '').replace(/[-_]/g, ' ').replace(/\b\w/g, l => l.toUpperCase());
   };
 
   const fetchAllData = useCallback(async () => {
@@ -50,33 +43,23 @@ const UserManagement = () => {
       const { data: profiles, error: profileError } = await supabase.from('profiles').select('*').order('created_at', { ascending: false });
       if (profileError) throw profileError;
 
-      const { data: tiers } = await supabase.from('support_levels').select('*').order('min_amount');
-      const { data: benefits } = await supabase.from('user_benefits').select('*').eq('status', 'active').order('assigned_date', { ascending: false });
-      // R5-B — saldo de puntos desde el ledger FGO (p_ledger_events, Micro-P)
+      // C1 — saldo de puntos desde el ledger FGO (p_ledger_events, Micro-P)
       const { data: pEvents } = await supabase.from('p_ledger_events').select('user_id, delta_micro_p');
       const pBalanceMap = (pEvents || []).reduce((acc, e) => {
         acc[e.user_id] = (acc[e.user_id] || 0) + Number(e.delta_micro_p || 0);
         return acc;
       }, {});
-      
+
       let landDollars = [];
       try { const { data: ld } = await supabase.from('land_dollar_tokens').select('*'); landDollars = ld || []; } catch (e) {}
 
-      setAvailableTiers(tiers || []);
-
       const mergedUsers = (profiles || []).map(user => {
-        const userBenefit = benefits?.find(b => b.user_id === user.id);
-        let tierInfo = null;
-        if (userBenefit && userBenefit.new_support_level_id) {
-             tierInfo = tiers?.find(t => t.id === userBenefit.new_support_level_id);
-        }
         const pBalance = (pBalanceMap[user.id] || 0) / 1000;
         const userLandDollar = landDollars?.find(l => l.first_claimed_by_user_id === user.id);
 
         return {
           ...user,
-          tier_name: tierInfo ? formatTierName(tierInfo.slug) : 'Standard',
-          tier_id: tierInfo ? tierInfo.id : 'none',
+          coop_status: user.coop_membership_status || 'PROSPECT',
           p_balance: pBalance,
           founding_pioneer_access_status: user.founding_pioneer_access_status || 'pending',
           has_land_dollar: !!userLandDollar,
@@ -105,7 +88,6 @@ const UserManagement = () => {
       .on('postgres_changes', { event: '*', schema: 'public', table: 'land_dollar_tokens' }, () => fetchAllData())
       .on('postgres_changes', { event: '*', schema: 'public', table: 'founding_pioneer_metrics' }, () => fetchAllData())
       .on('postgres_changes', { event: '*', schema: 'public', table: 'contributions' }, () => fetchAllData())
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'user_benefits' }, () => fetchAllData())
       .subscribe();
     return () => { supabase.removeChannel(channel); };
   }, [fetchAllData]);
@@ -148,9 +130,8 @@ const UserManagement = () => {
   };
 
   const handleEditClick = (user) => {
-    setEditingUser({ 
-        ...user, 
-        selectedTier: user.tier_id || 'none',
+    setEditingUser({
+        ...user,
         editLandDollarStatus: user.land_dollar_status === 'none' ? 'active' : user.land_dollar_status,
         referral_code: user.referral_code || '',
         pioneer_status: user.founding_pioneer_access_status || 'pending'
@@ -173,27 +154,12 @@ const UserManagement = () => {
       
       if (profileErr) throw profileErr;
 
-      const isNewTier = editingUser.selectedTier !== editingUser.tier_id;
-      const isFundsEmpty = Number(editingUser.land_dollar_amount) === 0;
-
-      if (editingUser.selectedTier && editingUser.selectedTier !== 'none' && (isNewTier || isFundsEmpty)) {
-          let tierData = availableTiers.find(t => t.id === editingUser.selectedTier);
-          if (tierData) {
-              const { error: rpcError } = await supabase.rpc('admin_process_contribution', {
-                  p_user_id: editingUser.id,
-                  p_amount: tierData.min_amount,
-                  p_notes: 'Admin manual tier assignment',
-                  p_pioneer_status: editingUser.pioneer_status
-              });
-              if (rpcError) throw rpcError;
-          }
+      // C1 — sin niveles legacy: solo estado de pionero (founding_pioneer_metrics)
+      const { data: existMetric } = await supabase.from('founding_pioneer_metrics').select('id').eq('user_id', editingUser.id).maybeSingle();
+      if (existMetric) {
+          await supabase.from('founding_pioneer_metrics').update({ founding_pioneer_access_status: editingUser.pioneer_status }).eq('user_id', editingUser.id);
       } else {
-          const { data: existMetric } = await supabase.from('founding_pioneer_metrics').select('id').eq('user_id', editingUser.id).maybeSingle();
-          if (existMetric) {
-              await supabase.from('founding_pioneer_metrics').update({ founding_pioneer_access_status: editingUser.pioneer_status }).eq('user_id', editingUser.id);
-          } else {
-              await supabase.from('founding_pioneer_metrics').insert({ user_id: editingUser.id, founding_pioneer_access_status: editingUser.pioneer_status });
-          }
+          await supabase.from('founding_pioneer_metrics').insert({ user_id: editingUser.id, founding_pioneer_access_status: editingUser.pioneer_status });
       }
 
       // Migración 15: link_ref -> short_code (nueva PK), user_id -> first_claimed_by_user_id
@@ -268,20 +234,20 @@ const UserManagement = () => {
   const handleExportCSV = () => {
     if (!users.length) return;
     const csvContent = [
-      ['ID', 'Name', 'Email', 'Apodo', 'Role', 'Genesis', 'Lena %', 'Markus %', 'David %', 'Tier', 'IC', 'LD Status', 'Pioneer Status'].join(","),
+      ['ID', 'Name', 'Email', 'Apodo', 'Role', 'Genesis', 'Lena %', 'Markus %', 'David %', 'Estado socio', 'P', 'LD Status', 'Pioneer Status'].join(","),
       ...users.map(u => [
-        u.id, 
-        u.name, 
-        u.email, 
-        u.referral_code || 'N/A', 
-        u.role, 
-        u.genesis_profile, 
+        u.id,
+        u.name,
+        u.email,
+        u.referral_code || 'N/A',
+        u.role,
+        u.genesis_profile,
         u.profile_percentages?.lena || 0,
         u.profile_percentages?.markus || 0,
         u.profile_percentages?.david || 0,
-        u.tier_name, 
-        u.p_balance, 
-        u.land_dollar_status, 
+        u.coop_status,
+        u.p_balance,
+        u.land_dollar_status,
         u.founding_pioneer_access_status
       ].join(","))
     ].join("\n");
@@ -316,7 +282,7 @@ const UserManagement = () => {
                 <th className="text-left p-4 font-medium text-muted-foreground">Impact %</th>
                 <th className="text-left p-4 font-medium text-muted-foreground">Role</th>
                 <th className="text-left p-4 font-medium text-muted-foreground">Pioneer Status</th>
-                <th className="text-left p-4 font-medium text-muted-foreground">{t('admin.data.tier')}</th>
+                <th className="text-left p-4 font-medium text-muted-foreground">{t('admin.c1.estado_socio', 'Estado de socio')}</th>
                 <th className="text-left p-4 font-medium text-muted-foreground">{t('dashboard.points_balance', 'Puntos')}</th>
                 <th className="text-center p-4 font-medium text-muted-foreground">{t('dashboard.land_dollar.title.simple')}</th>
                 <th className="text-right p-4 font-medium text-muted-foreground">{t('admin.data.actions')}</th>
@@ -378,7 +344,7 @@ const UserManagement = () => {
                             </Select>
                         </td>
 
-                        <td className="p-4"><div className="flex items-center gap-1"><Leaf className="w-3 h-3 text-emerald-500"/><span className="text-foreground font-medium">{user.tier_name}</span></div></td>
+                        <td className="p-4"><Badge variant="outline" className={user.coop_status === 'ACTIVE_MEMBER' ? 'border-emerald-300 text-emerald-700 bg-emerald-50' : 'border-amber-300 text-amber-700 bg-amber-50'}>{user.coop_status}</Badge></td>
                         <td className="p-4"><div className="flex items-center gap-1 font-mono"><Coins className="w-3 h-3 text-amber-500"/>{user.p_balance}</div></td>
                         
                         <td className="p-4 text-center">
@@ -481,14 +447,6 @@ const UserManagement = () => {
                   </Select>
               </div>
 
-              <div className="space-y-2 border-t pt-4">
-                  <Label className="text-emerald-600 font-bold flex items-center gap-2"><Leaf className="w-4 h-4"/> Explorer Tier (Level)</Label>
-                  <Select value={editingUser.selectedTier || 'none'} onValueChange={(val) => setEditingUser({...editingUser, selectedTier: val})}>
-                    <SelectTrigger><SelectValue placeholder="Select Tier" /></SelectTrigger>
-                    <SelectContent><SelectItem value="none">No Tier</SelectItem>{availableTiers.map(t => (<SelectItem key={t.id} value={t.id}>{formatTierName(t.slug)} (€{t.min_amount})</SelectItem>))}
-                    </SelectContent>
-                  </Select>
-              </div>
             </div>
           )}
           <DialogFooter>

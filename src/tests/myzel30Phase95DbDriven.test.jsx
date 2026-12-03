@@ -289,11 +289,13 @@ describe('Fase 9.5 — Frontend 100% Supabase + control total en /admin', () => 
 
   it('/admin tiene los paneles de gobierno total y llaman a los RPCs admin_*', () => {
     const dash = read('src/components/admin/AdminDashboard.jsx');
-    for (const id of ['coop_rules', 'coop_xplevels', 'coop_agio_tranches', 'coop_campaigns']) {
+    for (const id of ['coop_rules', 'coop_agio_tranches', 'coop_campaigns']) {
       expect(dash).toContain(`id: '${id}'`);
     }
+    // C1: coop_xplevels (tabla legacy de niveles XP) ya no está en el menú
+    expect(dash).not.toContain("id: 'coop_xplevels'");
     expect(dash).toContain('Phase95Rules');
-    expect(dash).toContain('Phase95XpLevels');
+    expect(dash).not.toContain('Phase95XpLevels');
     expect(dash).toContain('AgioAndTranchesAdmin');
     expect(dash).toContain('Phase95Campaigns');
     // R2-B: el panel de planes de suscripción fue sustituido por Agio & Tramos

@@ -1,22 +1,28 @@
 import React, { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
-import { Users, TrendingUp, Activity, AlertCircle, FileDigit, Coins } from 'lucide-react';
+import { Users, UserPlus, UserCheck, FileDigit, Coins, Landmark, PiggyBank, Activity, AlertCircle } from 'lucide-react';
 import { supabase } from '@/lib/customSupabaseClient';
 import StatsCard from '@/components/ui/StatsCard';
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer, PieChart, Pie, Cell } from 'recharts';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useTranslation } from 'react-i18next';
 
+// C1 — Overview 100 % FGO en vivo: socios por estado (coop_membership_status),
+// Land-Dollars activos, Puntos (P) emitidos (p_lots) y las Dos Cajas.
+// Cero lecturas a tablas legacy de niveles/beneficios.
 const AdminOverview = () => {
   const { t } = useTranslation();
   const [stats, setStats] = useState({
-    totalUsers: 0,
-    totalContributions: 0,
-    totalLandDollars: 0,
-    totalPoints: 0,
+    totalMembers: 0,
+    prospect: 0,
+    activeMember: 0,
+    landDollarsActive: 0,
+    pointsIssued: 0,
+    communityPoolP: 0,
+    welcomePoolEur: 0,
   });
-  const [contributionData, setContributionData] = useState([]);
-  const [benefitDistribution, setBenefitDistribution] = useState([]);
+  const [statusDistribution, setStatusDistribution] = useState([]);
+  const [poolData, setPoolData] = useState([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -24,9 +30,11 @@ const AdminOverview = () => {
 
     const channel = supabase
       .channel('overview-realtime')
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'contributions' }, () => fetchStats())
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'founding_pioneer_metrics' }, () => fetchStats())
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'profiles' }, () => fetchStats())
       .on('postgres_changes', { event: '*', schema: 'public', table: 'land_dollar_tokens' }, () => fetchStats())
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'p_lots' }, () => fetchStats())
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'community_pool_ledger' }, () => fetchStats())
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'welcome_sponsorship_pool' }, () => fetchStats())
       .subscribe();
 
     return () => {
@@ -37,53 +45,49 @@ const AdminOverview = () => {
   const fetchStats = async () => {
     setLoading(true);
     try {
-      // 1. Total Users
-      const { count: userCount } = await supabase.from('profiles').select('*', { count: 'exact', head: true });
+      // 1. Socios por estado (PROSPECT / ACTIVE_MEMBER / NOTICE_GIVEN / TERMINATED)
+      const { data: profiles } = await supabase.from('profiles').select('id, coop_membership_status');
+      const distMap = (profiles || []).reduce((acc, p) => {
+        const st = p.coop_membership_status || 'PROSPECT';
+        const existing = acc.find(d => d.name === st);
+        if (existing) { existing.value += 1; } else { acc.push({ name: st, value: 1 }); }
+        return acc;
+      }, []);
+      const countOf = (s) => (profiles || []).filter(p => (p.coop_membership_status || 'PROSPECT') === s).length;
 
-      // 2. Total Contributions (€)
-      const { data: contribs } = await supabase.from('contributions').select('contribution_amount, contribution_date');
-      const totalMoney = contribs?.reduce((sum, item) => sum + (Number(item.contribution_amount) || 0), 0) || 0;
+      // 2. Land-Dollars activos
+      const { data: landDollarsData } = await supabase
+        .from('land_dollar_tokens')
+        .select('id')
+        .eq('is_active', true)
+        .or('status.eq.active,status.eq.issued');
+      const landDollarsActive = landDollarsData?.length || 0;
 
-      // 3. Total Land Dollars (Active)
-      const { data: landDollarsData } = await supabase.from('land_dollar_tokens').select('id').or('status.eq.active,status.eq.issued');
-      const totalLandDollarsCount = landDollarsData?.length || 0;
+      // 3. Puntos (P) emitidos — ledger FGO de 4 estados (p_lots, Micro-P iniciales)
+      const { data: lots } = await supabase.from('p_lots').select('micro_p_initial');
+      const pointsIssued = (lots || []).reduce((sum, l) => sum + (Number(l.micro_p_initial) || 0), 0) / 1000;
 
-      // 4. Total Puntos (P) en circulación — ledger FGO (p_ledger_events, Micro-P)
-      const { data: pEvents } = await supabase.from('p_ledger_events').select('delta_micro_p');
-      const totalPoints = (pEvents || []).reduce((sum, item) => sum + (Number(item.delta_micro_p) || 0), 0) / 1000;
+      // 4. Saldos de las Dos Cajas
+      const { data: poolRows } = await supabase.from('community_pool_ledger').select('delta_micro_p');
+      const communityPoolP = (poolRows || []).reduce((sum, r) => sum + (Number(r.delta_micro_p) || 0), 0) / 1000;
+      const { data: wegxRows } = await supabase.from('welcome_sponsorship_pool').select('delta_eur');
+      const welcomePoolEur = (wegxRows || []).reduce((sum, r) => sum + (Number(r.delta_eur) || 0), 0);
 
       setStats({
-        totalUsers: userCount || 0,
-        totalContributions: totalMoney,
-        totalLandDollars: totalLandDollarsCount,
-        totalPoints,
+        totalMembers: profiles?.length || 0,
+        prospect: countOf('PROSPECT'),
+        activeMember: countOf('ACTIVE_MEMBER'),
+        landDollarsActive,
+        pointsIssued,
+        communityPoolP,
+        welcomePoolEur,
       });
 
-      // Charts
-      if (contribs) {
-        const monthlyData = contribs.reduce((acc, c) => {
-          const month = new Date(c.contribution_date).toLocaleDateString('en-US', { month: 'short', year: 'numeric' });
-          const existing = acc.find(item => item.month === month);
-          if (existing) { existing.amount += Number(c.contribution_amount); } 
-          else { acc.push({ month, amount: Number(c.contribution_amount) }); }
-          return acc;
-        }, []);
-        setContributionData(monthlyData.slice(-6));
-      }
-
-      // Benefit Distribution
-      const { data: benefits } = await supabase.from('user_benefits').select(`new_support_level_id, support_levels(slug)`).eq('status', 'active');
-      if (benefits) {
-        const distMap = benefits.reduce((acc, item) => {
-          const rawSlug = item.support_levels?.slug || 'Unknown';
-          const name = rawSlug.replace('explorer_', 'Explorer ').replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase());
-          const existing = acc.find(d => d.name === name);
-          if (existing) { existing.value += 1; } else { acc.push({ name, value: 1 }); }
-          return acc;
-        }, []);
-        setBenefitDistribution(distMap);
-      }
-
+      setStatusDistribution(distMap);
+      setPoolData([
+        { name: t('admin.c1.caja_comunitaria', 'Caja comunitaria (P)'), value: communityPoolP },
+        { name: t('admin.c1.caja_bienvenida', 'Caja de bienvenida (€)'), value: Number(Number(welcomePoolEur).toFixed(2)) },
+      ]);
     } catch (err) {
       console.error("Error fetching overview stats:", err);
     } finally {
@@ -92,43 +96,61 @@ const AdminOverview = () => {
   };
 
   const statsCards = [
-    { 
-        title: t('admin.quick_stats.total_users'), 
-        value: stats.totalUsers, 
-        icon: Users, 
-        color: 'blue' 
-    },
-    { 
-        title: t('admin.quick_stats.total_revenue'), 
-        value: `€${stats.totalContributions.toLocaleString('de-DE', { minimumFractionDigits: 2 })}`, 
-        icon: TrendingUp, 
-        color: 'green' 
-    },
-    { 
-        title: `Total ${t('admin.financials.tabs.land_dollars')}`, 
-        value: `${stats.totalLandDollars} Assets`, 
-        icon: FileDigit, 
-        color: 'amber' 
+    {
+        title: t('admin.c1.socios_total', 'Socios totales'),
+        value: stats.totalMembers,
+        icon: Users,
+        color: 'blue'
     },
     {
-        title: `Total ${t('dashboard.points_balance', 'Puntos')}`,
-        value: stats.totalPoints.toLocaleString(),
+        title: t('admin.c1.socios_prospect', 'Socios en prospección'),
+        value: stats.prospect,
+        icon: UserPlus,
+        color: 'amber'
+    },
+    {
+        title: t('admin.c1.socios_active', 'Socios activos'),
+        value: stats.activeMember,
+        icon: UserCheck,
+        color: 'green'
+    },
+    {
+        title: t('admin.c1.land_dollars_activos', 'Land-Dollars activos'),
+        value: stats.landDollarsActive,
+        icon: FileDigit,
+        color: 'amber'
+    },
+    {
+        title: t('admin.c1.puntos_emitidos', 'Puntos (P) emitidos'),
+        value: stats.pointsIssued.toLocaleString(),
         icon: Coins,
         color: 'purple'
+    },
+    {
+        title: t('admin.c1.caja_comunitaria', 'Caja comunitaria (P)'),
+        value: stats.communityPoolP.toLocaleString(),
+        icon: Landmark,
+        color: 'green'
+    },
+    {
+        title: t('admin.c1.caja_bienvenida', 'Caja de bienvenida (€)'),
+        value: `€${Number(stats.welcomePoolEur).toLocaleString('de-DE', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`,
+        icon: PiggyBank,
+        color: 'blue'
     },
   ];
 
   const COLORS = ['#10b981', '#3b82f6', '#f59e0b', '#8b5cf6', '#ec4899'];
 
   if (loading) {
-    return <div className="space-y-6"><div className="grid grid-cols-1 md:grid-cols-4 gap-4">{[1, 2, 3, 4].map(i => <Skeleton key={i} className="h-32 rounded-xl" />)}</div></div>;
+    return <div className="space-y-6"><div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">{[1, 2, 3, 4, 5, 6, 7].map(i => <Skeleton key={i} className="h-32 rounded-xl" />)}</div></div>;
   }
 
   return (
     <div className="space-y-6">
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
         {statsCards.map((stat, index) => (
-          <motion.div key={stat.title} initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: index * 0.1 }}>
+          <motion.div key={stat.title} initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: index * 0.08 }}>
             <StatsCard {...stat} />
           </motion.div>
         ))}
@@ -137,28 +159,14 @@ const AdminOverview = () => {
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.4 }} className="bg-background rounded-xl p-6 shadow-sm border">
           <h3 className="text-lg font-semibold mb-4 flex items-center">
-              <Activity className="w-5 h-5 mr-2 text-foreground" /> 
-              {t('admin.financials.tabs.contributions')} Trends
+              <Activity className="w-5 h-5 mr-2 text-foreground" />
+              {t('admin.c1.socios_por_estado', 'Socios por estado')}
           </h3>
-          <ResponsiveContainer width="100%" height={300}>
-            <BarChart data={contributionData}>
-                <CartesianGrid strokeDasharray="3 3" />
-                <XAxis dataKey="month" />
-                <YAxis />
-                <Tooltip />
-                <Legend />
-                <Bar dataKey="amount" fill="#10b981" name="Contributions (€)" radius={[4, 4, 0, 0]} />
-            </BarChart>
-          </ResponsiveContainer>
-        </motion.div>
-
-        <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.5 }} className="bg-background rounded-xl p-6 shadow-sm border">
-          <h3 className="text-lg text-foreground font-semibold mb-4">Benefit Level Distribution</h3>
-          {benefitDistribution.length > 0 ? (
+          {statusDistribution.length > 0 ? (
             <ResponsiveContainer width="100%" height={300}>
               <PieChart>
-                <Pie data={benefitDistribution} cx="50%" cy="50%" labelLine={false} label={({ percent }) => `${(percent * 100).toFixed(0)}%`} outerRadius={100} fill="#8884d8" dataKey="value">
-                  {benefitDistribution.map((entry, index) => <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />)}
+                <Pie data={statusDistribution} cx="50%" cy="50%" labelLine={false} label={({ percent }) => `${(percent * 100).toFixed(0)}%`} outerRadius={100} fill="#8884d8" dataKey="value">
+                  {statusDistribution.map((entry, index) => <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />)}
                 </Pie>
                 <Tooltip /><Legend />
               </PieChart>
@@ -166,7 +174,28 @@ const AdminOverview = () => {
           ) : (
             <div className="h-[300px] flex flex-col items-center justify-center text-slate-400">
                 <AlertCircle className="w-8 h-8 mb-2 opacity-50" />
-                <p>{t('dashboard.rewards.no_benefits')}</p>
+                <p>{t('admin.c1.sin_datos', 'Sin datos disponibles')}</p>
+            </div>
+          )}
+        </motion.div>
+
+        <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.5 }} className="bg-background rounded-xl p-6 shadow-sm border">
+          <h3 className="text-lg text-foreground font-semibold mb-4">{t('admin.c1.dos_cajas', 'Las dos cajas')}</h3>
+          {poolData.length > 0 ? (
+            <ResponsiveContainer width="100%" height={300}>
+              <BarChart data={poolData}>
+                  <CartesianGrid strokeDasharray="3 3" />
+                  <XAxis dataKey="name" />
+                  <YAxis />
+                  <Tooltip />
+                  <Legend />
+                  <Bar dataKey="value" fill="#10b981" name={t('admin.c1.dos_cajas', 'Las dos cajas')} radius={[4, 4, 0, 0]} />
+              </BarChart>
+            </ResponsiveContainer>
+          ) : (
+            <div className="h-[300px] flex flex-col items-center justify-center text-slate-400">
+                <AlertCircle className="w-8 h-8 mb-2 opacity-50" />
+                <p>{t('admin.c1.sin_datos', 'Sin datos disponibles')}</p>
             </div>
           )}
         </motion.div>

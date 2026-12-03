@@ -664,6 +664,19 @@
       "reject": "Rejeter",
       "tier": "Niveau"
     },
+    "c1": {
+      "socios_total": "Total des membres",
+      "socios_prospect": "Membres en prospection",
+      "socios_active": "Membres actifs",
+      "land_dollars_activos": "Land-Dollars actifs",
+      "puntos_emitidos": "Points (P) émis",
+      "caja_comunitaria": "Caisse communautaire (P)",
+      "caja_bienvenida": "Caisse de bienvenue (€)",
+      "socios_por_estado": "Membres par statut",
+      "dos_cajas": "Les deux caisses",
+      "estado_socio": "Statut de membre",
+      "sin_datos": "Aucune donnée disponible"
+    },
     "evaluation": "Évaluation",
     "ranking": "Classement",
     "scoring": "Score",

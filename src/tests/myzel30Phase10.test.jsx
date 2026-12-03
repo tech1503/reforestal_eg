@@ -296,12 +296,13 @@ describe('Fase 10 — Dashboard: accesos directos + Mapa Conceptual 2.5D', () =>
 });
 
 describe('Fase 10 — Admin: visibilidad, QR/tokens y super-admin de usuarios', () => {
-  it('AdminDashboard registra los 3 paneles Fase 10', () => {
+  it('AdminDashboard registra los paneles Fase 10 vivos (C1: coop_visibility ya no está en el menú)', () => {
     const dash = read('src/components/admin/AdminDashboard.jsx');
-    for (const id of ['coop_visibility', 'coop_qr_tokens', 'coop_superadmin']) {
+    for (const id of ['coop_qr_tokens', 'coop_superadmin']) {
       expect(dash).toContain(`id: '${id}'`);
     }
-    expect(dash).toContain('Phase10ModuleVisibility');
+    expect(dash).not.toContain("id: 'coop_visibility'");
+    expect(dash).not.toContain('Phase10ModuleVisibility');
     expect(dash).toContain('Phase10QrAndTokens');
     expect(dash).toContain('Phase10UserSuperAdmin');
   });
