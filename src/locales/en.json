@@ -275,7 +275,7 @@
     "pioneer": "Pioneer",
     "processing": "Processing…",
     "vesting": {
-      "title": "Points ripening (90 days)",
+      "title": "Points ripening",
       "subtitle": "Ripening energy and energy ready to harvest.",
       "immature_label": "Ripening energy",
       "immature": "ripening",
@@ -305,7 +305,8 @@
       "guthaben": "Credit (€)",
       "kontingent": "Funding allowance (€)",
       "cta": "Manage shares & tranches (0 % VAT)"
-    }
+    },
+    "points_balance": "Points"
   },
   "admin": {
     "title": "Admin Panel",
@@ -590,7 +591,10 @@
       "ic_awarded": "BP Awarded",
       "source": "Source",
       "date": "Date",
-      "system": "System Action"
+      "system": "System Action",
+      "points_metrics": "Points metrics",
+      "total_p_distributed": "Net points in circulation",
+      "p_awarded": "Points"
     },
     "notifications": {
       "title": "Global Notification Center",
@@ -641,7 +645,90 @@
     "schema_mapping": "Schema mapping",
     "schema_audit": "Schema audit",
     "final_validation": "Final validation",
-    "system_health": "System health"
+    "system_health": "System health",
+    "r5": {
+      "tab": "Board: Register, Archive and Accounting",
+      "hint": "Board panel for the official R5 registers: every procedure is signed in the immutable archive (SHA-256) and audited. Only the Board can execute these workflows.",
+      "common": {
+        "error": "Error",
+        "refresh": "Refresh",
+        "empty": "No records"
+      },
+      "tabs": {
+        "register": "Member Register",
+        "gobd": "Immutable archive",
+        "accounting": "Accounting",
+        "workflows": "Board procedures"
+      },
+      "register": {
+        "title": "Official Member Register",
+        "subtitle": "Official register of members with shares, paid-in capital and open tranches. Exportable to CSV for audit.",
+        "filter_all": "All",
+        "export_csv": "Export CSV",
+        "col_member": "Member no.",
+        "col_nick": "Nickname",
+        "col_status": "Status",
+        "col_shares": "Shares",
+        "col_paid": "Paid-in capital",
+        "col_contingent": "Contingent",
+        "col_tranche": "Tranche"
+      },
+      "gobd": {
+        "title": "Immutable document archive",
+        "subtitle": "Signed minutes and receipts. Each document can be verified live by recomputing its SHA-256 and downloaded as JSON.",
+        "integrity_ok": "Integrity verified (SHA-256)",
+        "integrity_fail": "Tampering detected!",
+        "verify": "Verify SHA-256",
+        "download_json": "JSON",
+        "col_type": "Type",
+        "col_user": "User",
+        "col_hash": "SHA-256",
+        "col_state": "Status",
+        "col_created": "Created",
+        "col_actions": "Actions"
+      },
+      "accounting": {
+        "title": "Accounting export (provision snapshot)",
+        "subtitle": "Own funds (shares without VAT), open receivables by tranche, provisions by points status, welcome balance and annual summary.",
+        "download_json": "JSON package",
+        "download_csv": "Annual CSV",
+        "fondos": "Own funds (0 % VAT)",
+        "creditos": "Receivables from open tranches",
+        "movimientos": "Period movements",
+        "provisiones": "Provisions by points status",
+        "resumen": "Annual summary {{year}}: limit {{limit}} € per member; members with disposition in the year: {{count}}."
+      },
+      "wf": {
+        "from": "UUID transferor",
+        "to": "UUID transferee",
+        "shares": "No. of shares",
+        "note": "Internal note",
+        "user": "UUID member",
+        "fgo_title": "Notice title",
+        "fgo_summary": "Summary",
+        "ok": "Procedure recorded",
+        "transfer": {
+          "title": "Private transfer of shares",
+          "hint": "Impact: records a private assignment between two active members in the register and the immutable archive. There is no secondary market: the platform sets or suggests no price. The transferor’s pending instalments remain intact.",
+          "submit": "Record private transfer"
+        },
+        "notice": {
+          "title": "Termination registration (notice)",
+          "hint": "Impact: marks the member as NOTICE_GIVEN with notice and effective date. If there are unpaid tranches, the effective date must fall at the close of the financial year (minimum 1 year).",
+          "submit": "Register termination notice"
+        },
+        "settle": {
+          "title": "Termination settlement",
+          "hint": "Impact: settles the member's shares and marks them TERMINATED. Minimum retention lock: settlement is blocked if the remaining paid-in capital falls below 80 % of the historical peak.",
+          "submit": "Settle termination"
+        },
+        "fgo": {
+          "title": "Regulatory change notice (FGO)",
+          "hint": "Impact: publishes a notice with a minimum 28-day lead time before it takes effect. It is signed in the immutable archive and the audit log.",
+          "submit": "Publish notice (28 days)"
+        }
+      }
+    }
   },
   "gamification": {
     "sources": {
@@ -2464,7 +2551,8 @@
       "campaigns": "Campaigns (www.reforest.al/[slug])",
       "slug": "Slug",
       "link": "Link",
-      "graph": "Myzel 2D graph (your 4 degrees)"
+      "graph": "Myzel 2D graph (your 4 degrees)",
+      "ledger_desc": "Append-only points ledger (micro-P) by event type"
     },
     "missions": {
       "title": "Mission Manager (genesis_missions)",
@@ -2786,7 +2874,7 @@
   "wallet": {
     "maturity_monitor": {
       "title": "Ripening monitor",
-      "unripe": "Ripening energy (90 days)",
+      "unripe": "Ripening energy",
       "mature": "Energy ready to harvest",
       "pioneer_corridor": "Pioneer Corridor: up to 1 m² instant harvest"
     }

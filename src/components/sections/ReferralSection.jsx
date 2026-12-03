@@ -460,7 +460,7 @@ const ReferralSection = () => {
         <p id="dual-unlock" className="text-[10px] font-black uppercase tracking-[0.22em] text-[#5b8370] dark:text-[#A3C9A8] mb-1">{t('phase6.myzel.dual_overline', 'Fase 6 · Dual-Unlocking')}</p>
         <h3 className="text-xl font-extrabold text-[#1A1612] dark:text-[#F4F1EA] mb-1">{t('phase6.myzel.dual_title', 'Dos vías para abrir cada grado (cascada G2 → G3 → G4)')}</h3>
         <p className="text-xs text-muted-foreground mb-4">
-          {t('phase6.myzel.dual_sub', 'Vía 1: pase temporal de {{days}} días con puntos (-{{pct}}% con suscripción). Vía 2: apertura permanente con el plan Guardián/a, Campeón/a o Paladín/a.', { days: DAYS, pct: UNLOCK_DISCOUNT_PCT })}
+          {t('phase6.myzel.dual_sub', 'Vía 1: pase temporal de {{days}} días con puntos (-{{pct}}% de descuento). Vía 2: apertura permanente según tu nivel de aliado.', { days: DAYS, pct: UNLOCK_DISCOUNT_PCT })}
         </p>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">

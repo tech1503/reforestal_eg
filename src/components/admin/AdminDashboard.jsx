@@ -3,7 +3,7 @@ import { motion } from 'framer-motion';
 import {
   LayoutDashboard, Users, Sprout, Wallet, ScrollText, Activity, X, Settings, Globe, Share2, Loader2, ClipboardCheck,
   Bell, Shield, Landmark, Scroll, Lightbulb, Ban, ShoppingBag, Vote, Trophy, UserPlus, ChevronDown,
-  SlidersHorizontal, QrCode, Lock, UserCog, Unlock
+  SlidersHorizontal, QrCode, Lock, UserCog, Unlock, BookOpenCheck
 } from 'lucide-react';
 import { useAuth } from '@/contexts/SupabaseAuthContext';
 import { Button } from '@/components/ui/button';
@@ -47,6 +47,8 @@ const Phase10QrAndTokens = lazy(() => import('@/components/admin/phase10/Phase10
 const Phase10UserSuperAdmin = lazy(() => import('@/components/admin/phase10/Phase10UserSuperAdmin'));
 // R4-B — editor de Nodos de Desbloqueo y Catálogo de la Tienda Digital
 const R4GamificationAdmin = lazy(() => import('@/components/admin/R4GamificationAdmin'));
+// R5-B — Libro Oficial de Socios, archivo inmutable, exportación contable y trámites del Consejo
+const R5BoardGovernanceAdmin = lazy(() => import('@/components/admin/R5BoardGovernanceAdmin'));
 
 const AdminDashboard = () => {
   const [activeSection, setActiveSection] = useState('overview');
@@ -66,18 +68,19 @@ const AdminDashboard = () => {
 
   // Auto-Expand Logic
   useEffect(() => {
-    const coopSubItems = ['coop_financial', 'coop_socios', 'coop_cocreation', 'coop_pioneers', 'coop_sybil', 'coop_network', 'coop_missions', 'coop_governance', 'coop_trueque', 'coop_rules', 'coop_xplevels', 'coop_agio_tranches', 'coop_campaigns', 'coop_visibility', 'coop_qr_tokens', 'coop_superadmin', 'coop_r4'];
+    const coopSubItems = ['coop_board_r5', 'coop_financial', 'coop_socios', 'coop_cocreation', 'coop_pioneers', 'coop_sybil', 'coop_network', 'coop_missions', 'coop_governance', 'coop_trueque', 'coop_rules', 'coop_xplevels', 'coop_agio_tranches', 'coop_campaigns', 'coop_visibility', 'coop_qr_tokens', 'coop_superadmin', 'coop_r4'];
     if (coopSubItems.includes(activeSection)) setCoopExpanded(true);
     const settingsSubItems = ['validation', 'logs'];
     if (settingsSubItems.includes(activeSection)) setSettingsExpanded(true);
   }, [activeSection]);
 
   const coopItems = [
+    { id: 'coop_board_r5', label: t('admin.r5.tab', 'Consejo: Libro, Archivo y Contabilidad'), icon: BookOpenCheck, component: R5BoardGovernanceAdmin },
     { id: 'coop_missions', label: t('phase7.tabs.missions', 'Misiones'), icon: Sprout, component: Phase7Missions },
     { id: 'coop_governance', label: t('phase7.tabs.governance', 'Votaciones'), icon: Vote, component: Phase9Governance },
     { id: 'coop_trueque', label: t('phase7.tabs.trueque', 'Mercado Comunitario'), icon: ShoppingBag, component: Phase9Trueque },
     { id: 'coop_financial', label: t('phase7.tabs.financial', 'Finanzmonitor'), icon: Landmark, component: Phase7FinancialMonitor },
-    { id: 'coop_socios', label: t('phase7.tabs.socios', 'Socios § 30 GenG'), icon: Scroll, component: Phase7SociosBatch },
+    { id: 'coop_socios', label: t('phase7.tabs.socios', 'Socios'), icon: Scroll, component: Phase7SociosBatch },
     { id: 'coop_cocreation', label: t('phase7.tabs.cocreation', 'Co-Creación'), icon: Lightbulb, component: Phase7Cocreation },
     { id: 'coop_pioneers', label: t('phase7.tabs.pioneers', 'Pioneros'), icon: Trophy, component: Phase7Pioneers },
     { id: 'coop_sybil', label: t('phase7.tabs.sybil', 'Sybil & Eventos'), icon: Ban, component: Phase7Sybil },

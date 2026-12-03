@@ -275,7 +275,7 @@
     "pioneer": "Pionnier",
     "processing": "Traitement…",
     "vesting": {
-      "title": "Maturation des points (90 jours)",
+      "title": "Maturation des points",
       "subtitle": "Énergie en maturation et énergie prête à récolter.",
       "immature_label": "Énergie en maturation",
       "immature": "en maturation",
@@ -305,7 +305,8 @@
       "guthaben": "Crédit (€)",
       "kontingent": "Contingent (€)",
       "cta": "Gérer participations et tranches (0 % TVA)"
-    }
+    },
+    "points_balance": "Points"
   },
   "admin": {
     "title": "Panneau d'Administration",
@@ -590,7 +591,10 @@
       "ic_awarded": "BP Attribué",
       "source": "Source",
       "date": "Date",
-      "system": "Action Système"
+      "system": "Action Système",
+      "points_metrics": "Métriques de points",
+      "total_p_distributed": "Points nets en circulation",
+      "p_awarded": "Points"
     },
     "notifications": {
       "title": "Centre de Notification Global",
@@ -641,7 +645,90 @@
     "schema_mapping": "Mappage de schéma",
     "schema_audit": "Audit de schéma",
     "final_validation": "Validation finale",
-    "system_health": "Santé du système"
+    "system_health": "Santé du système",
+    "r5": {
+      "tab": "Conseil : registre, archive et comptabilité",
+      "hint": "Panneau du conseil pour les registres officiels R5 : chaque procédure est signée dans l'archive immuable (SHA-256) et auditée. Seul le conseil peut exécuter ces flux.",
+      "common": {
+        "error": "Erreur",
+        "refresh": "Actualiser",
+        "empty": "Aucun enregistrement"
+      },
+      "tabs": {
+        "register": "Registre des membres",
+        "gobd": "Archive immuable",
+        "accounting": "Comptabilité",
+        "workflows": "Procédures du conseil"
+      },
+      "register": {
+        "title": "Registre officiel des membres",
+        "subtitle": "Registre officiel des membres avec participations, capital versé et tranches ouvertes. Exportable en CSV pour audit.",
+        "filter_all": "Tous",
+        "export_csv": "Exporter en CSV",
+        "col_member": "N° de membre",
+        "col_nick": "Surnom",
+        "col_status": "Statut",
+        "col_shares": "Participations",
+        "col_paid": "Capital versé",
+        "col_contingent": "Contingent",
+        "col_tranche": "Tranche"
+      },
+      "gobd": {
+        "title": "Archive immuable de documents",
+        "subtitle": "Procès-verbaux et justificatifs signés. Chaque document peut être vérifié en direct en recalculant son SHA-256 et téléchargé en JSON.",
+        "integrity_ok": "Intégrité vérifiée (SHA-256)",
+        "integrity_fail": "Altération détectée !",
+        "verify": "Vérifier SHA-256",
+        "download_json": "JSON",
+        "col_type": "Type",
+        "col_user": "Utilisateur",
+        "col_hash": "SHA-256",
+        "col_state": "Statut",
+        "col_created": "Créé",
+        "col_actions": "Actions"
+      },
+      "accounting": {
+        "title": "Export comptable (photo des provisions)",
+        "subtitle": "Fonds propres (participations sans TVA), créances ouvertes par tranche, provisions selon le statut des points, solde de bienvenue et résumé annuel.",
+        "download_json": "Package JSON",
+        "download_csv": "CSV annuel",
+        "fondos": "Fonds propres (0 % TVA)",
+        "creditos": "Créances des tranches ouvertes",
+        "movimientos": "Mouvements de la période",
+        "provisiones": "Provisions selon le statut des points",
+        "resumen": "Résumé annuel {{year}} : limite {{limit}} € par membre ; membres avec disposition sur l'année : {{count}}."
+      },
+      "wf": {
+        "from": "UUID cédant",
+        "to": "UUID cessionnaire",
+        "shares": "Nb de participations",
+        "note": "Note interne",
+        "user": "UUID membre",
+        "fgo_title": "Titre de l'avis",
+        "fgo_summary": "Résumé",
+        "ok": "Procédure enregistrée",
+        "transfer": {
+          "title": "Transfert privé de participations",
+          "hint": "Impact : inscrit une cession privée entre deux membres actifs dans le registre et l'archive immuable. Il n'existe pas de marché secondaire : la plateforme ne fixe ni ne suggère aucun prix. Les mensualités en attente du cédant restent intactes.",
+          "submit": "Enregistrer le transfert privé"
+        },
+        "notice": {
+          "title": "Enregistrement de départ (préavis)",
+          "hint": "Impact : passe le membre en NOTICE_GIVEN avec date d'avis et d'effet. En cas de tranches impayées, l'échéance doit tomber à la clôture de l'exercice (minimum 1 an).",
+          "submit": "Enregistrer l'avis de départ"
+        },
+        "settle": {
+          "title": "Règlement de départ",
+          "hint": "Impact : liquide les participations du membre et le passe en TERMINATED. Verrou de rétention minimale : le règlement est bloqué si le capital versé restant tombe sous 80 % du maximum historique.",
+          "submit": "Régler le départ"
+        },
+        "fgo": {
+          "title": "Avis de changement réglementaire (FGO)",
+          "hint": "Impact : publie un avis avec un préavis minimum de 28 jours avant son entrée en vigueur. Il est signé dans l'archive immuable et le journal d'audit.",
+          "submit": "Publier l'avis (28 jours)"
+        }
+      }
+    }
   },
   "gamification": {
     "sources": {
@@ -2464,7 +2551,8 @@
       "campaigns": "Campagnes (www.reforest.al/[slug])",
       "slug": "Slug",
       "link": "Lien",
-      "graph": "Graphe Myzel 2D (vos 4 degrés)"
+      "graph": "Graphe Myzel 2D (vos 4 degrés)",
+      "ledger_desc": "Ledger append-only des points (micro-P) par type d’événement"
     },
     "missions": {
       "title": "Gestionnaire de Missions (genesis_missions)",
@@ -2786,7 +2874,7 @@
   "wallet": {
     "maturity_monitor": {
       "title": "Moniteur de maturation",
-      "unripe": "Énergie en maturation (90 jours)",
+      "unripe": "Énergie en maturation",
       "mature": "Énergie prête à récolter",
       "pioneer_corridor": "Couloir Pionnier : jusqu’à 1 m² de récolte immédiate"
     }

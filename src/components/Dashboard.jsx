@@ -19,7 +19,6 @@ const GatedSection = ({ flagKey, children }) => {
 // Componentes de Estructura
 import Sidebar from '@/components/Sidebar';
 import Header from '@/components/Header';
-import ImpactCreditsHistoryModal from '@/components/modals/ImpactCreditsHistoryModal';
 
 // Secciones del Dashboard
 import DashboardSection from '@/components/sections/DashboardSection';
@@ -41,7 +40,6 @@ import MissionPlayer from '@/components/MissionPlayer';
 
 const Dashboard = () => {
   const [isSidebarOpen, setSidebarOpen] = useState(false);
-  const [showICHistory, setShowICHistory] = useState(false);
   const { profile, loading: authLoading } = useAuth();
   
   const navigate = useNavigate();
@@ -111,7 +109,6 @@ const Dashboard = () => {
           activeSection={activeSection}
           toggleSidebar={() => setSidebarOpen(!isSidebarOpen)}
           isSidebarOpen={isSidebarOpen}
-          onOpenHistory={() => setShowICHistory(true)}
         />
 
         <main className="flex-1 overflow-y-auto p-4 md:p-6 scroll-smooth pb-24 relative bg-background dark:bg-transparent">
@@ -150,11 +147,6 @@ const Dashboard = () => {
           </div>
         </main>
       </div>
-
-      <ImpactCreditsHistoryModal
-        isOpen={showICHistory}
-        onClose={() => setShowICHistory(false)}
-      />
     </div>
   );
 };

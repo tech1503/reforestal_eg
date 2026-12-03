@@ -131,7 +131,7 @@ const Phase10UserSuperAdmin = () => {
         </p>
       </div>
 
-      <AdminPanelHint text={t('phase10.users.hint', 'Ninguna acción borra datos: suspender bloquea el acceso operativo, la baja anonimizada (SOFT_DELETE) limpia los datos personales conforme DSGVO manteniendo intacta la contabilidad cooperativa, y los regalos/misiones/suscripciones se acreditan por los canales oficiales (ic_ledger, mission_unlock_log, subscriptions).')} />
+      <AdminPanelHint text={t('phase10.users.hint', 'Ninguna acción borra datos: suspender bloquea el acceso operativo, la baja anonimizada (SOFT_DELETE) limpia los datos personales conforme DSGVO manteniendo intacta la contabilidad cooperativa, y los regalos/misiones/suscripciones se acreditan por los canales oficiales del ledger de puntos (p_ledger_events, mission_unlock_log).')} />
 
       {/* Buscador */}
       <div className="flex gap-2">
@@ -225,7 +225,7 @@ const Phase10UserSuperAdmin = () => {
               </div>
               <div className="flex items-end">
                 <Button size="sm" className="w-full"
-                  title={t('phase10.users.gift_hint', 'Acredita el regalo en la contabilidad oficial del usuario (ic_ledger como lote, créditos Land-Dollar prepagados o dm² reservados) con el motivo indicado, auditado en admin_config_audit_log.')}
+                  title={t('phase10.users.gift_hint', 'Acredita el regalo en la contabilidad oficial del usuario (lote de puntos en p_lots/p_ledger_events, créditos Land-Dollar prepagados o dm² reservados) con el motivo indicado, auditado en admin_config_audit_log.')}
                   disabled={!!busy || !(Number(giftAmount) > 0)}
                   onClick={() => rpc('admin_grant_user_gift', { p_target_user_id: selected.id, p_gift_type: giftType, p_amount: Number(giftAmount), p_reason: reason }, 'gift')}>
                   {busy === 'gift' ? <Loader2 className="w-3.5 h-3.5 mr-1 animate-spin" /> : <Gift className="w-3.5 h-3.5 mr-1" />}

@@ -153,7 +153,7 @@ const QuestsSection = () => {
               const trans = getTrans(q, 'simple');
               const access = checkAccess(q.target_role, q.system_binding);
               return {
-                  id: q.id, type: 'simple', title: trans.title, credits: q.impact_credits_value,
+                  id: q.id, type: 'simple', title: trans.title, credits: 0, // R5-B: las misiones ya no emiten Puntos (solo XP)
                   description: trans.description, slug: q.action_name, system_binding: q.system_binding,
                   action_type: q.action_type, completed: simpleCompletedSet.has(q.action_name),
                   isPending: false, targetRole: q.target_role, isLocked: access.locked, lockReason: access.reason
@@ -172,7 +172,7 @@ const QuestsSection = () => {
             const pointsCost = q.points_cost || 0;
             const canAfford = pointsCost <= (immatureBalance || 0);
             return {
-                id: q.id, type: 'genesis', title: trans.title, credits: q.impact_credit_reward,
+                id: q.id, type: 'genesis', title: trans.title, credits: 0, // R5-B: las misiones ya no emiten Puntos (solo XP)
                 description: trans.description, slug: null,
                 completed: complexCompletedSet.has(q.id), isPending: complexPendingSet.has(q.id),
                 targetRole: q.target_role, isLocked: access.locked, lockReason: access.reason,

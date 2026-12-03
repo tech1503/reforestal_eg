@@ -11,7 +11,7 @@ import { maturityDays } from '@/utils/phase95SystemConfig';
 /**
  * Monitor de Maduración Biológica (días vivos desde la config) & Corredor Pionero.
  * Sustituye al antiguo VestingScheduleChart (vesting 48 meses abolido).
- * Fuente real: RPC wallet_lifo_lots + profiles.pioneer_harvested_dm2.
+ * Fuente real: tabla p_lots (motor FGO) + profiles.pioneer_harvested_dm2.
  */
 const LifoMaturityMonitor = () => {
   const { t } = useTranslation();
@@ -26,8 +26,12 @@ const LifoMaturityMonitor = () => {
     const load = async () => {
       if (!user?.id) { setLoading(false); return; }
       try {
-        const { data, error } = await supabase.rpc('wallet_lifo_lots', { p_user_id: user.id });
-        if (error) console.warn('[LifoMaturityMonitor] wallet_lifo_lots:', error.message);
+        const { data, error } = await supabase
+          .from('p_lots')
+          .select('id, micro_p_remaining, created_at, state')
+          .eq('user_id', user.id)
+          .gt('micro_p_remaining', 0);
+        if (error) console.warn('[LifoMaturityMonitor] p_lots:', error.message);
         if (mounted) setLots(data || []);
       } finally {
         if (mounted) setLoading(false);
@@ -41,7 +45,7 @@ const LifoMaturityMonitor = () => {
   const matured = lots.filter(l => (now - new Date(l.created_at).getTime()) >= MATURITY_DAYS * 86400000);
   const pending = lots.filter(l => (now - new Date(l.created_at).getTime()) < MATURITY_DAYS * 86400000);
   const harvestedDm2 = Number(profile?.pioneer_harvested_dm2 || 0);
-  const pioneerRemaining = Math.max(0, 100 - harvestedDm2); // Corredor Pionero: primeros 100 dm² sin espera de 90d
+  const pioneerRemaining = Math.max(0, 100 - harvestedDm2); // Corredor Pionero: primeros 100 dm² con cosecha inmediata
 
   if (loading) return <Skeleton className="h-24 w-full rounded-xl" />;
 
@@ -56,18 +60,18 @@ const LifoMaturityMonitor = () => {
 
       {pioneerRemaining > 0 && (
         <p className="text-sm text-[#5b8370] font-medium">
-          {t('wallet.maturity_monitor.pioneer_corridor', 'Corredor Pionero activo: aún puedes cosechar {n} dm² sin esperar 90 días.', { n: pioneerRemaining })}
+          {t('wallet.maturity_monitor.pioneer_corridor', 'Corredor Pionero activo: aún puedes cosechar {n} dm² con cosecha inmediata.', { n: pioneerRemaining })}
         </p>
       )}
 
       <div className="grid grid-cols-2 gap-4">
         <div className="rounded-lg bg-emerald-500/10 p-3">
           <p className="text-xs uppercase tracking-wide text-muted-foreground">{t('wallet.maturity_monitor.unripe', 'Cesta Verde (<{{days}}d)', { days: MATURITY_DAYS })}</p>
-          <p className="text-2xl font-black text-emerald-600">{formatNumber(pending.reduce((s, l) => s + (Number(l.remaining_amount) || 0), 0))} P</p>
+          <p className="text-2xl font-black text-emerald-600">{formatNumber(pending.reduce((s, l) => s + (Number(l.micro_p_remaining) || 0) / 1000, 0))} P</p>
         </div>
         <div className="rounded-lg bg-amber-500/10 p-3">
           <p className="text-xs uppercase tracking-wide text-muted-foreground">{t('wallet.maturity_monitor.mature', 'Cesta Dorada (≥{{days}}d)', { days: MATURITY_DAYS })}</p>
-          <p className="text-2xl font-black text-amber-600">{formatNumber(matured.reduce((s, l) => s + (Number(l.remaining_amount) || 0), 0))} P</p>
+          <p className="text-2xl font-black text-amber-600">{formatNumber(matured.reduce((s, l) => s + (Number(l.micro_p_remaining) || 0) / 1000, 0))} P</p>
         </div>
       </div>
 
@@ -79,7 +83,7 @@ const LifoMaturityMonitor = () => {
             return (
               <div key={i}>
                 <div className="flex justify-between text-xs text-muted-foreground">
-                  <span>{formatNumber(l.remaining_amount)} P</span><span>{ageDays}/{MATURITY_DAYS} d</span>
+                  <span>{formatNumber((Number(l.micro_p_remaining) || 0) / 1000)} P</span><span>{ageDays}/{MATURITY_DAYS} d</span>
                 </div>
                 <div className="h-1.5 rounded bg-muted overflow-hidden">
                   <div className="h-full bg-gradient-to-r from-emerald-500 to-amber-500" style={{ width: `${pct}%` }} />

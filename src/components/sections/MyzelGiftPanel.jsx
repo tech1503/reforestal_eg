@@ -15,8 +15,7 @@ const MyzelGiftPanel = () => {
   const { t } = useTranslation();
   const { user } = useAuth();
   const { toast } = useToast();
-  // TAREA 2: MISMA variable que usa el Dashboard (impactCredits === balance de ic_ledger).
-  // Antes se leía `lifoBalance` que NO existe en FinancialContext -> siempre 0.
+  // Mismo saldo de puntos que usa el Dashboard (motor FGO: get_p_wallet_summary).
   const { impactCredits } = useFinancial();
 
   const bonosDisponibles = Number(impactCredits) || 0;

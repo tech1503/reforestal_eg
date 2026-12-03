@@ -275,7 +275,7 @@
     "pioneer": "Pionier",
     "processing": "Wird verarbeitet…",
     "vesting": {
-      "title": "Punkte-Reifung (90 Tage)",
+      "title": "Punkte-Reifung",
       "subtitle": "Energie in Reifung und Energie bereit zur Ernte.",
       "immature_label": "Energie in Reifung",
       "immature": "in Reifung",
@@ -305,7 +305,8 @@
       "guthaben": "Guthaben (€)",
       "kontingent": "Förder-Kontingent (€)",
       "cta": "Beteiligungen & Tramos verwalten (0 % MwSt)"
-    }
+    },
+    "points_balance": "Punkte"
   },
   "admin": {
     "title": "Admin-Panel",
@@ -590,7 +591,10 @@
       "ic_awarded": "Vergebene BP",
       "source": "Quelle",
       "date": "Datum",
-      "system": "Systemaktion"
+      "system": "Systemaktion",
+      "points_metrics": "Punkte-Kennzahlen",
+      "total_p_distributed": "Umlaufende Nettopunkte",
+      "p_awarded": "Punkte"
     },
     "notifications": {
       "title": "Globales Benachrichtigungszentrum",
@@ -641,7 +645,90 @@
     "schema_mapping": "Schema-Mapping",
     "schema_audit": "Schema-Audit",
     "final_validation": "Abschließende Prüfung",
-    "system_health": "Systemzustand"
+    "system_health": "Systemzustand",
+    "r5": {
+      "tab": "Vorstand: Mitgliederbuch, Archiv und Buchhaltung",
+      "hint": "Vorstandspanel zu den offiziellen R5-Registern: Jeder Vorgang wird im unveränderlichen Archiv (SHA-256) signiert und protokolliert. Nur der Vorstand kann diese Abläufe ausführen.",
+      "common": {
+        "error": "Fehler",
+        "refresh": "Aktualisieren",
+        "empty": "Keine Einträge"
+      },
+      "tabs": {
+        "register": "Mitgliederbuch",
+        "gobd": "Unveränderliches Archiv",
+        "accounting": "Buchhaltung",
+        "workflows": "Vorstandsvorgänge"
+      },
+      "register": {
+        "title": "Offizielles Mitgliederbuch",
+        "subtitle": "Offizielles Register der Mitglieder mit Beteiligungen, eingezahltem Kapital und offenen Raten. Als CSV für Audits exportierbar.",
+        "filter_all": "Alle",
+        "export_csv": "CSV exportieren",
+        "col_member": "Mitgl.-Nr.",
+        "col_nick": "Spitzname",
+        "col_status": "Status",
+        "col_shares": "Beteiligungen",
+        "col_paid": "Eingezahltes Kapital",
+        "col_contingent": "Kontingent",
+        "col_tranche": "Rate"
+      },
+      "gobd": {
+        "title": "Unveränderliches Dokumentenarchiv",
+        "subtitle": "Signierte Protokolle und Belege. Jedes Dokument kann live durch Neuberechnung seines SHA-256 geprüft und als JSON heruntergeladen werden.",
+        "integrity_ok": "Integrität geprüft (SHA-256)",
+        "integrity_fail": "Manipulation erkannt!",
+        "verify": "SHA-256 prüfen",
+        "download_json": "JSON",
+        "col_type": "Typ",
+        "col_user": "Benutzer",
+        "col_hash": "SHA-256",
+        "col_state": "Status",
+        "col_created": "Erstellt",
+        "col_actions": "Aktionen"
+      },
+      "accounting": {
+        "title": "Buchhaltungs-Export (Rückstellungs-Snapshot)",
+        "subtitle": "Eigenkapital (Beteiligungen ohne USt), offene Forderungen aus Raten, Rückstellungen nach Punktestatus, Willkommensguthaben und Jahresübersicht.",
+        "download_json": "JSON-Paket",
+        "download_csv": "Jahres-CSV",
+        "fondos": "Eigenkapital (0 % USt)",
+        "creditos": "Forderungen aus offenen Raten",
+        "movimientos": "Bewegungen des Zeitraums",
+        "provisiones": "Rückstellungen nach Punktestatus",
+        "resumen": "Jahresübersicht {{year}}: Limit {{limit}} € pro Mitglied; Mitglieder mit Verfügung im Jahr: {{count}}."
+      },
+      "wf": {
+        "from": "UUID Abgeber",
+        "to": "UUID Erwerber",
+        "shares": "Anzahl Beteiligungen",
+        "note": "Interne Notiz",
+        "user": "UUID Mitglied",
+        "fgo_title": "Titel der Mitteilung",
+        "fgo_summary": "Zusammenfassung",
+        "ok": "Vorgang erfasst",
+        "transfer": {
+          "title": "Private Übertragung von Beteiligungen",
+          "hint": "Wirkung: trägt eine private Abtretung zwischen zwei aktiven Mitgliedern ins Buch und ins unveränderliche Archiv ein. Es gibt keinen Sekundärmarkt: Die Plattform legt keinen Preis fest und schlägt keinen vor. Die offenen Raten des Abgebers bleiben unberührt.",
+          "submit": "Private Übertragung eintragen"
+        },
+        "notice": {
+          "title": "Austrittsregistrierung (Kündigung)",
+          "hint": "Wirkung: setzt das Mitglied auf NOTICE_GIVEN mit Kündigungs- und Fälligkeitsdatum. Bei unbezahlten Raten muss die Fälligkeit auf den Abschluss des Geschäftsjahres fallen (mindestens 1 Jahr).",
+          "submit": "Austrittsmitteilung eintragen"
+        },
+        "settle": {
+          "title": "Austrittsabrechnung",
+          "hint": "Wirkung: rechnet die Beteiligungen des Mitglieds ab und setzt es auf TERMINATED. Mindestkapital-Sperre: Die Abrechnung wird blockiert, wenn das verbleibende eingezahlte Kapital unter 80 % des historischen Höchststands fällt.",
+          "submit": "Austritt abrechnen"
+        },
+        "fgo": {
+          "title": "Bekanntmachung einer Regeländerung (FGO)",
+          "hint": "Wirkung: veröffentlicht eine Mitteilung mit mindestens 28 Tagen Vorankündigung vor Inkrafttreten. Sie wird im unveränderlichen Archiv und im Audit-Protokoll signiert.",
+          "submit": "Mitteilung veröffentlichen (28 Tage)"
+        }
+      }
+    }
   },
   "gamification": {
     "sources": {
@@ -2464,7 +2551,8 @@
       "campaigns": "Kampagnen (www.reforest.al/[slug])",
       "slug": "Slug",
       "link": "Link",
-      "graph": "Myzel-Graph 2D (eigene 4 Grade)"
+      "graph": "Myzel-Graph 2D (eigene 4 Grade)",
+      "ledger_desc": "Append-only-Ledger der Punkte (Micro-P) nach Ereignistyp"
     },
     "missions": {
       "title": "Missions-Manager (genesis_missions)",
@@ -2786,7 +2874,7 @@
   "wallet": {
     "maturity_monitor": {
       "title": "Reife-Monitor",
-      "unripe": "Energie in Reifung (90 Tage)",
+      "unripe": "Energie in Reifung",
       "mature": "Energie bereit zur Ernte",
       "pioneer_corridor": "Pionier-Korridor: bis 1 m² sofort ernten"
     }

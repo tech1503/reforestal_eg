@@ -45,34 +45,34 @@ const AnalyticsLandDollarsIC = () => {
       
       setLdMetrics({ total: totalLD, active: activeLD, inactive: inactiveLD });
 
-      // 2. Métricas Impact Credits
-      const { data: icData, error: icError } = await supabase
-        .from('gamification_history')
-        .select('impact_credits_awarded, action_type');
-      
-      if (icError) throw icError;
+      // 2. Métricas de Puntos — ledger FGO (p_ledger_events, Micro-P)
+      const { data: pData, error: pError } = await supabase
+        .from('p_ledger_events')
+        .select('delta_micro_p, event_type');
 
-      const totalIC = icData?.reduce((sum, item) => sum + (Number(item.impact_credits_awarded) || 0), 0) || 0;
-      
-      const sourceMap = icData?.reduce((acc, item) => {
-        const src = item.action_type || 'system';
-        acc[src] = (acc[src] || 0) + (Number(item.impact_credits_awarded) || 0);
+      if (pError) throw pError;
+
+      const totalP = pData?.reduce((sum, item) => sum + (Number(item.delta_micro_p) || 0), 0) / 1000 || 0;
+
+      const sourceMap = pData?.reduce((acc, item) => {
+        const src = item.event_type || 'system';
+        acc[src] = (acc[src] || 0) + (Number(item.delta_micro_p) || 0);
         return acc;
       }, {}) || {};
 
-      const bySource = Object.entries(sourceMap).map(([source, total]) => ({ source, total }));
-      
-      setIcMetrics({ total: totalIC, bySource });
+      const bySource = Object.entries(sourceMap).map(([source, total]) => ({ source, total: total / 1000 }));
+
+      setIcMetrics({ total: totalP, bySource });
 
       // 3. Historial
       const { data: historyData, error: histError } = await supabase
-        .from('gamification_history')
+        .from('p_ledger_events')
         .select(`
           id,
-          user_id, 
-          impact_credits_awarded, 
-          action_type, 
-          action_name,
+          user_id,
+          delta_micro_p,
+          event_type,
+          metadata,
           created_at,
           profiles:user_id(name, email)
         `)
@@ -127,12 +127,12 @@ const AnalyticsLandDollarsIC = () => {
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
           <Card className="border-border shadow-sm bg-card">
             <CardHeader>
-              <CardTitle className="text-lg font-medium text-foreground">{t('admin.analytics.impact_credits_metrics')}</CardTitle>
+              <CardTitle className="text-lg font-medium text-foreground">{t('admin.analytics.points_metrics', 'Métricas de Puntos')}</CardTitle>
             </CardHeader>
             <CardContent>
               <div className="mb-6 flex items-baseline gap-2">
                 <span className="text-3xl font-bold text-gold">{icMetrics?.total?.toLocaleString()}</span>
-                <span className="text-sm text-muted-foreground font-medium">{t('admin.analytics.total_ic_distributed')}</span>
+                <span className="text-sm text-muted-foreground font-medium">{t('admin.analytics.total_p_distributed', 'Puntos netos en circulación')}</span>
               </div>
               
               <div className="h-[250px] w-full">
@@ -160,7 +160,7 @@ const AnalyticsLandDollarsIC = () => {
                     <tr>
                       <th className="p-3 text-left">{t('admin.analytics.user')}</th>
                       <th className="p-3 text-left">{t('admin.analytics.action')}</th>
-                      <th className="p-3 text-right">{t('admin.analytics.ic_awarded')}</th>
+                      <th className="p-3 text-right">{t('admin.analytics.p_awarded', 'Puntos')}</th>
                       <th className="p-3 text-right">{t('admin.analytics.date')}</th>
                     </tr>
                   </thead>
@@ -174,12 +174,12 @@ const AnalyticsLandDollarsIC = () => {
                             <div className="text-[12px] text-muted-foreground hidden sm:block">{item.profiles?.email}</div>
                         </td>
                         <td className="p-3">
-                            <div className="text-foreground font-medium text-xs">{item.action_type}</div>
-                            <div className="text-[12px] text-muted-foreground truncate max-w-[120px]" title={item.action_name}>
-                                {item.action_name}
+                            <div className="text-foreground font-medium text-xs">{item.event_type}</div>
+                            <div className="text-[12px] text-muted-foreground truncate max-w-[120px]" title={item.metadata?.context}>
+                                {item.metadata?.context || '—'}
                             </div>
                         </td>
-                        <td className="p-3 text-right font-bold text-gold">+{item.impact_credits_awarded}</td>
+                        <td className="p-3 text-right font-bold text-gold">{(Number(item.delta_micro_p) / 1000).toFixed(0)} P</td>
                         <td className="p-3 text-right text-muted-foreground font-mono text-[12px]">
                           {format(new Date(item.created_at), 'HH:mm')}
                         </td>

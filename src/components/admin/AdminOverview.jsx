@@ -13,7 +13,7 @@ const AdminOverview = () => {
     totalUsers: 0,
     totalContributions: 0,
     totalLandDollars: 0,
-    totalImpactCredits: 0,
+    totalPoints: 0,
   });
   const [contributionData, setContributionData] = useState([]);
   const [benefitDistribution, setBenefitDistribution] = useState([]);
@@ -48,15 +48,15 @@ const AdminOverview = () => {
       const { data: landDollarsData } = await supabase.from('land_dollar_tokens').select('id').or('status.eq.active,status.eq.issued');
       const totalLandDollarsCount = landDollarsData?.length || 0;
 
-      // 4. Total Impact Credits (Cumulative Earned)
-      const { data: metrics } = await supabase.from('founding_pioneer_metrics').select('total_impact_credits_earned');
-      const totalImpactCredits = metrics?.reduce((sum, item) => sum + (Number(item.total_impact_credits_earned) || 0), 0) || 0;
+      // 4. Total Puntos (P) en circulación — ledger FGO (p_ledger_events, Micro-P)
+      const { data: pEvents } = await supabase.from('p_ledger_events').select('delta_micro_p');
+      const totalPoints = (pEvents || []).reduce((sum, item) => sum + (Number(item.delta_micro_p) || 0), 0) / 1000;
 
       setStats({
         totalUsers: userCount || 0,
         totalContributions: totalMoney,
         totalLandDollars: totalLandDollarsCount,
-        totalImpactCredits,
+        totalPoints,
       });
 
       // Charts
@@ -110,11 +110,11 @@ const AdminOverview = () => {
         icon: FileDigit, 
         color: 'amber' 
     },
-    { 
-        title: `Total ${t('dashboard.impact_credits')}`, 
-        value: stats.totalImpactCredits.toLocaleString(), 
-        icon: Coins, 
-        color: 'purple' 
+    {
+        title: `Total ${t('dashboard.points_balance', 'Puntos')}`,
+        value: stats.totalPoints.toLocaleString(),
+        icon: Coins,
+        color: 'purple'
     },
   ];
 

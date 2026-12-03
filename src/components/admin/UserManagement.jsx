@@ -52,7 +52,12 @@ const UserManagement = () => {
 
       const { data: tiers } = await supabase.from('support_levels').select('*').order('min_amount');
       const { data: benefits } = await supabase.from('user_benefits').select('*').eq('status', 'active').order('assigned_date', { ascending: false });
-      const { data: metrics } = await supabase.from('founding_pioneer_metrics').select('user_id, total_impact_credits_earned, founding_pioneer_access_status');
+      // R5-B — saldo de puntos desde el ledger FGO (p_ledger_events, Micro-P)
+      const { data: pEvents } = await supabase.from('p_ledger_events').select('user_id, delta_micro_p');
+      const pBalanceMap = (pEvents || []).reduce((acc, e) => {
+        acc[e.user_id] = (acc[e.user_id] || 0) + Number(e.delta_micro_p || 0);
+        return acc;
+      }, {});
       
       let landDollars = [];
       try { const { data: ld } = await supabase.from('land_dollar_tokens').select('*'); landDollars = ld || []; } catch (e) {}
@@ -65,15 +70,15 @@ const UserManagement = () => {
         if (userBenefit && userBenefit.new_support_level_id) {
              tierInfo = tiers?.find(t => t.id === userBenefit.new_support_level_id);
         }
-        const metric = metrics?.find(m => m.user_id === user.id);
+        const pBalance = (pBalanceMap[user.id] || 0) / 1000;
         const userLandDollar = landDollars?.find(l => l.first_claimed_by_user_id === user.id);
 
         return {
           ...user,
           tier_name: tierInfo ? formatTierName(tierInfo.slug) : 'Standard',
           tier_id: tierInfo ? tierInfo.id : 'none',
-          ic_balance: metric ? metric.total_impact_credits_earned : 0,
-          founding_pioneer_access_status: metric ? metric.founding_pioneer_access_status : 'pending',
+          p_balance: pBalance,
+          founding_pioneer_access_status: user.founding_pioneer_access_status || 'pending',
           has_land_dollar: !!userLandDollar,
           land_dollar_id: userLandDollar?.id,
           land_dollar_status: userLandDollar?.status || 'none',
@@ -275,7 +280,7 @@ const UserManagement = () => {
         u.profile_percentages?.markus || 0,
         u.profile_percentages?.david || 0,
         u.tier_name, 
-        u.ic_balance, 
+        u.p_balance, 
         u.land_dollar_status, 
         u.founding_pioneer_access_status
       ].join(","))
@@ -312,7 +317,7 @@ const UserManagement = () => {
                 <th className="text-left p-4 font-medium text-muted-foreground">Role</th>
                 <th className="text-left p-4 font-medium text-muted-foreground">Pioneer Status</th>
                 <th className="text-left p-4 font-medium text-muted-foreground">{t('admin.data.tier')}</th>
-                <th className="text-left p-4 font-medium text-muted-foreground">{t('dashboard.impact_credits')}</th>
+                <th className="text-left p-4 font-medium text-muted-foreground">{t('dashboard.points_balance', 'Puntos')}</th>
                 <th className="text-center p-4 font-medium text-muted-foreground">{t('dashboard.land_dollar.title.simple')}</th>
                 <th className="text-right p-4 font-medium text-muted-foreground">{t('admin.data.actions')}</th>
               </tr>
@@ -374,7 +379,7 @@ const UserManagement = () => {
                         </td>
 
                         <td className="p-4"><div className="flex items-center gap-1"><Leaf className="w-3 h-3 text-emerald-500"/><span className="text-foreground font-medium">{user.tier_name}</span></div></td>
-                        <td className="p-4"><div className="flex items-center gap-1 font-mono"><Coins className="w-3 h-3 text-amber-500"/>{user.ic_balance}</div></td>
+                        <td className="p-4"><div className="flex items-center gap-1 font-mono"><Coins className="w-3 h-3 text-amber-500"/>{user.p_balance}</div></td>
                         
                         <td className="p-4 text-center">
                             {user.has_land_dollar ? (
@@ -506,7 +511,7 @@ const UserManagement = () => {
                 <p>This action will destroy:</p>
                 <ul className="list-disc pl-5">
                     <li>Authentication record</li>
-                    <li>Land Dollars & Impact Credits</li>
+                    <li>Land Dollars & Puntos</li>
                     <li>MLM / Gamification History</li>
                     <li>Contributions</li>
                 </ul>

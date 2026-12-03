@@ -22,8 +22,8 @@ const Phase7NetworkLedger = () => {
   const fetchData = useCallback(async () => {
     setLoading(true);
     try {
-      let q = supabase.from('ic_ledger').select('id, user_id, amount, source, tax_origin, created_at').order('created_at', { ascending: false }).limit(80);
-      if (filter !== 'ALL') q = q.eq('tax_origin', filter);
+      let q = supabase.from('p_ledger_events').select('id, user_id, delta_micro_p, event_type, eur_tax_value, created_at').order('created_at', { ascending: false }).limit(80);
+      if (filter !== 'ALL') q = q.eq('event_type', filter);
       const { data, error } = await q;
       if (error) throw error;
       setLedger(data || []);
@@ -50,9 +50,9 @@ const Phase7NetworkLedger = () => {
       <div className="flex items-center justify-between">
         <h3 className="text-xl font-bold flex items-center gap-2 text-foreground"><Share2 className="text-gold" />{t('phase7.network.title', 'Myzel, Ledger & QR')}</h3>
         <div className="flex gap-2">
-          {['ALL', 'SELF_REBATE', 'NETWORK_BOUNTY'].map((f) => (
+          {['ALL', 'SPEND', 'GRANT'].map((f) => (
             <Button key={f} size="sm" variant={filter === f ? 'default' : 'outline'} className={filter === f ? 'bg-gradient-gold text-[#063127] font-bold' : ''} onClick={() => setFilter(f)}>
-              {f === 'ALL' ? 'ALL' : t(f === 'SELF_REBATE' ? 'phase7.network.self_rebate' : 'phase7.network.network_bounty', f)}
+              {f}
             </Button>
           ))}
           <Button variant="outline" size="sm" onClick={fetchData}><RefreshCw className="h-4 w-4 mr-2" />{t('phase7.common.refresh', 'Refresh')}</Button>
@@ -62,23 +62,23 @@ const Phase7NetworkLedger = () => {
       <div className="grid grid-cols-1 xl:grid-cols-2 gap-4">
         <Card className="border-brand-gold/25 bg-card/80 backdrop-blur-sm">
           <CardHeader>
-            <CardTitle className="text-base">ic_ledger — {filter}</CardTitle>
-            <CardDescription>{t('phase7.network.title', 'Auditoría fiscal SELF_REBATE vs NETWORK_BOUNTY')}</CardDescription>
+            <CardTitle className="text-base">p_ledger_events — {filter}</CardTitle>
+            <CardDescription>{t('phase7.network.ledger_desc', 'Ledger append-only de puntos (Micro-P) por tipo de evento')}</CardDescription>
           </CardHeader>
           <CardContent>
             {loading ? <div className="flex justify-center p-6"><Loader2 className="animate-spin text-gold" /></div> : (
               <Table>
                 <TableHeader>
-                  <TableRow><TableHead>user</TableHead><TableHead>amount</TableHead><TableHead>source</TableHead><TableHead>tax_origin</TableHead><TableHead>created</TableHead></TableRow>
+                  <TableRow><TableHead>user</TableHead><TableHead>delta (P)</TableHead><TableHead>event_type</TableHead><TableHead>eur_tax_value</TableHead><TableHead>created</TableHead></TableRow>
                 </TableHeader>
                 <TableBody>
                   {ledger.length === 0 && <TableRow><TableCell colSpan={5} className="text-center text-muted-foreground">{t('phase7.common.empty', 'No entries')}</TableCell></TableRow>}
                   {ledger.map((l) => (
                     <TableRow key={l.id}>
                       <TableCell className="font-mono text-xs">{String(l.user_id).slice(0, 8)}…</TableCell>
-                      <TableCell className={l.amount < 0 ? 'text-red-500 font-semibold' : 'text-emerald-600 dark:text-emerald-400 font-semibold'}>{l.amount} P</TableCell>
-                      <TableCell className="text-xs">{l.source}</TableCell>
-                      <TableCell><Badge variant="outline">{l.tax_origin}</Badge></TableCell>
+                      <TableCell className={l.delta_micro_p < 0 ? 'text-red-500 font-semibold' : 'text-emerald-600 dark:text-emerald-400 font-semibold'}>{(Number(l.delta_micro_p) / 1000).toFixed(3)} P</TableCell>
+                      <TableCell className="text-xs">{l.event_type}</TableCell>
+                      <TableCell><Badge variant="outline">{l.eur_tax_value}</Badge></TableCell>
                       <TableCell className="text-xs text-muted-foreground">{new Date(l.created_at).toLocaleString()}</TableCell>
                     </TableRow>
                   ))}

@@ -105,7 +105,7 @@ const DashboardSection = () => {
   const landDollarStatus = isLandDollarActive ? t('dashboard.status.active', 'Activo') : t('dashboard.status.pending', 'Pendiente');
   const userNickname = profile?.nickname || profile?.referral_code || profile?.name || t('dashboard.pioneer', 'Pionero');
 
-  // Cálculos SVG para el Anillo LIFO (Circunferencia = 534)
+  // Cálculos SVG para el Anillo de maduración (Circunferencia = 534)
   const totalLifo = Math.max((Number(immatureBalance) || 0) + (Number(matureBalance) || 0), 1);
   const greenDash = ((Number(immatureBalance) || 0) / totalLifo) * 534;
   const goldDash = ((Number(matureBalance) || 0) / totalLifo) * 534;
@@ -253,7 +253,7 @@ const DashboardSection = () => {
                 icon={Coins}
                 iconColor="text-[#063127]"
                 bgColor="bg-gradient-gold shadow-glow"
-                label={t('dashboard.impact_credits', 'Impact Credits')}
+                label={t('dashboard.points_balance', 'Puntos')}
                 value={<AnimatedNumber value={Number(impactCredits) || 0} />}
                 index={1}
             />
@@ -327,7 +327,7 @@ const DashboardSection = () => {
                                 <div className="p-2.5 bg-emerald-100 dark:bg-emerald-500/20 rounded-2xl border border-emerald-200 dark:border-emerald-400/20 shadow-sm"><Wallet className="w-5 h-5 text-emerald-600 dark:text-emerald-400" /></div>
                                 <div>
                                     <h3 className="text-base font-black text-slate-900 dark:text-white leading-tight">{t('dashboard.vesting.title', 'Tu cartera viva')}</h3>
-                                    <p className="text-xs text-slate-500 dark:text-emerald-400/80 font-medium">{t('dashboard.vesting.subtitle', 'Maduración: 90 días')}</p>
+                                    <p className="text-xs text-slate-500 dark:text-emerald-400/80 font-medium">{t('dashboard.vesting.subtitle', 'Energía en maduración y energía lista para cosechar.')}</p>
                                 </div>
                             </div>
 

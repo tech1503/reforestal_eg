@@ -5,7 +5,7 @@ import { Lock, Unlock, X, Zap, Sparkles, CreditCard, Coins, ArrowRight } from 'l
 import { cn } from '@/lib/utils';
 import { useTranslation } from 'react-i18next';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
-import { resolveMyzelGrades, GRADE_REQUIRED_PLAN } from '@/utils/myzelGrades';
+import { resolveMyzelGrades } from '@/utils/myzelGrades';
 
 const EASE_EXIT = [0.4, 0, 1, 1];
 const EASE_ENTER = [0.22, 1, 0.36, 1];
@@ -57,8 +57,6 @@ function rayPath(angleDeg, ringRadius) {
   return `M ${start.x} ${start.y} Q ${ctrl.x} ${ctrl.y} ${end.x} ${end.y}`;
 }
 
-const PLAN_NAMES = { guardian: 'Guardián/a', campeon: 'Campeón/a', paladin: 'Paladín/a' };
-
 /* Rayos de energía: grado → ángulo del abanico, grosor e impulso (myzelDispersion: 25/12.5/6.25/6.25) */
 const RAY_PLAN = [
   { grade: 1, angle: -140, width: 5,   pct: '25%' },
@@ -66,11 +64,12 @@ const RAY_PLAN = [
   { grade: 3, angle: -74,  width: 2.2, pct: '6.25%' },
   { grade: 4, angle: -42,  width: 1.3, pct: '6.25%' },
 ];
+// R5-B — los grados se abren por puntos/slots, ya no hay nombres de planes de pago
 const PLAN_ROWS = [
-  { tier: 'Explorador/a', grade: 1 },
-  { tier: 'Guardián/a', grade: 2 },
-  { tier: 'Campeón/a', grade: 3 },
-  { tier: 'Paladín/a', grade: 4 },
+  { grade: 1 },
+  { grade: 2 },
+  { grade: 3 },
+  { grade: 4 },
 ];
 
 export default function MyzelGraph({
@@ -155,7 +154,7 @@ export default function MyzelGraph({
   };
 
   const unlockViaDetail = unlockTarget ? {
-    plan: PLAN_NAMES[GRADE_REQUIRED_PLAN[unlockTarget]],
+    plan: `G${unlockTarget}`,
   } : null;
 
   return (
@@ -743,7 +742,7 @@ export default function MyzelGraph({
                   const included = unlockTarget != null && row.grade < unlockTarget;
                   return (
                     <motion.div
-                      key={row.tier}
+                      key={row.grade}
                       variants={compuertaItem}
                       className={cn(
                         'rounded-xl border px-1.5 py-2 text-center transition-colors duration-300',
@@ -755,7 +754,7 @@ export default function MyzelGraph({
                       {included
                         ? <Unlock size={12} className="mx-auto" style={{ color: PALETTE.accent }} strokeWidth={2.4} />
                         : <Lock size={12} className="mx-auto" style={{ color: isTarget ? PALETTE.accent : PALETTE.muted }} strokeWidth={2.4} />}
-                      <p className="mt-1 text-[9px] font-bold leading-tight" style={{ color: PALETTE.cream }}>{row.tier}</p>
+                      <p className="mt-1 text-[9px] font-bold leading-tight" style={{ color: PALETTE.cream }}>G{row.grade}</p>
                       <p className="text-[8px] font-semibold uppercase tracking-wider" style={{ color: PALETTE.muted }}>Grado {row.grade}</p>
                     </motion.div>
                   );
@@ -781,7 +780,7 @@ export default function MyzelGraph({
                     {t('myzel_graph.unlock_opt_sub_title', 'Abrir con suscripción')}
                   </span>
                   <span className="mt-0.5 block text-[11px] leading-snug" style={{ color: PALETTE.cream }}>
-                    {t('myzel_graph.unlock_opt_sub_desc', '{{plan}} desbloquea hasta el Grado {{grade}} al instante.', { plan: unlockViaDetail?.plan ?? 'Guardián/a', grade: unlockTarget })}
+                    {t('myzel_graph.unlock_opt_sub_desc', '{{plan}} desbloquea hasta el Grado {{grade}} al instante.', { plan: unlockViaDetail?.plan ?? 'Grado', grade: unlockTarget })}
                   </span>
                 </span>
                 <ArrowRight size={16} className="shrink-0 transition-transform duration-300 group-hover:translate-x-1" style={{ color: PALETTE.accent }} />

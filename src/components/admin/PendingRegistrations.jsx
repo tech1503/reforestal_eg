@@ -7,7 +7,6 @@ import { useToast } from '@/components/ui/use-toast';
 import { supabase } from '@/lib/customSupabaseClient';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '@/components/ui/dialog';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import PendingImpactCredits from '@/components/admin/PendingImpactCredits';
 import { createNotification } from '@/utils/notificationUtils'; 
 
 const PendingRegistrations = () => {
@@ -223,8 +222,6 @@ const PendingRegistrations = () => {
                     </div>
                 </div>
             </div>
-
-            <PendingImpactCredits />
 
             <Dialog open={!!confirmAction} onOpenChange={(isOpen) => !isOpen && setConfirmAction(null)}>
                 <DialogContent>

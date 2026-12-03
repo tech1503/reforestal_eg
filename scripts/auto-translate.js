@@ -180,8 +180,26 @@ const autoTranslate = async () => {
             response_format: { type: "json_object" },
           });
 
-          const translatedRaw = response.choices[0].message.content.trim();
-          const translatedObj = JSON.parse(translatedRaw);
+          // Blindaje R5-B: la respuesta puede venir como (a) string, (b) array de
+          // bloques [{type:'text'|'thinking', text|thinking:...}] con bloques
+          // markdown ```json ... ``` interpuestos, o (c) objeto ya parseado.
+          // Se extrae el texto, se limpian las cercas y se recorta el primer
+          // objeto JSON encontrado antes de JSON.parse.
+          const rawContent = response.choices[0].message.content;
+          let translatedRaw;
+          if (typeof rawContent === 'string') translatedRaw = rawContent;
+          else if (Array.isArray(rawContent)) {
+            translatedRaw = rawContent
+              .filter((b) => b && b.type === 'text' && typeof b.text === 'string')
+              .map((b) => b.text)
+              .join('\n');
+          } else translatedRaw = JSON.stringify(rawContent ?? {});
+          const translatedClean = translatedRaw
+            .replace(/```(?:json)?/gi, '')
+            .trim();
+          const start = translatedClean.indexOf('{');
+          const end = translatedClean.lastIndexOf('}');
+          const translatedObj = JSON.parse(start >= 0 && end > start ? translatedClean.slice(start, end + 1) : translatedClean);
           const translatedFlat = flatten(translatedObj);
           for (const [key] of nonEmpty) {
             const translated = translatedFlat.get(key);

@@ -69,21 +69,20 @@ async function awardReputationScore(userId, amount) {
 }
 
 /**
- * Consume points from ic_ledger via LIFO RPC wallet_lifo_deduct.
- * Solo extrae puntos inmaduros (< 90 días), del más reciente al más antiguo.
- * Los puntos maduros (>= 90 días) jamás se consumen en senkes digitales.
+ * R5-B — Gasto de puntos vía el motor FGO: internal_spend_p_priority
+ * (p_lots, prioridad por estado; 1 P = 1.000 Micro-P).
  */
 async function consumePointsLIFO(userId, pointsToConsume) {
     try {
-        const { data, error } = await supabase.rpc('wallet_lifo_deduct', {
+        const { data, error } = await supabase.rpc('internal_spend_p_priority', {
             p_user_id: userId,
-            p_amount: pointsToConsume,
-            p_source: 'lifo_digital_spend',
-            p_metadata: { type: 'cooldown_skip' }
+            p_micro_p: Math.round(Number(pointsToConsume) * 1000),
+            p_context: 'cooldown_skip',
+            p_ref_id: null
         });
 
         if (error) {
-            console.error(`[Gamification] LIFO point consumption failed:`, error.message);
+            console.error(`[Gamification] point consumption failed:`, error.message);
             return { success: false, error: error.message };
         }
         return { success: true, data };
@@ -121,9 +120,10 @@ export async function executeGamificationAction(userId, systemBinding, options =
 
         if (!action) return { success: false, message: 'Action not found.' };
 
-        const creditsToAward = customCreditValue !== undefined ? customCreditValue : (action.impact_credits_value || action.impact_credit_reward || 0);
+        // R5-B: las misiones ya no emiten Puntos (solo XP) — los créditos quedan en 0 salvo valor explícito
+        const creditsToAward = customCreditValue !== undefined ? customCreditValue : 0;
         const reputationToAward = customReputationValue || action.reputation_reward || 0;
-        const pointsCost = customCreditValue || action.points_cost || 0; // Pay-to-Unlock: consume puntos via LIFO
+        const pointsCost = customCreditValue || action.points_cost || 0; // Pay-to-Unlock: gasto de puntos vía motor FGO
 
         if (creditsToAward <= 0 && reputationToAward <= 0 && pointsCost <= 0) {
             return { success: true, message: '0 Rewards awarded (intentional).' };

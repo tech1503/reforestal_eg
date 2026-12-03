@@ -102,6 +102,7 @@
     "greeting_pioneer": "Hola, {{name}}",
     "welcome": "Bienvenido a tu panel de control",
     "impact_credits": "Bonos",
+    "points_balance": "Puntos",
     "click_to_view_history": "Haz clic para ver el historial",
     "impact_credits_history": "Historial de Bonos",
     "no_history": "Sin historial disponible",
@@ -303,7 +304,7 @@
     "pioneer": "Pionero",
     "processing": "Procesando…",
     "vesting": {
-      "title": "Maduración de puntos (90 días)",
+      "title": "Maduración de puntos",
       "subtitle": "Energía en maduración y energía lista para cosechar.",
       "immature_label": "Energía en maduración",
       "immature": "en maduración",
@@ -603,18 +604,104 @@
       "title": "Analítica y Reportes",
       "land_dollars_metrics": "Métricas de LandDollar",
       "impact_credits_metrics": "Métricas de Bonos",
+      "points_metrics": "Métricas de Puntos",
       "total": "Total",
       "active": "Activo",
       "inactive": "Inactivo",
       "total_ic_distributed": "Total de Bonos Distribuidos",
+      "total_p_distributed": "Puntos netos en circulación",
       "ic_count": "Cantidad de Bonos",
       "audit_history": "Historial de Auditoría",
       "user": "Usuario",
       "action": "Acción",
       "ic_awarded": "Bonos Otorgados",
+      "p_awarded": "Puntos",
       "source": "Origen",
       "date": "Fecha",
       "system": "Acción del Sistema"
+    },
+    "r5": {
+      "tab": "Consejo: Libro, Archivo y Contabilidad",
+      "hint": "Panel del Consejo sobre los registros oficiales R5: cada trámite queda firmado en el archivo inmutable (SHA-256) y auditado. Solo el Consejo puede ejecutar estos flujos.",
+      "common": {
+        "error": "Error",
+        "refresh": "Actualizar",
+        "empty": "Sin registros"
+      },
+      "tabs": {
+        "register": "Libro de Socios",
+        "gobd": "Archivo inmutable",
+        "accounting": "Contabilidad",
+        "workflows": "Trámites del Consejo"
+      },
+      "register": {
+        "title": "Libro Oficial de Socios",
+        "subtitle": "Registro oficial de socios con participaciones, capital pagado y tramos abiertos. Exportable a CSV para auditoría.",
+        "filter_all": "Todos",
+        "export_csv": "Exportar CSV",
+        "col_member": "Nº socio",
+        "col_nick": "Apodo",
+        "col_status": "Estado",
+        "col_shares": "Participaciones",
+        "col_paid": "Capital pagado",
+        "col_contingent": "Contingente",
+        "col_tranche": "Tramo"
+      },
+      "gobd": {
+        "title": "Archivo inmutable de documentos",
+        "subtitle": "Actas y comprobantes firmados. Cada documento puede verificarse en vivo recalculando su SHA-256 y descargarse como JSON.",
+        "integrity_ok": "Integridad verificada (SHA-256)",
+        "integrity_fail": "¡Alteración detectada!",
+        "verify": "Verificar SHA-256",
+        "download_json": "JSON",
+        "col_type": "Tipo",
+        "col_user": "Usuario",
+        "col_hash": "SHA-256",
+        "col_state": "Estado",
+        "col_created": "Creado",
+        "col_actions": "Acciones"
+      },
+      "accounting": {
+        "title": "Exportación contable (fotografía de provisiones)",
+        "subtitle": "Fondos propios (participaciones sin IVA), créditos abiertos por tramos, provisiones por estado de puntos, saldo de bienvenida y resumen anual.",
+        "download_json": "Paquete JSON",
+        "download_csv": "CSV resumen anual",
+        "fondos": "Fondos propios (0 % IVA)",
+        "creditos": "Créditos por tramos abiertos",
+        "movimientos": "Movimientos del período",
+        "provisiones": "Provisiones por estado de puntos",
+        "resumen": "Resumen anual {{year}}: límite {{limit}} € por socio; socios con disposición en el año: {{count}}."
+      },
+      "wf": {
+        "from": "UUID cedente",
+        "to": "UUID cesionario",
+        "shares": "Nº de participaciones",
+        "note": "Nota interna",
+        "user": "UUID socio",
+        "fgo_title": "Título del aviso",
+        "fgo_summary": "Resumen",
+        "ok": "Trámite registrado",
+        "transfer": {
+          "title": "Traspaso privado de participaciones",
+          "hint": "Impacto: registra en el libro y en el archivo inmutable una cesión privada entre dos socios activos. No existe mercado secundario: la plataforma no fija ni sugiere ningún precio. Las cuotas pendientes del cedente permanecen intactas.",
+          "submit": "Registrar traspaso privado"
+        },
+        "notice": {
+          "title": "Registro de baja (aviso)",
+          "hint": "Impacto: marca al socio como NOTICE_GIVEN con fecha de aviso y de vencimiento. Si tiene tramos impagos, el vencimiento debe caer al cierre del ejercicio (mínimo 1 año).",
+          "submit": "Registrar aviso de baja"
+        },
+        "settle": {
+          "title": "Liquidación de baja",
+          "hint": "Impacto: liquida las participaciones del socio y lo marca TERMINATED. Candado de retención mínima: la liquidación se bloquea si el capital pagado restante cae bajo el 80 % del máximo histórico.",
+          "submit": "Liquidar baja"
+        },
+        "fgo": {
+          "title": "Aviso de cambio normativo (FGO)",
+          "hint": "Impacto: publica un aviso con preaviso mínimo de 28 días antes de su entrada en vigor. Queda firmado en el archivo inmutable y en la auditoría.",
+          "submit": "Publicar aviso (28 días)"
+        }
+      }
     },
     "notifications": {
       "title": "Centro Global de Notificaciones",
@@ -2555,7 +2642,8 @@
       "campaigns": "Campañas (www.reforest.al/[slug])",
       "slug": "Slug",
       "link": "Enlace",
-      "graph": "Grafo Myzel 2D (tus 4 grados)"
+      "graph": "Grafo Myzel 2D (tus 4 grados)",
+      "ledger_desc": "Ledger append-only de puntos (Micro-P) por tipo de evento"
     },
     "missions": {
       "title": "Gestor de Misiones (genesis_missions)",
@@ -2877,7 +2965,7 @@
   "wallet": {
     "maturity_monitor": {
       "title": "Monitor de maduración",
-      "unripe": "Energía en maduración (90 días)",
+      "unripe": "Energía en maduración",
       "mature": "Energía lista para cosechar",
       "pioneer_corridor": "Corredor Pionero: hasta 1 m² cosecha inmediata"
     }
