@@ -78,8 +78,8 @@ const NEW_KEYS = {
         quests_hint: 'Öffnet deine Missionen: Level freischalten und XP in Ökologie, Transparenz und Community verdienen.',
       },
       gift_modal: {
-        title: 'Land-Dollar verschenken (100 P)',
-        desc: 'Teile deinen persönlichen Link: Wer ihn öffnet, verwurzelt 1 dm² mit dir als Pate. 100 P = 1 dm².',
+        title: 'Land-Dollar verschenken',
+        desc: 'Teile deinen persönlichen Link: Wer ihn öffnet, wird mit dir verwurzelt.',
         open_panel: 'Geschenk-Budget im Myzel-Netz festlegen',
       },
     },
@@ -240,8 +240,8 @@ const NEW_KEYS = {
         quests_hint: 'Abre tus misiones: desbloquea niveles y gana XP en Ecología, Transparencia y Comunidad.',
       },
       gift_modal: {
-        title: 'Regalar un Land-Dollar (100 P)',
-        desc: 'Comparte tu enlace personal: quien lo abra enraíza 1 dm² contigo como padrino. 100 P = 1 dm².',
+        title: 'Regalar un Land-Dollar',
+        desc: 'Comparte tu enlace personal: quien lo abra enraíza contigo.',
         open_panel: 'Configurar presupuesto de regalo en la Red Myzel',
       },
     },
@@ -403,7 +403,7 @@ const NEW_KEYS = {
       },
       gift_modal: {
         title: 'Gift a Land-Dollar',
-        desc: 'Share your personal link: whoever opens it roots 1 dm² with you as sponsor. 100 P = 1 dm².',
+        desc: 'Share your personal link: anyone who opens it will become linked to you.',
         open_panel: 'Set gift budget in the Myzel network',
       },
     },
@@ -564,8 +564,8 @@ const NEW_KEYS = {
         quests_hint: 'Ouvre tes quêtes : débloque des niveaux et gagne de l’XP en Écologie, Transparence et Communauté.',
       },
       gift_modal: {
-        title: 'Offrir un Land-Dollar (100 P)',
-        desc: 'Partage ton lien personnel : quiconque l’ouvre enracine 1 dm² avec toi comme parrain. 100 P = 1 dm².',
+        title: 'Offrir un Land-Dollar',
+        desc: 'Partage ton lien personnel : quiconque l ouvrira sera lié à toi.',
         open_panel: 'Définir le budget du cadeau dans le réseau Myzel',
       },
     },

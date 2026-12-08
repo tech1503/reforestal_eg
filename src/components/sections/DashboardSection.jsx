@@ -240,7 +240,7 @@ const DashboardSection = () => {
           <DialogContent className="sm:max-w-md bg-white dark:bg-[#05231c] border border-slate-200 dark:border-white/10 rounded-3xl p-6">
             <DialogHeader>
               <DialogTitle className="text-xl font-black text-slate-900 dark:text-white flex items-center gap-2">
-                <Gift className="w-5 h-5 text-gold" /> {t('dashboard.gift_modal.title', 'Regalar un Land-Dollar (100 P)')}
+                <Gift className="w-5 h-5 text-gold" /> {t('dashboard.gift_modal.title', 'Regalar un Land-Dollar')}
               </DialogTitle>
               <DialogDescription className="text-sm text-slate-600 dark:text-white/70">
                 {t('dashboard.gift_modal.desc', 'Comparte tu enlace personal: quien lo abra enraíza 1 dm² contigo como padrino. 100 P = 1 dm².')}

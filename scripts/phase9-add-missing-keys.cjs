@@ -29,7 +29,7 @@ const K = {
   'dashboard.wallet.manage': { de: 'Wallet verwalten', es: 'Gestionar cartera', en: 'Manage wallet', fr: 'Gérer le portefeuille' },
   'dashboard.pioneer': { de: 'Pionier', es: 'Pionero', en: 'Pioneer', fr: 'Pionnier' },
   'dashboard.processing': { de: 'Wird verarbeitet…', es: 'Procesando…', en: 'Processing…', fr: 'Traitement…' },
-  'dashboard.assets.land_title': { de: 'Deine Land-Dollars', es: 'Tus Land-Dollars', en: 'Your Land-Dollars', fr: 'Tes Land-Dollars' },
+  'dashboard.assets.land_title': { de: 'Konsolidierter Boden', es: 'Suelo Consolidado', en: 'Consolidated Land', fr: 'Sol consolidé' },
   'dashboard.land_dollar.title.simple': { de: 'Dein Land-Dollar', es: 'Tu Land-Dollar', en: 'Your Land-Dollar', fr: 'Ton Land-Dollar' },
   'dashboard.land_dollar.linked': { de: 'Mit deinem Konto verknüpft', es: 'Vinculado a tu cuenta', en: 'Linked to your account', fr: 'Lié à ton compte' },
   'dashboard.land_dollar.needs_verification': { de: 'Zur Verknüpfung bitte verifizieren', es: 'Verifícate para vincularlo', en: 'Please verify to link it', fr: 'Veuillez vérifier pour le lier' },
