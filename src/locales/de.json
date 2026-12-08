@@ -1,4 +1,62 @@
 {
+  "ea1": {
+    "tab": "Sperren und Mitbegründer",
+    "title": "Early Access: Sperren und Mitbegründer",
+    "subtitle": "Steuere die Early-Access-Phase, die Sperren pro Sektion und den Fortschritt zum ersten Grundstück.",
+    "phase": {
+      "title": "Systemphase",
+      "current": "Aktuelle Phase",
+      "early_access": "Early Access (Gratis · Ohne Zahlungen)",
+      "production": "Produktion (Genossenschaft eG)",
+      "early_desc": "Aktuelle Phase: alles gratis, ohne Zahlungen. Die Zahlungsfunktionen sind in der Datenbank deaktiviert.",
+      "prod_desc": "Beim Wechsel zur Produktion werden kooperative Zahlungen aktiviert. Diese Aktion wird protokolliert.",
+      "confirm_production": "Bestätigst du den Wechsel zur Produktion? Kooperative Zahlungen werden auf der gesamten Plattform aktiviert.",
+      "switched": "Phase aktualisiert"
+    },
+    "locks": {
+      "title": "Sperren pro Sektion",
+      "subtitle": "Aktiviere oder deaktiviere jede Sektion live. Änderungen werden in der Datenbank gespeichert und sofort verteilt.",
+      "tranches": "Beteiligungen und Tranchen",
+      "trueque": "Community-Markt",
+      "governance": "Governance",
+      "serendipity": "Community-Verlosungen",
+      "field_pioneer": "Feldpionier D2D",
+      "wallet_monetary": "Geldfunktionen der Brieftasche",
+      "locked": "Gesperrt",
+      "unlocked": "Aktiv"
+    },
+    "roadmap": {
+      "title": "Grundstück-Fortschritt und Unterstützungslink",
+      "subtitle": "Fortschritt zum ersten Grundstück und zur Gründung der Genossenschaft.",
+      "secured_hectares": "Gesicherte Hektar",
+      "target_hectares": "Ziel-Hektar",
+      "target_cofounders": "Ziel-Mitbegründer",
+      "donate_url": "Externer Unterstützungslink",
+      "donate_hint": "Informationslink ohne Bezug zu Punkten oder XP.",
+      "save": "Fortschritt speichern",
+      "saved": "Fortschritt gespeichert"
+    },
+    "cofounders": {
+      "title": "Mitbegründer-Liste",
+      "subtitle": "Kandidaten mit erfasstem DSGVO-Einverständnis, sortiert nach dem Pionier-Ranking.",
+      "counter": "{{count}} / {{target}} Mitbegründer",
+      "export_csv": "CSV exportieren",
+      "empty": "Noch keine Kandidaten registriert.",
+      "rank": "Platz",
+      "name": "Name",
+      "email": "E-Mail",
+      "consent_at": "DSGVO-Einverständnis",
+      "source": "Quelle",
+      "missions": "Missionen",
+      "xp": "XP",
+      "points": "Punkte"
+    },
+    "common": {
+      "refresh": "Aktualisieren",
+      "saved": "Erfolgreich gespeichert",
+      "error": "Fehler"
+    }
+  },
   "common": {
     "loading": "Lädt...",
     "initializing": "Startet...",

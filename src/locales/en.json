@@ -1,4 +1,62 @@
 {
+  "ea1": {
+    "tab": "Locks & Cofounders",
+    "title": "Early Access: locks and cofounders",
+    "subtitle": "Control the early access phase, the per-section locks and the progress toward the first land.",
+    "phase": {
+      "title": "System phase",
+      "current": "Current phase",
+      "early_access": "Early Access (Free · No payments)",
+      "production": "Production (Cooperative eG)",
+      "early_desc": "Current phase: everything free, no payments. Payment functions are disabled in the database.",
+      "prod_desc": "Switching to production enables cooperative payments. This action is audited.",
+      "confirm_production": "Do you confirm the switch to Production? Cooperative payments will be enabled across the platform.",
+      "switched": "Phase updated"
+    },
+    "locks": {
+      "title": "Per-section locks",
+      "subtitle": "Enable or disable each section live. Changes are stored in the database and propagated instantly.",
+      "tranches": "Participations and Tranches",
+      "trueque": "Community Market",
+      "governance": "Governance",
+      "serendipity": "Community Raffles",
+      "field_pioneer": "Field Pioneer D2D",
+      "wallet_monetary": "Wallet monetary functions",
+      "locked": "Locked",
+      "unlocked": "Active"
+    },
+    "roadmap": {
+      "title": "Land progress and support link",
+      "subtitle": "Progress toward the first land and the founding of the cooperative.",
+      "secured_hectares": "Secured hectares",
+      "target_hectares": "Target hectares",
+      "target_cofounders": "Target cofounders",
+      "donate_url": "External support link",
+      "donate_hint": "Informational link with no relation to Points or XP.",
+      "save": "Save progress",
+      "saved": "Progress saved"
+    },
+    "cofounders": {
+      "title": "Cofounder list",
+      "subtitle": "Candidates with recorded GDPR consent, ordered by the pioneer ranking.",
+      "counter": "{{count}} / {{target}} cofounders",
+      "export_csv": "Export CSV",
+      "empty": "No candidates registered yet.",
+      "rank": "Rank",
+      "name": "Name",
+      "email": "Email",
+      "consent_at": "GDPR consent",
+      "source": "Source",
+      "missions": "Missions",
+      "xp": "XP",
+      "points": "Points"
+    },
+    "common": {
+      "refresh": "Refresh",
+      "saved": "Saved successfully",
+      "error": "Error"
+    }
+  },
   "common": {
     "loading": "Loading...",
     "initializing": "Initializing...",

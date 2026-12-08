@@ -1,4 +1,62 @@
 {
+  "ea1": {
+    "tab": "Verrous et Cofondateurs",
+    "title": "Early Access : verrous et cofondateurs",
+    "subtitle": "Contrôle la phase d'accès anticipé, les verrous par section et l'avancement vers le premier terrain.",
+    "phase": {
+      "title": "Phase du système",
+      "current": "Phase actuelle",
+      "early_access": "Early Access (Gratuit · Sans paiements)",
+      "production": "Production (Coopérative eG)",
+      "early_desc": "Phase actuelle : tout est gratuit, sans paiements. Les fonctions de paiement sont désactivées dans la base de données.",
+      "prod_desc": "Le passage en production active les paiements coopératifs. Cette action est journalisée.",
+      "confirm_production": "Confirmes-tu le passage en Production ? Les paiements coopératifs seront activés sur toute la plateforme.",
+      "switched": "Phase mise à jour"
+    },
+    "locks": {
+      "title": "Verrous par section",
+      "subtitle": "Active ou désactive chaque section en direct. Les changements sont enregistrés dans la base de données et propagés instantanément.",
+      "tranches": "Participations et Tranches",
+      "trueque": "Marché communautaire",
+      "governance": "Gouvernance",
+      "serendipity": "Tirages communautaires",
+      "field_pioneer": "Pionnier de terrain D2D",
+      "wallet_monetary": "Fonctions monétaires du portefeuille",
+      "locked": "Verrouillée",
+      "unlocked": "Active"
+    },
+    "roadmap": {
+      "title": "Avancement du terrain et lien de soutien",
+      "subtitle": "Progression vers le premier terrain et la constitution de la coopérative.",
+      "secured_hectares": "Hectares sécurisés",
+      "target_hectares": "Hectares cibles",
+      "target_cofounders": "Cofondateurs cibles",
+      "donate_url": "Lien de soutien externe",
+      "donate_hint": "Lien informatif sans aucun rapport avec les Points ou l'XP.",
+      "save": "Enregistrer l'avancement",
+      "saved": "Avancement enregistré"
+    },
+    "cofounders": {
+      "title": "Liste des cofondateurs",
+      "subtitle": "Candidats avec consentement RGPD enregistré, classés selon le classement des pionniers.",
+      "counter": "{{count}} / {{target}} cofondateurs",
+      "export_csv": "Exporter CSV",
+      "empty": "Aucun candidat enregistré pour le moment.",
+      "rank": "Rang",
+      "name": "Nom",
+      "email": "E-mail",
+      "consent_at": "Consentement RGPD",
+      "source": "Source",
+      "missions": "Missions",
+      "xp": "XP",
+      "points": "Points"
+    },
+    "common": {
+      "refresh": "Actualiser",
+      "saved": "Enregistré avec succès",
+      "error": "Erreur"
+    }
+  },
   "common": {
     "loading": "Chargement...",
     "initializing": "Initialisation...",

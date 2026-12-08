@@ -3,7 +3,7 @@ import { motion } from 'framer-motion';
 import {
   LayoutDashboard, Users, Sprout, Wallet, ScrollText, Activity, X, Settings, Globe, Share2, Loader2,
   Bell, Shield, Landmark, Lightbulb, Ban, ShoppingBag, Vote, UserPlus, ChevronDown,
-  SlidersHorizontal, QrCode, UserCog, Unlock, BookOpenCheck
+  SlidersHorizontal, QrCode, UserCog, Unlock, BookOpenCheck, Lock
 } from 'lucide-react';
 import { useAuth } from '@/contexts/SupabaseAuthContext';
 import { Button } from '@/components/ui/button';
@@ -44,6 +44,8 @@ const Phase10UserSuperAdmin = lazy(() => import('@/components/admin/phase10/Phas
 const R4GamificationAdmin = lazy(() => import('@/components/admin/R4GamificationAdmin'));
 // R5-B — Libro Oficial de Socios, archivo inmutable, exportación contable y trámites del Consejo
 const R5BoardGovernanceAdmin = lazy(() => import('@/components/admin/R5BoardGovernanceAdmin'));
+// EA1 — Early Access: candados por sección, fase y cofundadores + ranking
+const EarlyAccessControlAdmin = lazy(() => import('@/components/admin/EarlyAccessControlAdmin'));
 
 const AdminDashboard = () => {
   const [activeSection, setActiveSection] = useState('overview');
@@ -65,13 +67,14 @@ const AdminDashboard = () => {
   useEffect(() => {
     // C1: corte legacy — fuera del menú las pestañas duplicadas/obsoletas
     // (coop_socios, coop_xplevels, coop_visibility, coop_pioneers, validation)
-    const coopSubItems = ['coop_board_r5', 'coop_financial', 'coop_cocreation', 'coop_sybil', 'coop_network', 'coop_missions', 'coop_governance', 'coop_trueque', 'coop_rules', 'coop_agio_tranches', 'coop_campaigns', 'coop_qr_tokens', 'coop_superadmin', 'coop_r4'];
+    const coopSubItems = ['coop_ea1', 'coop_board_r5', 'coop_financial', 'coop_cocreation', 'coop_sybil', 'coop_network', 'coop_missions', 'coop_governance', 'coop_trueque', 'coop_rules', 'coop_agio_tranches', 'coop_campaigns', 'coop_qr_tokens', 'coop_superadmin', 'coop_r4'];
     if (coopSubItems.includes(activeSection)) setCoopExpanded(true);
     const settingsSubItems = ['logs'];
     if (settingsSubItems.includes(activeSection)) setSettingsExpanded(true);
   }, [activeSection]);
 
   const coopItems = [
+    { id: 'coop_ea1', label: t('ea1.tab', 'Bloqueos y Cofundadores'), icon: Lock, component: EarlyAccessControlAdmin },
     { id: 'coop_board_r5', label: t('admin.r5.tab', 'Consejo: Libro, Archivo y Contabilidad'), icon: BookOpenCheck, component: R5BoardGovernanceAdmin },
     { id: 'coop_missions', label: t('phase7.tabs.missions', 'Misiones'), icon: Sprout, component: Phase7Missions },
     { id: 'coop_governance', label: t('phase7.tabs.governance', 'Votaciones'), icon: Vote, component: Phase9Governance },

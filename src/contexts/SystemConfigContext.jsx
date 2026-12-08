@@ -22,6 +22,67 @@ export const CONFIG_REALTIME_TABLES = [
   'campaigns_and_events',
 ];
 
+// ---------------------------------------------------------------
+// FASE EA1 — Early Access: valores derivados reactivos desde
+// system_rules_config (phase_mode, section_locks,
+// terra_utopia_donate_url, early_access_roadmap).
+// Fallback seguro si aún no cargó la config viva: fase
+// 'early_access' con TODOS los candados activos.
+// ---------------------------------------------------------------
+export const EA1_DEFAULT_SECTION_LOCKS = {
+  tranches: true,
+  trueque: true,
+  governance: true,
+  serendipity: true,
+  field_pioneer: true,
+  wallet_monetary: true,
+};
+export const EA1_DEFAULT_ROADMAP = {
+  target_cofounders: 30,
+  min_cofounders: 20,
+  target_hectares: 10,
+  secured_hectares: 0,
+  stage: 1,
+};
+export const EA1_DEFAULT_DONATE_URL = 'https://terrautopia.org';
+export const EA1_DEFAULT_PHASE_MODE = 'early_access';
+
+const ea1Rule = (config, key) =>
+  (Array.isArray(config?.rules) ? config.rules : []).find((r) => r && r.rule_key === key);
+
+export const readPhaseMode = (config) => {
+  const v = ea1Rule(config, 'phase_mode')?.json_value;
+  const mode = typeof v === 'string' ? v : (v && typeof v === 'object' && !Array.isArray(v) ? v.mode : null);
+  return mode === 'production' ? 'production' : EA1_DEFAULT_PHASE_MODE;
+};
+
+export const readSectionLocks = (config) => {
+  const out = { ...EA1_DEFAULT_SECTION_LOCKS };
+  const v = ea1Rule(config, 'section_locks')?.json_value;
+  if (v && typeof v === 'object' && !Array.isArray(v)) {
+    for (const k of Object.keys(EA1_DEFAULT_SECTION_LOCKS)) {
+      if (v[k] === true || v[k] === false) out[k] = v[k] === true;
+    }
+  }
+  return out;
+};
+
+export const readEarlyAccessRoadmap = (config) => {
+  const out = { ...EA1_DEFAULT_ROADMAP };
+  const v = ea1Rule(config, 'early_access_roadmap')?.json_value;
+  if (v && typeof v === 'object' && !Array.isArray(v)) {
+    for (const k of Object.keys(EA1_DEFAULT_ROADMAP)) {
+      if (v[k] !== null && v[k] !== undefined && !Number.isNaN(Number(v[k]))) out[k] = Number(v[k]);
+    }
+  }
+  return out;
+};
+
+export const readTerraUtopiaDonateUrl = (config) => {
+  const v = ea1Rule(config, 'terra_utopia_donate_url')?.json_value;
+  return typeof v === 'string' && v.trim() ? v.trim() : EA1_DEFAULT_DONATE_URL;
+};
+
 export const SystemConfigProvider = ({ children }) => {
   const [raw, setRaw] = useState(null);
   const [loaded, setLoaded] = useState(false);
@@ -50,12 +111,24 @@ export const SystemConfigProvider = ({ children }) => {
     return () => { supabase.removeChannel(channel); };
   }, [load]);
 
-  const value = useMemo(() => ({
-    config: normalizeSystemConfig(raw) || FALLBACK_CONFIG,
-    raw,
-    loaded,
-    refresh: load,
-  }), [raw, loaded, load]);
+  const value = useMemo(() => {
+    const config = normalizeSystemConfig(raw) || FALLBACK_CONFIG;
+    const phaseMode = readPhaseMode(config);
+    const sectionLocks = readSectionLocks(config);
+    return {
+      config,
+      raw,
+      loaded,
+      refresh: load,
+      // EA1 — reactivo vía realtime sobre system_rules_config
+      phaseMode,
+      isEarlyAccess: phaseMode === 'early_access',
+      sectionLocks,
+      isSectionLocked: (key) => sectionLocks[key] === true,
+      terraUtopiaDonateUrl: readTerraUtopiaDonateUrl(config),
+      earlyAccessRoadmap: readEarlyAccessRoadmap(config),
+    };
+  }, [raw, loaded, load]);
 
   return <SystemConfigContext.Provider value={value}>{children}</SystemConfigContext.Provider>;
 };
@@ -64,7 +137,18 @@ export const useSystemConfig = () => {
   const ctx = useContext(SystemConfigContext);
   if (ctx === undefined) {
     // Sin provider (tests unitarios sin red): fallback aislado, nunca rompe
-    return { config: FALLBACK_CONFIG, raw: null, loaded: false, refresh: async () => {} };
+    return {
+      config: FALLBACK_CONFIG,
+      raw: null,
+      loaded: false,
+      refresh: async () => {},
+      phaseMode: EA1_DEFAULT_PHASE_MODE,
+      isEarlyAccess: true,
+      sectionLocks: { ...EA1_DEFAULT_SECTION_LOCKS },
+      isSectionLocked: (key) => EA1_DEFAULT_SECTION_LOCKS[key] === true,
+      terraUtopiaDonateUrl: EA1_DEFAULT_DONATE_URL,
+      earlyAccessRoadmap: { ...EA1_DEFAULT_ROADMAP },
+    };
   }
   return ctx;
 };

@@ -1,4 +1,62 @@
 {
+  "ea1": {
+    "tab": "Bloqueos y Cofundadores",
+    "title": "Early Access: bloqueos y cofundadores",
+    "subtitle": "Controla la fase de acceso anticipado, los candados por sección y el avance hacia el primer terreno.",
+    "phase": {
+      "title": "Fase del sistema",
+      "current": "Fase actual",
+      "early_access": "Early Access (Gratuito · Sin cobros)",
+      "production": "Producción (Cooperativa eG)",
+      "early_desc": "Fase actual: todo gratuito, sin cobros. Las funciones de pago están desactivadas en la base de datos.",
+      "prod_desc": "Al pasar a producción se activan los cobros cooperativos. Esta acción queda auditada.",
+      "confirm_production": "¿Confirmas el paso a Producción? Se activarán los cobros cooperativos en toda la plataforma.",
+      "switched": "Fase actualizada"
+    },
+    "locks": {
+      "title": "Candados por sección",
+      "subtitle": "Activa o desactiva cada sección en vivo. Los cambios se guardan en la base de datos y se propagan al instante.",
+      "tranches": "Participaciones y Tramos",
+      "trueque": "Mercado Comunitario",
+      "governance": "Gobernanza",
+      "serendipity": "Sorteos Comunitarios",
+      "field_pioneer": "Pionero de Campo D2D",
+      "wallet_monetary": "Funciones Monetarias de Cartera",
+      "locked": "Bloqueada",
+      "unlocked": "Activa"
+    },
+    "roadmap": {
+      "title": "Avance del terreno y enlace de apoyo",
+      "subtitle": "Progreso hacia el primer terreno y la constitución de la cooperativa.",
+      "secured_hectares": "Hectáreas aseguradas",
+      "target_hectares": "Hectáreas objetivo",
+      "target_cofounders": "Cofundadores objetivo",
+      "donate_url": "Enlace de apoyo externo",
+      "donate_hint": "Enlace informativo sin relación con Puntos o XP.",
+      "save": "Guardar avance",
+      "saved": "Avance guardado"
+    },
+    "cofounders": {
+      "title": "Lista de cofundadores",
+      "subtitle": "Candidatos con consentimiento RGPD registrado, ordenados por el ranking de pioneros.",
+      "counter": "{{count}} / {{target}} cofundadores",
+      "export_csv": "Exportar CSV",
+      "empty": "Aún no hay candidatos registrados.",
+      "rank": "Posición",
+      "name": "Nombre",
+      "email": "Email",
+      "consent_at": "Consentimiento RGPD",
+      "source": "Origen",
+      "missions": "Misiones",
+      "xp": "XP",
+      "points": "Puntos"
+    },
+    "common": {
+      "refresh": "Actualizar",
+      "saved": "Guardado correctamente",
+      "error": "Error"
+    }
+  },
   "common": {
     "loading": "Cargando...",
     "initializing": "Inicializando...",
