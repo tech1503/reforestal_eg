@@ -62,33 +62,33 @@
       "error": "Error"
     },
     "badge": {
-      "pioneer": "Pionero Early Access"
+      "pioneer": "Aliado Pionero · Comunidad Abierta"
     },
     "banner": {
-      "desc": "Early Access es gratuito y sin cobros: explora las misiones, suma XP unificado y únete a los cofundadores pioneros.",
-      "cta": "Ver cofundadores"
+      "desc": "Formas parte de las primeras personas que impulsan Reforestal. Explora las misiones ecológicas, descubre el modelo regenerativo en Pastaza y súmate al círculo de Cofundadores Pioneros.",
+      "cta": "Sumarme como Cofundador Pionero"
     },
     "cofoundersCta": "Ir a Cofundadores",
     "lock": {
       "tranches": {
         "title": "Participaciones y tramos llegan pronto",
-        "desc": "En Early Access no hay cobros ni tramos que contratar. Mientras tanto, puedes unirte a la lista de cofundadores pioneros."
+        "desc": "En preparación para la siguiente etapa: mientras avanzamos en la protección de las primeras tierras en Pastaza y consolidamos nuestro círculo de cofundadores, preparamos este espacio para la cooperativa."
       },
       "trueque": {
         "title": "El Mercado Comunitario llega pronto",
-        "desc": "En Early Access el canje con dinero está desactivado. La Tienda Digital de Puntos sigue disponible en tu cartera."
+        "desc": "En preparación para la siguiente etapa: mientras avanzamos en la protección de las primeras tierras en Pastaza y consolidamos nuestro círculo de cofundadores, preparamos este espacio para la cooperativa."
       },
       "governance": {
         "title": "La gobernanza llega pronto",
-        "desc": "Las votaciones se activan con la futura cooperativa. Mientras tanto, tu voz cuenta en la lista de cofundadores."
+        "desc": "En preparación para la siguiente etapa: mientras avanzamos en la protección de las primeras tierras en Pastaza y consolidamos nuestro círculo de cofundadores, preparamos este espacio para la cooperativa."
       },
       "serendipity": {
         "title": "Los sorteos comunitarios llegan pronto",
-        "desc": "Se activan con la futura cooperativa. Nada se ha eliminado: se puede habilitar en cualquier momento desde el panel de administración."
+        "desc": "En preparación para la siguiente etapa: mientras avanzamos en la protección de las primeras tierras en Pastaza y consolidamos nuestro círculo de cofundadores, preparamos este espacio para la cooperativa."
       },
       "field_pioneer": {
         "title": "Feld-Pionier D2D llega pronto",
-        "desc": "La ruta de campo puerta a puerta se activará con la futura cooperativa."
+        "desc": "En preparación para la siguiente etapa: mientras avanzamos en la protección de las primeras tierras en Pastaza y consolidamos nuestro círculo de cofundadores, preparamos este espacio para la cooperativa."
       }
     },
     "slots": {
@@ -97,12 +97,12 @@
     "wallet": {
       "overline": "Early Access · Puntos comunitarios",
       "community": "Puntos comunitarios",
-      "no_monetary": "En Early Access tus Puntos son comunitarios y no tienen valor monetario: no hay pagos, cobros, retiros ni conversión a participaciones."
+      "no_monetary": "Tus Puntos Comunitarios reflejan tu participación activa con la regeneración amazónica. En esta etapa son puntos de reconocimiento sin valor monetario y puedes canjearlos en la Tienda Digital por impulsos de XP, aceleradores e insignias."
     },
     "cofounders": {
       "overline": "Early Access · Cofundadores",
       "title": "Cofundadores pioneros",
-      "subtitle": "Avance hacia el primer terreno y la futura cooperativa. Ranking RGPD-safe: solo apodos, nunca emails ni nombres.",
+      "subtitle": "Círculo de Cofundadores Pioneros: participa activamente en la comunidad, avanza en el ranking completando misiones y acompaña el aseguramiento de las primeras hectáreas en Ecuador rumbo a nuestra cooperativa.",
       "progress": {
         "title": "Progreso e hitos",
         "cofounders": "Cofundadores {{count}} / {{target}}",
@@ -141,24 +141,24 @@
       }
     },
     "airlock": {
-      "overline": "Eclusa de apoyo externo",
-      "title_pre": "Proyecto externo independiente:",
-      "independence": "es un proyecto totalmente independiente de Reforestal: no compartimos datos, pagos ni usuarios.",
-      "no_points": "Aportar aquí no otorga Puntos ni XP en Reforestal: son proyectos separados.",
-      "website": "Sitio web",
-      "paypal": "PayPal",
-      "betterplace": "betterplace.org"
+      "overline": "Alianza por la Amazonía · Trabajo en equipo",
+      "title_pre": "Un objetivo común junto a",
+      "independence": "Colaboramos en equipo con la organización sin ánimo de lucro: ellos impulsan la educación ambiental y aseguran terrenos reales de bosque en Ecuador para preservarlos y regenerarlos, mientras en Reforestal tejemos la comunidad y el modelo agroforestal junto a las familias de Pastaza. ¿Quieres impulsar hoy la protección directa del bosque? Conoce su labor o apoya sus proyectos en sus canales oficiales:",
+      "no_points": "Tu aporte va directamente a la labor independiente del proyecto aliado y no genera Puntos ni XP dentro de Reforestal.",
+      "website": "Conocer al aliado",
+      "paypal": "Donar con PayPal",
+      "betterplace": "Apoyar en betterplace.org"
     },
     "auth": {
       "gdpr": "Acepto que, en el futuro, mi perfil y mi grafo de la red se cedan a Reforestal eG en constitución (RGPD). Plataforma gratuita: sin pagos ni suscripciones.",
       "gdpr_required": "Debes aceptar el consentimiento RGPD para continuar.",
-      "legal": "Reforestal · Early Access — plataforma comunitaria gratuita, sin pagos ni suscripciones · proyecto en preparación para futura transferencia a Reforestal eG en constitución · Operador temporal:"
+      "legal": "Reforestal · Early Access — plataforma comunitaria gratuita, sin pagos ni suscripciones · proyecto en preparación para futura transferencia a Reforestal eG en constitución · Operador:"
     },
     "legal": {
-      "operator": "Reforestal · Early Access — plataforma comunitaria gratuita, sin pagos ni suscripciones · proyecto en preparación para futura transferencia a Reforestal eG en constitución · Operador temporal:"
+      "operator": "Reforestal · Early Access — plataforma comunitaria gratuita, sin pagos ni suscripciones · proyecto en preparación para futura transferencia a Reforestal eG en constitución · Operador:"
     },
     "admin": {
-      "links_title": "Eclusa triple de enlaces externos (proyecto independiente)",
+      "links_title": "Triple enlace de apoyo externo (proyecto independiente)",
       "website_url": "Sitio web (website_url)",
       "paypal_url": "PayPal (paypal_url)",
       "betterplace_url": "betterplace.org (betterplace_url)",
@@ -395,7 +395,7 @@
       "details_btn": "Detalles",
       "contribution_level": "Nivel de Contribución",
       "included_benefits": "Beneficios Incluidos",
-      "simulator_hint": "Usa el simulador para ver todos los detalles de este monto."
+      "simulator_hint": "Explora las misiones de la chakra en Pastaza para ver cómo tu participación suma XP unificado."
     },
     "pioneer_status": {
       "active": "Estado Activo",
@@ -431,23 +431,23 @@
       "expired_message": "Tu acceso a Premium ha caducado."
     },
     "vision": {
-      "title": "Cómo Funciona Reforestal",
-      "subtitle": "Entiende paso a paso nuestra misión",
-      "step1_title": "1. Nuestra Misión",
-      "step1_desc": "Aseguramos metros cuadrados (m²) de la Amazonía de forma permanente: cuidamos la biodiversidad y los sistemas vivos que la sostienen.",
-      "step2_title": "2. Cooperativa Alemana (eG)",
-      "step2_desc": "Para hacer esto transparente y seguro",
-      "step3_title": "3. Explora y Simula",
-      "step3_desc": "Usa nuestro simulador",
+      "title": "Cómo funciona Reforestal",
+      "subtitle": "Cómo acompañamos la Amazonía viva, paso a paso",
+      "step1_title": "1. Explora la chakra amazónica",
+      "step1_desc": "Descubre las misiones de la chakra tradicional en Pastaza, Ecuador: un sistema agroforestal vivo donde conviven especies nativas, cacao fino de aroma y vainilla junto a las familias locales.",
+      "step2_title": "2. Nuestra futura cooperativa",
+      "step2_desc": "Construimos en comunidad nuestra futura estructura cooperativa transparente: cada misión y cada aporte acercan el aseguramiento de las primeras tierras en Ecuador.",
+      "step3_title": "3. Crece con XP unificado",
+      "step3_desc": "Cada misión, aprendizaje e invitación suma experiencia (XP) y puntos comunitarios en tu recorrido.",
       "button": "Cerrar",
-      "pop_up_title1": "Nuestra Misión - Protección Garantizada",
-      "pop_up_desc1": "Una Amazonía viva como motor del desarrollo. Apostamos por sistemas agroforestales que generan prosperidad compartida y acompañan a las comunidades locales. Una Amazonía viva vale más que una explotada.",
-      "pop_up_otherTitle1": "De la Eco-ansiedad a la Eco-agencia.",
-      "pop_up_otherDesc1": "Transformamos la parálisis en resultados que se pueden medir. Te ofrecemos la capacidad de actuar, de convertirte en un aliado guardián mediante la custodia de m² específicos de selva amazónica: un compromiso vivo con la biosfera que construye tu propia seguridad económica.",
-      "pop_up_title2": "Cooperativa Alemana (eG)",
-      "pop_up_desc2": "Para garantizar la transparencia y la seguridad de tu contribución, fundaremos una Cooperativa Alemana (eG). Esta estructura legal nos permite operar con principios democráticos, donde cada miembro tiene voz y voto. Tu apoyo en nuestra campaña de crowdfunding es fundamental para establecer esta cooperativa, que será el vehículo a través del cual gestionaremos la protección de los m² de selva amazónica y distribuiremos los beneficios de manera justa entre todos los miembros.",
-      "pop_up_title3": "Explora y Simula",
-      "pop_up_desc3": "Como usar nuestro simulador interactivo para entender los niveles de contribución en nuestra campaña de crowdfunding. Ingresa diferentes montos para ver cómo se traducen en niveles de impacto y beneficios exclusivos. Cada nivel desbloquea recompensas únicas, desde acceso a misiones especiales hasta reconocimiento como miembro fundador. ¡Experimenta con el simulador y descubre tu potencial impacto!",
+      "pop_up_title1": "Nuestra Misión — Chakra viva en Pastaza",
+      "pop_up_desc1": "Una Amazonía viva como motor del desarrollo. Apostamos por sistemas agroforestales que acompañan a las comunidades de Pastaza y sostienen la biodiversidad de la chakra amazónica.",
+      "pop_up_otherTitle1": "De la eco-ansiedad a la eco-agencia",
+      "pop_up_otherDesc1": "Transformamos la parálisis en resultados medibles: al completar misiones de la chakra en Pastaza conviertes tu acción en XP y puntos comunitarios, un compromiso vivo con la biosfera.",
+      "pop_up_title2": "Nuestra futura cooperativa (eG)",
+      "pop_up_desc2": "Para que todo sea transparente y seguro, construiremos juntos una cooperativa (eG): una estructura legal democrática donde cada miembro tiene voz y voto. Mientras tanto, en Early Access tejemos la comunidad y el modelo agroforestal en Pastaza, Ecuador.",
+      "pop_up_title3": "Explora las misiones",
+      "pop_up_desc3": "Explora las misiones de la chakra amazónica en Pastaza: completa retos, comparte tu perspectiva y suma XP unificado y puntos comunitarios. Cada paso desbloquea nuevas oportunidades dentro de la comunidad.",
       "skill_tree": "Ver árbol de habilidades",
       "skill_subtitle": "Gana XP unificado y desbloquea habilidades."
     },
@@ -1162,7 +1162,7 @@
   },
   "home": {
     "sign_in": "Iniciar Sesión",
-    "main_title": "No solo dones. Co-funda.",
+    "main_title": "La biodiversidad y el futuro de las comunidades crecen juntos en la Amazonía.",
     "subtitle": "Estamos transformando la custodia del Amazonas de un proyecto secundario en una misión profesional. Únete a la primera Cooperativa Alemana (eG) diseñada para que el cambio sea medible, transparente y tuyo.",
     "hero_badge": "Crowdfunding en Vivo",
     "cta_buttons": {
@@ -1564,7 +1564,7 @@
     "socials": {
       "instagram": "Visita nuestro Instagram"
     },
-    "ea_notice": "Reforestal · Early Access — plataforma comunitaria gratuita, sin pagos ni suscripciones · proyecto en preparación para futura transferencia a Reforestal eG en constitución · Operador temporal:"
+    "ea_notice": "Reforestal (Early Access · Comunidad abierta de regeneración amazónica) — proyecto en preparación para la futura cooperativa Reforestal eG · Operador temporal:"
   },
   "rewards": {
     "bonus_points": "Bonos",
@@ -2174,8 +2174,8 @@
     "further_notes_title": "Notas adicionales",
     "social_media_text": "Este aviso legal también se aplica a nuestros perfiles en LinkedIn, Facebook, Threads e Instagram, así como a nuestro canal en YouTube.",
     "dispute_resolution": "No estamos dispuestos ni obligados a participar en procedimientos de resolución de litigios ante una junta arbitral de consumo.",
-    "ea_title": "Early Access — operador temporal",
-    "ea_note": "Reforestal · Early Access es una plataforma comunitaria gratuita, sin pagos ni suscripciones, en preparación para su futura transferencia a Reforestal eG en constitución. Operador temporal:"
+    "ea_title": "Early Access — operador",
+    "ea_note": "Reforestal · Early Access es una plataforma comunitaria gratuita, sin pagos ni suscripciones, en preparación para su futura transferencia a Reforestal eG en constitución. Operador:"
   },
   "pageDe": {
     "hero": {
@@ -2303,6 +2303,13 @@
         "more_than_90_days": "≥ 90 días (dm²)",
         "immature_desc": "Inmaduro — Solo uso digital"
       }
+    },
+    "seo": {
+      "title": "Reforestal | Regeneración Amazónica y Chakra en Pastaza",
+      "description": "Comunidad abierta de regeneración amazónica junto a las comunidades de Pastaza, Ecuador, en alianza con terra utopia e.V. Biodiversidad viva y agroforestería.",
+      "og_title": "Reforestal · Biodiversidad y comunidad viva en la Amazonía ecuatoriana",
+      "og_description": "Súmate a nuestra comunidad abierta. Descubre el modelo ancestral de la chakra amazónica en Pastaza y colabora con la protección real del bosque junto a terra utopia e.V.",
+      "keywords": "regeneración amazónica, Pastaza Ecuador, chakra amazónica, agroforestería regenerativa, biodiversidad nativa, cacao fino de aroma, conservación bosque tropical, terra utopia"
     }
   },
   "phygital": {
@@ -2921,8 +2928,8 @@
   "sectionIntro": {
     "how": "¿Cómo funciona esta sección?",
     "dashboard": {
-      "title": "Tu panel principal",
-      "body": "Aquí puedes ver tu superficie consolidada (m²), tus puntos de madurez y tu progreso en capacidades con XP unificado. Cada acción en la plataforma otorga puntos y XP (puntos de experiencia)."
+      "title": "Tu punto de encuentro con la Amazonía viva",
+      "body": "Bienvenido a una comunidad abierta. Desde aquí acompañas nuestro trabajo junto a las comunidades de Pastaza, Ecuador, inspirado en la biodiversidad de la chakra amazónica. Cada misión, aprendizaje o invitación suma experiencia (XP) y puntos comunitarios en tu recorrido."
     },
     "wallet": {
       "title": "Tu cartera",
@@ -2930,15 +2937,15 @@
     },
     "myzel": {
       "title": "Tu red Myzel",
-      "body": "Invita a tus contactos y expande tu red en 4 grados. Cada grado que se abre multiplica tu impacto y apoya a tu padrino en la red horizontal."
+      "body": "El bosque no es una suma de especies, es una red viva de relaciones. Conecta e invita a personas que compartan esta visión regenerativa: cuando tus aliados aprenden y completan misiones, toda la comunidad avanza unida."
     },
     "quests": {
       "title": "Misiones",
-      "body": "Completa misiones de las olas 1–4 para ganar Puntos y XP. Algunas requieren un aporte (Buy-In) en Puntos que vuelve al fondo comunitario."
+      "body": "Explora cómo rehabilitar suelos amazónicos mediante la chakra tradicional —donde conviven especies nativas, cacao fino de aroma y vainilla—, comparte tu perspectiva y suma experiencia (XP) y puntos comunitarios."
     },
     "skilltree": {
       "title": "Árbol de habilidades",
-      "body": "Gana XP en los pilares A (Medioambiente), D (Datos) y C (Comunidad) y desbloquea nuevas capacidades en tu árbol."
+      "body": "Desarrolla tus capacidades dentro del ecosistema de Reforestal. Avanza de nivel con tu XP unificado y desbloquea nodos de aprendizaje y herramientas comunitarias."
     },
     "field_pioneer": {
       "title": "Pionero de campo",
@@ -3224,7 +3231,7 @@
     "safe_note": "Nada se ha eliminado: esta sección está bloqueada con candado y se puede activar en cualquier momento desde el panel de administración. Tus puntos, misiones y datos siguen intactos.",
     "default": {
       "title": "Esta sección llega pronto",
-      "desc": "Estamos preparando esta función. Mientras tanto, todo lo demás sigue funcionando con normalidad."
+      "desc": "En preparación para la siguiente etapa: mientras avanzamos en la protección de las primeras tierras en Pastaza y consolidamos nuestro círculo de cofundadores, preparamos este espacio para la cooperativa."
     },
     "sorteos_comunitarios": {
       "title": "Sorteos Comunitarios",

@@ -190,7 +190,7 @@ const DashboardSection = () => {
             </p>
             <Button
               onClick={() => navigate('/dashboard/cofounders')}
-              className="h-10 rounded-xl bg-gradient-gold px-4 text-sm font-black text-[#063127] shadow-glow"
+              className="h-10 rounded-xl bg-gradient-gold px-4 text-sm font-black text-gradient-gold shadow-glow"
             >
               {t('ea2.banner.cta', 'Ver cofundadores')}
             </Button>
@@ -225,7 +225,7 @@ const DashboardSection = () => {
             </p>
             {isEarlyAccess && (
               <p className="mt-1 max-w-2xl text-[11px] font-medium text-muted-foreground">
-                {t('ea2.legal.operator', 'Reforestal · Early Access — plataforma comunitaria gratuita, sin pagos ni suscripciones · proyecto en preparación para futura transferencia a Reforestal eG en constitución · Operador temporal:')}{' '}
+                {t('ea2.legal.operator', 'Reforestal · Early Access — plataforma comunitaria gratuita, sin pagos ni suscripciones · proyecto en preparación para futura transferencia a Reforestal eG en constitución · Operador:')}{' '}
                 <strong className="text-foreground">Peter Rosinski</strong>
               </p>
             )}
