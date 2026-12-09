@@ -14,6 +14,7 @@ import heroImg1 from '@/assets/hero-home-reforestal.webp';
 import { useNavigate } from 'react-router-dom'; 
 import ThemeSwitcher from '@/components/ThemeSwitcher';
 import { supabase } from '@/lib/customSupabaseClient';
+import { useSystemConfig } from '@/contexts/SystemConfigContext';
 import { readAttribution } from '@/utils/phase4Phygital';
 import logoDorado from '@/assets/icons/Logo-Reforestal-1.svg';
 
@@ -22,10 +23,13 @@ const AuthScreen = () => {
   const { toast } = useToast();
   const { t } = useTranslation();
   const navigate = useNavigate();
+  // FASE EA2 — en Early Access el registro exige consentimiento RGPD (0 P / 0 €)
+  const { isEarlyAccess } = useSystemConfig();
 
   const [isLogin, setIsLogin] = useState(true);
   const [loading, setLoading] = useState(false);
   const [showForgotModal, setShowForgotModal] = useState(false);
+  const [eaGdpr, setEaGdpr] = useState(false);
 
   // States del Formulario Principal
   const [email, setEmail] = useState('');
@@ -90,7 +94,12 @@ const AuthScreen = () => {
         toast({ variant: "destructive", title: t('auth.error'), description: t('auth.fix_nickname', 'Please choose a valid nickname.') });
         return;
     }
-    
+    // FASE EA2 — Early Access: el consentimiento RGPD es obligatorio para registrarse
+    if (!isLogin && isEarlyAccess && !eaGdpr) {
+        toast({ variant: "destructive", title: t('auth.error'), description: t('ea2.auth.gdpr_required', 'Debes aceptar el consentimiento RGPD para continuar.') });
+        return;
+    }
+
     setLoading(true);
     try {
       if (isLogin) {
@@ -103,6 +112,18 @@ const AuthScreen = () => {
         const inviteCode = readAttribution()?.code || null;
         const { data, error } = await signUp(email, password, name, nickname, inviteCode);
         if (error) throw error;
+        // FASE EA2 — tras autenticar: sella origen (?src=) + consentimiento RGPD (emite 0 P / 0 €)
+        if (isEarlyAccess) {
+          try {
+            const src = (() => { try { return window.sessionStorage.getItem('ea_acquisition_source'); } catch { return null; } })();
+            await supabase.rpc('record_early_access_consent_and_source', {
+              p_acquisition_source: src,
+              p_gdpr_consent: eaGdpr,
+            });
+          } catch (consentErr) {
+            console.warn('[EA2] consentimiento no registrado:', consentErr?.message || consentErr);
+          }
+        }
         if (data?.session) {
             toast({ title: t('auth.account_created', "Account created!"), description: t('auth.welcome', "Welcome!") });
         } else {
@@ -232,6 +253,22 @@ const AuthScreen = () => {
                     </div>
                  </div>
 
+                 {!isLogin && isEarlyAccess && (
+                    <label className="flex cursor-pointer items-start gap-2 rounded-lg border border-slate-200 bg-slate-50 p-3 text-[11px] leading-snug text-slate-600">
+                      <input
+                        type="checkbox"
+                        checked={eaGdpr}
+                        onChange={(e) => setEaGdpr(e.target.checked)}
+                        required
+                        aria-label={t('ea2.auth.gdpr', 'Consentimiento RGPD de futura cesión a Reforestal eG')}
+                        className="mt-0.5 shrink-0"
+                      />
+                      <span>
+                        {t('ea2.auth.gdpr', 'Acepto que, en el futuro, mi perfil y mi grafo de la red se cedan a Reforestal eG en constitución (RGPD). Plataforma gratuita: sin pagos ni suscripciones.')}
+                      </span>
+                    </label>
+                  )}
+
                  <Button type="submit" disabled={loading || (!isLogin && !!nicknameError)} className="w-full h-12 mt-2">
                     {loading ? <Loader2 className="animate-spin mr-2" /> : <span>{isLogin ? t('auth.sign_in') : t('auth.sign_up')}</span>}
                     {!loading && <ArrowRight className="ml-2 w-4 h-4" />}
@@ -262,6 +299,13 @@ const AuthScreen = () => {
                  </p>
               </div>
           </div>
+
+          {isEarlyAccess && (
+            <p className="mt-4 text-center text-[10px] leading-relaxed text-slate-500">
+              {t('ea2.auth.legal', 'Reforestal · Early Access — plataforma comunitaria gratuita, sin pagos ni suscripciones · proyecto en preparación para futura transferencia a Reforestal eG en constitución · Operador temporal:')}{' '}
+              <strong className="text-[#063127]">Peter Rosinski</strong>
+            </p>
+          )}
         </motion.div>
       </div>
 

@@ -16,6 +16,29 @@ const GatedSection = ({ flagKey, children }) => {
   return children;
 };
 
+// FASE EA2 — guard de candados reversibles por ruta (section_locks, editables
+// en vivo desde /admin). Al desactivar el candado, la vista original abre en
+// vivo: las rutas y los componentes subyacentes quedan 100 % intactos.
+const EA_LOCK_BY_PATH = [
+  ['/tranches', 'tranches', true], // el gate de tramos incluye CTA a /dashboard/cofounders
+  ['/subscription', 'tranches', true],
+  ['/subscriptions', 'tranches', true],
+  ['/exchange', 'trueque', false],
+  ['/trueque', 'trueque', false],
+  ['/governance', 'governance', false],
+  ['/serendipity', 'serendipity', false],
+  ['/field-pioneer', 'field_pioneer', false],
+];
+const EARouteGuard = ({ children }) => {
+  const { isSectionLocked } = useSystemConfig();
+  const location = useLocation();
+  const hit = EA_LOCK_BY_PATH.find(([p]) => location.pathname.includes(p));
+  if (hit && isSectionLocked(hit[1])) {
+    return <ComingSoonFeatureGate eaLockKey={hit[1]} cofoundersCta={hit[2]} />;
+  }
+  return children;
+};
+
 // Componentes de Estructura
 import Sidebar from '@/components/Sidebar';
 import Header from '@/components/Header';
@@ -34,6 +57,8 @@ import TruequeSection from '@/components/sections/TruequeSection';
 import GovernanceSection from '@/components/sections/GovernanceSection';
 import SerendipitySection from '@/components/sections/SerendipitySection';
 import ProfileSettings from '@/components/sections/ProfileSettings';
+// FASE EA2 — Ranking de cofundadores (/dashboard/cofounders)
+import CofoundersRankingSection from '@/components/sections/CofoundersRankingSection';
 
 // Componente Dinámico
 import MissionPlayer from '@/components/MissionPlayer'; 
@@ -58,6 +83,7 @@ const Dashboard = () => {
       if (path.includes('/governance')) return 'governance';
       if (path.includes('/serendipity')) return 'serendipity';
       if (path.includes('/founding_members') || path.includes('/pioneer')) return 'founding_members';
+      if (path.includes('/cofounders')) return 'cofounders';
       if (path.includes('/tranches') || path.includes('/subscription')) return 'tranches';
       return 'dashboard';
   };
@@ -114,12 +140,16 @@ const Dashboard = () => {
         <main className="flex-1 overflow-y-auto p-4 md:p-6 scroll-smooth pb-24 relative bg-background dark:bg-transparent">
           <div className="max-w-7xl mx-auto space-y-6">
             <AnimatePresence mode="wait">
+              {/* FASE EA2 — candados reversibles por ruta (section_locks) alrededor del router */}
+              <EARouteGuard>
               <Routes>
                   <Route index element={<DashboardSection />} />
                   <Route path="profile" element={<ProfileSettings />} />
                   
                   <Route path="founding_members" element={<FoundingMembersSection />} />
-                  
+                  {/* FASE EA2 — Cofundadores + ranking pionero (siempre disponible en Early Access) */}
+                  <Route path="cofounders" element={<CofoundersRankingSection />} />
+
                   <Route path="myzel" element={<ReferralSection />} />
                   <Route path="wallet" element={<WalletSection />} />
                   {/* Fase 9: Exchange/Canje unificado en Trueque (Mercado Comunitario) */}
@@ -143,6 +173,7 @@ const Dashboard = () => {
                   
                   <Route path="*" element={<DashboardSection />} />
               </Routes>
+              </EARouteGuard>
             </AnimatePresence>
           </div>
         </main>

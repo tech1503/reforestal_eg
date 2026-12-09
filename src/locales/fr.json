@@ -57,6 +57,114 @@
       "error": "Erreur"
     }
   },
+  "ea2": {
+    "common": {
+      "error": "Erreur"
+    },
+    "badge": {
+      "pioneer": "Pionnier Early Access"
+    },
+    "banner": {
+      "desc": "L'Early Access est gratuit et sans paiement : découvre les missions, gagne de l'XP unifié et rejoins les cofondateurs pionniers.",
+      "cta": "Voir les cofondateurs"
+    },
+    "cofoundersCta": "Aller aux cofondateurs",
+    "lock": {
+      "tranches": {
+        "title": "Participations et tranches bientôt disponibles",
+        "desc": "En Early Access, aucun paiement ni aucune tranche à souscrire. En attendant, rejoins la liste des cofondateurs pionniers."
+      },
+      "trueque": {
+        "title": "La Marketplace Communautaire arrive bientôt",
+        "desc": "En Early Access, l'échange avec de l'argent est désactivé. La boutique digitale de points reste disponible dans ton portefeuille."
+      },
+      "governance": {
+        "title": "La gouvernance arrive bientôt",
+        "desc": "Les votes s'activent avec la future coopérative. En attendant, ta voix compte sur la liste des cofondateurs."
+      },
+      "serendipity": {
+        "title": "Les tirages communautaires arrivent bientôt",
+        "desc": "Ils s'activent avec la future coopérative. Rien n'a été supprimé : activable à tout moment depuis le panneau d'administration."
+      },
+      "field_pioneer": {
+        "title": "Feld-Pionier D2D arrive bientôt",
+        "desc": "La tournée porte-à-porte s'activera avec la future coopérative."
+      }
+    },
+    "slots": {
+      "opens_with_eg": "Ce slot s'ouvre avec la future coopérative."
+    },
+    "wallet": {
+      "overline": "Early Access · Points communautaires",
+      "community": "Points communautaires",
+      "no_monetary": "En Early Access, tes points sont communautaires et sans valeur monétaire : aucun paiement, frais, retrait ni conversion en participations."
+    },
+    "cofounders": {
+      "overline": "Early Access · Cofondateurs",
+      "title": "Cofondateurs pionniers",
+      "subtitle": "Progression vers le premier terrain et la future coopérative. Classement conforme au RGPD : uniquement des pseudos, jamais d’emails ni de noms.",
+      "progress": {
+        "title": "Progression et jalons",
+        "cofounders": "Cofondateurs {{count}} / {{target}}",
+        "min": "Objectif minimum : {{min}}",
+        "land_pre": "Terrain via",
+        "ha": "{{secured}} / {{target}} ha",
+        "roadmap_title": "Feuille de route vers la future eG",
+        "stage1": "Étape 1 · Pionniers",
+        "stage1_desc": "Atteindre l'objectif de cofondateurs et sécuriser le premier terrain.",
+        "stage2": "Étape 2 · Constitution de l’eG",
+        "stage2_desc": "Constitution de Reforestal eG et transfert consenti des profils et des graphes.",
+        "stage3": "Étape 3 · Coopérative",
+        "stage3_desc": "Fonctionnement coopératif complet sous l’eG constituée."
+      },
+      "ranking": {
+        "title": "Classement Pionnier",
+        "loading": "Chargement du classement…",
+        "empty": "Sois le premier à apparaître ici.",
+        "candidate": "Candidat cofondateur",
+        "you": "Toi",
+        "my_position": "Ta position : #{{rank}}",
+        "missions": "missions",
+        "xp": "XP",
+        "points": "P"
+      },
+      "form": {
+        "title": "Formulaire sans engagement",
+        "legal": "Gratuit et sans engagement : tes points n’ont aucune valeur monétaire et ne donnent aucun droit exigible. Avantage pionnier : priorité non monétaire à l’entrée dans la Tranche 1 (agio statutaire le plus bas) une fois la coopérative constituée.",
+        "name": "Nom complet",
+        "email": "Email",
+        "notes": "Notes (facultatif)",
+        "gdpr": "J’accepte que, à l’avenir, mon profil et mon graphe de réseau soient transférés vers Reforestal eG en constitution (consentement RGPD obligatoire).",
+        "submit": "Rejoindre la liste des cofondateurs",
+        "success": "C’est fait !",
+        "success_desc": "Inscription enregistrée : gratuite, sans engagement et sans émission de points (0 P / 0 €)."
+      }
+    },
+    "airlock": {
+      "overline": "Passerelle de soutien externe",
+      "title_pre": "Projet externe indépendant :",
+      "independence": "est un projet totalement indépendant de Reforestal : nous ne partageons ni données, ni paiements, ni utilisateurs.",
+      "no_points": "Contribuer ici ne rapporte ni points ni XP sur Reforestal : des projets séparés.",
+      "website": "Site web",
+      "paypal": "PayPal",
+      "betterplace": "betterplace.org"
+    },
+    "auth": {
+      "gdpr": "J’accepte que, à l’avenir, mon profil et mon graphe de réseau soient transférés vers Reforestal eG en constitution (RGPD). Plateforme gratuite : sans paiements ni abonnements.",
+      "gdpr_required": "Tu dois accepter le consentement RGPD pour continuer.",
+      "legal": "Reforestal · Early Access — plateforme communautaire gratuite, sans paiements ni abonnements · projet en préparation pour un futur transfert vers Reforestal eG en constitution · Opérateur temporaire :"
+    },
+    "legal": {
+      "operator": "Reforestal · Early Access — plateforme communautaire gratuite, sans paiements ni abonnements · projet en préparation pour un futur transfert vers Reforestal eG en constitution · Opérateur temporaire :"
+    },
+    "admin": {
+      "links_title": "Triple passerelle de liens externes (projet indépendant)",
+      "website_url": "Site web (website_url)",
+      "paypal_url": "PayPal (paypal_url)",
+      "betterplace_url": "betterplace.org (betterplace_url)",
+      "links_hint": "Liens externes indépendants : 0 point / 0 XP par contribution. Un champ vide masque son bouton dans l’interface."
+    }
+  },
   "common": {
     "loading": "Chargement...",
     "initializing": "Initialisation...",
@@ -119,7 +227,8 @@
     "menu": "Ouvrir le menu",
     "brand": "Reforestal eG",
     "coming_soon": "Bientôt",
-    "tranches": "Participations & Tranches"
+    "tranches": "Participations & Tranches",
+    "cofounders": "Cofondateurs"
   },
   "myzel": {
     "title": "Mon Réseau / Myzel",
@@ -310,7 +419,7 @@
       "pop_up_title3": "Explore et Simule",
       "pop_up_desc3": "Découvre comment utiliser notre simulateur interactif pour comprendre les niveaux de contribution via notre campagne de financement participatif. Saisis différents montants pour voir comment ils se transforment en niveaux d’impact et en avantages exclusifs. Chaque niveau débloque des récompenses uniques, allant de l’accès à des missions spéciales à la reconnaissance en tant que membre fondateur. Expérimente avec le simulateur et explore ton potentiel d’impact !",
       "skill_tree": "Voir l’arbre de compétences",
-      "skill_subtitle": "Gagne de l’XP sur trois piliers et débloque des capacités."
+      "skill_subtitle": "Gagne de l’XP unifié et débloque des capacités."
     },
     "premium": {
       "benefit_available": "Avantage disponible",
@@ -1430,7 +1539,8 @@
     "copyright": "Reforestal eG © 2026",
     "socials": {
       "instagram": "Visitez notre Instagram"
-    }
+    },
+    "ea_notice": "Reforestal · Early Access — plateforme communautaire gratuite, sans paiements ni abonnements · projet en préparation pour un futur transfert vers Reforestal eG en constitution · Opérateur temporaire :"
   },
   "rewards": {
     "bonus_points": "Points bonus",
@@ -2039,7 +2149,9 @@
     "phone": "Tél. : +49 163 8736419",
     "further_notes_title": "Remarques complémentaires",
     "social_media_text": "Ces mentions légales s'appliquent également à nos profils LinkedIn, Facebook, Threads et Instagram ainsi qu'à notre chaîne YouTube.",
-    "dispute_resolution": "Nous ne sommes ni disposés ni obligés de participer à des procédures de règlement des litiges devant un conseil d'arbitrage de consommation."
+    "dispute_resolution": "Nous ne sommes ni disposés ni obligés de participer à des procédures de règlement des litiges devant un conseil d'arbitrage de consommation.",
+    "ea_title": "Early Access — opérateur temporaire",
+    "ea_note": "Reforestal · Early Access est une plateforme communautaire gratuite, sans paiements ni abonnements, en préparation pour un futur transfert vers Reforestal eG en constitution. Opérateur temporaire :"
   },
   "pageDe": {
     "hero": {
@@ -2719,7 +2831,7 @@
     "how": "Comment fonctionne cette section ?",
     "dashboard": {
       "title": "Ton panneau principal",
-      "body": "Vous pouvez y consulter la superficie totale de vos terres (m²), vos points en cours de maturation, ainsi que votre progression dans les trois piliers de compétences. Chaque action permet d'obtenir des points et des XP (points d'expérience)."
+      "body": "Vous pouvez y consulter la superficie totale de vos terres (m²), vos points en cours de maturation, ainsi que votre progression dans vos compétences (XP unifié). Chaque action permet d'obtenir des points et des XP (points d'expérience)."
     },
     "wallet": {
       "title": "Ton portefeuille",

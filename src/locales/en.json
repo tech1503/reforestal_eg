@@ -57,6 +57,114 @@
       "error": "Error"
     }
   },
+  "ea2": {
+    "common": {
+      "error": "Error"
+    },
+    "badge": {
+      "pioneer": "Early Access Pioneer"
+    },
+    "banner": {
+      "desc": "Early Access is free with no payments: explore the missions, earn unified XP and join the pioneering cofounders.",
+      "cta": "View cofounders"
+    },
+    "cofoundersCta": "Go to Cofounders",
+    "lock": {
+      "tranches": {
+        "title": "Shares and tranches coming soon",
+        "desc": "In Early Access there are no payments or tranches to subscribe. Meanwhile, you can join the pioneering cofounder list."
+      },
+      "trueque": {
+        "title": "The Community Market is coming soon",
+        "desc": "In Early Access, money-based exchange is disabled. The digital points shop remains available in your wallet."
+      },
+      "governance": {
+        "title": "Governance is coming soon",
+        "desc": "Voting unlocks with the future cooperative. Until then, your voice counts on the cofounder list."
+      },
+      "serendipity": {
+        "title": "Community raffles are coming soon",
+        "desc": "They unlock with the future cooperative. Nothing was removed: it can be enabled anytime from the admin panel."
+      },
+      "field_pioneer": {
+        "title": "Field Pioneer D2D is coming soon",
+        "desc": "The door-to-door field route unlocks with the future cooperative."
+      }
+    },
+    "slots": {
+      "opens_with_eg": "This slot opens with the future cooperative."
+    },
+    "wallet": {
+      "overline": "Early Access · Community points",
+      "community": "Community points",
+      "no_monetary": "In Early Access your points are community points with no monetary value: no payments, fees, withdrawals or conversion into shares."
+    },
+    "cofounders": {
+      "overline": "Early Access · Cofounders",
+      "title": "Pioneering cofounders",
+      "subtitle": "Progress toward the first land and the future cooperative. GDPR-safe ranking: nicknames only, never emails or names.",
+      "progress": {
+        "title": "Progress and milestones",
+        "cofounders": "Cofounders {{count}} / {{target}}",
+        "min": "Minimum target: {{min}}",
+        "land_pre": "Land via",
+        "ha": "{{secured}} / {{target}} ha",
+        "roadmap_title": "Roadmap to the future eG",
+        "stage1": "Stage 1 · Pioneers",
+        "stage1_desc": "Reach the cofounder target and secure the first land.",
+        "stage2": "Stage 2 · eG incorporation",
+        "stage2_desc": "Incorporation of Reforestal eG and consented transfer of profiles and graphs.",
+        "stage3": "Stage 3 · Cooperative",
+        "stage3_desc": "Full cooperative operation under the incorporated eG."
+      },
+      "ranking": {
+        "title": "Pioneer Ranking",
+        "loading": "Loading ranking…",
+        "empty": "Be the first to appear here.",
+        "candidate": "Cofounder Candidate",
+        "you": "You",
+        "my_position": "Your position: #{{rank}}",
+        "missions": "missions",
+        "xp": "XP",
+        "points": "P"
+      },
+      "form": {
+        "title": "Non-binding form",
+        "legal": "Free and non-binding: your points have no monetary value and grant no enforceable right. Pioneer advantage: non-monetary priority when joining Tranche 1 (lowest statutory agio) once the cooperative is incorporated.",
+        "name": "Full name",
+        "email": "Email",
+        "notes": "Notes (optional)",
+        "gdpr": "I agree that, in the future, my profile and my network graph will be transferred to Reforestal eG in formation (mandatory GDPR consent).",
+        "submit": "Join the cofounder list",
+        "success": "Done!",
+        "success_desc": "Registration saved: free, non-binding and with no points issued (0 P / 0 €)."
+      }
+    },
+    "airlock": {
+      "overline": "External support airlock",
+      "title_pre": "Independent external project:",
+      "independence": "is a fully independent project from Reforestal: we share no data, payments or users.",
+      "no_points": "Contributing there earns no points or XP in Reforestal: separate projects.",
+      "website": "Website",
+      "paypal": "PayPal",
+      "betterplace": "betterplace.org"
+    },
+    "auth": {
+      "gdpr": "I agree that, in the future, my profile and my network graph will be transferred to Reforestal eG in formation (GDPR). Free platform: no payments or subscriptions.",
+      "gdpr_required": "You must accept the GDPR consent to continue.",
+      "legal": "Reforestal · Early Access — free community platform, no payments or subscriptions · project in preparation for future transfer to Reforestal eG in formation · Temporary operator:"
+    },
+    "legal": {
+      "operator": "Reforestal · Early Access — free community platform, no payments or subscriptions · project in preparation for future transfer to Reforestal eG in formation · Temporary operator:"
+    },
+    "admin": {
+      "links_title": "Triple airlock of external links (independent project)",
+      "website_url": "Website (website_url)",
+      "paypal_url": "PayPal (paypal_url)",
+      "betterplace_url": "betterplace.org (betterplace_url)",
+      "links_hint": "Independent external links: 0 points / 0 XP per contribution. An empty field hides its button in the UI."
+    }
+  },
   "common": {
     "loading": "Loading...",
     "initializing": "Initializing...",
@@ -119,7 +227,8 @@
     "menu": "Open menu",
     "brand": "Reforestal eG",
     "coming_soon": "Coming soon",
-    "tranches": "Shares & Tranches"
+    "tranches": "Shares & Tranches",
+    "cofounders": "Cofounders"
   },
   "myzel": {
     "title": "My Red / Myzel",
@@ -310,7 +419,7 @@
       "pop_up_desc3": "Use our interactive simulator to explore contribution levels in our crowdfunding campaign. Enter different amounts to see how they translate into impact tiers and exclusive benefits. Each level unlocks unique rewards—from access to special missions to recognition as a founding member. Test the simulator and uncover your potential impact.",
       "step1_desc": "We permanently secure square meters (m²) of the Amazon: we care for the biodiversity and the living systems that sustain it.",
       "skill_tree": "View skill tree",
-      "skill_subtitle": "Earn XP across three pillars and unlock abilities."
+      "skill_subtitle": "Earn unified XP and unlock abilities."
     },
     "premium": {
       "benefit_available": "Benefit available",
@@ -1430,7 +1539,8 @@
     "copyright": "Reforestal eG © 2026",
     "socials": {
       "instagram": "Visit our Instagram"
-    }
+    },
+    "ea_notice": "Reforestal · Early Access — free community platform, no payments or subscriptions · project in preparation for future transfer to Reforestal eG in formation · Temporary operator:"
   },
   "rewards": {
     "bonus_points": "Bonus Points",
@@ -2039,7 +2149,9 @@
     "phone": "Tel.: +49 163 8736419",
     "further_notes_title": "Further Notes",
     "social_media_text": "This legal notice also applies to our LinkedIn, Facebook, Threads, and Instagram profiles as well as our YouTube channel.",
-    "dispute_resolution": "We are not willing or obliged to participate in dispute resolution proceedings before a consumer arbitration board."
+    "dispute_resolution": "We are not willing or obliged to participate in dispute resolution proceedings before a consumer arbitration board.",
+    "ea_title": "Early Access — temporary operator",
+    "ea_note": "Reforestal · Early Access is a free community platform with no payments or subscriptions, in preparation for its future transfer to Reforestal eG in formation. Temporary operator:"
   },
   "pageDe": {
     "hero": {
@@ -2719,7 +2831,7 @@
     "how": "How does this section work?",
     "dashboard": {
       "title": "Your main panel",
-      "body": "Here you can see your consolidated land area (m²), your maturity points, and your progress across the three pillars of capabilities. Every action on the platform earns you points and XP (experience points)."
+      "body": "Here you can see your consolidated land area (m²), your maturity points, and your progress across capabilities with unified XP. Every action on the platform earns you points and XP (experience points)."
     },
     "wallet": {
       "title": "Your wallet",

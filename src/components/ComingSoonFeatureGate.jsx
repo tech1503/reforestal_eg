@@ -44,11 +44,41 @@ const FLAG_META = {
   },
 };
 
-const ComingSoonFeatureGate = ({ flagKey }) => {
+// FASE EA2 — metadatos de los candados dinámicos section_locks
+// (claves literales → audit:i18n las valida en 4 idiomas)
+const EA_LOCK_META = {
+  tranches: {
+    icon: '🏛️',
+    titleKey: 'ea2.lock.tranches.title',
+    descKey: 'ea2.lock.tranches.desc',
+  },
+  trueque: {
+    icon: '🛒',
+    titleKey: 'ea2.lock.trueque.title',
+    descKey: 'ea2.lock.trueque.desc',
+  },
+  governance: {
+    icon: '🗳️',
+    titleKey: 'ea2.lock.governance.title',
+    descKey: 'ea2.lock.governance.desc',
+  },
+  serendipity: {
+    icon: '🎟️',
+    titleKey: 'ea2.lock.serendipity.title',
+    descKey: 'ea2.lock.serendipity.desc',
+  },
+  field_pioneer: {
+    icon: '🌱',
+    titleKey: 'ea2.lock.field_pioneer.title',
+    descKey: 'ea2.lock.field_pioneer.desc',
+  },
+};
+
+const ComingSoonFeatureGate = ({ flagKey, eaLockKey, cofoundersCta = false }) => {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const shouldReduceMotion = useReducedMotion();
-  const meta = FLAG_META[flagKey] || {
+  const meta = (eaLockKey && EA_LOCK_META[eaLockKey]) || FLAG_META[flagKey] || {
     icon: '🔒',
     titleKey: 'comingSoon.default.title',
     descKey: 'comingSoon.default.desc',
@@ -100,6 +130,11 @@ const ComingSoonFeatureGate = ({ flagKey }) => {
               <ArrowLeft className="mr-2 h-4 w-4" />
               {t('comingSoon.back', 'Volver al panel')}
             </Button>
+            {cofoundersCta && (
+              <Button onClick={() => navigate('/dashboard/cofounders')} className="bg-gradient-gold text-[#063127] font-black rounded-xl shadow-glow">
+                {t('ea2.cofoundersCta', 'Ir a Cofundadores')}
+              </Button>
+            )}
             <span className="inline-flex items-center gap-1.5 text-[11px] font-bold text-muted-foreground">
               <Sprout className="h-3.5 w-3.5 text-emerald-500" />
               {t('comingSoon.growing', 'Seguimos plantando en el micelio…')}

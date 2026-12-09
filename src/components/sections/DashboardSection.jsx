@@ -10,6 +10,7 @@ import {
 import { useAuth } from '@/contexts/SupabaseAuthContext';
 import { useFinancial } from '@/contexts/FinancialContext';
 import { useSystemConfig } from '@/contexts/SystemConfigContext';
+import TerraUtopiaAirlockCard from '@/components/early-access/TerraUtopiaAirlockCard';
 import { supabase } from '@/lib/customSupabaseClient';
 import { dm2PerM2 } from '@/utils/phase95SystemConfig';
 import { Button } from '@/components/ui/button';
@@ -75,7 +76,7 @@ const DashboardSection = () => {
   } = useFinancial();
 
   // R2-B — tarjeta resumen conectada en vivo a get_member_share_summary()
-  const { config } = useSystemConfig();
+  const { config, isEarlyAccess } = useSystemConfig();
   const dm2m2 = dm2PerM2(config);
   const [shareSummary, setShareSummary] = useState(null);
   // S2 — saldos vivos: Puntos (P) vía get_p_wallet_summary y XP vía get_user_xp_and_progression_summary
@@ -178,6 +179,25 @@ const DashboardSection = () => {
         <LandDollarInfoModal isOpen={isLandDollarModalOpen} onClose={() => setIsLandDollarModalOpen(false)} t={t} />
         <SectionIntro id="dashboard" />
 
+        {/* FASE EA2 — Early Access: pionero + acceso a cofundadores + esclusa externa */}
+        {isEarlyAccess && (
+          <div className="flex flex-wrap items-center gap-3 rounded-2xl border border-gold/30 bg-card p-4 shadow-sm">
+            <Badge className="bg-gold/15 text-gold border border-gold/30 px-3 py-1 text-[10px] font-black uppercase tracking-widest">
+              {t('ea2.badge.pioneer', 'Pionero Early Access')}
+            </Badge>
+            <p className="min-w-[200px] flex-1 text-xs text-muted-foreground">
+              {t('ea2.banner.desc', 'Early Access es gratuito y sin cobros: explora las misiones, suma XP unificado y únete a los cofundadores pioneros.')}
+            </p>
+            <Button
+              onClick={() => navigate('/dashboard/cofounders')}
+              className="h-10 rounded-xl bg-gradient-gold px-4 text-sm font-black text-[#063127] shadow-glow"
+            >
+              {t('ea2.banner.cta', 'Ver cofundadores')}
+            </Button>
+          </div>
+        )}
+        {isEarlyAccess && <TerraUtopiaAirlockCard />}
+
         {/* HEADER DE BIENVENIDA */}
         <motion.header
           initial={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: 24, filter: 'blur(8px)' }}
@@ -194,7 +214,7 @@ const DashboardSection = () => {
           <div className="text-center sm:text-left">
             <motion.div initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} transition={{ delay: 0.1 }}>
               <Badge className="bg-amber-100 text-amber-900 border border-amber-300 dark:border-0 dark:bg-gradient-gold dark:text-[#063127] shadow-sm dark:shadow-glow mb-3 font-extrabold uppercase tracking-widest px-3 py-1">
-                {t('dashboard.status.verified', 'Socio Activo')}
+                {isEarlyAccess ? t('ea2.badge.pioneer', 'Pionero Early Access') : t('dashboard.status.verified', 'Socio Activo')}
               </Badge>
             </motion.div>
             <h1 className="text-4xl md:text-5xl font-black text-slate-900 dark:text-white drop-shadow-sm tracking-tight">
@@ -203,6 +223,12 @@ const DashboardSection = () => {
             <p className="text-lg text-slate-600 dark:text-emerald-100/70 mt-2 font-medium max-w-2xl">
               {t('dashboard.subtitle', 'Visualiza tu impacto, desarrolla tus habilidades y fortalece el micelio de Reforestal.')}
             </p>
+            {isEarlyAccess && (
+              <p className="mt-1 max-w-2xl text-[11px] font-medium text-muted-foreground">
+                {t('ea2.legal.operator', 'Reforestal · Early Access — plataforma comunitaria gratuita, sin pagos ni suscripciones · proyecto en preparación para futura transferencia a Reforestal eG en constitución · Operador temporal:')}{' '}
+                <strong className="text-foreground">Peter Rosinski</strong>
+              </p>
+            )}
           </div>
           {/* Fase 10 — 3 botones de acción directa en la cabecera */}
           <motion.div {...magneticHover} className="flex flex-wrap items-center justify-center sm:justify-end gap-3">

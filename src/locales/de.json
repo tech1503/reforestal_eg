@@ -57,6 +57,114 @@
       "error": "Fehler"
     }
   },
+  "ea2": {
+    "common": {
+      "error": "Fehler"
+    },
+    "badge": {
+      "pioneer": "Early-Access-Pionier"
+    },
+    "banner": {
+      "desc": "Early Access ist kostenlos und ohne Zahlungen: entdecke die Missionen, sammle einheitliches XP und werde Mitbegründer-Pionier.",
+      "cta": "Mitbegründer ansehen"
+    },
+    "cofoundersCta": "Zu den Mitbegründern",
+    "lock": {
+      "tranches": {
+        "title": "Beteiligungen und Laufzeiten kommen bald",
+        "desc": "Im Early Access gibt es keine Zahlungen und keine Laufzeiten. Bis dahin kannst du dich auf die Liste der Mitbegründer-Pioniere setzen."
+      },
+      "trueque": {
+        "title": "Der Community-Markt kommt bald",
+        "desc": "Im Early Access ist der Umtausch mit Geld deaktiviert. Der digitale Punkteshop bleibt in deiner Wallet verfügbar."
+      },
+      "governance": {
+        "title": "Die Governance kommt bald",
+        "desc": "Abstimmungen werden mit der künftigen Genossenschaft freigeschaltet. Bis dahin zählt deine Stimme in der Mitbegründer-Liste."
+      },
+      "serendipity": {
+        "title": "Die Community-Verlosungen kommen bald",
+        "desc": "Sie werden mit der künftigen Genossenschaft freigeschaltet. Nichts wurde gelöscht: jederzeit im Admin-Panel aktivierbar."
+      },
+      "field_pioneer": {
+        "title": "Feld-Pionier D2D kommt bald",
+        "desc": "Die Haustür-Route wird mit der künftigen Genossenschaft freigeschaltet."
+      }
+    },
+    "slots": {
+      "opens_with_eg": "Dieser Slot öffnet sich mit der künftigen Genossenschaft."
+    },
+    "wallet": {
+      "overline": "Early Access · Community-Punkte",
+      "community": "Community-Punkte",
+      "no_monetary": "Im Early Access haben deine Punkte keinen Geldwert: keine Zahlungen, Gebühren, Auszahlungen oder Umwandlung in Beteiligungen."
+    },
+    "cofounders": {
+      "overline": "Early Access · Mitbegründer",
+      "title": "Mitbegründer-Pioniere",
+      "subtitle": "Fortschritt zum ersten Grundstück und zur künftigen Genossenschaft. DSGVO-sicheres Ranking: nur Spitznamen, niemals E-Mails oder Namen.",
+      "progress": {
+        "title": "Fortschritt und Meilensteine",
+        "cofounders": "Mitbegründer {{count}} / {{target}}",
+        "min": "Mindestziel: {{min}}",
+        "land_pre": "Grundstück über",
+        "ha": "{{secured}} / {{target}} ha",
+        "roadmap_title": "Fahrplan zur künftigen eG",
+        "stage1": "Phase 1 · Pioniere",
+        "stage1_desc": "Mitbegründer-Ziel erreichen und erstes Grundstück sichern.",
+        "stage2": "Phase 2 · Gründung der eG",
+        "stage2_desc": "Gründung der Reforestal eG und übereinstimmende Übertragung von Profilen und Graphen.",
+        "stage3": "Phase 3 · Genossenschaft",
+        "stage3_desc": "Vollständiger Genossenschaftsbetrieb unter der gegründeten eG."
+      },
+      "ranking": {
+        "title": "Pionier-Ranking",
+        "loading": "Ranking wird geladen…",
+        "empty": "Sei der Erste hier.",
+        "candidate": "Mitbegründer-Kandidat",
+        "you": "Du",
+        "my_position": "Deine Position: #{{rank}}",
+        "missions": "Missionen",
+        "xp": "XP",
+        "points": "P"
+      },
+      "form": {
+        "title": "Unverbindliches Formular",
+        "legal": "Kostenlos und unverbindlich: deine Punkte haben keinen Geldwert und begründen keinen durchsetzbaren Anspruch. Pionier-Vorteil: nicht-monetäre Priorität beim Einstieg in Tranche 1 (niedrigstes statutarisches Agio) nach Gründung der Genossenschaft.",
+        "name": "Vollständiger Name",
+        "email": "E-Mail",
+        "notes": "Notizen (optional)",
+        "gdpr": "Ich stimme zu, dass mein Profil und mein Netzwerk-Graph künftig an die Reforestal eG in Gründung übertragen werden (verpflichtende DSGVO-Einwilligung).",
+        "submit": "Der Mitbegründer-Liste beitreten",
+        "success": "Geschafft!",
+        "success_desc": "Registrierung gespeichert: kostenlos, unverbindlich und ohne Punkte-Ausgabe (0 P / 0 €)."
+      }
+    },
+    "airlock": {
+      "overline": "Externe Unterstützungs-Schleuse",
+      "title_pre": "Unabhängiges externes Projekt:",
+      "independence": "ist ein völlig unabhängiges Projekt von Reforestal: wir teilen keine Daten, Zahlungen oder Nutzer.",
+      "no_points": "Ein Beitrag dort bringt keine Punkte und kein XP bei Reforestal: getrennte Projekte.",
+      "website": "Webseite",
+      "paypal": "PayPal",
+      "betterplace": "betterplace.org"
+    },
+    "auth": {
+      "gdpr": "Ich stimme zu, dass mein Profil und mein Netzwerk-Graph künftig an die Reforestal eG in Gründung übertragen werden (DSGVO). Kostenlose Plattform: keine Zahlungen oder Abos.",
+      "gdpr_required": "Du musst der DSGVO-Einwilligung zustimmen, um fortzufahren.",
+      "legal": "Reforestal · Early Access — kostenlose Community-Plattform, ohne Zahlungen oder Abos · Projekt in Vorbereitung zur künftigen Übertragung an die Reforestal eG in Gründung · Temporärer Betreiber:"
+    },
+    "legal": {
+      "operator": "Reforestal · Early Access — kostenlose Community-Plattform, ohne Zahlungen oder Abos · Projekt in Vorbereitung zur künftigen Übertragung an die Reforestal eG in Gründung · Temporärer Betreiber:"
+    },
+    "admin": {
+      "links_title": "Dreifache Schleuse externer Links (unabhängiges Projekt)",
+      "website_url": "Webseite (website_url)",
+      "paypal_url": "PayPal (paypal_url)",
+      "betterplace_url": "betterplace.org (betterplace_url)",
+      "links_hint": "Externe unabhängige Links: 0 Punkte / 0 XP pro Beitrag. Ein leeres Feld blendet den Button in der UI aus."
+    }
+  },
   "common": {
     "loading": "Lädt...",
     "initializing": "Startet...",
@@ -119,7 +227,8 @@
     "menu": "Menü öffnen",
     "brand": "Reforestal eG",
     "coming_soon": "Coming Soon",
-    "tranches": "Beteiligungen & Tramos"
+    "tranches": "Beteiligungen & Tramos",
+    "cofounders": "Mitbegründer"
   },
   "myzel": {
     "title": "Mein Netz / Myzel",
@@ -310,7 +419,7 @@
       "step3_title": "3. Erkunde und Simuliere",
       "step3_desc": "Nutze unseren interaktiven Simulator",
       "skill_tree": "Fertigkeitenbaum ansehen",
-      "skill_subtitle": "XP in drei Säulen sammeln und Fähigkeiten freischalten."
+      "skill_subtitle": "Einheitliches XP sammeln und Fähigkeiten freischalten."
     },
     "premium": {
       "benefit_available": "Vorteil verfügbar",
@@ -1430,7 +1539,8 @@
     "impressum": "Impressum",
     "socials": {
       "instagram": "Besuche unser Instagram"
-    }
+    },
+    "ea_notice": "Reforestal · Early Access — kostenlose Community-Plattform, ohne Zahlungen oder Abos · Projekt in Vorbereitung zur künftigen Übertragung an die Reforestal eG in Gründung · Temporärer Betreiber:"
   },
   "rewards": {
     "bonus_points": "Bonuspunkte",
@@ -2039,7 +2149,9 @@
     "phone": "Tel.: +49 163 8736419",
     "further_notes_title": "Weitere Hinweise",
     "social_media_text": "Dieses Impressum gilt auch für unser LinkedIn-, Facebook-, Threads- und Instagram-Profil sowie für unseren Kanal auf YouTube.",
-    "dispute_resolution": "Wir sind nicht bereit oder verpflichtet, an Streitbeilegungsverfahren vor einer Verbraucherschlichtungsstelle teilzunehmen."
+    "dispute_resolution": "Wir sind nicht bereit oder verpflichtet, an Streitbeilegungsverfahren vor einer Verbraucherschlichtungsstelle teilzunehmen.",
+    "ea_title": "Early Access — temporärer Betreiber",
+    "ea_note": "Reforestal · Early Access ist eine kostenlose Community-Plattform ohne Zahlungen oder Abos, in Vorbereitung auf die künftige Übertragung an die Reforestal eG in Gründung. Temporärer Betreiber:"
   },
   "pageDe": {
     "hero": {
@@ -2719,7 +2831,7 @@
     "how": "Wie funktioniert dieser Bereich?",
     "dashboard": {
       "title": "Dein Hauptpanel",
-      "body": "Hier siehst du deinen konsolidierten Boden (m²), deine Punkte in Reife und deinen Fortschritt in den drei Säulen Fähigkeiten. Jede Aktion in der Plattform bringt Punkte und XP (Erfahrungspunkte)."
+      "body": "Hier siehst du deinen konsolidierten Boden (m²), deine Punkte in Reife und deinen Fortschritt in den Fähigkeiten (einheitliches XP). Jede Aktion in der Plattform bringt Punkte und XP (Erfahrungspunkte)."
     },
     "wallet": {
       "title": "Deine Wallet",

@@ -61,8 +61,14 @@ export default function WalletSection() {
   const { t, i18n } = useTranslation();
   const { user, profile } = useAuth();
   const { toast } = useToast();
-  const { config } = useSystemConfig();
+  const { config, isEarlyAccess, isSectionLocked } = useSystemConfig();
   const shouldReduceMotion = useReducedMotion();
+
+  // FASE EA2 — en Early Access con candado monetario activo no hay cobros
+  // visibles: fuera SEPA, conversión a participaciones, amortización, dm² y €.
+  // Quedan los Puntos comunitarios (sin valor monetario), el historial
+  // p_ledger_events y la Tienda Digital. En production todo vuelve intacto.
+  const monetaryLocked = isEarlyAccess && isSectionLocked('wallet_monetary');
 
   const [summary, setSummary] = useState(null);
   const [shares, setShares] = useState(null);
@@ -361,7 +367,9 @@ export default function WalletSection() {
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <p className="text-[10px] font-bold uppercase tracking-[0.25em] text-[#5b8370] dark:text-[#A3C9A8]">
-            {t('r3.wallet.overline', 'Tu ecosistema · 4 estados')}
+            {monetaryLocked
+              ? t('ea2.wallet.overline', 'Early Access · Puntos comunitarios')
+              : t('r3.wallet.overline', 'Tu ecosistema · 4 estados')}
           </p>
           <h1 className="text-3xl md:text-4xl font-black tracking-tight text-[#1A1612] dark:text-[#F4F1EA] mt-1">
             {t('r3.wallet.title', 'Mi Cartera')}
@@ -376,7 +384,8 @@ export default function WalletSection() {
         </div>
       </div>
 
-      {/* 4 tarjetas Hero */}
+      {/* 4 tarjetas Hero (ocultas en Early Access con candado monetario) */}
+      {!monetaryLocked && (
       <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
         {/* 1 — Suelo Firme en Propiedad */}
         <section aria-labelledby="r3-soil" className={cn(cardCls, 'bg-[#F4F1EA] text-[#1A1612] border-[#1A1612]/10 dark:bg-[#241D12] dark:text-[#F4F1EA] dark:border-white/10')}>
@@ -536,8 +545,26 @@ export default function WalletSection() {
           </p>
         </section>
       </div>
+      )}
 
-      {/* Indicador informativo anual de beneficios (256,00 €) */}
+      {/* EA2 — Early Access: Puntos comunitarios, sin valor monetario (sin dm² ni €) */}
+      {monetaryLocked && (
+      <section aria-labelledby="ea2-wallet-points" className="rounded-2xl border border-gold/30 bg-card p-5 shadow-sm">
+        <p id="ea2-wallet-points" className="text-[10px] font-black uppercase tracking-[0.22em] text-[#5b8370] dark:text-[#A3C9A8] inline-flex items-center gap-1.5">
+          <Coins size={13} /> {t('ea2.wallet.community', 'Puntos comunitarios')}
+        </p>
+        <p className="mt-3 text-4xl font-black tracking-tight tabular-nums text-[#1A1612] dark:text-[#F4F1EA]">
+          <AnimatedNumber value={totalP} />
+          <span className="ml-1 align-top text-xl font-extrabold">P</span>
+        </p>
+        <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
+          {t('ea2.wallet.no_monetary', 'En Early Access tus Puntos son comunitarios y no tienen valor monetario: no hay pagos, cobros, retiros ni conversión a participaciones.')}
+        </p>
+      </section>
+      )}
+
+      {/* Indicador informativo anual de beneficios (256,00 €) — solo en production */}
+      {!monetaryLocked && (
       <section aria-labelledby="r3-tax" className="rounded-2xl border border-border bg-card p-5 shadow-sm">
         <p id="r3-tax" className="text-[10px] font-black uppercase tracking-[0.22em] text-[#5b8370] dark:text-[#A3C9A8] inline-flex items-center gap-1.5 mb-3">
           <Landmark size={13} /> {t('r3.wallet.tax.title', 'Indicador informativo anual de beneficios')}
@@ -556,6 +583,7 @@ export default function WalletSection() {
           {t('r3.wallet.tax.note', 'Barra informativa: tus movimientos con valor en euros (aportes comunitarios, amortizaciones, conversiones y retiros) se anotan en tu indicador anual de 256,00 €.', { limit: fmtEur(tax.limit_eur) })}
         </p>
       </section>
+      )}
 
       {/* Historial de movimientos (p_ledger_events) */}
       <section aria-labelledby="r3-history" className="rounded-2xl border border-border bg-card p-5 shadow-sm">
@@ -574,7 +602,7 @@ export default function WalletSection() {
                   <span className={cn('font-black tabular-nums', p >= 0 ? 'text-[#2E4F3E] dark:text-[#A3C9A8]' : 'text-amber-700 dark:text-amber-400')}>
                     {p >= 0 ? '+' : '−'}{formatNumber(Math.abs(p))} P
                   </span>
-                  {Number(ev.eur_tax_value) > 0 && (
+                  {!monetaryLocked && Number(ev.eur_tax_value) > 0 && (
                     <span className="text-muted-foreground tabular-nums">{fmtEur(ev.eur_tax_value)} €</span>
                   )}
                   <span className="ml-auto text-muted-foreground">{new Date(ev.created_at).toLocaleString()}</span>

@@ -48,6 +48,7 @@ const EarlyAccessControlAdmin = () => {
     isEarlyAccess,
     sectionLocks,
     terraUtopiaDonateUrl,
+    terraUtopiaLinks,
     earlyAccessRoadmap,
   } = useSystemConfig();
 
@@ -60,6 +61,9 @@ const EarlyAccessControlAdmin = () => {
     target_hectares: '',
     target_cofounders: '',
     donate_url: '',
+    website_url: '',
+    paypal_url: '',
+    betterplace_url: '',
   });
 
   const fetchCandidates = useCallback(async () => {
@@ -84,15 +88,18 @@ const EarlyAccessControlAdmin = () => {
     return () => { supabase.removeChannel(ch); };
   }, [fetchCandidates]);
 
-  // Sincroniza el borrador del roadmap con la config viva
+  // Sincroniza el borrador del roadmap + esclusa triple con la config viva
   useEffect(() => {
     setRoadmapDraft({
       secured_hectares: String(earlyAccessRoadmap?.secured_hectares ?? ''),
       target_hectares: String(earlyAccessRoadmap?.target_hectares ?? ''),
       target_cofounders: String(earlyAccessRoadmap?.target_cofounders ?? ''),
       donate_url: terraUtopiaDonateUrl || '',
+      website_url: terraUtopiaLinks?.website_url ?? '',
+      paypal_url: terraUtopiaLinks?.paypal_url ?? '',
+      betterplace_url: terraUtopiaLinks?.betterplace_url ?? '',
     });
-  }, [earlyAccessRoadmap, terraUtopiaDonateUrl]);
+  }, [earlyAccessRoadmap, terraUtopiaDonateUrl, terraUtopiaLinks]);
 
   const saveRule = useCallback(async (key, pJson, pNumeric = null) => {
     const { error } = await supabase.rpc('admin_update_system_rule', {
@@ -145,6 +152,12 @@ const EarlyAccessControlAdmin = () => {
       await saveRule('early_access_roadmap', nextRoadmap);
       const url = (roadmapDraft.donate_url || '').trim();
       if (url) await saveRule('terra_utopia_donate_url', url);
+      // EA2 — esclusa triple externa: campo vacío = botón oculto
+      await saveRule('terra_utopia_links', {
+        website_url: (roadmapDraft.website_url || '').trim(),
+        paypal_url: (roadmapDraft.paypal_url || '').trim(),
+        betterplace_url: (roadmapDraft.betterplace_url || '').trim(),
+      });
       toast({ title: t('ea1.roadmap.saved', 'Avance guardado') });
     } catch (e) {
       toast({ variant: 'destructive', title: t('ea1.common.error', 'Error'), description: e.message });
@@ -291,6 +304,44 @@ const EarlyAccessControlAdmin = () => {
           </div>
         </div>
         <p className="text-[11px] text-muted-foreground mt-2">{t('ea1.roadmap.donate_hint', 'Enlace informativo sin relación con Puntos o XP.')}</p>
+
+        {/* EA2 — Esclusa triple de enlaces externos (editable en vivo) */}
+        <p className={`${labelCls} mt-4`}>{t('ea2.admin.links_title', 'Eclusa triple de enlaces externos (proyecto independiente)')}</p>
+        <div className="grid gap-3 md:grid-cols-3">
+          <div>
+            <label className={labelCls}>{t('ea2.admin.website_url', 'Sitio web (website_url)')}</label>
+            <input
+              className={inputCls}
+              type="url"
+              placeholder="https://terra-utopia.com/"
+              value={roadmapDraft.website_url}
+              onChange={(e) => setRoadmapDraft((d) => ({ ...d, website_url: e.target.value }))}
+            />
+          </div>
+          <div>
+            <label className={labelCls}>{t('ea2.admin.paypal_url', 'PayPal (paypal_url)')}</label>
+            <input
+              className={inputCls}
+              type="url"
+              placeholder="https://www.paypal.com/donate/..."
+              value={roadmapDraft.paypal_url}
+              onChange={(e) => setRoadmapDraft((d) => ({ ...d, paypal_url: e.target.value }))}
+            />
+          </div>
+          <div>
+            <label className={labelCls}>{t('ea2.admin.betterplace_url', 'betterplace.org (betterplace_url)')}</label>
+            <input
+              className={inputCls}
+              type="url"
+              placeholder="https://www.betterplace.org/..."
+              value={roadmapDraft.betterplace_url}
+              onChange={(e) => setRoadmapDraft((d) => ({ ...d, betterplace_url: e.target.value }))}
+            />
+          </div>
+        </div>
+        <p className="text-[11px] text-muted-foreground mt-2">
+          {t('ea2.admin.links_hint', 'Enlaces externos independientes: 0 Puntos / 0 XP por aportar. Un campo vacío oculta su botón en la UI.')}
+        </p>
         <div className="mt-3">
           <Button size="sm" onClick={saveRoadmap} disabled={savingKey === 'roadmap'}>
             {savingKey === 'roadmap' ? <Loader2 className="w-4 h-4 animate-spin" /> : null}

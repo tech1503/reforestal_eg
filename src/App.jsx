@@ -98,6 +98,11 @@ const AppContent = () => {
         sessionStorage.setItem('rfr_attribution', JSON.stringify({ code: ref, resolved: null, ts: Date.now() }));
         localStorage.setItem('reforestal_ref', ref);
       }
+      // FASE EA2 — origen de adquisición ?src=... (ej. tu_school) para el registro RGPD
+      const src = new URLSearchParams(window.location.search).get('src');
+      if (src) {
+        try { sessionStorage.setItem('ea_acquisition_source', src); } catch { /* noop */ }
+      }
     } catch { /* noop */ }
   }, [location.search]);
 

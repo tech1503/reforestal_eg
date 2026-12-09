@@ -11,10 +11,13 @@ import logoLandDollar from '@/assets/land-dolar-base1.webp';
 import vegReforest from '@/assets/vegetacion-reforestal.webp';
 import InfoSections from '@/pages/InfoSections';
 import logoReforestal from '@/assets/icons/logo-dorado.png';
+import { useSystemConfig } from '@/contexts/SystemConfigContext';
 
 const HomePage = () => {
   const { t } = useTranslation();
   const navigate = useNavigate();
+  // FASE EA2 — aviso legal de operador temporal en Early Access
+  const { isEarlyAccess } = useSystemConfig();
   
   const ctaPoints = t('home.cta_final_points', { returnObjects: true });
 
@@ -302,6 +305,14 @@ const HomePage = () => {
                   {t('footer.impressum')}
               </button>
             </div>
+
+            {/* FASE EA2 — Aviso legal Early Access (operador temporal) */}
+            {isEarlyAccess && (
+              <p className="max-w-2xl text-center text-xs leading-relaxed text-muted-foreground">
+                {t('footer.ea_notice', 'Reforestal · Early Access — plataforma comunitaria gratuita, sin pagos ni suscripciones · proyecto en preparación para futura transferencia a Reforestal eG en constitución · Operador temporal:')}{' '}
+                <span className="font-bold text-foreground">Peter Rosinski</span>
+              </p>
+            )}
 
             {/* Redes Sociales - Instagram */}
             <div className="flex items-center justify-center">

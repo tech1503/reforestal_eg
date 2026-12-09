@@ -16,7 +16,8 @@ import {
   ShieldCheck,
   ShoppingBag,
   Scale,
-  Ticket
+  Ticket,
+  Rocket
 } from 'lucide-react';
 import { useAuth } from '@/contexts/SupabaseAuthContext';
 import { useSystemConfig } from '@/contexts/SystemConfigContext';
@@ -45,7 +46,8 @@ const Sidebar = ({ activeSection, setActiveSection, isOpen, onClose }) => {
   const navigate = useNavigate();
   const shouldReduceMotion = useReducedMotion();
   // Fase 10: candados «Próximamente» desde ui_feature_flags (BD, en vivo)
-  const { config } = useSystemConfig();
+  // FASE EA2: candados dinámicos section_locks (reversibles desde /admin)
+  const { config, isSectionLocked } = useSystemConfig();
   const flags = uiFeatureFlags(config);
 
   const basePath = '/dashboard';
@@ -147,6 +149,15 @@ const Sidebar = ({ activeSection, setActiveSection, isOpen, onClose }) => {
       href: `${basePath}/founding_members`,
       translationKey: 'navigation.founding_members'
     },
+    {
+      // FASE EA2 — Cofundadores + ranking pionero (siempre disponible en Early Access)
+      id: 'cofounders',
+      label: t('navigation.cofounders', 'Cofundadores'),
+      icon: Rocket,
+      locked: false,
+      href: `${basePath}/cofounders`,
+      translationKey: 'navigation.cofounders'
+    },
   ];
 
   const handleNavigation = (item) => {
@@ -208,7 +219,8 @@ const Sidebar = ({ activeSection, setActiveSection, isOpen, onClose }) => {
         <nav className="flex-1 overflow-y-auto py-6 px-3 space-y-2" aria-label={t('navigation.menu', 'Navegación principal')}>
           {menuItems.map((item) => {
              const isActive = activeSection === item.id;
-             const isLocked = item.locked;
+             // FASE EA2 — candado dinámico por sección (section_locks, reversible desde /admin)
+             const isLocked = item.locked || isSectionLocked(item.id);
              const isHighlight = item.id === 'quests'; 
              
              return (

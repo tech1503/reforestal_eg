@@ -18,6 +18,7 @@ import {
   buyInQuote, missionAccess, weeklyCheckinState, WEEKLY_CHECKIN_DAYS, WEEKLY_CHECKIN_REWARD,
 } from '@/utils/phase5MissionsSkillTree';
 import { useSystemConfig } from '@/contexts/SystemConfigContext';
+import TerraUtopiaAirlockCard from '@/components/early-access/TerraUtopiaAirlockCard';
 import { ruleJson } from '@/utils/phase95SystemConfig';
 
 // R4-B — formato de cuenta atrás para la maduración de slots
@@ -64,7 +65,7 @@ const QuestsSection = () => {
   const [activeTab, setActiveTab] = useState('waves'); // 'waves' | 'active' | 'completed'
 
   // R4-B — multiplicador XP aditivo + unlock-slots (flags vivos desde ui_feature_flags)
-  const { config } = useSystemConfig();
+  const { config, isEarlyAccess } = useSystemConfig();
   const r4Flags = ruleJson(config, 'ui_feature_flags', {}) || {};
   const slotsEnabled = r4Flags.fgo_unlock_slots_enabled !== false;
   const [r4, setR4] = useState({ mult: null, slots: [], nodes: [], done: new Set(), loading: true });
@@ -601,6 +602,26 @@ const QuestsSection = () => {
     <div className="relative w-full overflow-hidden rounded-3xl shadow-sm bg-card border border-border">
       <div className="p-5 md:p-8 space-y-6">
         <SectionIntro id="quests" />
+        {/* FASE EA2 — Early Access: pionero + cofundadores + esclusa externa (sin dm² ni cobros) */}
+        {isEarlyAccess && (
+          <div className="space-y-4">
+            <div className="flex flex-wrap items-center gap-3 rounded-2xl border border-gold/30 bg-muted/30 p-4">
+              <span className="rounded-full bg-gold/15 px-3 py-1 text-[10px] font-black uppercase tracking-widest text-gold border border-gold/30">
+                {t('ea2.badge.pioneer', 'Pionero Early Access')}
+              </span>
+              <p className="min-w-[200px] flex-1 text-xs text-muted-foreground">
+                {t('ea2.banner.desc', 'Early Access es gratuito y sin cobros: explora las misiones, suma XP unificado y únete a los cofundadores pioneros.')}
+              </p>
+              <Button
+                onClick={() => navigate('/dashboard/cofounders')}
+                className="h-10 rounded-xl bg-gradient-gold px-4 text-sm font-black text-[#063127] shadow-glow"
+              >
+                {t('ea2.banner.cta', 'Ver cofundadores')}
+              </Button>
+            </div>
+            <TerraUtopiaAirlockCard />
+          </div>
+        )}
         {/* Cabecera Principal */}
         <div className="flex items-center justify-between flex-wrap gap-4 mb-8">
             <div className="flex items-center gap-3">

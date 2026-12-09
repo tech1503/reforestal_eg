@@ -10,7 +10,9 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { useToast } from '@/components/ui/use-toast';
 import { useSystemConfig } from '@/contexts/SystemConfigContext';
+import TerraUtopiaAirlockCard from '@/components/early-access/TerraUtopiaAirlockCard';
 import { ruleJson } from '@/utils/phase95SystemConfig';
+import { useNavigate } from 'react-router-dom';
 
 // C3 — formato de cuenta atrás para la maduración de slots
 const fmtDur = (ms) => {
@@ -46,7 +48,8 @@ const SkillTreeSection = () => {
   const { user } = useAuth();
   const { toast } = useToast();
   const shouldReduceMotion = useReducedMotion();
-  const { config } = useSystemConfig();
+  const { config, isEarlyAccess } = useSystemConfig();
+  const navigate = useNavigate();
   const flags = ruleJson(config, 'ui_feature_flags', {}) || {};
   const slotsEnabled = flags.fgo_unlock_slots_enabled !== false;
 
@@ -174,6 +177,27 @@ const SkillTreeSection = () => {
           </div>
         </div>
 
+        {/* FASE EA2 — Early Access: pionero + cofundadores + esclusa externa */}
+        {isEarlyAccess && (
+          <div className="space-y-4">
+            <div className="flex flex-wrap items-center gap-3 rounded-2xl border border-gold/30 bg-muted/30 p-4">
+              <span className="rounded-full bg-gold/15 px-3 py-1 text-[10px] font-black uppercase tracking-widest text-gold border border-gold/30">
+                {t('ea2.badge.pioneer', 'Pionero Early Access')}
+              </span>
+              <p className="min-w-[200px] flex-1 text-xs text-muted-foreground">
+                {t('ea2.banner.desc', 'Early Access es gratuito y sin cobros: explora las misiones, suma XP unificado y únete a los cofundadores pioneros.')}
+              </p>
+              <Button
+                onClick={() => navigate('/dashboard/cofounders')}
+                className="h-10 rounded-xl bg-gradient-gold px-4 text-sm font-black text-[#063127] shadow-glow"
+              >
+                {t('ea2.banner.cta', 'Ver cofundadores')}
+              </Button>
+            </div>
+            <TerraUtopiaAirlockCard />
+          </div>
+        )}
+
         {slotsEnabled && (
           <section aria-labelledby="c3-tree-slots" className="rounded-2xl border border-border bg-muted/20 p-4 md:p-5">
             <div className="flex flex-wrap items-center justify-between gap-2 mb-1">
@@ -227,7 +251,11 @@ const SkillTreeSection = () => {
                       </>
                     )}
                     {state === 'EMPTY' && !allowed && (
-                      <p className="mt-2 text-[10px] text-muted-foreground">{t('c3.tree.locked_slot', 'Este slot se desbloquea al subir tu etapa de participaciones (pagadas + reservadas).')}</p>
+                      <p className="mt-2 text-[10px] text-muted-foreground">
+                        {isEarlyAccess && idx >= 2
+                          ? t('ea2.slots.opens_with_eg', 'Este slot se abre con la futura cooperativa.')
+                          : t('c3.tree.locked_slot', 'Este slot se desbloquea al subir tu etapa de participaciones (pagadas + reservadas).')}
+                      </p>
                     )}
                     {state !== 'EMPTY' && node && (
                       <>

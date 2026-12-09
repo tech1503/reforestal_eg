@@ -47,6 +47,14 @@ export const EA1_DEFAULT_ROADMAP = {
 export const EA1_DEFAULT_DONATE_URL = 'https://terrautopia.org';
 export const EA1_DEFAULT_PHASE_MODE = 'early_access';
 
+// FASE EA2 — esclusa triple externa (editable en /admin vía
+// terra_utopia_links; terra_utopia_donate_url se conserva por compatibilidad EA1)
+export const EA2_DEFAULT_TERRA_UTOPIA_LINKS = {
+  website_url: 'https://terra-utopia.com/',
+  paypal_url: 'https://www.paypal.com/donate/?hosted_button_id=YJ8JA9UAC36NN',
+  betterplace_url: 'https://www.betterplace.org/de/projects/88748',
+};
+
 const ea1Rule = (config, key) =>
   (Array.isArray(config?.rules) ? config.rules : []).find((r) => r && r.rule_key === key);
 
@@ -81,6 +89,17 @@ export const readEarlyAccessRoadmap = (config) => {
 export const readTerraUtopiaDonateUrl = (config) => {
   const v = ea1Rule(config, 'terra_utopia_donate_url')?.json_value;
   return typeof v === 'string' && v.trim() ? v.trim() : EA1_DEFAULT_DONATE_URL;
+};
+
+export const readTerraUtopiaLinks = (config) => {
+  const out = { ...EA2_DEFAULT_TERRA_UTOPIA_LINKS };
+  const v = ea1Rule(config, 'terra_utopia_links')?.json_value;
+  if (v && typeof v === 'object' && !Array.isArray(v)) {
+    for (const k of Object.keys(EA2_DEFAULT_TERRA_UTOPIA_LINKS)) {
+      if (typeof v[k] === 'string') out[k] = v[k];
+    }
+  }
+  return out;
 };
 
 export const SystemConfigProvider = ({ children }) => {
@@ -126,6 +145,7 @@ export const SystemConfigProvider = ({ children }) => {
       sectionLocks,
       isSectionLocked: (key) => sectionLocks[key] === true,
       terraUtopiaDonateUrl: readTerraUtopiaDonateUrl(config),
+      terraUtopiaLinks: readTerraUtopiaLinks(config),
       earlyAccessRoadmap: readEarlyAccessRoadmap(config),
     };
   }, [raw, loaded, load]);
@@ -147,6 +167,7 @@ export const useSystemConfig = () => {
       sectionLocks: { ...EA1_DEFAULT_SECTION_LOCKS },
       isSectionLocked: (key) => EA1_DEFAULT_SECTION_LOCKS[key] === true,
       terraUtopiaDonateUrl: EA1_DEFAULT_DONATE_URL,
+      terraUtopiaLinks: { ...EA2_DEFAULT_TERRA_UTOPIA_LINKS },
       earlyAccessRoadmap: { ...EA1_DEFAULT_ROADMAP },
     };
   }
