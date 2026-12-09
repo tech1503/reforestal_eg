@@ -11,7 +11,8 @@
       "early_desc": "Phase actuelle : tout est gratuit, sans paiements. Les fonctions de paiement sont désactivées dans la base de données.",
       "prod_desc": "Le passage en production active les paiements coopératifs. Cette action est journalisée.",
       "confirm_production": "Confirmes-tu le passage en Production ? Les paiements coopératifs seront activés sur toute la plateforme.",
-      "switched": "Phase mise à jour"
+      "switched": "Phase mise à jour",
+      "prod_unlock_hint": "Passer en Production déverrouille en 1 clic les 6 RPC de paiement et toutes les sections coopératives : les verrous ci-dessous sont désactivés."
     },
     "locks": {
       "title": "Verrous par section",
@@ -23,7 +24,8 @@
       "field_pioneer": "Pionnier de terrain D2D",
       "wallet_monetary": "Fonctions monétaires du portefeuille",
       "locked": "Verrouillée",
-      "unlocked": "Active"
+      "unlocked": "Active",
+      "prod_unlocked": "Tout déverrouillé en Production"
     },
     "roadmap": {
       "title": "Avancement du terrain et lien de soutien",
@@ -152,10 +154,10 @@
     "auth": {
       "gdpr": "J’accepte que, à l’avenir, mon profil et mon graphe de réseau soient transférés vers Reforestal eG en constitution (RGPD). Plateforme gratuite : sans paiements ni abonnements.",
       "gdpr_required": "Tu dois accepter le consentement RGPD pour continuer.",
-      "legal": "Reforestal · Early Access — plateforme communautaire gratuite, sans paiements ni abonnements · projet en préparation pour un futur transfert vers Reforestal eG en constitution · Opérateur :"
+      "legal": "Reforestal · Early Access — plateforme communautaire · projet en préparation en vue d'un futur transfert à Reforestal eG, actuellement en cours de constitution · Opérateur :"
     },
     "legal": {
-      "operator": "Reforestal · Early Access — plateforme communautaire gratuite, sans paiements ni abonnements · projet en préparation pour un futur transfert vers Reforestal eG en constitution · Opérateur :"
+      "operator": "Reforestal · Early Access — plateforme communautaire · projet en préparation en vue d'un futur transfert à Reforestal eG, actuellement en cours de constitution · Opérateur :"
     },
     "admin": {
       "links_title": "Triple lien de soutien externe (projet indépendant)",
@@ -163,6 +165,30 @@
       "paypal_url": "PayPal (paypal_url)",
       "betterplace_url": "betterplace.org (betterplace_url)",
       "links_hint": "Liens externes indépendants : 0 point / 0 XP par contribution. Un champ vide masque son bouton dans l’interface."
+    },
+    "dashboard": {
+      "share": "Partager mon lien",
+      "share_hint": "Partage ton lien personnel www.reforest.al/[nickname] pour rassembler des alliés dans ton réseau mycélium.",
+      "share_modal_title": "Partager mon lien",
+      "share_modal_desc": "Partage ton lien personnel et invite tes alliés à rejoindre ton réseau mycélium.",
+      "share_modal_cta": "Ouvrir mon réseau mycélium",
+      "soil": {
+        "state": "Communauté → Pionnier"
+      },
+      "wallet": {
+        "total": "Points communautaires (P)"
+      },
+      "land": {
+        "cta": "Ouvrir mon réseau mycélium"
+      },
+      "cofounders": {
+        "title": "Cofondateurs et classement",
+        "sub": "Rejoins le cercle des cofondateurs pionniers et suis ta position au classement.",
+        "cta": "Voir cofondateurs et classement"
+      }
+    },
+    "myzel": {
+      "gift_ok_desc": "Apport enregistré : +{{xp}} XP et reconnaissance communautaire (0 points)."
     }
   },
   "common": {
@@ -3137,7 +3163,7 @@
     "badge": "Bientôt",
     "back": "Retour au tableau de bord",
     "growing": "On continue de planter dans le mycélium…",
-    "safe_note": "Rien n’a été supprimé : cette section est verrouillée et peut être activée à tout moment depuis le panneau d’administration. Tes points, quêtes et données restent intacts.",
+    "safe_note": "Cette section est temporairement bloquée ; nous travaillons pour vous offrir le meilleur.",
     "default": {
       "title": "Cette section arrive bientôt",
       "desc": "En préparation pour la prochaine étape : tandis que nous avançons sur la protection des premières terres à Pastaza et consolidons notre cercle de cofondateurs, nous préparons cet espace pour la coopérative."
@@ -3201,6 +3227,36 @@
     "n7": {
       "title": "Participations coopératives et tranches à 0 % TVA",
       "body": "Chaque participation vaut 0,01 € (1 dm² nominal). Les tranches répartissent le paiement en mensualités : 0 % TVA, 0 % d’intérêts, pause en libre-service et remboursement anticipé, le tout par SEPA (Skatbank)."
+    },
+    "ea": {
+      "n1": {
+        "title": "Amazonie vivante à Pastaza",
+        "body": "Communautés de Pastaza, Équateur : chakra amazonienne avec espèces natives, cacao fin d’arôme et vanille."
+      },
+      "n2": {
+        "title": "Travail d’équipe avec {{partner}}",
+        "body": "Deux voies complémentaires : {{partner}} encourage l’éducation environnementale et sécurise les premières zones de forêt en Équateur ; Reforestal tisse la communauté et le futur modèle agroforestier."
+      },
+      "n3": {
+        "title": "Missions et XP unifié",
+        "body": "Défis autour de la chakra amazonienne, XP unifié et arbre de compétences pour grandir en réseau."
+      },
+      "n4": {
+        "title": "Réseau mycélium et points communautaires",
+        "body": "Avec ton lien personnel {{myLink}}, tu tisses ton réseau de relations. Les points communautaires sont une reconnaissance sans valeur monétaire, échangeables dans la boutique numérique."
+      },
+      "n5": {
+        "title": "Le chemin vers Reforestal eG",
+        "body": "Cercle des cofondateurs pionniers et les premiers hectares aux côtés de {{partner}}."
+      },
+      "chip": {
+        "cofounders": "Cofondateurs",
+        "tranches": "Participations et tranches",
+        "trueque": "Marché communautaire",
+        "governance": "Votes de la coopérative",
+        "serendipity": "Tirages communautaires",
+        "field_pioneer": "Pionniers de terrain"
+      }
     }
   },
   "pageQr": {

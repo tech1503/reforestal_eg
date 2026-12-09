@@ -309,7 +309,7 @@ const HomePage = () => {
             {/* FASE EA2 — Aviso legal Early Access (operador temporal) */}
             {isEarlyAccess && (
               <p className="max-w-2xl text-center text-xs leading-relaxed text-muted-foreground">
-                {t('footer.ea_notice', 'Reforestal · Early Access — plataforma comunitaria gratuita, sin pagos ni suscripciones · proyecto en preparación para futura transferencia a Reforestal eG en constitución · Operador temporal:')}{' '}
+                {t('footer.ea_notice', 'Reforestal · Early Access — plataforma comunitaria, · proyecto en preparación para futura transferencia a Reforestal eG en constitución · Operador temporal:')}{' '}
                 <span className="font-bold text-foreground">Peter Rosinski</span>
               </p>
             )}

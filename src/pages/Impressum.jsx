@@ -92,7 +92,7 @@ const Impressum = () => {
                           <div className="mt-6 rounded-lg border border-gold/30 bg-muted/30 p-4">
                             <p className="text-sm font-bold text-foreground">{t('impressum.ea_title', 'Early Access — operador temporal')}</p>
                             <p className="mt-1 text-sm leading-relaxed">
-                              {t('impressum.ea_note', 'Reforestal · Early Access es una plataforma comunitaria gratuita, sin pagos ni suscripciones, en preparación para su futura transferencia a Reforestal eG en constitución. Operador temporal:')}{' '}
+                              {t('impressum.ea_note', 'Reforestal · Early Access es una plataforma comunitaria, en preparación para su futura transferencia a Reforestal eG en constitución. Operador temporal:')}{' '}
                               <strong className="text-foreground">Peter Rosinski</strong>
                             </p>
                           </div>

@@ -29,7 +29,7 @@ const MIG2 = 'supabase/migrations/20261209090000_ea2_terra_utopia_links_and_cons
 const mig = read(MIG2);
 const noC = mig.replace(/--[^\n]*/g, '');
 
-const { rpcMock, toastMock, tMock, ea2State, authState } = vi.hoisted(() => {
+const { rpcMock, toastMock, tMock, ea2State, authState, financialState, ea4Fin } = vi.hoisted(() => {
   const rankingPayload = {
     ok: true,
     ranking: [
@@ -62,11 +62,38 @@ const { rpcMock, toastMock, tMock, ea2State, authState } = vi.hoisted(() => {
     return Promise.resolve({ data: { ok: true }, error: null });
   });
   const toastMock = vi.fn();
+  let flatEsCache = null;
   const tMock = (key, def, opts) => {
-    let s = typeof def === 'string' ? def : key;
+    // EA4: las claves nuevas (ea2.dashboard.*, conceptRoadmap.ea.*, ea2.myzel.*)
+    // se resuelven desde el locale real es.json para afirmar el texto real.
+    if (!flatEsCache) {
+      const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
+      const tree = JSON.parse(fs.readFileSync(path.join(root, 'src/locales/es.json'), 'utf8'));
+      flatEsCache = {};
+      const walk = (o, p) => {
+        for (const [k, v] of Object.entries(o)) {
+          const kk = p ? p + '.' + k : k;
+          if (v && typeof v === 'object') walk(v, kk); else flatEsCache[kk] = v;
+        }
+      };
+      walk(tree, '');
+    }
+    const isEa4 = typeof key === 'string' && (key.startsWith('ea2.dashboard.') || key.startsWith('conceptRoadmap.ea.') || key.startsWith('ea2.myzel.'));
+    let s = isEa4 && typeof flatEsCache[key] === 'string' ? flatEsCache[key] : (typeof def === 'string' ? def : key);
     if (opts && typeof opts === 'object') s = s.replace(/\{\{(\w+)\}\}/g, (m, k) => (opts[k] !== undefined ? String(opts[k]) : m));
     return s;
   };
+  // EA4 — override puntual de useFinancial solo en los tests que lo pidan
+  const financialState = {
+    landDollar: { status: 'ROOTED' },
+    impactCredits: 50,
+    immatureBalance: 0,
+    matureBalance: 0,
+    consolidatedDm2: 0,
+    loading: false,
+    refreshFinancials: async () => {},
+  };
+  const ea4Fin = { override: false };
   const ea2State = {
     config: { rules: [] },
     raw: null,
@@ -95,7 +122,7 @@ const { rpcMock, toastMock, tMock, ea2State, authState } = vi.hoisted(() => {
     signOut: vi.fn(async () => {}),
     handleAuthRedirect: vi.fn(),
   };
-  return { rpcMock, toastMock, tMock, ea2State, authState };
+  return { rpcMock, toastMock, tMock, ea2State, authState, financialState, ea4Fin };
 });
 
 vi.mock('@/lib/customSupabaseClient', () => {
@@ -165,6 +192,25 @@ vi.mock('@/components/myzel/AnastomosePanel', () => ({ default: () => null }));
 vi.mock('@/components/ForgotPasswordModal', () => ({ default: () => null }));
 vi.mock('@/components/ThemeSwitcher', () => ({ default: () => null }));
 vi.mock('@/components/ui/LanguageSwitcher', () => ({ default: () => null }));
+
+// EA4 — useFinancial con override puntual (solo cuando ea4Fin.override = true)
+vi.mock('@/contexts/FinancialContext', async () => {
+  const actual = await vi.importActual('@/contexts/FinancialContext');
+  return {
+    ...actual,
+    useFinancial: () => (ea4Fin.override ? financialState : actual.useFinancial()),
+  };
+});
+
+// EA4 — hijos pesados de DashboardSection: stubs ligeros
+vi.mock('@/components/LandDollarDisplay', () => ({ default: () => null }));
+vi.mock('@/components/sections/XpProgressionPanel', () => ({ default: () => null }));
+vi.mock('@/components/sections/SectionIntro', () => ({ default: () => null }));
+vi.mock('@/components/ui/PillarXpBars', () => ({ default: () => null }));
+vi.mock('@/components/ui/AnimatedNumber', async () => {
+  const React = await import('react');
+  return { default: ({ value }) => React.createElement('span', null, String(value)) };
+});
 
 const EA_DEFAULT_LOCKS = { tranches: true, trueque: true, governance: true, serendipity: true, field_pioneer: true, wallet_monetary: true };
 const resetEaState = () => {
@@ -523,6 +569,165 @@ describe('EA2 — Locales: paridad ea2.* en 4 idiomas, 0 §, 0 "terra utopia" en
     for (const lang of langs) {
       const raw = read(`src/locales/${lang}.json`);
       expect(raw).not.toMatch(/tres pilares|three pillars|drei Säulen|trois piliers/i);
+    }
+  });
+});
+
+describe('EA4 — Interruptor 1-clic real (SystemConfigContext + uiFeatureFlags unificadas)', () => {
+  it('makeIsSectionLocked: al pasar phase_mode a production todos los candados devuelven false automáticamente', async () => {
+    const mod = await import('@/contexts/SystemConfigContext');
+    const locksOn = { tranches: true, trueque: true, governance: true, serendipity: true, field_pioneer: true, wallet_monetary: true };
+    const ea = mod.makeIsSectionLocked(true, locksOn);
+    for (const k of ['tranches', 'trueque', 'governance', 'serendipity', 'field_pioneer']) expect(ea(k)).toBe(true);
+    const prod = mod.makeIsSectionLocked(false, locksOn);
+    for (const k of ['tranches', 'trueque', 'governance', 'serendipity', 'field_pioneer', 'wallet_monetary']) expect(prod(k)).toBe(false);
+    const src = read('src/contexts/SystemConfigContext.jsx');
+    expect(src).toContain('Boolean(isEarlyAccess && sectionLocks?.[key] === true)');
+    expect(src).toContain('withSyncedUiFlags');
+  });
+
+  it('uiFeatureFlags(config, ea): production habilita por defecto las 4 secciones cooperativas; early_access deriva de !candado', async () => {
+    const { uiFeatureFlags } = await import('@/utils/phase95SystemConfig');
+    const cfgSeed = { rules: [{ rule_key: 'ui_feature_flags', json_value: { sorteos_comunitarios: false, field_pioneer_d2d: false, governance_voting: false, anastomose_in_person: false, trueque_physical_shipping: false } }] };
+    const prod = uiFeatureFlags(cfgSeed, { isEarlyAccess: false, sectionLocks: { governance: true, serendipity: true, field_pioneer: true } });
+    expect(prod.governance_voting).toBe(true);
+    expect(prod.sorteos_comunitarios).toBe(true);
+    expect(prod.field_pioneer_d2d).toBe(true);
+    expect(prod.anastomose_in_person).toBe(true);
+    const ea = uiFeatureFlags(cfgSeed, { isEarlyAccess: true, sectionLocks: { governance: true, serendipity: false, field_pioneer: true } });
+    expect(ea.governance_voting).toBe(false);
+    expect(ea.sorteos_comunitarios).toBe(true);
+    expect(ea.field_pioneer_d2d).toBe(false);
+    // llamada legacy de 1 argumento intacta
+    const legacy = uiFeatureFlags(cfgSeed);
+    expect(legacy.governance_voting).toBe(false);
+    expect(legacy.sorteos_comunitarios).toBe(false);
+  });
+
+  it('EarlyAccessControlAdmin: aviso de desbloqueo 1-clic e insignia «Todo desbloqueado en Producción» con candados deshabilitados', () => {
+    const src = read('src/components/admin/EarlyAccessControlAdmin.jsx');
+    expect(src).toContain('ea1.phase.prod_unlock_hint');
+    expect(src).toContain('ea1.locks.prod_unlocked');
+    expect(src).toContain("phaseMode === 'production'");
+    expect(src).toContain('disabled={prodMode || savingKey === s.key}');
+  });
+});
+
+describe('EA4 — DashboardSection: cero fugas €/dm² en early_access y producción 100 % intacta', () => {
+  beforeEach(() => { ea4Fin.override = true; });
+  afterEach(() => { ea4Fin.override = false; });
+
+  it('early_access: sin Guthaben/Förder-Kontingent/0 % IVA/€/dm²/100 P = 1 dm² y sí enlaza a /dashboard/cofounders', async () => {
+    const { default: DashboardSection } = await import('@/components/sections/DashboardSection');
+    const { container } = render(<MemoryRouter><DashboardSection /></MemoryRouter>);
+    await waitFor(() => expect(screen.getByText('Compartir mi enlace')).toBeTruthy());
+    expect(screen.queryByText('Mercado Comunitario')).toBeNull();
+    expect(screen.getByText('Ver cofundadores')).toBeTruthy();
+    expect(screen.getByText('Cofundadores y Ranking')).toBeTruthy();
+    expect(screen.getByText('Comunidad → Pionero')).toBeTruthy();
+    const txt = container.textContent;
+    for (const bad of ['Guthaben', 'Förder-Kontingent', '0 % IVA', '€', 'dm²', '100 P = 1 dm²', 'Reservados', 'Saldo permanente', 'Respaldo cooperativo', 'Ampliar participaciones']) {
+      expect(txt, bad).not.toContain(bad);
+    }
+    expect(container.innerHTML).not.toContain('100 P = 1 dm²');
+    expect(txt).toContain('Puntos Comunitarios (P)');
+  });
+
+  it('production: vuelve intacto (Guthaben €, Förder-Kontingent, 0 % IVA, dm², Mercado Comunitario y tooltip 100 P = 1 dm²)', async () => {
+    ea2State.phaseMode = 'production';
+    ea2State.isEarlyAccess = false;
+    ea2State.sectionLocks = { tranches: false, trueque: false, governance: false, serendipity: false, field_pioneer: false, wallet_monetary: false };
+    const { default: DashboardSection } = await import('@/components/sections/DashboardSection');
+    const { container } = render(<MemoryRouter><DashboardSection /></MemoryRouter>);
+    await waitFor(() => expect(screen.getByText(/Guthaben/)).toBeTruthy());
+    expect(container.textContent).toContain('Förder-Kontingent');
+    expect(container.textContent).toContain('0 % IVA');
+    expect(container.textContent).toContain('€');
+    expect(container.textContent).toContain('dm²');
+    expect(screen.getByText('Mercado Comunitario')).toBeTruthy();
+    expect(screen.getByText('Regalar Land-Dollar')).toBeTruthy();
+    expect(container.innerHTML).toContain('100 P = 1 dm²');
+  });
+});
+
+describe('EA4 — MyzelGiftPanel: sin aviso fiscal en € durante early_access', () => {
+  beforeEach(() => { ea4Fin.override = true; });
+  afterEach(() => { ea4Fin.override = false; });
+
+  it('early_access no renderiza «256,00 €» ni «€»; production conserva el aviso intacto', async () => {
+    const { default: MyzelGiftPanel } = await import('@/components/sections/MyzelGiftPanel');
+    const { container, unmount } = render(<MyzelGiftPanel />);
+    expect(container.textContent).not.toContain('256,00 €');
+    expect(container.textContent).not.toContain('€');
+    expect(screen.getByText('Tu saldo de Puntos')).toBeTruthy();
+    unmount();
+    ea2State.phaseMode = 'production';
+    ea2State.isEarlyAccess = false;
+    ea2State.sectionLocks = { tranches: false, trueque: false, governance: false, serendipity: false, field_pioneer: false, wallet_monetary: false };
+    const { container: c2 } = render(<MyzelGiftPanel />);
+    expect(c2.textContent).toContain('256,00 €');
+  });
+});
+
+describe('EA4 — ConceptRoadmapWidget: roadmap EA reversible (5 nodos Pastaza) vs 7 nodos originales en production', () => {
+  it('early_access muestra los 5 nodos ecológicos con terra utopia e.V. en minúscula y chips dinámicos', async () => {
+    const { default: ConceptRoadmapWidget } = await import('@/components/sections/ConceptRoadmapWidget');
+    const { container } = render(<MemoryRouter><ConceptRoadmapWidget /></MemoryRouter>);
+    expect(screen.getByText(/Amazonía viva en Pastaza/)).toBeTruthy();
+    expect(screen.getByText(/Misiones y XP unificado/)).toBeTruthy();
+    expect(screen.getByText(/Red Micelio y Puntos Comunitarios/)).toBeTruthy();
+    expect(screen.getByText(/Camino hacia Reforestal eG/)).toBeTruthy();
+    // nodo 2: el cuerpo inyecta {{partner}} en minúscula desde JSX
+    fireEvent.click(screen.getByText(/Trabajo en equipo con/));
+    await waitFor(() => expect(container.textContent).toContain('terra utopia e.V.'));
+    expect(container.textContent).not.toMatch(/Terra Utopia/);
+    // nodo 5: chips dinámicos conectados a los candados reversibles
+    fireEvent.click(screen.getByText(/Camino hacia Reforestal eG/));
+    await waitFor(() => expect(container.textContent).toContain('Pioneros de Campo'));
+    expect(container.textContent).toContain('Cofundadores');
+    expect(container.textContent).toContain('Sorteos Comunitarios');
+    const src = read('src/components/sections/ConceptRoadmapWidget.jsx');
+    expect(src).toContain('EA_NODE_DEFS');
+    expect(src).not.toMatch(/terra utopia/i);
+  });
+
+  it('production conserva los 7 nodos originales intactos', async () => {
+    ea2State.phaseMode = 'production';
+    ea2State.isEarlyAccess = false;
+    ea2State.sectionLocks = { tranches: false, trueque: false, governance: false, serendipity: false, field_pioneer: false, wallet_monetary: false };
+    const { default: ConceptRoadmapWidget } = await import('@/components/sections/ConceptRoadmapWidget');
+    const { container } = render(<MemoryRouter><ConceptRoadmapWidget /></MemoryRouter>);
+    for (let i = 1; i <= 7; i++) expect(screen.getByText('conceptRoadmap.n' + i + '.title')).toBeTruthy();
+    expect(container.textContent).not.toContain('Amazonía viva en Pastaza');
+  });
+});
+
+describe('EA4 — Locales: claves nuevas en 4 idiomas, placeholders idénticos, sin €/§/terra utopia literal', () => {
+  const langs = ['es', 'de', 'en', 'fr'];
+  const flat = (o, pfx = '', out = {}) => {
+    for (const [k, v] of Object.entries(o)) {
+      const p = pfx ? `${pfx}.${k}` : k;
+      if (v && typeof v === 'object') flat(v, p, out); else out[p] = v;
+    }
+    return out;
+  };
+  const ph = (s) => (String(s).match(/\{\{\w+\}\}/g) || []).sort().join(',');
+
+  it('conceptRoadmap.ea.*, ea2.dashboard.*, ea2.myzel.* y las claves admin EA4 existen en los 4 idiomas con paridad de placeholders', () => {
+    const maps = {};
+    for (const lang of langs) maps[lang] = flat(JSON.parse(read(`src/locales/${lang}.json`)));
+    const prefixes = ['conceptRoadmap.ea.', 'ea2.dashboard.', 'ea2.myzel.'];
+    const keys = Object.keys(maps.es).filter((k) => prefixes.some((p) => k.startsWith(p)))
+      .concat(['ea1.phase.prod_unlock_hint', 'ea1.locks.prod_unlocked']);
+    expect(keys.length).toBeGreaterThanOrEqual(30);
+    for (const lang of langs) {
+      for (const k of keys) {
+        const v = maps[lang][k];
+        expect(typeof v, `${lang}:${k}`).toBe('string');
+        expect(/terra utopia/i.test(v), `${lang}:${k}`).toBe(false);
+        expect(/[§€]/.test(v), `${lang}:${k}`).toBe(false);
+        expect(ph(v), `${lang}:${k}`).toBe(ph(maps.es[k]));
+      }
     }
   });
 });

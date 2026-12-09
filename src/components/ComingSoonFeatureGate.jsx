@@ -121,7 +121,7 @@ const ComingSoonFeatureGate = ({ flagKey, eaLockKey, cofoundersCta = false }) =>
           <div className="mt-5 inline-flex items-start gap-2 rounded-2xl border border-emerald-500/25 bg-emerald-50 dark:bg-emerald-950/30 px-4 py-3 text-left">
             <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600 dark:text-emerald-400" />
             <p className="text-[11px] leading-relaxed text-emerald-800 dark:text-emerald-200/80 font-semibold">
-              {t('comingSoon.safe_note', 'Nada se ha eliminado: esta sección está bloqueada con candado y se puede activar en cualquier momento desde el panel de administración. Tus puntos, misiones y datos siguen intactos.')}
+              {t('comingSoon.safe_note', 'Esta sección está bloqueada momentaneamente, estamos trabajando para brindarte lo mejor.')}
             </p>
           </div>
 

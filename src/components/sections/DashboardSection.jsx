@@ -76,7 +76,8 @@ const DashboardSection = () => {
   } = useFinancial();
 
   // R2-B — tarjeta resumen conectada en vivo a get_member_share_summary()
-  const { config, isEarlyAccess } = useSystemConfig();
+  // EA4 — flujo único de candados (isSectionLocked ya incluye isEarlyAccess)
+  const { config, isEarlyAccess, isSectionLocked } = useSystemConfig();
   const dm2m2 = dm2PerM2(config);
   const [shareSummary, setShareSummary] = useState(null);
   // S2 — saldos vivos: Puntos (P) vía get_p_wallet_summary y XP vía get_user_xp_and_progression_summary
@@ -225,7 +226,7 @@ const DashboardSection = () => {
             </p>
             {isEarlyAccess && (
               <p className="mt-1 max-w-2xl text-[11px] font-medium text-muted-foreground">
-                {t('ea2.legal.operator', 'Reforestal · Early Access — plataforma comunitaria gratuita, sin pagos ni suscripciones · proyecto en preparación para futura transferencia a Reforestal eG en constitución · Operador:')}{' '}
+                {t('ea2.legal.operator', 'Reforestal · Early Access — plataforma comunitaria, · proyecto en preparación para futura transferencia a Reforestal eG en constitución · Operador:')}{' '}
                 <strong className="text-foreground">Peter Rosinski</strong>
               </p>
             )}
@@ -234,12 +235,15 @@ const DashboardSection = () => {
           <motion.div {...magneticHover} className="flex flex-wrap items-center justify-center sm:justify-end gap-3">
             <Button
               onClick={() => setIsGiftModalOpen(true)}
-              title={t('dashboard.direct.gift_hint', 'Comparte tu enlace personal www.reforest.al/[nickname] o configura el presupuesto del regalo (100 P = 1 dm²) en la Red Myzel.')}
+              title={isEarlyAccess
+                ? t('ea2.dashboard.share_hint', 'Comparte tu enlace personal www.reforest.al/[nickname] para sumar aliados a tu Red Micelio.')
+                : t('dashboard.direct.gift_hint', 'Comparte tu enlace personal www.reforest.al/[nickname] o configura el presupuesto del regalo (100 P = 1 dm²) en la Red Myzel.')}
               className="bg-emerald-600 hover:bg-emerald-700 dark:hover:bg-emerald-500 text-white font-bold rounded-2xl shadow-lg dark:shadow-glow h-12 px-5 text-sm group"
             >
               <Gift className="w-4 h-4 mr-2 group-hover:scale-110 transition-transform" />
-              {t('dashboard.direct.gift', 'Regalar Land-Dollar')}
+              {isEarlyAccess ? t('ea2.dashboard.share', 'Compartir mi enlace') : t('dashboard.direct.gift', 'Regalar Land-Dollar')}
             </Button>
+            {!isSectionLocked('trueque') && (
             <Button
               onClick={() => navigate('/dashboard/trueque')}
               title={t('dashboard.direct.market_hint', 'Abre el Mercado Comunitario: canjea Land-Dollars digitales con tus puntos y aporta al Fondo Comunitario.')}
@@ -249,6 +253,7 @@ const DashboardSection = () => {
               <ShoppingBag className="w-4 h-4 mr-2" />
               {t('dashboard.direct.market', 'Mercado Comunitario')}
             </Button>
+            )}
             <Button
               onClick={() => navigate('/dashboard/quests')}
               title={t('dashboard.direct.quests_hint', 'Abre tus misiones: desbloquea niveles y gana XP en Ecología, Transparencia y Comunidad.')}
@@ -266,10 +271,12 @@ const DashboardSection = () => {
           <DialogContent className="sm:max-w-md bg-white dark:bg-[#05231c] border border-slate-200 dark:border-white/10 rounded-3xl p-6">
             <DialogHeader>
               <DialogTitle className="text-xl font-black text-slate-900 dark:text-white flex items-center gap-2">
-                <Gift className="w-5 h-5 text-gold" /> {t('dashboard.gift_modal.title', 'Regalar un Land-Dollar')}
+                <Gift className="w-5 h-5 text-gold" /> {isEarlyAccess ? t('ea2.dashboard.share_modal_title', 'Compartir mi enlace') : t('dashboard.gift_modal.title', 'Regalar un Land-Dollar')}
               </DialogTitle>
               <DialogDescription className="text-sm text-slate-600 dark:text-white/70">
-                {t('dashboard.gift_modal.desc', 'Comparte tu enlace personal: quien lo abra enraíza 1 dm² contigo como padrino. 100 P = 1 dm².')}
+                {isEarlyAccess
+                  ? t('ea2.dashboard.share_modal_desc', 'Comparte tu enlace personal e invita a tus aliados a sumarse a tu Red Micelio.')
+                  : t('dashboard.gift_modal.desc', 'Comparte tu enlace personal: quien lo abra enraíza 1 dm² contigo como padrino. 100 P = 1 dm².')}
               </DialogDescription>
             </DialogHeader>
             <div className="space-y-3 py-2">
@@ -291,7 +298,7 @@ const DashboardSection = () => {
                 className="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold"
                 onClick={() => { setIsGiftModalOpen(false); navigate('/dashboard/myzel'); }}
               >
-                {t('dashboard.gift_modal.open_panel', 'Configurar presupuesto de regalo en la Red Myzel')}
+                {isEarlyAccess ? t('ea2.dashboard.share_modal_cta', 'Abrir mi Red Micelio') : t('dashboard.gift_modal.open_panel', 'Configurar presupuesto de regalo en la Red Myzel')}
                 <ArrowRight className="w-4 h-4 ml-2" />
               </Button>
             </div>
@@ -336,7 +343,7 @@ const DashboardSection = () => {
                 iconColor="text-[#063127]"
                 bgColor="bg-gradient-gold shadow-glow"
                 label={t('dashboard.assets.land_title', 'Suelo Consolidado')}
-                value={`${consolidatedDm2 || 0} dm²`}
+                value={isEarlyAccess ? t('ea2.dashboard.soil.state', 'Comunidad → Pionero') : `${consolidatedDm2 || 0} dm²`}
                 index={0}
             />
             <StatCard
@@ -441,6 +448,8 @@ const DashboardSection = () => {
                         </div>
                         
                         {/* S2 — los 4 estados de los Puntos (P), en vivo desde get_p_wallet_summary() */}
+                        {/* EA4 — en early_access se oculta el desglose financiero de 4 estados */}
+                        {!isEarlyAccess && (
                         <div className="grid grid-cols-2 gap-x-4 gap-y-2 text-xs font-bold mb-6">
                             {pStates.map((s) => (
                                 <div key={s.key} className="flex items-center gap-2">
@@ -450,8 +459,9 @@ const DashboardSection = () => {
                                 </div>
                             ))}
                         </div>
+                        )}
                         <p className="text-[10px] text-slate-500 dark:text-white/40 font-medium mb-4 text-center">
-                            {t('dashboard.points_card.total', 'Saldo total de Puntos (P)')}: <span className="font-black text-slate-900 dark:text-white tabular-nums">{formatNumber(pTotal)} P</span> · {t('dashboard.points_card.no_multiplier', 'Sin multiplicador sobre los Puntos (P)')}
+                            {isEarlyAccess ? t('ea2.dashboard.wallet.total', 'Puntos Comunitarios (P)') : t('dashboard.points_card.total', 'Saldo total de Puntos (P)')}: <span className="font-black text-slate-900 dark:text-white tabular-nums">{formatNumber(pTotal)} P</span>{!isEarlyAccess && <> · {t('dashboard.points_card.no_multiplier', 'Sin multiplicador sobre los Puntos (P)')}</>}
                         </p>
 
                         <motion.div {...magneticHover}>
@@ -486,7 +496,7 @@ const DashboardSection = () => {
             <motion.div variants={bentoLift} custom={2} className="lg:col-span-3 flex flex-col gap-6">
                 
                 {/* S2 — Land-Dollar con estado real: Activo cuando ya existe nickname (www.reforest.al/[nickname]) */}
-                <Card onClick={() => (isLandDollarActive ? navigate('/dashboard/tranches') : setIsLandDollarModalOpen(true))} className="bg-white/70 dark:bg-[#05231c]/70 backdrop-blur-2xl border border-slate-200 dark:border-blue-500/20 shadow-xl hover:shadow-2xl hover:border-blue-400/50 hover:-translate-y-1 transition-all duration-300 flex-1 flex flex-col justify-center relative overflow-hidden cursor-pointer group">
+                <Card onClick={() => (isEarlyAccess ? navigate('/dashboard/myzel') : (isLandDollarActive ? navigate('/dashboard/tranches') : setIsLandDollarModalOpen(true)))} className="bg-white/70 dark:bg-[#05231c]/70 backdrop-blur-2xl border border-slate-200 dark:border-blue-500/20 shadow-xl hover:shadow-2xl hover:border-blue-400/50 hover:-translate-y-1 transition-all duration-300 flex-1 flex flex-col justify-center relative overflow-hidden cursor-pointer group">
                     <motion.div
                         animate={{ scale: [1, 1.05, 1], rotate: [12, 15, 12] }}
                         transition={{ duration: 4, repeat: Infinity, ease: 'easeInOut' }}
@@ -510,6 +520,17 @@ const DashboardSection = () => {
                         {isLandDollarActive && (
                             <div className="mt-2 space-y-2">
                                 <p className="text-[11px] font-mono text-slate-700 dark:text-emerald-200/80 break-all">{giftLink}</p>
+                                {isEarlyAccess ? (
+                                    // EA4 — sin dm²/m² ni tramos: enlace personal + Red Micelio
+                                    <Button
+                                        size="sm"
+                                        className="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-xl h-9 text-xs"
+                                        onClick={(e) => { e.stopPropagation(); navigate('/dashboard/myzel'); }}
+                                    >
+                                        {t('ea2.dashboard.land.cta', 'Abrir mi Red Micelio')} <ArrowRight className="w-3.5 h-3.5 ml-1" />
+                                    </Button>
+                                ) : (
+                                    <>
                                 <p className="text-[11px] text-slate-500 dark:text-white/50 font-medium">
                                     {t('dashboard.land_dollar.backing', 'Respaldo cooperativo')}: <span className="font-black text-slate-900 dark:text-white tabular-nums">{formatNumber(backedDm2)} dm²</span>
                                     <span className="text-slate-400 dark:text-white/40"> · {backedM2.toFixed(2)} m²</span>
@@ -521,6 +542,8 @@ const DashboardSection = () => {
                                 >
                                     {t('dashboard.land_dollar.cta_tranches', 'Ampliar participaciones')} <ArrowRight className="w-3.5 h-3.5 ml-1" />
                                 </Button>
+                                    </>
+                                )}
                             </div>
                         )}
                     </CardContent>
@@ -556,6 +579,23 @@ const DashboardSection = () => {
                 </Card>
 
                 {/* R2-B — Resumen de participaciones (get_member_share_summary) con acceso a /dashboard/tranches */}
+                {/* EA4 — en early_access no se renderiza (cero €, cero IVA, cero dm²): tarjeta «Cofundadores y Ranking» */}
+                {isEarlyAccess ? (
+                <Card onClick={() => navigate('/dashboard/cofounders')} className="bg-white/70 dark:bg-[#05231c]/70 backdrop-blur-2xl border border-slate-200 dark:border-gold/30 shadow-xl hover:shadow-2xl hover:border-gold/50 hover:-translate-y-1 transition-all duration-300 flex-1 flex flex-col justify-center relative overflow-hidden cursor-pointer group">
+                    <CardContent className="p-6 relative z-10">
+                        <div className="flex items-center gap-2 mb-3">
+                            <Users className="w-5 h-5 text-gold" />
+                            <h4 className="font-black text-slate-900 dark:text-white text-base">{t('ea2.dashboard.cofounders.title', 'Cofundadores y Ranking')}</h4>
+                        </div>
+                        <p className="text-xs text-slate-500 dark:text-white/60 mb-4">
+                            {t('ea2.dashboard.cofounders.sub', 'Únete al círculo de Cofundadores Pioneros y sigue tu posición en el ranking.')}
+                        </p>
+                        <Button className="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl h-10 text-xs group">
+                            {t('ea2.dashboard.cofounders.cta', 'Ver cofundadores y ranking')} <ArrowRight className="w-3.5 h-3.5 ml-1.5" />
+                        </Button>
+                    </CardContent>
+                </Card>
+                ) : (
                 <Card onClick={() => navigate('/dashboard/tranches')} className="bg-white/70 dark:bg-[#05231c]/70 backdrop-blur-2xl border border-slate-200 dark:border-emerald-500/20 shadow-xl hover:shadow-2xl hover:border-emerald-400/50 hover:-translate-y-1 transition-all duration-300 flex-1 flex flex-col justify-center relative overflow-hidden cursor-pointer group">
                     <CardContent className="p-6 relative z-10">
                         <div className="flex items-center gap-2 mb-3">
@@ -588,6 +628,7 @@ const DashboardSection = () => {
                         </Button>
                     </CardContent>
                 </Card>
+                )}
 
             </motion.div>
         </motion.div>

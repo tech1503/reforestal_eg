@@ -302,7 +302,7 @@ const AuthScreen = () => {
 
           {isEarlyAccess && (
             <p className="mt-4 text-center text-[10px] leading-relaxed text-slate-500">
-              {t('ea2.auth.legal', 'Reforestal · Early Access — plataforma comunitaria gratuita, sin pagos ni suscripciones · proyecto en preparación para futura transferencia a Reforestal eG en constitución · Operador temporal:')}{' '}
+              {t('ea2.auth.legal', 'Reforestal · Early Access — plataforma comunitaria · proyecto en preparación para futura transferencia a Reforestal eG en constitución · Operador temporal:')}{' '}
               <strong className="text-[#063127]">Peter Rosinski</strong>
             </p>
           )}

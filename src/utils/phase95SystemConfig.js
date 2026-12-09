@@ -52,12 +52,44 @@ export const DEFAULT_UI_FLAGS = {
   trueque_physical_shipping: false,
 };
 
-/** Banderas de visibilidad de secciones (config viva → fallback todas en false). */
-export const uiFeatureFlags = (config) => {
+// EA4 — flujo único de candados: estas 4 secciones cooperativas derivan del
+// interruptor maestro de fase + section_locks (no del doble candado legacy).
+export const EA_DERIVED_UI_FLAGS = {
+  governance_voting: 'governance',
+  sorteos_comunitarios: 'serendipity',
+  field_pioneer_d2d: 'field_pioneer',
+  anastomose_in_person: 'field_pioneer',
+};
+
+/**
+ * Banderas de visibilidad de secciones (config viva → fallback todas en false).
+ * Con `ea = { isEarlyAccess, sectionLocks }` (opcional, p. ej. desde
+ * SystemConfigContext) se aplica el flujo único EA4:
+ *  - early_access: cada sección deriva de !sectionLocks[lock] (candado reversible).
+ *  - production: habilitadas por defecto (desbloqueo en 1 solo clic); un false
+ *    explícito del admin se respeta cuando la regla ya no es la semilla completa
+ *    en false (fase10/R1 siembra todas en false para el arranque EA).
+ * Sin `ea` (llamada legacy de 1 argumento) el comportamiento es el original.
+ */
+export const uiFeatureFlags = (config, ea = null) => {
   const raw = ruleJson(config, 'ui_feature_flags', null) || {};
   const out = { ...DEFAULT_UI_FLAGS };
   for (const k of Object.keys(DEFAULT_UI_FLAGS)) {
     if (raw[k] !== undefined && raw[k] !== null) out[k] = raw[k] === true || raw[k] === 'true';
+  }
+  if (ea && typeof ea === 'object') {
+    const locks = ea.sectionLocks || {};
+    if (ea.isEarlyAccess === true) {
+      for (const [flag, lockKey] of Object.entries(EA_DERIVED_UI_FLAGS)) {
+        out[flag] = locks[lockKey] !== true;
+      }
+    } else if (ea.isEarlyAccess === false) {
+      const adminTouched = Object.keys(DEFAULT_UI_FLAGS).some((k) => raw[k] === true || raw[k] === 'true');
+      for (const flag of Object.keys(EA_DERIVED_UI_FLAGS)) {
+        const explicitOff = raw[flag] === false || raw[flag] === 'false';
+        out[flag] = adminTouched && explicitOff ? false : true;
+      }
+    }
   }
   return out;
 };

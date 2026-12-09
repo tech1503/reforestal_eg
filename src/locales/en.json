@@ -11,7 +11,8 @@
       "early_desc": "Current phase: everything free, no payments. Payment functions are disabled in the database.",
       "prod_desc": "Switching to production enables cooperative payments. This action is audited.",
       "confirm_production": "Do you confirm the switch to Production? Cooperative payments will be enabled across the platform.",
-      "switched": "Phase updated"
+      "switched": "Phase updated",
+      "prod_unlock_hint": "Switching to Production unlocks all 6 payment RPCs and every cooperative section with 1 click: the locks below become disabled."
     },
     "locks": {
       "title": "Per-section locks",
@@ -23,7 +24,8 @@
       "field_pioneer": "Field Pioneer D2D",
       "wallet_monetary": "Wallet monetary functions",
       "locked": "Locked",
-      "unlocked": "Active"
+      "unlocked": "Active",
+      "prod_unlocked": "Everything unlocked in Production"
     },
     "roadmap": {
       "title": "Land progress and support link",
@@ -152,10 +154,10 @@
     "auth": {
       "gdpr": "I agree that, in the future, my profile and my network graph will be transferred to Reforestal eG in formation (GDPR). Free platform: no payments or subscriptions.",
       "gdpr_required": "You must accept the GDPR consent to continue.",
-      "legal": "Reforestal · Early Access — free community platform, no payments or subscriptions · project in preparation for future transfer to Reforestal eG in formation · Operator:"
+      "legal": "Reforestal · Early Access — community platform · project in preparation for future transfer to Reforestal eG in formation · Operator:"
     },
     "legal": {
-      "operator": "Reforestal · Early Access — free community platform, no payments or subscriptions · project in preparation for future transfer to Reforestal eG in formation · Operator:"
+      "operator": "Reforestal · Early Access — community platform · project in preparation for future transfer to Reforestal eG in formation · Operator:"
     },
     "admin": {
       "links_title": "Triple external support links (independent project)",
@@ -163,6 +165,30 @@
       "paypal_url": "PayPal (paypal_url)",
       "betterplace_url": "betterplace.org (betterplace_url)",
       "links_hint": "Independent external links: 0 points / 0 XP per contribution. An empty field hides its button in the UI."
+    },
+    "dashboard": {
+      "share": "Share my link",
+      "share_hint": "Share your personal link www.reforest.al/[nickname] to bring allies into your Mycelium Network.",
+      "share_modal_title": "Share my link",
+      "share_modal_desc": "Share your personal link and invite your allies to join your Mycelium Network.",
+      "share_modal_cta": "Open my Mycelium Network",
+      "soil": {
+        "state": "Community → Pioneer"
+      },
+      "wallet": {
+        "total": "Community Points (P)"
+      },
+      "land": {
+        "cta": "Open my Mycelium Network"
+      },
+      "cofounders": {
+        "title": "Co-founders and Ranking",
+        "sub": "Join the circle of Founding Pioneers and follow your position in the ranking.",
+        "cta": "View co-founders and ranking"
+      }
+    },
+    "myzel": {
+      "gift_ok_desc": "Contribution recorded: +{{xp}} XP and community recognition (0 Points)."
     }
   },
   "common": {
@@ -2151,7 +2177,7 @@
     "social_media_text": "This legal notice also applies to our LinkedIn, Facebook, Threads, and Instagram profiles as well as our YouTube channel.",
     "dispute_resolution": "We are not willing or obliged to participate in dispute resolution proceedings before a consumer arbitration board.",
     "ea_title": "Early Access — Operator",
-    "ea_note": "Reforestal · Early Access is a free community platform with no payments or subscriptions, in preparation for its future transfer to Reforestal eG in formation. Operator:"
+    "ea_note": "Reforestal · Early Access is a community platform, in preparation for its future transfer to Reforestal eG in formation. Operator:"
   },
   "pageDe": {
     "hero": {
@@ -3137,7 +3163,7 @@
     "badge": "Coming soon",
     "back": "Back to dashboard",
     "growing": "We keep planting in the mycelium…",
-    "safe_note": "Nothing was deleted: this section is locked and can be enabled anytime from the admin panel. Your points, quests and data remain intact.",
+    "safe_note": "This section is temporarily blocked; we are working to provide you with the best experience.",
     "default": {
       "title": "This section is coming soon",
       "desc": "In preparation for the next stage: as we advance in protecting the first forest lands in Pastaza and build our co-founder circle, we are preparing this space for the cooperative."
@@ -3201,6 +3227,36 @@
     "n7": {
       "title": "Cooperative Shares and Tranches at 0 % VAT",
       "body": "Each share is €0.01 (1 dm² nominal). Tranches split the payment into monthly instalments: 0 % VAT, 0 % interest, self-service pause and early payoff — all by SEPA (Skatbank)."
+    },
+    "ea": {
+      "n1": {
+        "title": "Living Amazon in Pastaza",
+        "body": "Communities of Pastaza, Ecuador: Amazonian chakra with native species, fine-aroma cacao and vanilla."
+      },
+      "n2": {
+        "title": "Teamwork with {{partner}}",
+        "body": "Two complementary paths: {{partner}} drives environmental education and secures the first forest areas in Ecuador; Reforestal weaves the community and the future agroforestry model."
+      },
+      "n3": {
+        "title": "Missions and unified XP",
+        "body": "Challenges around the Amazonian chakra, unified XP and the Skill Tree to grow together as a network."
+      },
+      "n4": {
+        "title": "Mycelium Network and Community Points",
+        "body": "With your personal link {{myLink}} you weave your network of relationships. Community Points are recognition without monetary value, redeemable in the Digital Shop."
+      },
+      "n5": {
+        "title": "The path to Reforestal eG",
+        "body": "Circle of Founding Pioneers and the first hectares together with {{partner}}."
+      },
+      "chip": {
+        "cofounders": "Co-founders",
+        "tranches": "Shares and Tranches",
+        "trueque": "Community Market",
+        "governance": "Cooperative votes",
+        "serendipity": "Community raffles",
+        "field_pioneer": "Field Pioneers"
+      }
     }
   },
   "pageQr": {

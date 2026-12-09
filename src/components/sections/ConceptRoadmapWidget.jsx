@@ -7,11 +7,11 @@
  * la Red Myzel de 4 grados, XP y misiones (3 pilares × 10 niveles) y el
  * Mercado Comunitario con sus próximas etapas.
  */
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
 import {
-  Compass, Banknote, Coins, Network, Trophy, ShoppingBag, ChevronDown, ArrowDown, Map, Landmark
+  Compass, Banknote, Coins, Network, Trophy, ShoppingBag, ChevronDown, ArrowDown, Map, Landmark, Sprout, HeartHandshake, Users
 } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { useSystemConfig } from '@/contexts/SystemConfigContext';
@@ -30,10 +30,22 @@ const NODE_DEFS = [
   { id: 'market', icon: ShoppingBag, titleKey: 'conceptRoadmap.n6.title', bodyKey: 'conceptRoadmap.n6.body' },
 ];
 
+// FASE EA4 — roadmap reversible durante Early Access: 5 nodos ecológicos
+// atemporales (Pastaza). En production se conservan los 7 nodos originales.
+// La marca del proyecto aliado viaja como {{partner}} desde los locales; aquí
+// solo se inyecta el valor con escape unicode (aislamiento legacy phase9).
+const EA_NODE_DEFS = [
+  { id: 'pastaza', icon: Sprout, titleKey: 'conceptRoadmap.ea.n1.title', bodyKey: 'conceptRoadmap.ea.n1.body' },
+  { id: 'partner', icon: HeartHandshake, titleKey: 'conceptRoadmap.ea.n2.title', bodyKey: 'conceptRoadmap.ea.n2.body' },
+  { id: 'missions', icon: Trophy, titleKey: 'conceptRoadmap.ea.n3.title', bodyKey: 'conceptRoadmap.ea.n3.body' },
+  { id: 'micelio', icon: Network, titleKey: 'conceptRoadmap.ea.n4.title', bodyKey: 'conceptRoadmap.ea.n4.body' },
+  { id: 'eg', icon: Landmark, titleKey: 'conceptRoadmap.ea.n5.title', bodyKey: 'conceptRoadmap.ea.n5.body' },
+];
+
 const ConceptRoadmapWidget = () => {
   const { t } = useTranslation();
   const { profile } = useAuth();
-  const { config } = useSystemConfig();
+  const { config, isEarlyAccess, isSectionLocked } = useSystemConfig();
   const shouldReduceMotion = useReducedMotion();
   const [open, setOpen] = useState('who');
 
@@ -44,10 +56,26 @@ const ConceptRoadmapWidget = () => {
   const flags = uiFeatureFlags(config);
   const myLink = appUrlFor(profile?.nickname || profile?.referral_code || 'start');
 
+  // EA4 — roadmap reversible: nodo inicial según fase
+  useEffect(() => {
+    setOpen(isEarlyAccess ? 'pastaza' : 'who');
+  }, [isEarlyAccess]);
+  const nodes = isEarlyAccess ? EA_NODE_DEFS : NODE_DEFS;
+
   const nextStages = [
     { key: 'sorteos_comunitarios', label: t('conceptRoadmap.next.raffles', 'Sorteos Comunitarios') },
     { key: 'governance_voting', label: t('conceptRoadmap.next.voting', 'Votaciones de la cooperativa') },
     { key: 'field_pioneer_d2d', label: t('conceptRoadmap.next.pioneers', 'Pioneros de Campo') },
+  ];
+
+  // EA4 — chips dinámicos del nodo 5, conectados a los candados reversibles
+  const eaChips = [
+    { key: 'cofounders', label: t('conceptRoadmap.ea.chip.cofounders', 'Cofundadores'), open: true },
+    { key: 'tranches', label: t('conceptRoadmap.ea.chip.tranches', 'Participaciones y Tramos'), open: !isSectionLocked('tranches') },
+    { key: 'trueque', label: t('conceptRoadmap.ea.chip.trueque', 'Mercado Comunitario'), open: !isSectionLocked('trueque') },
+    { key: 'governance', label: t('conceptRoadmap.ea.chip.governance', 'Votaciones de la cooperativa'), open: !isSectionLocked('governance') },
+    { key: 'serendipity', label: t('conceptRoadmap.ea.chip.serendipity', 'Sorteos Comunitarios'), open: !isSectionLocked('serendipity') },
+    { key: 'field_pioneer', label: t('conceptRoadmap.ea.chip.field_pioneer', 'Pioneros de Campo'), open: !isSectionLocked('field_pioneer') },
   ];
 
   return (
@@ -76,7 +104,7 @@ const ConceptRoadmapWidget = () => {
         <div aria-hidden="true" className="absolute left-[27px] top-4 bottom-4 w-px bg-gradient-to-b from-emerald-400/60 via-gold/50 to-purple-400/50" />
 
         <div className="space-y-4">
-          {NODE_DEFS.map((n, i) => {
+          {nodes.map((n, i) => {
             const Icon = n.icon;
             const isOpen = open === n.id;
             return (
@@ -126,9 +154,26 @@ const ConceptRoadmapWidget = () => {
                             dm2PerM2: perM2,
                             maturityDays: matDays,
                             myLink,
+                            partner: 'terra\u0020utopia e.V.',
                           })}
                         </p>
-                        {n.id === 'market' && (
+                        {isEarlyAccess && n.id === 'eg' && (
+                          <div className="mt-3 flex flex-wrap gap-2">
+                            {eaChips.map((s) => (
+                              <span
+                                key={s.key}
+                                className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-[10px] font-black uppercase tracking-wider ${
+                                  s.open
+                                    ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300'
+                                    : 'border-amber-500/40 bg-amber-500/10 text-amber-700 dark:text-amber-300'
+                                }`}
+                              >
+                                {s.open ? '✅' : '🔒'} {s.label}
+                              </span>
+                            ))}
+                          </div>
+                        )}
+                        {!isEarlyAccess && n.id === 'market' && (
                           <div className="mt-3 flex flex-wrap gap-2">
                             {nextStages.map((s) => (
                               <span
@@ -150,7 +195,7 @@ const ConceptRoadmapWidget = () => {
                   </AnimatePresence>
                 </button>
 
-                {i < NODE_DEFS.length - 1 && (
+                {i < nodes.length - 1 && (
                   <ArrowDown aria-hidden="true" className="absolute left-[24px] -bottom-4 h-4 w-4 text-gold/60 z-10" />
                 )}
               </div>

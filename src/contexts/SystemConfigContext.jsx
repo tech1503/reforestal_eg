@@ -11,7 +11,7 @@
  */
 import React, { createContext, useContext, useEffect, useMemo, useCallback, useState } from 'react';
 import { supabase } from '@/lib/customSupabaseClient';
-import { FALLBACK_CONFIG, normalizeSystemConfig } from '@/utils/phase95SystemConfig';
+import { FALLBACK_CONFIG, normalizeSystemConfig, uiFeatureFlags } from '@/utils/phase95SystemConfig';
 
 const SystemConfigContext = createContext(undefined);
 
@@ -102,6 +102,27 @@ export const readTerraUtopiaLinks = (config) => {
   return out;
 };
 
+// ---------------------------------------------------------------
+// FASE EA4 — Interruptor 1-clic real: un solo cambio de phase_mode a
+// 'production' desbloquea TODA la plataforma. isSectionLocked solo
+// aplica durante early_access; en production devuelve false siempre.
+// ---------------------------------------------------------------
+export const makeIsSectionLocked = (isEarlyAccess, sectionLocks) => (key) =>
+  Boolean(isEarlyAccess && sectionLocks?.[key] === true);
+
+// EA4 — sincroniza las flags derivadas en el propio config expuesto, así
+// todos los consumidores legacy de uiFeatureFlags(config) (App, Dashboard,
+// Header, Sidebar, TruequeSection, ConceptRoadmapWidget) respetan el flujo
+// único de candados sin tocar sus llamadas.
+export const withSyncedUiFlags = (config, flags) => {
+  const rules = (Array.isArray(config?.rules) ? config.rules : []).map((r) =>
+    r && r.rule_key === 'ui_feature_flags' ? { ...r, json_value: { ...flags } } : r);
+  if (!rules.some((r) => r && r.rule_key === 'ui_feature_flags')) {
+    rules.push({ rule_key: 'ui_feature_flags', category: 'ui_visibility', numeric_value: null, json_value: { ...flags } });
+  }
+  return { ...(config || {}), rules };
+};
+
 export const SystemConfigProvider = ({ children }) => {
   const [raw, setRaw] = useState(null);
   const [loaded, setLoaded] = useState(false);
@@ -131,9 +152,15 @@ export const SystemConfigProvider = ({ children }) => {
   }, [load]);
 
   const value = useMemo(() => {
-    const config = normalizeSystemConfig(raw) || FALLBACK_CONFIG;
-    const phaseMode = readPhaseMode(config);
-    const sectionLocks = readSectionLocks(config);
+    const base = normalizeSystemConfig(raw) || FALLBACK_CONFIG;
+    const phaseMode = readPhaseMode(base);
+    const isEarlyAccess = phaseMode === 'early_access';
+    const sectionLocks = readSectionLocks(base);
+    // EA4 — interruptor 1-clic: en production isSectionLocked siempre false
+    const isSectionLocked = makeIsSectionLocked(isEarlyAccess, sectionLocks);
+    // EA4 — flujo único: flags derivadas sincronizadas dentro del config
+    const uiFlags = uiFeatureFlags(base, { isEarlyAccess, sectionLocks });
+    const config = withSyncedUiFlags(base, uiFlags);
     return {
       config,
       raw,
@@ -141,12 +168,14 @@ export const SystemConfigProvider = ({ children }) => {
       refresh: load,
       // EA1 — reactivo vía realtime sobre system_rules_config
       phaseMode,
-      isEarlyAccess: phaseMode === 'early_access',
+      isEarlyAccess,
       sectionLocks,
-      isSectionLocked: (key) => sectionLocks[key] === true,
-      terraUtopiaDonateUrl: readTerraUtopiaDonateUrl(config),
-      terraUtopiaLinks: readTerraUtopiaLinks(config),
-      earlyAccessRoadmap: readEarlyAccessRoadmap(config),
+      isSectionLocked,
+      // EA4 — helper limpio con las flags ya derivadas (flujo único)
+      uiFlags,
+      terraUtopiaDonateUrl: readTerraUtopiaDonateUrl(base),
+      terraUtopiaLinks: readTerraUtopiaLinks(base),
+      earlyAccessRoadmap: readEarlyAccessRoadmap(base),
     };
   }, [raw, loaded, load]);
 
@@ -157,15 +186,18 @@ export const useSystemConfig = () => {
   const ctx = useContext(SystemConfigContext);
   if (ctx === undefined) {
     // Sin provider (tests unitarios sin red): fallback aislado, nunca rompe
+    const sectionLocks = { ...EA1_DEFAULT_SECTION_LOCKS };
+    const uiFlags = uiFeatureFlags(FALLBACK_CONFIG, { isEarlyAccess: true, sectionLocks });
     return {
-      config: FALLBACK_CONFIG,
+      config: withSyncedUiFlags(FALLBACK_CONFIG, uiFlags),
       raw: null,
       loaded: false,
       refresh: async () => {},
       phaseMode: EA1_DEFAULT_PHASE_MODE,
       isEarlyAccess: true,
-      sectionLocks: { ...EA1_DEFAULT_SECTION_LOCKS },
-      isSectionLocked: (key) => EA1_DEFAULT_SECTION_LOCKS[key] === true,
+      sectionLocks,
+      isSectionLocked: makeIsSectionLocked(true, sectionLocks),
+      uiFlags,
       terraUtopiaDonateUrl: EA1_DEFAULT_DONATE_URL,
       terraUtopiaLinks: { ...EA2_DEFAULT_TERRA_UTOPIA_LINKS },
       earlyAccessRoadmap: { ...EA1_DEFAULT_ROADMAP },

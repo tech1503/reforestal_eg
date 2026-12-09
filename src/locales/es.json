@@ -11,7 +11,8 @@
       "early_desc": "Fase actual: todo gratuito, sin cobros. Las funciones de pago están desactivadas en la base de datos.",
       "prod_desc": "Al pasar a producción se activan los cobros cooperativos. Esta acción queda auditada.",
       "confirm_production": "¿Confirmas el paso a Producción? Se activarán los cobros cooperativos en toda la plataforma.",
-      "switched": "Fase actualizada"
+      "switched": "Fase actualizada",
+      "prod_unlock_hint": "Al pasar a Producción se desbloquean en 1 solo clic los 6 RPCs de pago y todas las secciones cooperativas: los candados de abajo quedan deshabilitados."
     },
     "locks": {
       "title": "Candados por sección",
@@ -23,7 +24,8 @@
       "field_pioneer": "Pionero de Campo D2D",
       "wallet_monetary": "Funciones Monetarias de Cartera",
       "locked": "Bloqueada",
-      "unlocked": "Activa"
+      "unlocked": "Activa",
+      "prod_unlocked": "Todo desbloqueado en Producción"
     },
     "roadmap": {
       "title": "Avance del terreno y enlace de apoyo",
@@ -152,10 +154,10 @@
     "auth": {
       "gdpr": "Acepto que, en el futuro, mi perfil y mi grafo de la red se cedan a Reforestal eG en constitución (RGPD). Plataforma gratuita: sin pagos ni suscripciones.",
       "gdpr_required": "Debes aceptar el consentimiento RGPD para continuar.",
-      "legal": "Reforestal · Early Access — plataforma comunitaria gratuita, sin pagos ni suscripciones · proyecto en preparación para futura transferencia a Reforestal eG en constitución · Operador:"
+      "legal": "Reforestal · Early Access — plataforma comunitaria · proyecto en preparación para futura transferencia a Reforestal eG en constitución · Operador:"
     },
     "legal": {
-      "operator": "Reforestal · Early Access — plataforma comunitaria gratuita, sin pagos ni suscripciones · proyecto en preparación para futura transferencia a Reforestal eG en constitución · Operador:"
+      "operator": "Reforestal · Early Access — plataforma comunitaria · proyecto en preparación para futura transferencia a Reforestal eG en constitución · Operador:"
     },
     "admin": {
       "links_title": "Triple enlace de apoyo externo (proyecto independiente)",
@@ -163,6 +165,30 @@
       "paypal_url": "PayPal (paypal_url)",
       "betterplace_url": "betterplace.org (betterplace_url)",
       "links_hint": "Enlaces externos independientes: 0 Puntos / 0 XP por aportar. Un campo vacío oculta su botón en la UI."
+    },
+    "dashboard": {
+      "share": "Compartir mi enlace",
+      "share_hint": "Comparte tu enlace personal www.reforest.al/[nickname] para sumar aliados a tu Red Micelio.",
+      "share_modal_title": "Compartir mi enlace",
+      "share_modal_desc": "Comparte tu enlace personal e invita a tus aliados a sumarse a tu Red Micelio.",
+      "share_modal_cta": "Abrir mi Red Micelio",
+      "soil": {
+        "state": "Comunidad → Pionero"
+      },
+      "wallet": {
+        "total": "Puntos Comunitarios (P)"
+      },
+      "land": {
+        "cta": "Abrir mi Red Micelio"
+      },
+      "cofounders": {
+        "title": "Cofundadores y Ranking",
+        "sub": "Únete al círculo de Cofundadores Pioneros y sigue tu posición en el ranking.",
+        "cta": "Ver cofundadores y ranking"
+      }
+    },
+    "myzel": {
+      "gift_ok_desc": "Aporte registrado: +{{xp}} XP y reconocimiento comunitario (0 Puntos)."
     }
   },
   "common": {
@@ -2175,7 +2201,7 @@
     "social_media_text": "Este aviso legal también se aplica a nuestros perfiles en LinkedIn, Facebook, Threads e Instagram, así como a nuestro canal en YouTube.",
     "dispute_resolution": "No estamos dispuestos ni obligados a participar en procedimientos de resolución de litigios ante una junta arbitral de consumo.",
     "ea_title": "Early Access — operador",
-    "ea_note": "Reforestal · Early Access es una plataforma comunitaria gratuita, sin pagos ni suscripciones, en preparación para su futura transferencia a Reforestal eG en constitución. Operador:"
+    "ea_note": "Reforestal · Early Access es una plataforma comunitaria, en preparación para su futura transferencia a Reforestal eG en constitución. Operador:"
   },
   "pageDe": {
     "hero": {
@@ -3228,7 +3254,7 @@
     "badge": "Próximamente",
     "back": "Volver al panel",
     "growing": "Seguimos plantando en el micelio…",
-    "safe_note": "Nada se ha eliminado: esta sección está bloqueada con candado y se puede activar en cualquier momento desde el panel de administración. Tus puntos, misiones y datos siguen intactos.",
+    "safe_note": "Esta sección está bloqueada momentaneamente, estamos trabajando para brindarte lo mejor",
     "default": {
       "title": "Esta sección llega pronto",
       "desc": "En preparación para la siguiente etapa: mientras avanzamos en la protección de las primeras tierras en Pastaza y consolidamos nuestro círculo de cofundadores, preparamos este espacio para la cooperativa."
@@ -3292,6 +3318,36 @@
     "n7": {
       "title": "Participaciones Cooperativas y Tramos 0 % IVA",
       "body": "Cada participación vale 0,01 € (1 dm² nominal). Los tramos reparten el pago en cuotas mensuales: 0 % IVA, 0 % de interés, pausa self-service y liquidación anticipada, todo por SEPA (Skatbank)."
+    },
+    "ea": {
+      "n1": {
+        "title": "Amazonía viva en Pastaza",
+        "body": "Comunidades de Pastaza, Ecuador: chakra amazónica con especies nativas, cacao fino de aroma y vainilla."
+      },
+      "n2": {
+        "title": "Trabajo en equipo con {{partner}}",
+        "body": "Dos vías complementarias: {{partner}} impulsa la educación ambiental y asegura las primeras áreas de bosque en Ecuador; Reforestal teje la comunidad y el futuro modelo agroforestal."
+      },
+      "n3": {
+        "title": "Misiones y XP unificado",
+        "body": "Retos sobre la chakra amazónica, XP unificado y Árbol de Habilidades para crecer en red."
+      },
+      "n4": {
+        "title": "Red Micelio y Puntos Comunitarios",
+        "body": "Con tu enlace personal {{myLink}} tejes tu red de relaciones. Los Puntos Comunitarios son reconocimiento sin valor monetario, canjeables en la Tienda Digital."
+      },
+      "n5": {
+        "title": "Camino hacia Reforestal eG",
+        "body": "Círculo de Cofundadores Pioneros y las primeras hectáreas junto a {{partner}}."
+      },
+      "chip": {
+        "cofounders": "Cofundadores",
+        "tranches": "Participaciones y Tramos",
+        "trueque": "Mercado Comunitario",
+        "governance": "Votaciones de la cooperativa",
+        "serendipity": "Sorteos Comunitarios",
+        "field_pioneer": "Pioneros de Campo"
+      }
     }
   },
   "pageQr": {

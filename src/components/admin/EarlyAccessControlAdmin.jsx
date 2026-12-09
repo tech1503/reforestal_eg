@@ -125,7 +125,10 @@ const EarlyAccessControlAdmin = () => {
   };
 
   // Candados por sección (en vivo, guardados en section_locks)
+  // EA4 — en production el interruptor maestro ya desbloqueó todo: no se tocan
+  const prodMode = phaseMode === 'production';
   const toggleSection = async (key) => {
+    if (prodMode) return;
     const currentlyLocked = sectionLocks?.[key] !== false;
     const next = { ...sectionLocks, [key]: !currentlyLocked };
     setSavingKey(key);
@@ -223,15 +226,20 @@ const EarlyAccessControlAdmin = () => {
         <p className="text-xs text-muted-foreground mt-2">
           {isEarlyAccess ? t('ea1.phase.early_desc', 'Fase actual: todo gratuito, sin cobros. Las funciones de pago están desactivadas en la base de datos.') : t('ea1.phase.prod_desc', 'Al pasar a producción se activan los cobros cooperativos. Esta acción queda auditada.')}
         </p>
+        <p className="text-xs font-semibold text-emerald-600 dark:text-emerald-300 mt-1">
+          {t('ea1.phase.prod_unlock_hint', 'Al pasar a Producción se desbloquean en 1 solo clic los 6 RPCs de pago y todas las secciones cooperativas: los candados de abajo quedan deshabilitados.')}
+        </p>
       </div>
 
       {/* Candados por sección */}
       <div className="rounded-xl border border-border bg-card p-4">
         <p className={labelCls}>{t('ea1.locks.title', 'Candados por sección')}</p>
         <p className="text-xs text-muted-foreground mb-3">{t('ea1.locks.subtitle', 'Activa o desactiva cada sección en vivo. Los cambios se guardan en la base de datos y se propagan al instante.')}</p>
-        <div className="grid gap-3 md:grid-cols-2">
+        <div className={`grid gap-3 md:grid-cols-2 ${prodMode ? 'opacity-60' : ''}`}>
           {SECTION_DEFS.map((s) => {
-            const locked = sectionLocks?.[s.key] !== false;
+            // EA4 — en production el interruptor maestro desbloquea todo en 1 clic:
+            // los candados EA se muestran deshabilitados con su insignia.
+            const locked = prodMode ? false : sectionLocks?.[s.key] !== false;
             return (
               <div key={s.key} className="flex items-center justify-between gap-3 rounded-lg border border-border bg-background/60 px-3 py-2.5">
                 <div className="flex items-center gap-2 min-w-0">
@@ -239,12 +247,12 @@ const EarlyAccessControlAdmin = () => {
                   <span className="text-sm font-medium text-foreground truncate">{t(s.labelKey)}</span>
                 </div>
                 <div className="flex items-center gap-2 shrink-0">
-                  <Badge className={locked ? 'bg-gold/15 text-gold border-gold/30' : 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-300 border-emerald-400/30'}>
-                    {locked ? t('ea1.locks.locked', 'Bloqueada') : t('ea1.locks.unlocked', 'Activa')}
+                  <Badge className={prodMode ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-300 border-emerald-400/30' : locked ? 'bg-gold/15 text-gold border-gold/30' : 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-300 border-emerald-400/30'}>
+                    {prodMode ? t('ea1.locks.prod_unlocked', 'Todo desbloqueado en Producción') : locked ? t('ea1.locks.locked', 'Bloqueada') : t('ea1.locks.unlocked', 'Activa')}
                   </Badge>
                   <Switch
                     checked={locked}
-                    disabled={savingKey === s.key}
+                    disabled={prodMode || savingKey === s.key}
                     onCheckedChange={() => toggleSection(s.key)}
                     aria-label={t(s.labelKey)}
                   />

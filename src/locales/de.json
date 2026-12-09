@@ -11,7 +11,8 @@
       "early_desc": "Aktuelle Phase: alles gratis, ohne Zahlungen. Die Zahlungsfunktionen sind in der Datenbank deaktiviert.",
       "prod_desc": "Beim Wechsel zur Produktion werden kooperative Zahlungen aktiviert. Diese Aktion wird protokolliert.",
       "confirm_production": "Bestätigst du den Wechsel zur Produktion? Kooperative Zahlungen werden auf der gesamten Plattform aktiviert.",
-      "switched": "Phase aktualisiert"
+      "switched": "Phase aktualisiert",
+      "prod_unlock_hint": "Beim Wechsel in die Produktion werden mit 1 Klick alle 6 Zahlungs-RPCs und alle kooperativen Sektionen freigeschaltet: die Schalter unten sind deaktiviert."
     },
     "locks": {
       "title": "Sperren pro Sektion",
@@ -23,7 +24,8 @@
       "field_pioneer": "Feldpionier D2D",
       "wallet_monetary": "Geldfunktionen der Brieftasche",
       "locked": "Gesperrt",
-      "unlocked": "Aktiv"
+      "unlocked": "Aktiv",
+      "prod_unlocked": "In Produktion alles freigeschaltet"
     },
     "roadmap": {
       "title": "Grundstück-Fortschritt und Unterstützungslink",
@@ -152,10 +154,10 @@
     "auth": {
       "gdpr": "Ich stimme zu, dass mein Profil und mein Netzwerk-Graph künftig an die Reforestal eG in Gründung übertragen werden (DSGVO). Kostenlose Plattform: keine Zahlungen oder Abos.",
       "gdpr_required": "Du musst der DSGVO-Einwilligung zustimmen, um fortzufahren.",
-      "legal": "Reforestal · Early Access — kostenlose Community-Plattform, ohne Zahlungen oder Abos · Projekt in Vorbereitung zur künftigen Übertragung an die Reforestal eG in Gründung · Betreiber:"
+      "legal": "Reforestal · Early Access — Community-Plattform · Projekt in Vorbereitung zur künftigen Übertragung an die Reforestal eG in Gründung · Betreiber:"
     },
     "legal": {
-      "operator": "Reforestal · Early Access — kostenlose Community-Plattform, ohne Zahlungen oder Abos · Projekt in Vorbereitung zur künftigen Übertragung an die Reforestal eG in Gründung · Betreiber:"
+      "operator": "Reforestal · Early Access — Community-Plattform · Projekt in Vorbereitung zur künftigen Übertragung an die Reforestal eG in Gründung · Betreiber:"
     },
     "admin": {
       "links_title": "Dreifache externe Support-Links (unabhängiges Projekt)",
@@ -163,6 +165,30 @@
       "paypal_url": "PayPal (paypal_url)",
       "betterplace_url": "betterplace.org (betterplace_url)",
       "links_hint": "Externe unabhängige Links: 0 Punkte / 0 XP pro Beitrag. Ein leeres Feld blendet den Button in der UI aus."
+    },
+    "dashboard": {
+      "share": "Meinen Link teilen",
+      "share_hint": "Teile deinen persönlichen Link www.reforest.al/[nickname], um Verbündete für dein Mizell-Netzwerk zu gewinnen.",
+      "share_modal_title": "Meinen Link teilen",
+      "share_modal_desc": "Teile deinen persönlichen Link und lade deine Verbündeten ein, sich deinem Mizell-Netzwerk anzuschließen.",
+      "share_modal_cta": "Mein Mizell-Netzwerk öffnen",
+      "soil": {
+        "state": "Community → Pionier"
+      },
+      "wallet": {
+        "total": "Community-Punkte (P)"
+      },
+      "land": {
+        "cta": "Mein Mizell-Netzwerk öffnen"
+      },
+      "cofounders": {
+        "title": "Mitbegründer und Ranking",
+        "sub": "Werde Teil des Kreises der Gründungs-Pioniere und verfolge deinen Rang im Ranking.",
+        "cta": "Mitbegründer und Ranking ansehen"
+      }
+    },
+    "myzel": {
+      "gift_ok_desc": "Beitrag erfasst: +{{xp}} XP und Community-Anerkennung (0 Punkte)."
     }
   },
   "common": {
@@ -3137,7 +3163,7 @@
     "badge": "Coming Soon",
     "back": "Zurück zum Dashboard",
     "growing": "Wir pflanzen weiter im Myzel…",
-    "safe_note": "Es wurde nichts gelöscht: Dieser Bereich ist mit einem Schloss versehen und kann jederzeit in der Verwaltung aktiviert werden. Punkte, Missionen und Daten bleiben unberührt.",
+    "safe_note": "Dieser Bereich ist vorübergehend gesperrt; wir arbeiten daran, dir das Beste zu bieten.",
     "default": {
       "title": "Dieser Bereich kommt bald",
       "desc": "In Vorbereitung für die nächste Etappe: Während wir den Schutz der ersten Flächen in Pastaza voranbringen und unseren Mitgründerkreis aufbauen, bereiten wir diesen Bereich für die Genossenschaft vor."
@@ -3201,6 +3227,36 @@
     "n7": {
       "title": "Genossenschaftsanteile und Tramos zu 0 % MwSt",
       "body": "Jeder Anteil beträgt 0,01 € (1 dm² nominal). Tramos teilen die Einzahlung in monatliche Raten: 0 % MwSt, 0 % Zinsen, Self-Service-Pause und vorzeitige Liquidation — per SEPA auf das Skatbank-Konto der eG."
+    },
+    "ea": {
+      "n1": {
+        "title": "Lebendiger Amazonas in Pastaza",
+        "body": "Gemeinden in Pastaza, Ecuador: Amazonas-Chakra mit heimischen Arten, feinem Aroma-Kakao und Vanille."
+      },
+      "n2": {
+        "title": "Teamarbeit mit {{partner}}",
+        "body": "Zwei sich ergänzende Wege: {{partner}} fördert Umweltbildung und sichert die ersten Waldflächen in Ecuador; Reforestal webt die Community und das künftige Agroforst-Modell."
+      },
+      "n3": {
+        "title": "Missionen und einheitliches XP",
+        "body": "Aufgaben rund um die Amazonas-Chakra, einheitliches XP und der Fähigkeitenbaum, um gemeinsam zu wachsen."
+      },
+      "n4": {
+        "title": "Mizell-Netzwerk und Community-Punkte",
+        "body": "Mit deinem persönlichen Link {{myLink}} knüpfst du dein Beziehungsnetz. Community-Punkte sind Anerkennung ohne geldwerten Vorteil, einlösbar im Digital-Shop."
+      },
+      "n5": {
+        "title": "Der Weg zur Reforestal eG",
+        "body": "Kreis der Gründungs-Pioniere und die ersten Hektar gemeinsam mit {{partner}}."
+      },
+      "chip": {
+        "cofounders": "Mitbegründer",
+        "tranches": "Beteiligungen und Tranchen",
+        "trueque": "Community-Markt",
+        "governance": "Genossenschafts-Abstimmungen",
+        "serendipity": "Community-Verlosungen",
+        "field_pioneer": "Feld-Pioniere"
+      }
     }
   },
   "pageQr": {

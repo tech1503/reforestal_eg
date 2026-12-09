@@ -7,6 +7,7 @@ import { useTranslation } from 'react-i18next';
 import { Wallet, Coins, Sparkles, Info } from 'lucide-react';
 import { useAuth } from '@/contexts/SupabaseAuthContext';
 import { useFinancial } from '@/contexts/FinancialContext';
+import { useSystemConfig } from '@/contexts/SystemConfigContext';
 import { supabase } from '@/lib/customSupabaseClient';
 import { formatNumber } from '@/lib/utils';
 
@@ -22,6 +23,8 @@ const MyzelGiftPanel = () => {
   const { toast } = useToast();
   // Mismo saldo de Puntos que usa el panel principal (motor FGO: get_p_wallet_summary)
   const { impactCredits, refreshFinancials } = useFinancial();
+  // EA4 — en early_access no se muestran referencias fiscales en €
+  const { isEarlyAccess } = useSystemConfig();
 
   const puntosDisponibles = Number(impactCredits) || 0;
 
@@ -45,12 +48,15 @@ const MyzelGiftPanel = () => {
       if (error) throw error;
       toast({
         title: t('c3.gift.ok_title', 'Aporte registrado'),
-        description: t('c3.gift.ok_desc', {
-          eur: (data?.pool_eur ?? amount / 100).toFixed(2),
-          xp: data?.xp_awarded ?? amount,
-          year: Number(data?.year_eur ?? 0).toFixed(2),
-          defaultValue: `Aporte de {{eur}} € a la caja de bienvenida. Has recibido +{{xp}} XP (0 Puntos). Este año: {{year}} € de 256,00 €.`,
-        }),
+        // EA4 — en early_access el aviso no menciona € ni límites fiscales
+        description: isEarlyAccess
+          ? t('ea2.myzel.gift_ok_desc', '+{{xp}} XP y reconocimiento comunitario (0 Puntos).', { xp: data?.xp_awarded ?? amount })
+          : t('c3.gift.ok_desc', {
+              eur: (data?.pool_eur ?? amount / 100).toFixed(2),
+              xp: data?.xp_awarded ?? amount,
+              year: Number(data?.year_eur ?? 0).toFixed(2),
+              defaultValue: `Aporte de {{eur}} € a la caja de bienvenida. Has recibido +{{xp}} XP (0 Puntos). Este año: {{year}} € de 256,00 €.`,
+            }),
       });
       setWelcomeAmount('');
       await refreshFinancials();
@@ -161,10 +167,12 @@ const MyzelGiftPanel = () => {
           <p className="mt-2 text-[10px] text-white/50">
             {t('c3.gift.note', 'Sin destinatario · 0 Puntos para ti · solo XP y reconocimiento comunitario')}
           </p>
+          {!isEarlyAccess && (
           <p className="mt-1.5 text-[10px] text-white/50 inline-flex items-center gap-1">
             <Info size={11} />
             {t('c3.gift.limit_note', 'Aviso informativo anual: límite de 256,00 € por socio y año natural.')}
           </p>
+          )}
         </motion.div>
       </div>
     </motion.div>
