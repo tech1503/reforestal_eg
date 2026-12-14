@@ -64,7 +64,7 @@
       "error": "Error"
     },
     "badge": {
-      "pioneer": "Aliado Pionero · Comunidad Abierta"
+      "pioneer": "Comunidad Abierta"
     },
     "banner": {
       "desc": "Formas parte de las primeras personas que impulsan Reforestal. Explora las misiones ecológicas, descubre el modelo regenerativo en Pastaza y súmate al círculo de Cofundadores Pioneros.",
@@ -184,7 +184,7 @@
       "cofounders": {
         "title": "Cofundadores y Ranking",
         "sub": "Únete al círculo de Cofundadores Pioneros y sigue tu posición en el ranking.",
-        "cta": "Ver cofundadores y ranking"
+        "cta": "Ver ranking"
       }
     },
     "myzel": {
@@ -503,7 +503,7 @@
     "vesting": {
       "title": "Maduración de puntos",
       "subtitle": "Energía en maduración y energía lista para cosechar.",
-      "immature_label": "Energía en maduración",
+      "immature_label": "Energía",
       "immature": "en maduración",
       "mature": "lista para cosechar"
     },
@@ -1189,8 +1189,8 @@
   "home": {
     "sign_in": "Iniciar Sesión",
     "main_title": "La biodiversidad y el futuro de las comunidades crecen juntos en la Amazonía.",
-    "subtitle": "Estamos transformando la custodia del Amazonas de un proyecto secundario en una misión profesional. Únete a la primera Cooperativa Alemana (eG) diseñada para que el cambio sea medible, transparente y tuyo.",
-    "hero_badge": "Crowdfunding en Vivo",
+    "subtitle": "Estamos transformando la custodia del Amazonas de un proyecto secundario en una misión profesional. Únete a la futura Cooperativa Alemana (eG) diseñada para que el cambio sea medible, transparente y tuyo.",
+    "hero_badge": "Construyendo la Cooperativa",
     "cta_buttons": {
       "start_your_mission": "Inicia tu Misión"
     },
@@ -2344,7 +2344,7 @@
       "unknown": "Código no reconocido — te llevamos al inicio del micelio.",
       "redirecting": "Entrando en la Golden Hour…",
       "gate_title": "El apretón de manos digital está cerca",
-      "gate_body": "Este código te conecta con la comunidad de Reforestal eG. Únete y haz crecer tu micelio junto a @{{code}}.",
+      "gate_body": "Este código te conecta con la comunidad. Únete y haz crecer tu micelio junto a @{{code}}.",
       "gate_cta": "Ir a Mi Red",
       "gate_cta_secondary": "Volver a mi panel"
     },
@@ -2959,7 +2959,7 @@
     },
     "wallet": {
       "title": "Tu cartera",
-      "body": "1 Punto = 1 cm² de selva. 100 Puntos = 1 dm² (1 participación) y 10.000 Puntos = 1 m². Tus Puntos maduran 90 días y luego están listos para cosechar."
+      "body": "Tus Puntos Comunitarios reflejan tu participación activa con la regeneración amazónica. En esta etapa son puntos de reconocimiento sin valor monetario y puedes canjearlos en la Tienda Digital por impulsos de XP, aceleradores e insignias."
     },
     "myzel": {
       "title": "Tu red Myzel",

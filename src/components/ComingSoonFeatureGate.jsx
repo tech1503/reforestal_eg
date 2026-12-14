@@ -126,12 +126,12 @@ const ComingSoonFeatureGate = ({ flagKey, eaLockKey, cofoundersCta = false }) =>
           </div>
 
           <div className="mt-7 flex flex-col sm:flex-row items-center justify-center gap-3">
-            <Button onClick={() => navigate('/dashboard', { replace: true })} className="bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl">
+            {/*<Button onClick={() => navigate('/dashboard', { replace: true })} className="bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl">
               <ArrowLeft className="mr-2 h-4 w-4" />
               {t('comingSoon.back', 'Volver al panel')}
-            </Button>
+            </Button>*/}
             {cofoundersCta && (
-              <Button onClick={() => navigate('/dashboard/cofounders')} className="bg-gradient-gold text-[#063127] font-black rounded-xl shadow-glow">
+              <Button onClick={() => navigate('/dashboard/cofounders')} className="bg-gradient-gold text-gradient-gold font-black rounded-xl shadow-glow">
                 {t('ea2.cofoundersCta', 'Ir a Cofundadores')}
               </Button>
             )}

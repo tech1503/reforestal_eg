@@ -64,7 +64,7 @@
       "error": "Error"
     },
     "badge": {
-      "pioneer": "Pioneer Ally · Open Community"
+      "pioneer": "Open Community"
     },
     "banner": {
       "desc": "You are among the first people driving Reforestal forward. Explore ecological missions, discover our regenerative model in Pastaza, and join the circle of Pioneer Co-founders.",
@@ -184,7 +184,7 @@
       "cofounders": {
         "title": "Co-founders and Ranking",
         "sub": "Join the circle of Founding Pioneers and follow your position in the ranking.",
-        "cta": "View co-founders and ranking"
+        "cta": "View ranking"
       }
     },
     "myzel": {
@@ -473,7 +473,7 @@
     "vesting": {
       "title": "Points ripening",
       "subtitle": "Ripening energy and energy ready to harvest.",
-      "immature_label": "Ripening energy",
+      "immature_label": "Energy",
       "immature": "ripening",
       "mature": "ready to harvest"
     },
@@ -2253,7 +2253,7 @@
       "unknown": "Code not recognized — taking you to the start of the myzel.",
       "redirecting": "Entering the Golden Hour…",
       "gate_title": "The digital handshake is close",
-      "gate_body": "This code connects you with the Reforestal eG community. Join in and grow your myzel alongside @{{code}}.",
+      "gate_body": "This code connects you to the community. Join in and grow your myzel alongside @{{code}}.",
       "gate_cta": "Go to my network",
       "gate_cta_secondary": "Back to my dashboard"
     },
@@ -2868,7 +2868,7 @@
     },
     "wallet": {
       "title": "Your wallet",
-      "body": "1 Point = 1 cm² of rainforest. 100 Points = 1 dm² (1 cooperative share) and 10,000 Points = 1 m². Your Points ripen for 90 days and are then ready to harvest."
+      "body": "Your Community Points reflect your active participation in Amazon regeneration. At this stage, they serve as recognition points without monetary value and can be redeemed in the Digital Shop for XP boosts, accelerators, and badges."
     },
     "myzel": {
       "title": "Your Myzel network",

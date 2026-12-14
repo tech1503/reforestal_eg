@@ -1,7 +1,7 @@
 /**
  * Fase 4 — Tarjeta digital Land-Dollar + Pase Wallet + Regulador Stop-Loss.
  *
- * Desbloqueo: Community Nivel >= 2 (>= 40 XP C).
+ * Desbloqueo: activo desde el registro (Nivel 1 · 0 XP) con nickname o referral_code.
  *  - Tarjeta animada 2,34:1 con QR de www.reforest.al/[nickname] y compartir en 1 clic
  *    (Web Share API, WhatsApp, Telegram, copiar).
  *  - Vista previa estática "Tarjeta Oficial" (logo + QR alto contraste + pie
@@ -35,11 +35,13 @@ const LandDollarCard = () => {
   const { profile } = useAuth();
   const { toast } = useToast();
   const {
-    pillarLevels, prepaidLdCredits, personalLdPointsCap, walletDisplayNameMode, nickname, refreshFinancials,
+    prepaidLdCredits, personalLdPointsCap, walletDisplayNameMode, nickname, refreshFinancials,
   } = useFinancial();
 
-  const communityLevel = Number(pillarLevels?.C) || 1;
-  const unlocked = communityLevel >= 2; // >= 40 XP C
+  // UI-1 — Land-Dollar personal activo desde el registro (Nivel 1 · 0 XP):
+  // basta cuenta autenticada con nickname o referral_code (early_access y production).
+  const hasIdentity = Boolean(nickname || profile?.referral_code);
+  const unlocked = hasIdentity;
 
   const code = nickname || profile?.referral_code || '';
   const link = shortLinkFor(code || 'start'); // Fase 10: https://www.reforest.al/[nickname]
@@ -166,13 +168,10 @@ const LandDollarCard = () => {
 
   if (!unlocked) {
     return (
-      <section className="rounded-2xl border border-dashed border-[#2E4F3E] dark:border-[#2E4F3E] border-[#4E614E] bg-[#1A1612]/40 dark:bg-[#1A1612]/40 bg-[#243524]/30 p-6 text-center">
-        <Lock className="mx-auto w-6 h-6 text-[#A3C9A8]/70" />
-        <p className="mt-2 text-sm font-bold text-[#1A1612] dark:text-[#F4F1EA]">
-          {t('phygital.card.locked_title', 'Tu Land-Dollar digital se desbloquea en Community Nivel 2 (40 XP)')}
-        </p>
-        <p className="mt-1 text-xs text-muted-foreground">
-          {t('phygital.card.locked_body', 'Nivel C actual: {{level}}. Completa misiones para abrir tu tarjeta y tu pase wallet.', { level: communityLevel })}
+      <section className="rounded-2xl border border-dashed border-border bg-muted/30 p-6 text-center">
+        <Lock className="mx-auto w-6 h-6 text-muted-foreground" />
+        <p className="mt-2 text-sm font-bold text-foreground">
+          {t('dashboard.land_dollar.needs_verification', 'Requiere Verificación')}
         </p>
       </section>
     );

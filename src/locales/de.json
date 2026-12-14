@@ -64,7 +64,7 @@
       "error": "Fehler"
     },
     "badge": {
-      "pioneer": "Pionier-Verbündeter · Offene Community"
+      "pioneer": "Offene Community"
     },
     "banner": {
       "desc": "Du gehörst zu den ersten Menschen, die Reforestal voranbringen. Entdecke ökologische Missionen, lerne das regenerative Modell in Pastaza kennen und schließe dich dem Kreis der Pionier-Mitgründer an.",
@@ -184,7 +184,7 @@
       "cofounders": {
         "title": "Mitbegründer und Ranking",
         "sub": "Werde Teil des Kreises der Gründungs-Pioniere und verfolge deinen Rang im Ranking.",
-        "cta": "Mitbegründer und Ranking ansehen"
+        "cta": "Ranking ansehen"
       }
     },
     "myzel": {
@@ -473,7 +473,7 @@
     "vesting": {
       "title": "Punkte-Reifung",
       "subtitle": "Energie in Reifung und Energie bereit zur Ernte.",
-      "immature_label": "Energie in Reifung",
+      "immature_label": "Energie",
       "immature": "in Reifung",
       "mature": "erntebereit"
     },
@@ -2253,7 +2253,7 @@
       "unknown": "Code nicht erkannt — wir bringen dich zum Beginn des Myzels.",
       "redirecting": "Golden Hour wird geöffnet…",
       "gate_title": "Der digitale Handschlag ist nah",
-      "gate_body": "Dieser Code verbindet dich mit der Community von Reforestal eG. Tritt bei und lass dein Myzel neben @{{code}} wachsen.",
+      "gate_body": "Dieser Code verbindet dich mit der Community. Tritt bei und lass dein Myzel neben @{{code}} wachsen.",
       "gate_cta": "Zu meinem Myzel",
       "gate_cta_secondary": "Zurück zu meinem Dashboard"
     },
@@ -2868,7 +2868,7 @@
     },
     "wallet": {
       "title": "Deine Wallet",
-      "body": "1 Punkt = 1 cm² Regenwald. 100 Punkte = 1 dm² (1 Genossenschaftsanteil) und 10.000 Punkte = 1 m². Deine Punkte reifen 90 Tage und sind dann erntebereit."
+      "body": "Deine Community-Punkte spiegeln deine aktive Beteiligung an der Amazonas-Regeneration wider. In dieser Phase sind sie Anerkennungspunkte ohne Geldwert und im Digital-Shop gegen XP-Boosts, Beschleuniger und Abzeichen einlösbar."
     },
     "myzel": {
       "title": "Dein Myzel-Netzwerk",

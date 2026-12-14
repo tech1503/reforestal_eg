@@ -9,16 +9,16 @@
     /* --- MODO CLARO (Light Mode) --- */
     --background: 109 20% 96%;
     --foreground: 166 78% 11%;
-    --card: 166 50% 19%;
-    --card-foreground: 0 0% 100%;
+    --card: 0 0% 100%;
+    --card-foreground: 166 78% 11%;
     --popover: 0 0% 100%;
     --popover-foreground: 166 78% 11%;
     --primary: 166 78% 11%;
     --primary-foreground: 109 17% 95%;
     --secondary: 109 17% 79%;
     --secondary-foreground: 166 78% 11%;
-    --muted: 109 17% 85%;
-    --muted-foreground: 152 18% 44%;
+    --muted: 109 17% 88%;
+    --muted-foreground: 152 25% 32%;
 
     /* Oro Sólido */
     --accent: 43 65% 46%;
@@ -26,8 +26,8 @@
 
     --destructive: 0 84.2% 60.2%;
     --destructive-foreground: 0 0% 98%;
-    --border: 109 17% 79%;
-    --input: 109 17% 85%;
+    --border: 152 18% 70%;
+    --input: 152 18% 78%;
     --ring: 166 78% 11%;
     --radius: 0.75rem;
 
@@ -64,18 +64,18 @@
 
   .dark {
     /* --- MODO OSCURO --- */
-    --background: 166 78% 11%;
-    --foreground: 109 17% 85%;
-    --card: 166 50% 19%;
+    --background: 166 82% 8%;
+    --foreground: 109 20% 90%;
+    --card: 166 55% 15%;
     --card-foreground: 0 0% 100%;
-    --popover: 166 50% 19%;
+    --popover: 166 55% 15%;
     --popover-foreground: 0 0% 100%;
     --primary: 152 18% 44%;
     --primary-foreground: 0 0% 100%;
-    --secondary: 166 40% 25%;
+    --secondary: 166 45% 20%;
     --secondary-foreground: 109 17% 85%;
-    --muted: 166 40% 25%;
-    --muted-foreground: 109 17% 80%;
+    --muted: 166 40% 24%;
+    --muted-foreground: 152 20% 70%;
 
     /* Oro Sólido Oscuro */
     --accent: 43 65% 46%;
@@ -83,8 +83,8 @@
 
     --destructive: 0 62% 50%;
     --destructive-foreground: 0 0% 100%;
-    --border: 152 18% 35%;
-    --input: 166 78% 20%;
+    --border: 166 32% 34%;
+    --input: 166 55% 18%;
     --ring: 152 18% 44%;
 
     /* --- TOKENS DE MARCA (idénticos en ambos modos: la identidad no cambia) --- */
@@ -130,6 +130,12 @@
 
   input::placeholder, textarea::placeholder {
     @apply text-muted-foreground/80 opacity-100;
+  }
+
+  /* Selects/options nativos legibles en claro y oscuro (tokens del tema) */
+  select, option {
+    background-color: hsl(var(--popover));
+    color: hsl(var(--popover-foreground));
   }
 
   .dark body {

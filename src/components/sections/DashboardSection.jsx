@@ -191,7 +191,7 @@ const DashboardSection = () => {
             </p>
             <Button
               onClick={() => navigate('/dashboard/cofounders')}
-              className="h-10 rounded-xl bg-gradient-gold px-4 text-sm font-black text-gradient-gold shadow-glow"
+              className="h-10 rounded-xl bg-gradient-gold px-4 text-sm font-black text-[#063127] hover:brightness-110 shadow-glow"
             >
               {t('ea2.banner.cta', 'Ver cofundadores')}
             </Button>
@@ -671,7 +671,7 @@ const DashboardSection = () => {
 const StatCard = ({ icon: Icon, label, value, bgColor, iconColor, index }) => {
   return (
     <motion.div variants={bentoItem} custom={index || 0}>
-      <Card variant="premium" className="group relative overflow-hidden bg-[#063127] dark:bg-[#063127] border-gold/30 shadow-lg hover:shadow-glow transition-all flex flex-col justify-center h-full min-h-[160px]">
+      <Card variant="premium" className="group relative overflow-hidden bg-card text-card-foreground border border-border shadow-lg hover:shadow-glow transition-all flex flex-col justify-center h-full min-h-[160px]">
          <div className="absolute inset-0 bg-[url('https://www.transparenttextures.com/patterns/carbon-fibre.png')] opacity-10 pointer-events-none" />
          
          <div className="absolute -top-6 -right-6 opacity-10 group-hover:opacity-20 transition-all duration-700 pointer-events-none rotate-12">
@@ -689,8 +689,8 @@ const StatCard = ({ icon: Icon, label, value, bgColor, iconColor, index }) => {
            </div>
 
            <div>
-              <p className="text-[10px] font-black text-gold uppercase tracking-[0.2em] mb-1 opacity-80">{label}</p>
-              <h3 className="text-3xl font-black text-white drop-shadow-md tracking-tight">
+              <p className="text-[10px] font-black text-gold-600 dark:text-gold uppercase tracking-[0.2em] mb-1 opacity-80">{label}</p>
+              <h3 className="text-3xl font-black text-foreground tracking-tight">
                 {value}
               </h3>
            </div>

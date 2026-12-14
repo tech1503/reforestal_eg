@@ -189,7 +189,7 @@ const SkillTreeSection = () => {
               </p>
               <Button
                 onClick={() => navigate('/dashboard/cofounders')}
-                className="h-10 rounded-xl bg-gradient-gold px-4 text-sm font-black text-[#063127] shadow-glow"
+                className="h-10 rounded-xl bg-gradient-gold px-4 text-sm font-black text-gradient-gold shadow-glow"
               >
                 {t('ea2.banner.cta', 'Ver cofundadores')}
               </Button>

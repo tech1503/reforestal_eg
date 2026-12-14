@@ -731,3 +731,35 @@ describe('EA4 — Locales: claves nuevas en 4 idiomas, placeholders idénticos, 
     }
   });
 });
+
+describe('UI-1 — Land-Dollar personal activo desde el registro (0 XP) + marca condicional y candados legibles en Sidebar', () => {
+  it('LandDollarCard: sin candado de Nivel 2/40 XP; se desbloquea desde Nivel 1 con nickname o referral_code', () => {
+    const card = read('src/components/myzel/LandDollarCard.jsx');
+    expect(card).not.toContain('40 XP');
+    expect(card).not.toContain('communityLevel >= 2');
+    expect(card).toContain('hasIdentity = Boolean(nickname || profile?.referral_code)');
+    expect(card).toContain('unlocked = hasIdentity');
+  });
+
+  it('Sidebar: marca «Reforestal» en early_access y «Reforestal eG» en production según phase_mode', () => {
+    const sb = read('src/components/Sidebar.jsx');
+    expect(sb).toContain('isEarlyAccess');
+    expect(sb).toContain("isEarlyAccess ? 'Reforestal' : t('navigation.brand', 'Reforestal eG')");
+    expect(sb).toContain('brandName');
+  });
+
+  it('Sidebar: píldora de candado compacta con Lock + «Próximamente» en tokens gold (contraste claro/oscuro)', () => {
+    const sb = read('src/components/Sidebar.jsx');
+    expect(sb).toContain('navigation.coming_soon');
+    expect(sb).toContain('<Lock size={8} />');
+    expect(sb).toContain('text-gold-200');
+    expect(sb).toContain('border-gold/50');
+  });
+
+  it('WalletSection monta la tarjeta Land-Dollar personal en el panel «Fase 4 · Phygital»', () => {
+    const w = read('src/components/sections/WalletSection.jsx');
+    expect(w).toContain("import LandDollarCard from '@/components/myzel/LandDollarCard'");
+    expect(w).toContain('<LandDollarCard />');
+    expect(w).toContain('phygital.ana.open');
+  });
+});

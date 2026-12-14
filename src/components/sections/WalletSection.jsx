@@ -654,7 +654,7 @@ export default function WalletSection() {
                       <select
                         value={shopSlotPick}
                         onChange={(e) => setShopSlotPick(e.target.value)}
-                        className="mt-3 w-full h-8 rounded-lg border border-border bg-background px-2 text-[11px] font-bold"
+                        className="mt-3 w-full h-8 rounded-lg border border-border bg-popover text-popover-foreground px-2 text-[11px] font-bold"
                         aria-label={t('r4.shop.pick_slot', 'Elige el slot a acelerar')}
                       >
                         <option value="">{shopSlots.length ? t('r4.shop.pick_slot', 'Elige el slot a acelerar') : t('r4.shop.no_slot', 'Necesitas un slot activo para este artículo')}</option>
@@ -667,7 +667,7 @@ export default function WalletSection() {
                       <select
                         value={shopMissionPick}
                         onChange={(e) => setShopMissionPick(e.target.value)}
-                        className="mt-3 w-full h-8 rounded-lg border border-border bg-background px-2 text-[11px] font-bold"
+                        className="mt-3 w-full h-8 rounded-lg border border-border bg-popover text-popover-foreground px-2 text-[11px] font-bold"
                         aria-label={t('r4.shop.pick_mission', 'Elige la misión a desbloquear')}
                       >
                         <option value="">{t('r4.shop.pick_mission', 'Elige la misión a desbloquear')}</option>
@@ -706,7 +706,7 @@ export default function WalletSection() {
             <button
               type="button"
               onClick={() => setAnaOpen(true)}
-              className="inline-flex items-center gap-1.5 rounded-full bg-[#2E4F3E] px-4 py-2 text-xs font-black text-[#F4F1EA] hover:bg-[#A3C9A8] hover:text-[#1A1612] transition-colors"
+              className="inline-flex items-center gap-1.5 rounded-full bg-primary px-4 py-2 text-xs font-black text-primary-foreground hover:bg-accent hover:text-accent-foreground transition-colors"
             >
               <HeartHandshake size={14} /> {t('phygital.ana.open', '🤝 Myzel-Handschlag')}
             </button>

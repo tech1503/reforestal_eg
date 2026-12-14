@@ -47,8 +47,10 @@ const Sidebar = ({ activeSection, setActiveSection, isOpen, onClose }) => {
   const shouldReduceMotion = useReducedMotion();
   // Fase 10: candados «Próximamente» desde ui_feature_flags (BD, en vivo)
   // FASE EA2: candados dinámicos section_locks (reversibles desde /admin)
-  const { config, isSectionLocked } = useSystemConfig();
+  const { config, isEarlyAccess, isSectionLocked } = useSystemConfig();
   const flags = uiFeatureFlags(config);
+  // UI-1 — marca condicional según phase_mode: «Reforestal» en Early Access, «Reforestal eG» en producción
+  const brandName = isEarlyAccess ? 'Reforestal' : t('navigation.brand', 'Reforestal eG');
 
   const basePath = '/dashboard';
 
@@ -198,14 +200,14 @@ const Sidebar = ({ activeSection, setActiveSection, isOpen, onClose }) => {
       <aside
         aria-label={t('navigation.menu', 'Navegación principal')}
         className={cn(
-            "fixed inset-y-0 left-0 z-40 w-64 transform transition-transform duration-300 ease-in-out motion-reduce:transition-none bg-gradient-to-b from-[#063127] via-[#215141] to-[#5b8370] border-r border-white/10 md:relative md:translate-x-0 flex flex-col shadow-2xl md:shadow-none",
+            "fixed inset-y-0 left-0 z-40 w-64 transform transition-transform duration-300 ease-in-out motion-reduce:transition-none bg-gradient-to-b from-[#063127] via-[#215141] to-[#5b8370] dark:from-[#011101] dark:via-[#063127] dark:to-[#243524] border-r border-white/10 dark:border-border md:relative md:translate-x-0 flex flex-col shadow-2xl md:shadow-none",
             isOpen ? 'translate-x-0' : '-translate-x-full'
         )}
       >
         <div className="p-4 flex items-center justify-between h-[64px] border-b border-white/20 w-full bg-transparent">
           <div className="flex items-center gap-3">
-               <img src={logoDorado} alt={t('navigation.brand', 'Reforestal')} className="w-8 h-8" />
-               <span className="font-bold text-lg text-white tracking-tight drop-shadow-sm">{t('navigation.brand', 'Reforestal')}</span>
+               <img src={logoDorado} alt={brandName} className="w-8 h-8" />
+               <span className="font-bold text-lg text-white tracking-tight drop-shadow-sm">{brandName}</span>
           </div>
           <button
             onClick={onClose}
@@ -268,8 +270,8 @@ const Sidebar = ({ activeSection, setActiveSection, isOpen, onClose }) => {
                            {t(item.translationKey)}
                        </span>
                         {isLocked && (
-                          <span className="inline-flex items-center gap-1 rounded-full border border-[#cf9c2a]/40 bg-black/30 px-2 py-0.5 text-[9px] font-black uppercase tracking-wider text-[#fef1a7]">
-                            {/*<Lock size={8} /> {t('navigation.coming_soon', 'Próximamente')}*/}
+                          <span className="inline-flex items-center gap-1 rounded-full border border-gold/50 bg-black/40 px-2 py-0.5 text-[9px] font-black uppercase tracking-wider text-gold-200">
+                            <Lock size={8} /> {t('navigation.coming_soon', 'Próximamente')}
                           </span>
                         )}
                    </div>

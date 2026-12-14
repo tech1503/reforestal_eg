@@ -64,7 +64,7 @@
       "error": "Erreur"
     },
     "badge": {
-      "pioneer": "Allié Pionnier · Communauté Ouverte"
+      "pioneer": "Communauté Ouverte"
     },
     "banner": {
       "desc": "Vous faites partie des premières personnes à faire grandir Reforestal. Explorez les missions écologiques, découvrez le modèle régénératif à Pastaza et rejoignez le cercle des Cofondateurs Pionniers.",
@@ -184,7 +184,7 @@
       "cofounders": {
         "title": "Cofondateurs et classement",
         "sub": "Rejoins le cercle des cofondateurs pionniers et suis ta position au classement.",
-        "cta": "Voir cofondateurs et classement"
+        "cta": "Voir classement"
       }
     },
     "myzel": {
@@ -473,7 +473,7 @@
     "vesting": {
       "title": "Maturation des points",
       "subtitle": "Énergie en maturation et énergie prête à récolter.",
-      "immature_label": "Énergie en maturation",
+      "immature_label": "Énergie",
       "immature": "en maturation",
       "mature": "prête à récolter"
     },
@@ -2253,7 +2253,7 @@
       "unknown": "Code non reconnu — direction le début du myzel.",
       "redirecting": "Entrée dans la Golden Hour…",
       "gate_title": "La poignée de main digitale est proche",
-      "gate_body": "Ce code te connecte à la communauté de Reforestal eG. Rejoins-nous et fais grandir ton myzel aux côtés de @{{code}}.",
+      "gate_body": "Ce code te connecte à la communauté. Rejoins-nous et fais grandir ton myzel aux côtés de @{{code}}.",
       "gate_cta": "Voir mon réseau",
       "gate_cta_secondary": "Retour à mon tableau de bord"
     },
@@ -2868,7 +2868,7 @@
     },
     "wallet": {
       "title": "Ton portefeuille",
-      "body": "1 Point = 1 cm² de forêt. 100 Points = 1 dm² (1 part coopérative) et 10 000 Points = 1 m². Tes Points mûrissent 90 jours puis sont prêts à récolter."
+      "body": "Vos Points Communautaires reflètent votre participation active à la régénération amazonienne. À cette étape, ce sont des points de reconnaissance sans valeur monétaire, échangeables dans la Boutique Numérique contre des bonus d'XP, accélérateurs et badges."
     },
     "myzel": {
       "title": "Ton réseau Myzel",
