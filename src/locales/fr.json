@@ -3883,5 +3883,45 @@
       "err_title": "La contribution n’a pas pu être enregistrée",
       "err_desc": "Erreur inconnue."
     }
+  },
+  "myzel3d": {
+    "overline": "Réseau mycélium · 4 degrés",
+    "title": "Ton mycélium en orbite",
+    "subtitle": "Hyphes vivants de chaque degré vers ton noyau",
+    "core": {
+      "level": "Niveau {{level}}",
+      "perm": "Permeabilité du mycélium {{pct}} %"
+    },
+    "view": {
+      "25d": "Vue 2.5D",
+      "2d": "Vue 2D"
+    },
+    "aria": {
+      "scene": "Visualiseur orbital du mycélium à 4 degrés",
+      "view": "Changer de vue",
+      "tabs": "Choisir un degré du mycélium"
+    },
+    "tab": {
+      "all": "Tous",
+      "g1": "Degré 1",
+      "g2": "Degré 2",
+      "g3": "Degré 3",
+      "g4": "Degré 4"
+    },
+    "status": {
+      "active": "Actif",
+      "latent": "Latent"
+    },
+    "allies": "{{count}} alliés connectés",
+    "empty": "Orbite latente, prête à s’éveiller",
+    "progress": "Progression du degré",
+    "guide": {
+      "title": "Comment faire grandir un degré",
+      "all": "Invite au degré 1 ; les degrés 2 à 4 croissent de façon organique et les missions d’XP augmentent ta perméabilité.",
+      "g1": "Degré 1 — invitation directe : partage ton lien personnel avec tes alliés.",
+      "g2": "Degré 2 — croissance organique : tes alliés du degré 1 connectent les leurs.",
+      "g3": "Degré 3 — réseau vivant : accomplis des missions d’XP pour augmenter la perméabilité.",
+      "g4": "Degré 4 — mycélium complet : tout le réseau respire vers ton noyau."
+    }
   }
 }

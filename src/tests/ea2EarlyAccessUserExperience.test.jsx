@@ -763,3 +763,111 @@ describe('UI-1 — Land-Dollar personal activo desde el registro (0 XP) + marca 
     expect(w).toContain('phygital.ana.open');
   });
 });
+
+describe('UI-2 — LandDollarCard: billete real LandDollarDisplay + gates EA reversibles (0 borrados)', () => {
+  const renderRealCard = async () => {
+    const { default: RealCard } = await vi.importActual('@/components/myzel/LandDollarCard');
+    ea4Fin.override = true;
+    financialState.nickname = 'yo';
+    financialState.prepaidLdCredits = 0;
+    financialState.personalLdPointsCap = 0;
+    financialState.walletDisplayNameMode = 'NICKNAME';
+    return render(<MemoryRouter><RealCard /></MemoryRouter>);
+  };
+  afterEach(() => {
+    ea4Fin.override = false;
+    delete financialState.nickname;
+    delete financialState.prepaidLdCredits;
+    delete financialState.personalLdPointsCap;
+    delete financialState.walletDisplayNameMode;
+  });
+
+  it('early_access: renderiza LandDollarDisplay + compartir (WhatsApp/Telegram/copiar) y NO Apple/Google Wallet, Stop-Loss, Charge 2 ni 1 DM²', async () => {
+    ea2State.phaseMode = 'early_access';
+    ea2State.isEarlyAccess = true;
+    const { container } = await renderRealCard();
+    expect(screen.getByText('Compartir')).toBeTruthy();
+    expect(screen.getByLabelText('WhatsApp')).toBeTruthy();
+    expect(screen.getByLabelText('Telegram')).toBeTruthy();
+    expect(screen.getByText('Copiar enlace')).toBeTruthy();
+    expect(screen.queryByText(/Apple Wallet/)).toBeNull();
+    expect(screen.queryByText(/Google Wallet/)).toBeNull();
+    expect(screen.queryByText(/Stop-Loss/)).toBeNull();
+    expect(screen.queryByText(/Charge 2/)).toBeNull();
+    expect(container.textContent).not.toMatch(/1\s*dm²/i);
+    expect(container.textContent).not.toContain('Reforestal eG');
+    const src = read('src/components/myzel/LandDollarCard.jsx');
+    expect(src).toContain("import LandDollarDisplay from '@/components/LandDollarDisplay'");
+    expect(src).toContain('<LandDollarDisplay');
+    expect(src).toContain('{!isEarlyAccess &&');
+    expect(src).toContain("isEarlyAccess ? 'Reforestal' : 'Reforestal eG'");
+  });
+
+  it('production: los 3 bloques vuelven intactos (Apple Wallet, Google Wallet, Stop-Loss, Charge 2, 1 dm²)', async () => {
+    ea2State.phaseMode = 'production';
+    ea2State.isEarlyAccess = false;
+    const { container } = await renderRealCard();
+    expect(screen.getByText(/Añadir a Apple Wallet/)).toBeTruthy();
+    expect(screen.getByText(/Añadir a Google Wallet/)).toBeTruthy();
+    expect(screen.getByText(/Stop-Loss/)).toBeTruthy();
+    expect(screen.getByText(/Charge 2/)).toBeTruthy();
+    expect(container.textContent).toMatch(/1 dm²/);
+  });
+});
+
+describe('UI-2 — MyzelNetwork3DVisualizer al final de WalletSection (2.5D↔2D, Grados 1–4, sin € ni dm²)', () => {
+  it('WalletSection importa y monta el visualizador debajo de LandDollarCard; usa solo RPCs reales', () => {
+    const w = read('src/components/sections/WalletSection.jsx');
+    expect(w).toContain("import MyzelNetwork3DVisualizer from '@/components/sections/MyzelNetwork3DVisualizer'");
+    expect(w).toContain('<MyzelNetwork3DVisualizer />');
+    expect(w.indexOf('<LandDollarCard />')).toBeLessThan(w.indexOf('<MyzelNetwork3DVisualizer />'));
+    const v = read('src/components/sections/MyzelNetwork3DVisualizer.jsx');
+    expect(v).toContain("rpc('myzel_network'");
+    expect(v).toContain("rpc('get_user_xp_and_progression_summary')");
+    expect(v).toContain("rpc('get_myzel_permeability'");
+    expect(v).toContain('useReducedMotion');
+    expect(v).not.toContain('three');
+  });
+
+  it('myzel3d.* existe con paridad exacta en es/de/en/fr y sin € / § / dm² en valores', () => {
+    const langs = ['es', 'de', 'en', 'fr'];
+    const flat = (o, pfx = '', out = {}) => {
+      for (const [k, v] of Object.entries(o)) {
+        const p = pfx ? `${pfx}.${k}` : k;
+        if (v && typeof v === 'object') flat(v, p, out); else out[p] = v;
+      }
+      return out;
+    };
+    const maps = {};
+    for (const lang of langs) maps[lang] = flat(JSON.parse(read(`src/locales/${lang}.json`)));
+    const keys = Object.keys(maps.es).filter((k) => k.startsWith('myzel3d.'));
+    expect(keys.length).toBe(26);
+    for (const lang of langs) {
+      for (const k of keys) {
+        expect(typeof maps[lang][k], `${lang}:${k}`).toBe('string');
+        expect(/[€§]/.test(maps[lang][k]) || /dm²/i.test(maps[lang][k]), `${lang}:${k}`).toBe(false);
+      }
+    }
+  });
+
+  it('renderiza Grados 1–4, alterna 2.5D↔2D, selecciona grado y no expone € ni dm²', async () => {
+    const { default: WalletSection } = await import('@/components/sections/WalletSection');
+    const { container } = render(<MemoryRouter><WalletSection /></MemoryRouter>);
+    await waitFor(() => expect(screen.getAllByText('Todos').length).toBeGreaterThan(0));
+    for (const n of [1, 2, 3, 4]) {
+      expect(screen.getByRole('tab', { name: new RegExp('Grado ' + n) })).toBeTruthy();
+    }
+    const scene = container.querySelector('[data-myz3d-scene]');
+    expect(scene.getAttribute('data-view')).toBe('2.5d');
+    fireEvent.click(screen.getByRole('button', { name: 'Vista 2D' }));
+    expect(scene.getAttribute('data-view')).toBe('2d');
+    fireEvent.click(screen.getByRole('button', { name: 'Vista 2.5D' }));
+    expect(scene.getAttribute('data-view')).toBe('2.5d');
+    const tab2 = screen.getByRole('tab', { name: /Grado 2/ });
+    fireEvent.click(tab2);
+    expect(tab2.getAttribute('aria-selected')).toBe('true');
+    const sec = container.querySelector('#myz3d-title').closest('section');
+    expect(sec.textContent).not.toContain('€');
+    expect(sec.textContent).not.toMatch(/dm²/i);
+  });
+});

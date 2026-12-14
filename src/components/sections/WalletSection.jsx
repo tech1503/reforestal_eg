@@ -34,6 +34,7 @@ import { Input } from '@/components/ui/input';
 import AnimatedNumber from '@/components/ui/AnimatedNumber';
 import LandDollarCard from '@/components/myzel/LandDollarCard';
 import AnastomosePanel from '@/components/myzel/AnastomosePanel';
+import MyzelNetwork3DVisualizer from '@/components/sections/MyzelNetwork3DVisualizer';
 import { useSystemConfig } from '@/contexts/SystemConfigContext';
 import {
   ruleNum,
@@ -714,6 +715,9 @@ export default function WalletSection() {
           <LandDollarCard />
         </section>
       </div>
+
+      {/* UI-2 — Visualizador 2.5D/3D del micelio de 4 grados, debajo de la tarjeta */}
+      <MyzelNetwork3DVisualizer />
 
       {anaOpen && (
         <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm overflow-y-auto">

@@ -20,22 +20,25 @@ import html2canvas from 'html2canvas';
 import { Share2, MessageCircle, Send, Copy, Download, Banknote, ShieldCheck, CheckCircle2, Lock, Wallet, Loader2 } from 'lucide-react';
 import { useAuth } from '@/contexts/SupabaseAuthContext';
 import { useFinancial } from '@/contexts/FinancialContext';
+import { useSystemConfig } from '@/contexts/SystemConfigContext';
 import { useToast } from '@/components/ui/use-toast';
 import { updatePersonalLdCap, updateWalletDisplayNameMode } from '@/services/phygitalService';
 import { generateWalletPass } from '@/services/phase8Service';
 import {
-  LAND_DOLLAR_ASPECT, STOP_LOSS_STEPS, stopLossCascade,
+  STOP_LOSS_STEPS, stopLossCascade,
   shortLinkFor, buildShareTargets, walletDisplayName, WALLET_NAME_MODES,
 } from '@/utils/phase4Phygital';
 import ClaimPhysicalBundleModal from '@/components/myzel/ClaimPhysicalBundleModal';
+import LandDollarDisplay from '@/components/LandDollarDisplay';
 import logoReforestal from '@/assets/icons/logo-dorado.png';
 
 const LandDollarCard = () => {
   const { t } = useTranslation();
-  const { profile } = useAuth();
+  const { user, profile } = useAuth();
   const { toast } = useToast();
+  const { isEarlyAccess } = useSystemConfig();
   const {
-    prepaidLdCredits, personalLdPointsCap, walletDisplayNameMode, nickname, refreshFinancials,
+    prepaidLdCredits, personalLdPointsCap, walletDisplayNameMode, nickname, landDollar, refreshFinancials,
   } = useFinancial();
 
   // UI-1 — Land-Dollar personal activo desde el registro (Nivel 1 · 0 XP):
@@ -66,9 +69,11 @@ const LandDollarCard = () => {
 
   const handleShare = async () => {
     const targets = buildShareTargets(fullUrl);
+    // UI-2 — en early_access la marca compartida es «Reforestal» (sin «eG», sin dm² ni €)
+    const brand = isEarlyAccess ? 'Reforestal' : 'Reforestal eG';
     if (navigator.share) {
       try {
-        await navigator.share({ title: 'Reforestal eG — Mi Land-Dollar', text: fullUrl, url: fullUrl });
+        await navigator.share({ title: `${brand} — Mi Land-Dollar`, text: fullUrl, url: fullUrl });
         return;
       } catch { /* usuario cancela o no soportado: sigue con los botones */ }
     }
@@ -179,29 +184,10 @@ const LandDollarCard = () => {
 
   return (
     <section className="space-y-4">
-      {/* Tarjeta animada 2,34:1 */}
-      <div className="relative mx-auto w-full max-w-xl">
+      {/* UI-2 — Billete oficial ilustrado (mismo componente real que el Dashboard) */}
+      <div ref={cardRef} className="relative mx-auto w-full max-w-xl">
         <div className="absolute -inset-3 rounded-[1.8rem] bg-[#A3C9A8]/10 blur-xl pointer-events-none" aria-hidden="true" />
-        <div
-          ref={cardRef}
-          className="tilt-card relative overflow-hidden rounded-2xl border border-[#A3C9A8]/50 bg-gradient-to-br from-[#1A1612] via-[#2E4F3E] to-[#1A1612] dark:from-[#1A1612] dark:via-[#2E4F3E] dark:to-[#1A1612] from-[#243524] via-[#4E614E] to-[#243524] p-4 text-[#F4F1EA] shadow-[0_20px_60px_rgba(0,0,0,0.45)]"
-          style={{ aspectRatio: `${LAND_DOLLAR_ASPECT} / 1` }}
-        >
-          <div className="flex h-full items-center gap-4">
-            <div className="flex flex-col items-center gap-1.5 shrink-0">
-              <img src={logoReforestal} alt="Reforestal eG" className="h-8 w-8 rounded-full object-contain" />
-              <div className="rounded-lg bg-[#F4F1EA] p-1.5">
-                <QRCodeSVG value={fullUrl} size={72} level="H" includeMargin={false} />
-              </div>
-            </div>
-            <div className="min-w-0 flex-1">
-              <p className="text-[9px] font-black uppercase tracking-[0.28em] text-[#A3C9A8]">Reforestal eG · Land-Dollar</p>
-              <p className="mt-1 truncate text-lg font-black leading-tight">{displayName}</p>
-              <p className="truncate font-mono text-[11px] text-[#F4F1EA]/70">{link}</p>
-              <p className="mt-1 text-[10px] uppercase tracking-widest text-[#F4F1EA]/50">IN SOIL WE TRUST · 1 dm²</p>
-            </div>
-          </div>
-        </div>
+        <LandDollarDisplay user={user} profile={profile} landDollar={landDollar} loading={false} compact />
       </div>
 
       {/* Compartir en 1 clic */}
@@ -217,7 +203,8 @@ const LandDollarCard = () => {
         </button>
       </div>
 
-      {/* Tarjeta oficial / Pase Wallet */}
+      {/* Tarjeta oficial / Pase Wallet — solo production; en early_access queda oculto (reversible, 0 borrados) */}
+      {!isEarlyAccess && (
       <div className="rounded-2xl border border-border bg-card p-4 sm:p-5">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <p className="text-[10px] font-black uppercase tracking-[0.22em] text-[#2E4F3E] dark:text-[#A3C9A8]">
@@ -285,8 +272,10 @@ const LandDollarCard = () => {
           </p>
         </div>
       </div>
+      )}
 
-      {/* Regulador Stop-Loss */}
+      {/* Regulador Stop-Loss — solo production; oculto en early_access (reversible) */}
+      {!isEarlyAccess && (
       <div className="rounded-2xl border border-border bg-card p-4 sm:p-5">
         <div className="flex items-center gap-2">
           <ShieldCheck className="w-4 h-4 text-[#2E4F3E] dark:text-[#A3C9A8]" />
@@ -315,8 +304,10 @@ const LandDollarCard = () => {
         </ol>
         {saving && <p className="mt-2 text-[10px] font-bold uppercase tracking-widest text-[#A3C9A8]">{t('common.saving', 'Guardando…')}</p>}
       </div>
+      )}
 
-      {/* Vincular billete físico Charge 2 */}
+      {/* Vincular billete físico Charge 2 — solo production; oculto en early_access (reversible) */}
+      {!isEarlyAccess && (
       <div className="rounded-2xl border border-dashed border-[#2E4F3E] p-4 text-center">
         <button
           type="button"
@@ -327,6 +318,7 @@ const LandDollarCard = () => {
           {t('phygital.card.claim_physical', 'Vincular billete físico (Charge 2)')}
         </button>
       </div>
+      )}
 
       {claimOpen && (
         <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm">

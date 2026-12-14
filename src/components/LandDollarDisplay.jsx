@@ -11,12 +11,15 @@ import { QRCodeSVG } from 'qrcode.react';
 import landDollarBaseImg from '@/assets/land-dolar-base1.webp';
 import { appUrlFor } from '@/utils/phase4Phygital';
 
-const LandDollarDisplay = ({ 
-  user, 
+const LandDollarDisplay = ({
+  user,
   profile,
-  landDollar, 
+  landDollar,
   loading,
-  giftShortCode
+  giftShortCode,
+  // UI-2 — en LandDollarCard la barra de compartir ya vive debajo del billete:
+  // compact oculta solo el botón de copiar (duplicado) y conserva la descarga.
+  compact = false,
 }) => {
   const { t } = useTranslation();
   const { toast } = useToast();
@@ -93,7 +96,7 @@ const LandDollarDisplay = ({
   }
 
   return (
-    <div className="w-full max-w-属4xl mx-auto space-y-6">
+    <div className={`w-full mx-auto ${compact ? 'space-y-3' : 'max-w-4xl space-y-6'}`}>
       {/* Wrapper for html2canvas download */}
       <div ref={qrWrapperRef} className="land-dollar-wrapper">
         <motion.div 
@@ -171,9 +174,9 @@ const LandDollarDisplay = ({
             )}
         </Button>
         
-        {!isSuspended && (
-             <Button 
-                variant="ghost" 
+        {!isSuspended && !compact && (
+             <Button
+                variant="ghost"
                 onClick={handleCopyLink} 
                 className={`text-emerald-700 hover:bg-emerald-50 transition-all duration-300 ${copied ? 'bg-emerald-100' : ''}`}
              >

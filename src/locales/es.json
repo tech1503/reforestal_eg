@@ -3974,5 +3974,45 @@
       "err_title": "No se pudo registrar el aporte",
       "err_desc": "Error desconocido."
     }
+  },
+  "myzel3d": {
+    "overline": "Red Micelio · 4 grados",
+    "title": "Tu micelio en órbita",
+    "subtitle": "Hifas vivas desde cada grado hacia tu núcleo",
+    "core": {
+      "level": "Nivel {{level}}",
+      "perm": "Permeabilidad {{pct}} %"
+    },
+    "view": {
+      "25d": "Vista 2.5D",
+      "2d": "Vista 2D"
+    },
+    "aria": {
+      "scene": "Visualizador orbital del micelio de 4 grados",
+      "view": "Cambiar vista",
+      "tabs": "Elegir grado del micelio"
+    },
+    "tab": {
+      "all": "Todos",
+      "g1": "Grado 1",
+      "g2": "Grado 2",
+      "g3": "Grado 3",
+      "g4": "Grado 4"
+    },
+    "status": {
+      "active": "Activo",
+      "latent": "Latente"
+    },
+    "allies": "{{count}} aliados conectados",
+    "empty": "Órbita latente, lista para despertar",
+    "progress": "Progreso del grado",
+    "guide": {
+      "title": "Cómo expandir de grado",
+      "all": "Invita en el Grado 1; los Grados 2–4 crecen de forma orgánica y las misiones de XP elevan tu permeabilidad.",
+      "g1": "Grado 1 — invitación directa: comparte tu enlace personal con aliados.",
+      "g2": "Grado 2 — expansión orgánica: tus aliados del Grado 1 conectan los suyos.",
+      "g3": "Grado 3 — red viva: completa misiones de XP para subir la permeabilidad.",
+      "g4": "Grado 4 — micelio completo: toda la red respira hacia tu núcleo."
+    }
   }
 }

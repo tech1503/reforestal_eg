@@ -3883,5 +3883,45 @@
       "err_title": "Beitrag konnte nicht erfasst werden",
       "err_desc": "Unbekannter Fehler."
     }
+  },
+  "myzel3d": {
+    "overline": "Myzel-Netzwerk · 4 Grade",
+    "title": "Dein Myzel im Orbit",
+    "subtitle": "Lebendige Hyphen von jedem Grad zu deinem Kern",
+    "core": {
+      "level": "Level {{level}}",
+      "perm": "Permeabilität {{pct}} %"
+    },
+    "view": {
+      "25d": "Ansicht 2.5D",
+      "2d": "Ansicht 2D"
+    },
+    "aria": {
+      "scene": "Orbitaler Visualisierer des 4-Grad-Myzels",
+      "view": "Ansicht wechseln",
+      "tabs": "Grad des Myzels wählen"
+    },
+    "tab": {
+      "all": "Alle",
+      "g1": "Grad 1",
+      "g2": "Grad 2",
+      "g3": "Grad 3",
+      "g4": "Grad 4"
+    },
+    "status": {
+      "active": "Aktiv",
+      "latent": "Latent"
+    },
+    "allies": "{{count}} verbundene Partner",
+    "empty": "Latente Umlaufbahn, bereit zum Erwachen",
+    "progress": "Fortschritt des Grads",
+    "guide": {
+      "title": "So wächst ein Grad",
+      "all": "Lade im Grad 1 ein; Grade 2–4 wachsen organisch und XP-Missionen heben deine Permeabilität.",
+      "g1": "Grad 1 — direkte Einladung: Teile deinen persönlichen Link mit Partnern.",
+      "g2": "Grad 2 — organisches Wachstum: Deine Grad-1-Partner verbinden ihre eigenen.",
+      "g3": "Grad 3 — lebendiges Netz: Schließe XP-Missionen ab, um die Permeabilität zu erhöhen.",
+      "g4": "Grad 4 — komplettes Myzel: Das ganze Netz atmet zu deinem Kern."
+    }
   }
 }
