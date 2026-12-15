@@ -1558,6 +1558,39 @@
     "premium_unlocked": {
       "title": "Acceso Premium desbloqueado",
       "message": "Has recibido {{months}} meses de acceso Premium y {{points}} puntos de bonificación gracias a tu amigo."
+    },
+    "ea5": {
+      "welcome": {
+        "title": "¡Bienvenido a Reforestal!",
+        "msg_ea": "Proyecto ecológico vivo en Pastaza: completa misiones, gana XP y conecta tu red micelio. Fase Early Access: gratuito y sin cobros.",
+        "msg_prod": "Bienvenido a la cooperativa Reforestal eG: completa misiones, gana XP y haz crecer tu red micelio."
+      },
+      "ally": {
+        "title": "Nuevo aliado en tu micelio",
+        "msg": "@{{handle}} se unió a tu red (Grado {{degree}})."
+      },
+      "levelup": {
+        "title": "¡Nuevo nivel alcanzado!",
+        "msg": "Has llegado al Nivel {{level}}. Explora tu Skill-Tree."
+      },
+      "cofounder": {
+        "title": "Prerregistro confirmado",
+        "msg": "Ya formas parte de la lista de Cofundadores Pioneros. Gratuito y sin compromiso."
+      },
+      "admin": {
+        "new_cofounder": {
+          "title": "Nuevo Cofundador Pionero",
+          "msg": "Un nuevo pionero completó su prerregistro en la lista de cofundadores."
+        }
+      },
+      "redeem": {
+        "title": "Canje digital activado",
+        "msg": "Tu canje de la tienda digital ya está activo."
+      },
+      "tranche": {
+        "title": "Actualización de tu tramo",
+        "msg": "El estado de tu participación cambió. Revísalo en Participaciones y Tramos."
+      }
     }
   },
   "contact": {
@@ -4027,6 +4060,26 @@
       "pulse": "Emitir pulso",
       "mode_sim": "Modo simulación",
       "mode_live": "Tu red en vivo"
+    }
+  },
+  "ea5": {
+    "admin": {
+      "broadcast": {
+        "title": "Alertas y Comunicados a Campana",
+        "subtitle": "Últimas alertas administrativas y envío rápido de comunicados a la campana de notificaciones.",
+        "list_empty": "Sin alertas recientes.",
+        "title_label": "Título",
+        "message_label": "Mensaje",
+        "audience_label": "Destino",
+        "audience_all": "Toda la comunidad",
+        "audience_cofounders": "Cofundadores Pioneros",
+        "route_label": "Ruta opcional (ej. /dashboard)",
+        "send": "Enviar comunicado",
+        "sending": "Enviando…",
+        "sent": "Comunicado enviado a la campana",
+        "type_alert": "Alerta admin",
+        "type_broadcast": "Comunicado"
+      }
     }
   }
 }

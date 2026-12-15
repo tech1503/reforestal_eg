@@ -20,7 +20,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import React from 'react';
 import { render, screen, fireEvent, waitFor, cleanup } from '@testing-library/react';
-import { MemoryRouter } from 'react-router-dom';
+import { MemoryRouter, useLocation } from 'react-router-dom';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const read = (rel) => fs.readFileSync(path.join(ROOT, rel), 'utf8');
@@ -29,7 +29,7 @@ const MIG2 = 'supabase/migrations/20261209090000_ea2_terra_utopia_links_and_cons
 const mig = read(MIG2);
 const noC = mig.replace(/--[^\n]*/g, '');
 
-const { rpcMock, toastMock, tMock, ea2State, authState, financialState, ea4Fin } = vi.hoisted(() => {
+const { rpcMock, toastMock, tMock, ea2State, authState, financialState, ea4Fin, notifState } = vi.hoisted(() => {
   const rankingPayload = {
     ok: true,
     ranking: [
@@ -111,6 +111,8 @@ const { rpcMock, toastMock, tMock, ea2State, authState, financialState, ea4Fin }
     },
     earlyAccessRoadmap: { target_cofounders: 30, min_cofounders: 20, target_hectares: 10, secured_hectares: 2, stage: 1 },
   };
+  // EA5 — filas simuladas de public.notifications para los tests de campana
+  const notifState = { rows: [] };
   const authState = {
     user: { id: 'u1', email: 'yo@example.org' },
     profile: { id: 'u1', nickname: 'yo', role: 'user', membership_stage: 'SEEDLING_PROSPECT' },
@@ -122,7 +124,7 @@ const { rpcMock, toastMock, tMock, ea2State, authState, financialState, ea4Fin }
     signOut: vi.fn(async () => {}),
     handleAuthRedirect: vi.fn(),
   };
-  return { rpcMock, toastMock, tMock, ea2State, authState, financialState, ea4Fin };
+  return { rpcMock, toastMock, tMock, ea2State, authState, financialState, ea4Fin, notifState };
 });
 
 vi.mock('@/lib/customSupabaseClient', () => {
@@ -130,9 +132,16 @@ vi.mock('@/lib/customSupabaseClient', () => {
   const chain = {
     select: () => chain,
     eq: () => chain,
+    in: () => chain,
     order: () => chain,
     limit: () => chain,
-    then: (res, rej) => Promise.resolve({ data: [], error: null }).then(res, rej),
+    update: () => chain,
+    insert: () => chain,
+    upsert: () => chain,
+    delete: () => chain,
+    single: () => chain,
+    maybeSingle: () => chain,
+    then: (res, rej) => Promise.resolve({ data: notifState.rows, error: null }).then(res, rej),
   };
   return {
     supabase: {
@@ -186,6 +195,19 @@ vi.mock('framer-motion', async () => {
   };
 });
 
+// EA5 — Sheet ligero para renderizar UserNotificationCenter en jsdom
+vi.mock('@/components/ui/sheet', async () => {
+  const React = await import('react');
+  const el = (tag) => ({ children }) => React.createElement(tag, null, children);
+  return {
+    Sheet: ({ children }) => React.createElement(React.Fragment, null, children),
+    SheetTrigger: ({ children }) => React.createElement(React.Fragment, null, children),
+    SheetContent: el('div'),
+    SheetHeader: el('div'),
+    SheetTitle: el('h2'),
+  };
+});
+
 // Hijos pesados de WalletSection / AuthScreen: stubs ligeros
 vi.mock('@/components/myzel/LandDollarCard', () => ({ default: () => null }));
 vi.mock('@/components/myzel/AnastomosePanel', () => ({ default: () => null }));
@@ -224,7 +246,7 @@ const resetEaState = () => {
   };
 };
 
-beforeEach(() => { rpcMock.mockClear(); toastMock.mockClear(); resetEaState(); });
+beforeEach(() => { rpcMock.mockClear(); toastMock.mockClear(); resetEaState(); notifState.rows = []; });
 afterEach(() => { cleanup(); resetEaState(); });
 
 describe('EA2 — Migración: higiene aditiva y RPC de consentimiento', () => {
@@ -874,5 +896,173 @@ describe('UI-2 — MyzelNetwork3DVisualizer al final de WalletSection (2.5D↔2D
     const sec = container.querySelector('#myz3d-title').closest('section');
     expect(sec.textContent).not.toContain('€');
     expect(sec.textContent).not.toMatch(/dm²/i);
+  });
+});
+
+describe('UI-2.2 — Sidebar: candado EA en «Participaciones y Tramos» + ícono Landmark íntegro', () => {
+  it('early_access muestra <Lock /> en la fila tranches y en production desaparece; el ícono no se recorta', async () => {
+    const { default: Sidebar } = await import('@/components/Sidebar');
+    const renderSb = () => render(
+      <MemoryRouter><Sidebar activeSection="dashboard" setActiveSection={() => {}} isOpen onClose={() => {}} /></MemoryRouter>
+    );
+    const { unmount } = renderSb();
+    const tranchesBtn = screen.getByText('navigation.tranches').closest('button');
+    expect(tranchesBtn).toBeTruthy();
+    // candado dorado a la derecha también en Participaciones y Tramos
+    expect(tranchesBtn.querySelector('[aria-label="Próximamente"]')).toBeTruthy();
+    // ícono izquierdo íntegro: wrapper overflow-visible + svg w-5 h-5 shrink-0 overflow-visible
+    const iconWrap = tranchesBtn.querySelector('div.relative');
+    expect(iconWrap.className).toContain('overflow-visible');
+    expect(iconWrap.querySelector('svg').getAttribute('class')).toMatch(/w-5 h-5 shrink-0 overflow-visible/);
+    unmount();
+
+    // production: el candado desaparece en 1 clic (isSectionLocked siempre false)
+    ea2State.phaseMode = 'production';
+    ea2State.isEarlyAccess = false;
+    ea2State.sectionLocks = { tranches: false, trueque: false, governance: false, serendipity: false, field_pioneer: false, wallet_monetary: false };
+    renderSb();
+    const btn2 = screen.getByText('navigation.tranches').closest('button');
+    expect(btn2.querySelector('[aria-label="Próximamente"]')).toBeNull();
+
+    const sb = read('src/components/Sidebar.jsx');
+    expect(sb).toContain("locked: isSectionLocked('tranches')");
+  });
+});
+
+describe('UI-2.2 — MyzelNetwork3DVisualizer: executive bio-tech (bicolor esmeralda/oro, sin caja negra)', () => {
+  it('fuente: solo paleta de marca, superficies integradas a la tarjeta, halo ≤ 8 y micro-nodos (sin burbujas grandes)', () => {
+    const v = read('src/components/sections/MyzelNetwork3DVisualizer.jsx');
+    for (const banned of ['#22D3EE', '#C084FC', '#FFC53D', '#0891B2', '#8B3FD9', '#C98A12', 'radar', 'h-11 w-11']) {
+      expect(v, banned).not.toContain(banned);
+    }
+    for (const ok of ['#10b981', '#34d399', '#d4a843', '#e5b94c', '#062920', '#041d17', '#f4f9f6', '#e7f0eb', '0.44']) {
+      expect(v, ok).toContain(ok);
+    }
+    // shadowBlur contenido (≤ 8, nunca neón borroso)
+    expect(v).not.toMatch(/shadowBlur\s*=\s*(?:9|1\d|[2-9]\d)/);
+    // controles y hooks intactos
+    expect(v).toContain('data-myz3d-scene');
+    expect(v).toContain("rpc('myzel_network'");
+    expect(v).toContain("rpc('get_user_xp_and_progression_summary')");
+    expect(v).toContain("rpc('get_myzel_permeability'");
+    expect(v).toContain('useReducedMotion');
+    expect(v).not.toContain('€');
+    expect(v).not.toMatch(/dm²/i);
+  });
+});
+
+describe('EA5 — UserNotificationCenter: navegación por metadata.route, filtro EA anti-fugas y bienvenida cliente', () => {
+  const LocProbe = () => {
+    const loc = useLocation();
+    return <span data-testid="loc">{loc.pathname}</span>;
+  };
+
+  it('early_access: oculta fugas €/Reforestal eG, navega por route al pulsar y dispara bienvenida deduplicada', async () => {
+    notifState.rows = [
+      { id: 'n1', user_id: 'u1', title: 'Aviso aliado G1', message: 'Nuevo aliado en tu red', notification_type: 'myzel', is_read: false, created_at: '2026-12-15T10:00:00Z', metadata: { kind: 'ally', route: '/dashboard/myzel' } },
+      { id: 'n2', user_id: 'u1', title: 'Aviso legacy', message: 'Guthaben 256 € Reforestal eG', notification_type: 'info', is_read: false, created_at: '2026-12-15T11:00:00Z', metadata: {} },
+    ];
+    const { default: UserNotificationCenter } = await import('@/components/ui/UserNotificationCenter');
+    render(<MemoryRouter><LocProbe /><UserNotificationCenter /></MemoryRouter>);
+    await waitFor(() => expect(screen.getByText('Aviso aliado G1')).toBeTruthy());
+    // fuga monetaria / de marca legal oculta en early_access
+    expect(screen.queryByText('Aviso legacy')).toBeNull();
+    // bienvenida cliente vía create_notification (kind welcome, sin duplicar si el trigger ya corrió)
+    await waitFor(() => expect(rpcMock).toHaveBeenCalledWith('create_notification', expect.objectContaining({
+      p_user_id: 'u1',
+      p_metadata: expect.objectContaining({ kind: 'welcome', route: '/dashboard/quests' }),
+    })));
+    // click en notificación con metadata.route: navega y marca leída
+    fireEvent.click(screen.getByText('Aviso aliado G1'));
+    await waitFor(() => expect(screen.getByTestId('loc').textContent).toBe('/dashboard/myzel'));
+  });
+
+  it('production: la notificación con fuga vuelve a ser visible', async () => {
+    ea2State.phaseMode = 'production';
+    ea2State.isEarlyAccess = false;
+    notifState.rows = [
+      { id: 'n2', user_id: 'u1', title: 'Aviso legacy', message: 'Guthaben 256 € Reforestal eG', notification_type: 'info', is_read: true, created_at: '2026-12-15T11:00:00Z', metadata: {} },
+    ];
+    const { default: UserNotificationCenter } = await import('@/components/ui/UserNotificationCenter');
+    render(<MemoryRouter><UserNotificationCenter /></MemoryRouter>);
+    await waitFor(() => expect(screen.getByText(/256 €/)).toBeTruthy());
+  });
+});
+
+describe('EA5 — Admin «Alertas y Comunicados a Campana», migración EA5 y cron de correo', () => {
+  it('EarlyAccessControlAdmin lista las últimas alertas admin y envía el comunicado vía admin_broadcast_notification', async () => {
+    notifState.rows = [
+      { id: 'a1', title: 'Nuevo Cofundador Pionero', message: 'Un nuevo pionero se registró', notification_type: 'admin_alert', metadata: { route: '/admin' }, is_read: false, created_at: '2026-12-15T12:00:00Z' },
+    ];
+    const { default: EarlyAccessControlAdmin } = await import('@/components/admin/EarlyAccessControlAdmin');
+    const { container } = render(<MemoryRouter><EarlyAccessControlAdmin /></MemoryRouter>);
+    await waitFor(() => expect(screen.getByText('Nuevo Cofundador Pionero')).toBeTruthy());
+    fireEvent.change(screen.getByLabelText('Título'), { target: { value: 'Hola comunidad' } });
+    fireEvent.change(screen.getByLabelText('Mensaje'), { target: { value: 'Bienvenidos a bordo' } });
+    fireEvent.change(screen.getByLabelText('Destino'), { target: { value: 'cofounders' } });
+    fireEvent.submit(container.querySelector('form#ea5-broadcast-form'));
+    await waitFor(() => expect(rpcMock).toHaveBeenCalledWith('admin_broadcast_notification', {
+      p_title: 'Hola comunidad',
+      p_message: 'Bienvenidos a bordo',
+      p_audience: 'cofounders',
+      p_route: '/dashboard',
+    }));
+    const src = read('src/components/admin/EarlyAccessControlAdmin.jsx');
+    expect(src).toContain('admin_broadcast_notification');
+    expect(src).toContain('ea5.admin.broadcast.title');
+  });
+
+  it('migración EA5: idempotente, 0 DROP, 6 triggers con dedup, RPC admin restringido y rutas correctas', () => {
+    const mig = read('supabase/migrations/20261215180000_ea5_lifecycle_notifications_and_admin_broadcast.sql');
+    const noC = mig.replace(/--[^\n]*/g, '');
+    expect(noC).not.toMatch(/DROP\s+/i);
+    expect(noC).toContain('CREATE OR REPLACE FUNCTION public.admin_broadcast_notification(');
+    expect(noC).toContain('p_audience text DEFAULT');
+    expect(noC).toContain('REVOKE ALL ON FUNCTION public.admin_broadcast_notification(text, text, text, text) FROM PUBLIC');
+    expect(noC).toContain('GRANT EXECUTE ON FUNCTION public.admin_broadcast_notification(text, text, text, text) TO authenticated');
+    expect(noC).toContain('SECURITY DEFINER SET search_path = public');
+    for (const trg of ['ea5_profile_insert_notify', 'ea5_profile_xp_level_notify', 'ea5_cofounder_insert_notify', 'ea5_tranche_status_notify', 'ea5_installment_paid_notify', 'ea5_plot_state_notify']) {
+      expect(noC, trg).toContain(trg);
+    }
+    for (const r of ['/dashboard/quests', '/dashboard/myzel', '/dashboard/skilltree', '/dashboard/cofounders', '/admin', '/dashboard/tranches', '/dashboard/wallet']) {
+      expect(noC, r).toContain(`'${r}'`);
+    }
+    expect(noC).toContain("'admin_alert'");
+    expect(noC).toContain("'admin_broadcast'");
+    expect(noC).toContain('dedupe_key');
+    expect(noC).toContain("rule_key = 'phase_mode'");
+  });
+
+  it('cron email: remitente/asunto según phase_mode (EA → Reforestal + nota Peter Rosinski; producción → Reforestal eG)', () => {
+    const cron = read('supabase/functions/run-maintenance-crons/index.ts');
+    expect(cron).toContain("eq('rule_key', 'phase_mode')");
+    expect(cron).toContain("'Reforestal <noreply@rfr.st>'");
+    expect(cron).toContain('Reforestal (Early Access)');
+    expect(cron).toContain('Peter Rosinski');
+    expect(cron).toContain("'Reforestal eG <noreply@rfr.st>'");
+  });
+
+  it('locales: notifications.ea5.* y ea5.admin.* con paridad exacta es/de/en/fr y paridad de placeholders', () => {
+    const langs = ['es', 'de', 'en', 'fr'];
+    const flat = (o, pfx = '', out = {}) => {
+      for (const [k, v] of Object.entries(o)) {
+        const p = pfx ? `${pfx}.${k}` : k;
+        if (v && typeof v === 'object') flat(v, p, out); else out[p] = v;
+      }
+      return out;
+    };
+    const ph = (s) => (String(s).match(/\{\{\w+\}\}/g) || []).sort().join(',');
+    const maps = {};
+    for (const lang of langs) maps[lang] = flat(JSON.parse(read(`src/locales/${lang}.json`)));
+    const keys = Object.keys(maps.es).filter((k) => k.startsWith('notifications.ea5.') || k.startsWith('ea5.admin.'));
+    expect(keys.length).toBe(29);
+    for (const lang of langs) {
+      for (const k of keys) {
+        expect(typeof maps[lang][k], `${lang}:${k}`).toBe('string');
+        expect(maps[lang][k].includes('§'), `${lang}:${k}`).toBe(false);
+        expect(/terra utopia/i.test(maps[lang][k]), `${lang}:${k}`).toBe(false);
+        expect(ph(maps[lang][k]), `${lang}:${k}`).toBe(ph(maps.es[k]));
+      }
+    }
   });
 });

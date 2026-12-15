@@ -1534,6 +1534,39 @@
     "premium_unlocked": {
       "title": "Premium-Zugang freigeschaltet",
       "message": "Du hast {{months}} Monate Premium-Zugang und {{points}} Bonuspunkte dank deines Freundes erhalten."
+    },
+    "ea5": {
+      "welcome": {
+        "title": "Willkommen bei Reforestal!",
+        "msg_ea": "Lebendes Ökoprojekt in Pastaza: schließe Missionen ab, sammle XP und verbinde dein Myzel-Netzwerk. Early Access: kostenlos und ohne Zahlungen.",
+        "msg_prod": "Willkommen bei der Genossenschaft Reforestal eG: schließe Missionen ab, sammle XP und lass dein Myzel-Netzwerk wachsen."
+      },
+      "ally": {
+        "title": "Neuer Verbündeter in deinem Myzel",
+        "msg": "@{{handle}} ist deinem Netzwerk beigetreten (Grad {{degree}})."
+      },
+      "levelup": {
+        "title": "Neues Level erreicht!",
+        "msg": "Du hast Level {{level}} erreicht. Sieh dir deinen Skill-Tree an."
+      },
+      "cofounder": {
+        "title": "Vorregistrierung bestätigt",
+        "msg": "Du stehst jetzt auf der Liste der Pionier-Mitbegründer. Kostenlos und unverbindlich."
+      },
+      "admin": {
+        "new_cofounder": {
+          "title": "Neuer Pionier-Mitbegründer",
+          "msg": "Ein neuer Pionier hat die Vorregistrierung als Mitbegründer abgeschlossen."
+        }
+      },
+      "redeem": {
+        "title": "Digitaler Tausch aktiviert",
+        "msg": "Dein Tausch aus dem digitalen Shop ist jetzt aktiv."
+      },
+      "tranche": {
+        "title": "Update zu deinem Anteil",
+        "msg": "Der Status deiner Beteiligung hat sich geändert. Prüfe ihn unter Beteiligungen und Raten."
+      }
     }
   },
   "contact": {
@@ -3936,6 +3969,26 @@
       "pulse": "Impuls aussenden",
       "mode_sim": "Simulationsmodus",
       "mode_live": "Dein Live-Netz"
+    }
+  },
+  "ea5": {
+    "admin": {
+      "broadcast": {
+        "title": "Alarme und Durchsagen an die Glocke",
+        "subtitle": "Neueste Admin-Alarme und Schnellversand von Durchsagen an die Benachrichtigungsglocke.",
+        "list_empty": "Keine aktuellen Alarme.",
+        "title_label": "Titel",
+        "message_label": "Nachricht",
+        "audience_label": "Zielgruppe",
+        "audience_all": "Gesamte Community",
+        "audience_cofounders": "Pionier-Mitbegründer",
+        "route_label": "Optionale Route (z. B. /dashboard)",
+        "send": "Durchsage senden",
+        "sending": "Senden…",
+        "sent": "Durchsage an die Glocke gesendet",
+        "type_alert": "Admin-Alarm",
+        "type_broadcast": "Durchsage"
+      }
     }
   }
 }

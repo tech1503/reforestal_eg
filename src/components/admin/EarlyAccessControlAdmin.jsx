@@ -7,7 +7,7 @@ import { Badge } from '@/components/ui/badge';
 import { useToast } from '@/components/ui/use-toast';
 import { useTranslation } from 'react-i18next';
 import {
-  Lock, Unlock, Loader2, RefreshCw, Download, Rocket, Sprout, Users, ShieldCheck,
+  Lock, Unlock, Loader2, RefreshCw, Download, Rocket, Sprout, Users, ShieldCheck, Send,
 } from 'lucide-react';
 
 // FASE EA1 — Panel admin «Bloqueos y Cofundadores».
@@ -56,6 +56,10 @@ const EarlyAccessControlAdmin = () => {
   const [loading, setLoading] = useState(true);
   const [savingKey, setSavingKey] = useState(null);
   const [savingPhase, setSavingPhase] = useState(false);
+  // EA5 — Alertas y Comunicados a Campana
+  const [alerts, setAlerts] = useState([]);
+  const [bForm, setBForm] = useState({ title: '', message: '', audience: 'all', route: '' });
+  const [sendingB, setSendingB] = useState(false);
   const [roadmapDraft, setRoadmapDraft] = useState({
     secured_hectares: '',
     target_hectares: '',
@@ -87,6 +91,51 @@ const EarlyAccessControlAdmin = () => {
       .subscribe();
     return () => { supabase.removeChannel(ch); };
   }, [fetchCandidates]);
+
+  // EA5 — últimas 5 alertas administrativas (admin_alert / admin_broadcast)
+  const fetchAlerts = useCallback(async () => {
+    try {
+      const { data, error } = await supabase
+        .from('notifications')
+        .select('id,title,message,notification_type,metadata,is_read,created_at')
+        .in('notification_type', ['admin_alert', 'admin_broadcast'])
+        .order('created_at', { ascending: false })
+        .limit(5);
+      if (!error && Array.isArray(data)) setAlerts(data);
+    } catch (e) { /* el panel sigue usable aunque falle la lectura */ }
+  }, []);
+
+  useEffect(() => {
+    fetchAlerts();
+    const ch = supabase
+      .channel('admin_ea5_notifications')
+      .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'notifications' }, fetchAlerts)
+      .subscribe();
+    return () => { supabase.removeChannel(ch); };
+  }, [fetchAlerts]);
+
+  // EA5 — envío rápido de comunicados a la campana vía admin_broadcast_notification
+  const sendBroadcast = async (e) => {
+    e.preventDefault();
+    if (sendingB || !bForm.title.trim() || !bForm.message.trim()) return;
+    setSendingB(true);
+    try {
+      const { error } = await supabase.rpc('admin_broadcast_notification', {
+        p_title: bForm.title.trim(),
+        p_message: bForm.message.trim(),
+        p_audience: bForm.audience,
+        p_route: bForm.route.trim() || '/dashboard',
+      });
+      if (error) throw error;
+      toast({ title: t('ea5.admin.broadcast.sent', 'Comunicado enviado a la campana') });
+      setBForm({ title: '', message: '', audience: 'all', route: '' });
+      await fetchAlerts();
+    } catch (err) {
+      toast({ variant: 'destructive', title: t('ea1.common.error', 'Error'), description: err?.message || String(err) });
+    } finally {
+      setSendingB(false);
+    }
+  };
 
   // Sincroniza el borrador del roadmap + esclusa triple con la config viva
   useEffect(() => {
@@ -261,6 +310,79 @@ const EarlyAccessControlAdmin = () => {
             );
           })}
         </div>
+      </div>
+
+      {/* EA5 — Alertas y Comunicados a Campana */}
+      <div className="rounded-xl border border-border bg-card p-4">
+        <p className={labelCls}>{t('ea5.admin.broadcast.title', 'Alertas y Comunicados a Campana')}</p>
+        <p className="text-xs text-muted-foreground mb-3">{t('ea5.admin.broadcast.subtitle', 'Últimas alertas administrativas y envío rápido de comunicados a la campana de notificaciones.')}</p>
+        {alerts.length === 0 ? (
+          <p className="text-sm text-muted-foreground mb-3">{t('ea5.admin.broadcast.list_empty', 'Sin alertas recientes.')}</p>
+        ) : (
+          <ul className="mb-3 space-y-1.5">
+            {alerts.map((a) => (
+              <li key={a.id} className="flex items-center justify-between gap-2 rounded-lg border border-border bg-background/60 px-3 py-2">
+                <span className="text-sm font-medium text-foreground truncate">{a.title}</span>
+                <Badge className="bg-gold/15 text-gold border-gold/30 shrink-0">
+                  {a.notification_type === 'admin_broadcast' ? t('ea5.admin.broadcast.type_broadcast', 'Comunicado') : t('ea5.admin.broadcast.type_alert', 'Alerta admin')}
+                </Badge>
+              </li>
+            ))}
+          </ul>
+        )}
+        <form id="ea5-broadcast-form" onSubmit={sendBroadcast} className="grid gap-3 md:grid-cols-2">
+          <div>
+            <label className={labelCls} htmlFor="ea5-b-title">{t('ea5.admin.broadcast.title_label', 'Título')}</label>
+            <input
+              id="ea5-b-title"
+              className={inputCls}
+              value={bForm.title}
+              onChange={(e) => setBForm((f) => ({ ...f, title: e.target.value }))}
+              aria-label={t('ea5.admin.broadcast.title_label', 'Título')}
+            />
+          </div>
+          <div>
+            <label className={labelCls} htmlFor="ea5-b-audience">{t('ea5.admin.broadcast.audience_label', 'Destino')}</label>
+            <select
+              id="ea5-b-audience"
+              className={inputCls}
+              value={bForm.audience}
+              onChange={(e) => setBForm((f) => ({ ...f, audience: e.target.value }))}
+              aria-label={t('ea5.admin.broadcast.audience_label', 'Destino')}
+            >
+              <option value="all">{t('ea5.admin.broadcast.audience_all', 'Toda la comunidad')}</option>
+              <option value="cofounders">{t('ea5.admin.broadcast.audience_cofounders', 'Cofundadores Pioneros')}</option>
+            </select>
+          </div>
+          <div className="md:col-span-2">
+            <label className={labelCls} htmlFor="ea5-b-msg">{t('ea5.admin.broadcast.message_label', 'Mensaje')}</label>
+            <textarea
+              id="ea5-b-msg"
+              className={inputCls}
+              rows={2}
+              value={bForm.message}
+              onChange={(e) => setBForm((f) => ({ ...f, message: e.target.value }))}
+              aria-label={t('ea5.admin.broadcast.message_label', 'Mensaje')}
+            />
+          </div>
+          <div>
+            <label className={labelCls} htmlFor="ea5-b-route">{t('ea5.admin.broadcast.route_label', 'Ruta opcional (ej. /dashboard)')}</label>
+            <input
+              id="ea5-b-route"
+              className={inputCls}
+              placeholder="/dashboard"
+              value={bForm.route}
+              onChange={(e) => setBForm((f) => ({ ...f, route: e.target.value }))}
+              aria-label={t('ea5.admin.broadcast.route_label', 'Ruta opcional (ej. /dashboard)')}
+            />
+          </div>
+          <div className="flex items-end">
+            <Button type="submit" size="sm" disabled={sendingB || !bForm.title.trim() || !bForm.message.trim()}>
+              {sendingB ? <Loader2 className="w-4 h-4 animate-spin" /> : <Send className="w-4 h-4 mr-1.5" />}
+              {sendingB ? t('ea5.admin.broadcast.sending', 'Enviando…') : t('ea5.admin.broadcast.send', 'Enviar comunicado')}
+            </Button>
+          </div>
+        </form>
       </div>
 
       {/* Avance del terreno y enlace de apoyo */}

@@ -1,23 +1,18 @@
 /**
- * UI-2.1 — Arena Holográfica Gamer 3D/2.5D del Micelio (motor propio <canvas>,
- * 0 dependencias nuevas: proyección 3D real a 60 FPS + capa DOM/SVG HUD con
- * íconos nítidos; fallback seguro cuando no hay 2D context, p. ej. jsdom).
+ * UI-2.2 — Visualizador Ejecutivo Bio-Tech 2.5D/2D del Micelio (motor propio <canvas>,
+ * 0 dependencias nuevas). Estética limpia y sobria integrada a la tarjeta de Reforestal:
+ * superficie botánica sin caja negra, paleta bicolor Esmeralda Reforestal + Oro Champagne,
+ * elipses isométricas anchas (rx ≈ 72 % del ancho, ry = rx * 0.44), micro-nodos de precisión
+ * unidos por hifas Bézier finas (1.2 px) con pulsos delicados, núcleo limpio (@nickname + Nivel)
+ * y una única píldora flotante sobre el nodo en hover/selección.
  *
  * Datos reales (sin endpoints inventados):
- *  - RPC `myzel_network` (27_myzel_network.sql): aliados por grado 1–4.
+ *  - RPC `myzel_network`: aliados por grado 1–4.
  *  - RPC `get_user_xp_and_progression_summary`: nivel XP + cupo grado 1.
  *  - RPC `get_myzel_permeability`: permeabilidad del micelio (0–1 → %).
  *
- * Escena: 4 anillos orbitales volumétricos (G1 esmeralda neón, G2 oro solar,
- * G3 cian bioluminiscente, G4 violeta micelio) con arcos HUD segmentados y
- * rotación contrapuesta; rejilla táctica en profundidad + barrido de radar;
- * 16 balizas orbitales (4 por grado) con pilares de luz e hifas vivas;
- * núcleo reactor con @nickname / Nivel XP / aura ∝ Permeabilidad; toggle
- * Vista 2.5D ↔ Vista 2D; barra de mandos (Simular Red Viva + MODO SIMULACIÓN /
- * TU RED EN VIVO, Emitir Pulso, selector Todos/G1–G4); 4 tarjetas HUD
- * flotantes glassmorphism; inspector táctico al hacer hover/clic en nodo o
- * grado con botón para copiar www.reforest.al/[nickname].
- * Respeta useReducedMotion(). Cero menciones a €, dm² o pagos.
+ * Controles intactos: Vista 2.5D ↔ Vista 2D, Simular red viva, Emitir pulso,
+ * tabs Todos / Grado 1–4, copiar enlace, useReducedMotion(). Sin montos monetarios ni unidades de superficie.
  */
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
@@ -31,7 +26,7 @@ import { useTheme } from '@/contexts/ThemeContext';
 import { supabase } from '@/lib/customSupabaseClient';
 import { cn, formatNumber } from '@/lib/utils';
 
-// 4 anillos orbitales volumétricos: 4 balizas por grado (16 en total)
+// 4 anillos orbitales: 4 slots por grado (16 en total)
 const RINGS = [
   { grade: 1, r: 74, h: 14, slots: 4, dir: 1, speed: 0.32 },
   { grade: 2, r: 118, h: 5, slots: 4, dir: -1, speed: 0.26 },
@@ -41,25 +36,34 @@ const RINGS = [
 const GRADE_CAPS = { 2: 10, 3: 20, 4: 40 };
 const SLOT_ICONS = [UserPlus, Sprout, Zap, GitBranch, Shield, Sparkles, Globe];
 
-// Identidad gamer por grado, bien contrastada en claro y en oscuro
+// UI-2.2 — paleta bicolor de marca exclusivamente:
+// G1–G2 Esmeralda Reforestal, G3–G4 Oro Champagne. Sin cian, violeta, magenta ni naranja.
+const GRADE_COLORS = ['#10b981', '#34d399', '#d4a843', '#e5b94c'];
+const JADE_LATENT = '#34d399';
 const PAL = {
   dark: {
-    g: ['#34F5A5', '#FFC53D', '#22D3EE', '#C084FC'],
-    grid: 'rgba(130,198,186,0.10)',
-    spoke: 'rgba(130,198,186,0.07)',
-    radar: 'rgba(52,245,165,0.10)',
-    spore: 'rgba(163,201,168,0.85)',
-    vignette: 'rgba(1,17,1,0.55)',
-    label: '#F4F1EA',
+    grid: 'rgba(52,211,153,0.07)',
+    spoke: 'rgba(52,211,153,0.05)',
+    mote: '#A3C9A8',
+    label: '#cfe8db',
+    coreFillA: '#0b352a',
+    coreFillB: '#062920',
+    coreText: '#F4F1EA',
+    halo: 'rgba(244,241,234,0.5)',
+    pillBg: 'rgba(4,29,23,0.88)',
+    pillText: '#F4F1EA',
   },
   light: {
-    g: ['#0B9E6D', '#C98A12', '#0891B2', '#8B3FD9'],
-    grid: 'rgba(6,49,39,0.12)',
-    spoke: 'rgba(6,49,39,0.08)',
-    radar: 'rgba(11,158,109,0.10)',
-    spore: 'rgba(6,49,39,0.6)',
-    vignette: 'rgba(255,255,255,0.30)',
+    grid: 'rgba(6,49,39,0.06)',
+    spoke: 'rgba(6,49,39,0.05)',
+    mote: '#063127',
     label: '#063127',
+    coreFillA: '#ffffff',
+    coreFillB: '#dcefe4',
+    coreText: '#063127',
+    halo: 'rgba(6,49,39,0.35)',
+    pillBg: 'rgba(244,249,246,0.94)',
+    pillText: '#063127',
   },
 };
 
@@ -68,6 +72,8 @@ const hexA = (hex, a) => {
   return `rgba(${(n >> 16) & 255},${(n >> 8) & 255},${n & 255},${a})`;
 };
 const easeOut = (u) => 1 - Math.pow(1 - u, 3);
+// relación ry/rx de la elipse isométrica en Vista 2.5D
+const ELLIPSE_RY = 0.44;
 
 export default function MyzelNetwork3DVisualizer() {
   const { t } = useTranslation();
@@ -92,8 +98,6 @@ export default function MyzelNetwork3DVisualizer() {
   const ctxRef = useRef(null);
   const sizeRef = useRef({ w: 0, h: 0 });
   const tiltRef = useRef({ rx: 0, ry: 0 });
-  const nodeRefs = useRef([]);
-  const coreRef = useRef(null);
   const layoutRef = useRef({ nodePts: [], ringPts: [] });
   const lastHitKey = useRef(null);
   const pulseRef = useRef(0);
@@ -140,7 +144,7 @@ export default function MyzelNetwork3DVisualizer() {
     return g;
   }, [peers]);
 
-  // 16 balizas orbitales: aliados reales encendidos o slots holográficos vivos
+  // 16 slots orbitales: aliados reales encendidos o slots latentes
   const nodes = useMemo(() => {
     const arr = [];
     for (const ring of RINGS) {
@@ -159,16 +163,15 @@ export default function MyzelNetwork3DVisualizer() {
     return arr;
   }, [peersByGrade, simulating]);
 
-  // Esporas luminosas flotantes (semilla fija, sin re-roll por render)
+  // motas ambientales de un solo tono (semilla fija, sin re-roll por render)
   const spores = useMemo(() => {
     const maxR = RINGS[RINGS.length - 1].r + 30;
-    return Array.from({ length: 64 }, (_, i) => ({
+    return Array.from({ length: 56 }, (_, i) => ({
       a: (i * 2.399) % (Math.PI * 2),
       r: 24 + ((i * 37) % maxR),
       y0: -24 + ((i * 53) % 58),
       sp: 2 + ((i * 29) % 5),
       ph: (i * 1.7) % (Math.PI * 2),
-      gi: i % 4,
     }));
   }, []);
 
@@ -192,31 +195,36 @@ export default function MyzelNetwork3DVisualizer() {
     4: t('myzel3d.guide.g4', 'Grado 4 — micelio completo: toda la red respira hacia tu núcleo.'),
   };
 
-  // ---------- motor 2.5D propio ----------
+  // ---------- escena (refleja el estado React para el bucle del canvas) ----------
   useEffect(() => {
-    sceneRef.current = { view, simulating, selGrade, inspected, perm, nodes, isDark, pulseAt: pulseRef.current, xpLevel };
+    sceneRef.current = {
+      view, simulating, selGrade, inspected, perm, nodes, isDark,
+      pulseAt: pulseRef.current, xpLevel, nickname,
+      levelText: t('myzel3d.core.level', 'Nivel {{level}}', { level: xpLevel }),
+      slotText: t('myzel3d.status.slot', 'Slot disponible'),
+    };
   });
 
+  // ---------- geometría 2.5D elíptica amplia (proyección ortográfica) ----------
   const computeLayout = useCallback((w, h, tSec) => {
     const s = sceneRef.current;
     const maxR = RINGS[RINGS.length - 1].r + 46;
-    const scale = Math.min(w, h) / (2 * maxR + 60);
-    const fov = 950;
+    // rx usa ~72 % del ancho del canvas; la altura se ajusta para no recortar los anillos
+    const scale = Math.min((w * 0.72) / (2 * maxR), (h * 0.92) / (2 * (maxR * ELLIPSE_RY + 40)));
     const tilt = tiltRef.current;
-    const basePitch = s.view === '2d' ? Math.PI / 2 : 1.0;
-    const pitch = basePitch + (s.view === '2d' ? 0 : tilt.rx);
-    const yaw = s.view === '2d' ? 0 : tilt.ry;
+    // 2.5D: pitch = asin(0.44) → ry = rx * 0.44 (elipses anchas); 2D: pitch = 90° → círculos
+    const basePitch = s.view === '2d' ? Math.PI / 2 : Math.asin(ELLIPSE_RY);
+    const pitch = basePitch + (s.view === '2d' ? 0 : tilt.rx * 0.5);
+    const yaw = s.view === '2d' ? 0 : tilt.ry * 0.8;
     const cx = w / 2;
-    const cy = h / 2 + (s.view === '2d' ? 0 : 6);
+    const cy = h / 2 + (s.view === '2d' ? 0 : 10);
     const cosY = Math.cos(yaw); const sinY = Math.sin(yaw);
     const cosX = Math.cos(pitch); const sinX = Math.sin(pitch);
     const project = (p) => {
       const x1 = p.x * cosY + p.z * sinY;
       const z1 = -p.x * sinY + p.z * cosY;
       const y2 = p.y * cosX - z1 * sinX;
-      const z2 = p.y * sinX + z1 * cosX;
-      const per = fov / (fov + z2);
-      return { sx: cx + x1 * per * scale, sy: cy - y2 * per * scale, s: per * scale, z: z2 };
+      return { sx: cx + x1 * scale, sy: cy - y2 * scale, z: z1 };
     };
     const ringAng = RINGS.map((r, i) => tSec * r.speed * r.dir + i * 0.7);
     const ringPts = RINGS.map((r, gi) => {
@@ -253,17 +261,24 @@ export default function MyzelNetwork3DVisualizer() {
     if (ins?.type === 'grade' && ins.grade === n.grade) return true;
     return s.selGrade === n.grade;
   };
+  const rr = (ctx, x, y, w, h, r) => {
+    ctx.beginPath();
+    if (typeof ctx.roundRect === 'function') { ctx.roundRect(x, y, w, h, r); return; }
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+  };
 
+  // ---------- dibujo: superficie integrada + bicolor esmeralda/oro + micro-nodos ----------
   const drawCanvas = (ctx, w, h, tSec, s, layout) => {
     const pal = s.isDark ? PAL.dark : PAL.light;
-    // viñeta de pantalla holográfica
-    const vg = ctx.createRadialGradient(w / 2, h / 2, 10, w / 2, h / 2, Math.max(w, h) * 0.72);
-    vg.addColorStop(0, 'rgba(0,0,0,0)');
-    vg.addColorStop(1, pal.vignette);
-    ctx.fillStyle = vg;
-    ctx.fillRect(0, 0, w, h);
+    // el fondo vive en el CSS de la tarjeta (degradado botánico); el canvas queda transparente
+    ctx.clearRect(0, 0, w, h);
 
-    // rejilla táctica espacial en profundidad (piso y=-26)
+    // rejilla botánica sutil en el piso
     ctx.lineWidth = 1;
     for (const r of [40, 90, 140, 190, layout.maxR]) {
       ctx.beginPath();
@@ -284,68 +299,54 @@ export default function MyzelNetwork3DVisualizer() {
       ctx.beginPath(); ctx.moveTo(p0.sx, p0.sy); ctx.lineTo(p1.sx, p1.sy); ctx.stroke();
     }
 
-    // barrido de radar circular
-    const ra = tSec * 0.7;
-    const rc = layout.project({ x: 0, y: -25, z: 0 });
-    const re1 = layout.project({ x: layout.maxR * Math.cos(ra - 0.30), y: -25, z: layout.maxR * Math.sin(ra - 0.30) });
-    const re2 = layout.project({ x: layout.maxR * Math.cos(ra), y: -25, z: layout.maxR * Math.sin(ra) });
-    ctx.beginPath();
-    ctx.moveTo(rc.sx, rc.sy);
-    ctx.lineTo(re1.sx, re1.sy);
-    ctx.lineTo(re2.sx, re2.sy);
-    ctx.closePath();
-    ctx.fillStyle = pal.radar;
-    ctx.fill();
-    ctx.strokeStyle = hexA(pal.g[0], 0.55);
-    ctx.lineWidth = 1.4;
-    ctx.beginPath(); ctx.moveTo(rc.sx, rc.sy); ctx.lineTo(re2.sx, re2.sy); ctx.stroke();
-
-    // 4 anillos orbitales con arcos HUD segmentados
+    // 4 anillos: órbita latente fina (1 px, jade alpha 0.24); activa en color del grado, halo ≤ 8
     RINGS.forEach((ring, gi) => {
-      const col = pal.g[gi];
+      const col = GRADE_COLORS[gi];
       const selected = s.selGrade === ring.grade || (s.inspected?.type === 'grade' && s.inspected.grade === ring.grade);
       const pts = layout.ringPts[gi].pts;
       ctx.beginPath();
       pts.forEach((p, i) => { if (i === 0) ctx.moveTo(p.sx, p.sy); else ctx.lineTo(p.sx, p.sy); });
       ctx.closePath();
-      ctx.strokeStyle = hexA(col, selected ? 0.85 : 0.30);
-      ctx.lineWidth = selected ? 2.2 : 1.3;
-      ctx.stroke();
-      // arcos segmentados tipo HUD (rotación propia, más rápida que el anillo)
-      ctx.save();
-      ctx.shadowColor = col;
-      ctx.shadowBlur = selected ? 16 : 8;
-      ctx.strokeStyle = hexA(col, 0.95);
-      ctx.lineWidth = 3;
-      ctx.lineCap = 'round';
-      for (let a = 0; a < 3; a += 1) {
-        const startF = ((tSec * ring.speed * ring.dir * 2.4 + a * 0.33) % 1 + 1) % 1;
-        const i0 = Math.floor(startF * 72);
-        ctx.beginPath();
-        for (let k = 0; k <= 12; k += 1) {
-          const p = pts[(i0 + k) % 72];
-          if (k === 0) ctx.moveTo(p.sx, p.sy); else ctx.lineTo(p.sx, p.sy);
+      if (selected) {
+        ctx.save();
+        ctx.shadowColor = col; ctx.shadowBlur = 6;
+        ctx.strokeStyle = hexA(col, 0.9); ctx.lineWidth = 1.6;
+        ctx.stroke();
+        // arco activo del anillo seleccionado
+        ctx.strokeStyle = hexA(col, 0.95); ctx.lineWidth = 2; ctx.lineCap = 'round';
+        for (let a = 0; a < 3; a += 1) {
+          const startF = ((tSec * ring.speed * ring.dir * 2.4 + a * 0.33) % 1 + 1) % 1;
+          const i0 = Math.floor(startF * 72);
+          ctx.beginPath();
+          for (let k = 0; k <= 10; k += 1) {
+            const p = pts[(i0 + k) % 72];
+            if (k === 0) ctx.moveTo(p.sx, p.sy); else ctx.lineTo(p.sx, p.sy);
+          }
+          ctx.stroke();
         }
+        ctx.restore();
+      } else {
+        ctx.strokeStyle = hexA(JADE_LATENT, 0.24);
+        ctx.lineWidth = 1;
         ctx.stroke();
       }
-      ctx.restore();
       // etiqueta de grado
       const lp = layout.project({
         x: ring.r * Math.cos(-Math.PI / 2 + layout.ringAng[gi]),
         y: ring.h + 12,
         z: ring.r * Math.sin(-Math.PI / 2 + layout.ringAng[gi]),
       });
-      ctx.fillStyle = hexA(col, 0.95);
-      ctx.font = '800 12px Inter, sans-serif';
+      ctx.fillStyle = hexA(col, 0.85);
+      ctx.font = '700 10px Inter, sans-serif';
       ctx.textAlign = 'center';
       ctx.fillText(`G${ring.grade}`, lp.sx, lp.sy);
     });
 
-    // hifas vivas, pilares de luz y paquetes de luz hacia el núcleo
+    // hifas Bézier finas (1.2 px) nodo → núcleo + pulsos de luz delicados
     const coreWorld = { x: 0, y: 10, z: 0 };
     for (const np of layout.nodePts) {
       const n = np.node;
-      const col = pal.g[n.grade - 1];
+      const col = GRADE_COLORS[n.grade - 1];
       const c = hyphaCtrl(np.world);
       const hl = isHighlighted(n, s);
       const steps = 24;
@@ -356,88 +357,143 @@ export default function MyzelNetwork3DVisualizer() {
       }
       if (n.active) {
         ctx.save();
-        if (hl) { ctx.shadowColor = col; ctx.shadowBlur = 14; }
-        ctx.strokeStyle = hexA(col, hl ? 0.95 : 0.42);
-        ctx.lineWidth = hl ? 2.6 : 1.6;
+        if (hl) { ctx.shadowColor = col; ctx.shadowBlur = 6; }
+        ctx.strokeStyle = hexA(col, hl ? 0.95 : 0.5);
+        ctx.lineWidth = hl ? 1.8 : 1.2;
         ctx.setLineDash([]);
         ctx.stroke();
         ctx.restore();
-        // pilar vertical luminoso (solo en 2.5D)
-        if (s.view !== '2d') {
-          const top = layout.project({ x: np.world.x, y: np.world.y + 34, z: np.world.z });
-          const grad = ctx.createLinearGradient(np.sx, np.sy, top.sx, top.sy);
-          grad.addColorStop(0, hexA(col, 0.75));
-          grad.addColorStop(1, hexA(col, 0));
-          ctx.strokeStyle = grad;
-          ctx.lineWidth = 2.2;
-          ctx.beginPath(); ctx.moveTo(np.sx, np.sy); ctx.lineTo(top.sx, top.sy); ctx.stroke();
-        }
-        // paquetes de luz viajando hacia el núcleo
         const phase = (n.index * 0.37 + n.grade * 0.21) % 1;
         const u = (tSec * 0.45 + phase) % 1;
-        for (let k = 0; k < 3; k += 1) {
-          const uu = Math.max(0, u - k * 0.045);
+        for (let k = 0; k < 2; k += 1) {
+          const uu = Math.max(0, u - k * 0.06);
           const p = layout.project(quad(np.world, c, coreWorld, uu));
-          ctx.fillStyle = hexA(col, 0.9 - k * 0.28);
+          ctx.fillStyle = hexA(col, 0.85 - k * 0.3);
           ctx.beginPath();
-          ctx.arc(p.sx, p.sy, Math.max(0.8, 3 - k * 0.8), 0, 7);
+          ctx.arc(p.sx, p.sy, Math.max(0.8, 1.6 - k * 0.4), 0, 7);
           ctx.fill();
         }
       } else {
-        // filamentos latentes vivos (nunca anillos vacíos)
-        ctx.strokeStyle = hexA(col, hl ? 0.5 : 0.15);
-        ctx.lineWidth = hl ? 1.8 : 1;
-        ctx.setLineDash([4, 7]);
-        ctx.lineDashOffset = -tSec * 18;
+        ctx.strokeStyle = hexA(col, hl ? 0.4 : 0.16);
+        ctx.lineWidth = 1;
+        ctx.setLineDash([3, 6]);
+        ctx.lineDashOffset = -tSec * 10;
         ctx.stroke();
         ctx.setLineDash([]);
       }
     }
 
-    // esporas/partículas luminosas flotantes
+    // micro-nodos de precisión pintados en el canvas (sin burbujas grandes con iconos)
+    const sortedNodes = [...layout.nodePts].sort((a, b) => b.z - a.z);
+    for (const np of sortedNodes) {
+      const n = np.node;
+      const col = GRADE_COLORS[n.grade - 1];
+      const hl = isHighlighted(n, s);
+      if (n.active) {
+        // núcleo luminoso 9–11 px con halo fino
+        ctx.save();
+        ctx.shadowColor = col; ctx.shadowBlur = hl ? 8 : 5;
+        ctx.fillStyle = hexA(col, hl ? 1 : 0.92);
+        ctx.beginPath(); ctx.arc(np.sx, np.sy, hl ? 5.5 : 4.5, 0, 7); ctx.fill();
+        ctx.restore();
+        ctx.strokeStyle = hexA(s.isDark ? '#F4F1EA' : '#063127', 0.45);
+        ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.arc(np.sx, np.sy, (hl ? 5.5 : 4.5) + 2.5, 0, 7); ctx.stroke();
+      } else {
+        // slot disponible: anillo hueco 5–6 px
+        ctx.strokeStyle = hexA(col, hl ? 0.55 : 0.3);
+        ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.arc(np.sx, np.sy, 2.75, 0, 7); ctx.stroke();
+      }
+    }
+
+    // motas ambientales de un solo tono jade (puntitos 1–1.8 px)
     for (const sp of spores) {
       const y = -24 + ((sp.y0 + tSec * sp.sp) % 58);
       const a = sp.a + tSec * 0.1;
       const p = layout.project({ x: sp.r * Math.cos(a), y, z: sp.r * Math.sin(a) });
-      const tw = 0.25 + 0.55 * Math.abs(Math.sin(tSec * 2 + sp.ph));
-      ctx.fillStyle = hexA(pal.g[sp.gi], tw * 0.8);
+      const tw = 0.18 + 0.4 * Math.abs(Math.sin(tSec * 2 + sp.ph));
+      ctx.fillStyle = hexA(pal.mote, tw);
       ctx.beginPath();
-      ctx.arc(p.sx, p.sy, 1 + 1.6 * p.s, 0, 7);
+      ctx.arc(p.sx, p.sy, 0.8 + 1.0, 0, 7);
       ctx.fill();
     }
 
-    // onda de choque del botón Emitir Pulso (núcleo → Grado 4)
+    // onda del botón Emitir Pulso (oro champagne, halo contenido ≤ 8)
     const age = (performance.now() - s.pulseAt) / 1000;
     if (s.pulseAt && age < 1.5) {
       const u = age / 1.5;
       const R = easeOut(u) * (layout.maxR + 30);
       ctx.save();
-      ctx.shadowColor = '#FEF1A7';
-      ctx.shadowBlur = 18;
-      for (const [rr, aa] of [[R, (1 - u) * 0.85], [R * 0.65, (1 - u) * 0.4]]) {
-        ctx.beginPath();
-        for (let k = 0; k <= 72; k += 1) {
-          const a = (k / 72) * Math.PI * 2;
-          const p = layout.project({ x: rr * Math.cos(a), y: -26, z: rr * Math.sin(a) });
-          if (k === 0) ctx.moveTo(p.sx, p.sy); else ctx.lineTo(p.sx, p.sy);
-        }
-        ctx.closePath();
-        ctx.strokeStyle = hexA('#FEF1A7', aa);
-        ctx.lineWidth = 3;
-        ctx.stroke();
+      ctx.shadowColor = '#e5b94c'; ctx.shadowBlur = 8;
+      ctx.strokeStyle = hexA('#e5b94c', (1 - u) * 0.8);
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      for (let k = 0; k <= 72; k += 1) {
+        const a = (k / 72) * Math.PI * 2;
+        const p = layout.project({ x: R * Math.cos(a), y: -26, z: R * Math.sin(a) });
+        if (k === 0) ctx.moveTo(p.sx, p.sy); else ctx.lineTo(p.sx, p.sy);
       }
+      ctx.closePath();
+      ctx.stroke();
       ctx.restore();
     }
 
-    // aura del núcleo reactor ∝ permeabilidad
-    const cg = ctx.createRadialGradient(layout.corePt.sx, layout.corePt.sy, 2, layout.corePt.sx, layout.corePt.sy, 70 * layout.corePt.s * (0.7 + s.perm * 0.7));
-    cg.addColorStop(0, hexA('#A3C9A8', 0.5));
-    cg.addColorStop(0.5, hexA(pal.g[0], 0.25));
-    cg.addColorStop(1, 'rgba(0,0,0,0)');
-    ctx.fillStyle = cg;
-    ctx.beginPath();
-    ctx.arc(layout.corePt.sx, layout.corePt.sy, 70 * layout.corePt.s * (0.7 + s.perm * 0.7), 0, 7);
-    ctx.fill();
+    // núcleo limpio: @nickname + Nivel
+    const c = layout.corePt;
+    const aura = ctx.createRadialGradient(c.sx, c.sy, 2, c.sx, c.sy, 52 * (0.7 + s.perm * 0.7));
+    aura.addColorStop(0, hexA('#34d399', 0.22));
+    aura.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = aura;
+    ctx.beginPath(); ctx.arc(c.sx, c.sy, 52 * (0.7 + s.perm * 0.7), 0, 7); ctx.fill();
+
+    const coreGrad = ctx.createRadialGradient(c.sx, c.sy - 8, 2, c.sx, c.sy, 26);
+    coreGrad.addColorStop(0, pal.coreFillA);
+    coreGrad.addColorStop(1, pal.coreFillB);
+    ctx.save();
+    ctx.shadowColor = '#10b981'; ctx.shadowBlur = 8;
+    ctx.fillStyle = coreGrad;
+    ctx.beginPath(); ctx.arc(c.sx, c.sy, 24, 0, 7); ctx.fill();
+    ctx.restore();
+    ctx.strokeStyle = hexA('#d4a843', 0.8); ctx.lineWidth = 1.2;
+    ctx.beginPath(); ctx.arc(c.sx, c.sy, 24, 0, 7); ctx.stroke();
+    ctx.textAlign = 'center';
+    ctx.fillStyle = pal.coreText;
+    ctx.font = '800 11px Inter, sans-serif';
+    ctx.fillText(`@${s.nickname || 'miembro'}`, c.sx, c.sy - 1);
+    ctx.font = '700 8px Inter, sans-serif';
+    ctx.fillStyle = hexA('#d4a843', 1);
+    ctx.fillText(s.levelText || `Nivel ${s.xpLevel}`, c.sx, c.sy + 11);
+
+    // única píldora flotante minimalista sobre el nodo en hover/selección
+    if (s.inspected?.type === 'node') {
+      const np = layout.nodePts.find(
+        (p) => p.node.grade === s.inspected.node.grade && p.node.index === s.inspected.node.index,
+      );
+      if (np) {
+        const col = GRADE_COLORS[np.node.grade - 1];
+        const label = np.node.handle
+          ? `@${np.node.handle} · G${np.node.grade}`
+          : `${s.slotText || 'Slot disponible'} · G${np.node.grade}`;
+        ctx.font = '700 9px Inter, sans-serif';
+        const tw = ctx.measureText(label).width;
+        const px = 8; const ph = 16; const pw = tw + px * 2;
+        const bx = Math.max(4, Math.min(w - pw - 4, np.sx - pw / 2));
+        const by = Math.max(4, np.sy - 36);
+        ctx.save();
+        ctx.shadowColor = col; ctx.shadowBlur = 6;
+        ctx.fillStyle = pal.pillBg;
+        rr(ctx, bx, by, pw, ph, 8);
+        ctx.fill();
+        ctx.restore();
+        ctx.strokeStyle = hexA(col, 0.7); ctx.lineWidth = 1;
+        rr(ctx, bx, by, pw, ph, 8);
+        ctx.stroke();
+        ctx.fillStyle = pal.pillText;
+        ctx.textAlign = 'left';
+        ctx.fillText(label, bx + px, by + 11.5);
+      }
+    }
   };
 
   const renderScene = useCallback((tSec) => {
@@ -446,18 +502,6 @@ export default function MyzelNetwork3DVisualizer() {
     const s = sceneRef.current;
     const layout = computeLayout(size.w, size.h, tSec);
     layoutRef.current = layout;
-    // posiciona los overlays DOM (balizas + núcleo) con la misma proyección
-    layout.nodePts.forEach((np, i) => {
-      const el = nodeRefs.current[i];
-      if (el) {
-        el.style.transform = `translate(${np.sx.toFixed(1)}px, ${np.sy.toFixed(1)}px) scale(${np.s.toFixed(3)})`;
-        el.style.zIndex = String(50 - Math.round(np.z));
-      }
-    });
-    const core = coreRef.current;
-    if (core && layout.corePt) {
-      core.style.transform = `translate(${layout.corePt.sx.toFixed(1)}px, ${layout.corePt.sy.toFixed(1)}px) scale(${layout.corePt.s.toFixed(3)})`;
-    }
     const ctx = ctxRef.current;
     if (ctx) drawCanvas(ctx, size.w, size.h, tSec, s, layout);
   }, [computeLayout]);
@@ -509,7 +553,7 @@ export default function MyzelNetwork3DVisualizer() {
     if (shouldReduceMotion) renderScene(6.5);
   });
 
-  // ---------- interacción táctica ----------
+  // ---------- interacción ----------
   const hitKey = (hit) => (hit
     ? `${hit.type}:${hit.type === 'node' ? `${hit.node.grade}:${hit.node.index}:${hit.node.handle || ''}` : hit.grade}`
     : null);
@@ -614,24 +658,13 @@ export default function MyzelNetwork3DVisualizer() {
     : ins.type === 'node'
       ? (ins.node.handle ? (ins.node.simulated ? t('myzel3d.status.simulated', 'Simulado') : t('myzel3d.status.active', 'Activo')) : t('myzel3d.status.slot', 'Slot disponible'))
       : (insCount > 0 ? t('myzel3d.status.active', 'Activo') : t('myzel3d.status.latent', 'Latente'));
-  const insIcon = ins?.type === 'node' ? ins.node.icon : Layers;
-  const InsIcon = insIcon;
-  const ringPal = isDark ? PAL.dark.g : PAL.light.g;
+  const InsIcon = ins?.type === 'node' ? ins.node.icon : Layers;
+  const ringPal = GRADE_COLORS;
 
   const hudCard = 'pointer-events-auto rounded-xl border border-border bg-card/80 px-3 py-2 shadow-lg backdrop-blur-md';
 
   return (
     <section aria-labelledby="myz3d-title" className="overflow-hidden rounded-2xl border border-border bg-card p-4 shadow-sm md:p-5">
-      <style>{`
-        @keyframes myz3dFloat { 0%,100% { transform: translateY(-3px); } 50% { transform: translateY(3px); } }
-        @keyframes myz3dCorePulse { 0%,100% { opacity: .55; } 50% { opacity: 1; } }
-        .myz3d-float { animation: myz3dFloat 3.4s ease-in-out infinite; }
-        .myz3d-corepulse { animation: myz3dCorePulse 3.2s ease-in-out infinite; }
-        @media (prefers-reduced-motion: reduce) {
-          .myz3d-float, .myz3d-corepulse { animation: none; }
-        }
-      `}</style>
-
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <p className="inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-[0.25em] text-[#5b8370] dark:text-[#A3C9A8]">
@@ -646,7 +679,7 @@ export default function MyzelNetwork3DVisualizer() {
         </div>
         <div className="flex items-center gap-2">
           <span className="inline-flex items-center gap-1 rounded-full border border-border px-2.5 py-1 text-[10px] font-black text-foreground">
-            <Gauge size={11} className="text-[#2E4F3E] dark:text-[#A3C9A8]" />
+            <Gauge size={11} className="text-[#10b981] dark:text-[#34d399]" />
             {t('myzel3d.core.perm', 'Permeabilidad {{pct}} %', { pct: permPct })}
           </span>
           <div className="flex gap-1 rounded-full border border-border p-0.5" role="group" aria-label={t('myzel3d.aria.view', 'Cambiar vista')}>
@@ -660,7 +693,7 @@ export default function MyzelNetwork3DVisualizer() {
         </div>
       </div>
 
-      {/* Barra de Mandos Gamer */}
+      {/* Barra de mandos */}
       <div className="mt-4 flex flex-wrap items-center gap-2">
         <button
           type="button"
@@ -669,7 +702,7 @@ export default function MyzelNetwork3DVisualizer() {
           className={cn(
             'inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-[11px] font-black transition-colors',
             simulating
-              ? 'border-[#C084FC] bg-[#C084FC]/15 text-[#7C3AED] dark:text-[#C084FC]'
+              ? 'border-[#d4a843] bg-[#d4a843]/15 text-[#8f6b19] dark:text-[#e5b94c]'
               : 'border-border bg-muted/40 text-muted-foreground hover:bg-muted',
           )}
         >
@@ -686,11 +719,11 @@ export default function MyzelNetwork3DVisualizer() {
           className={cn(
             'inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-[9px] font-black uppercase tracking-wider',
             simulating
-              ? 'border-[#C084FC]/60 bg-[#C084FC]/15 text-[#7C3AED] dark:text-[#C084FC]'
+              ? 'border-[#d4a843]/60 bg-[#d4a843]/15 text-[#8f6b19] dark:text-[#e5b94c]'
               : 'border-emerald-500/40 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300',
           )}
         >
-          <span className={cn('h-1.5 w-1.5 rounded-full', simulating ? 'bg-[#C084FC]' : 'bg-emerald-500', !shouldReduceMotion && 'animate-pulse')} />
+          <span className={cn('h-1.5 w-1.5 rounded-full', simulating ? 'bg-[#d4a843]' : 'bg-emerald-500', !shouldReduceMotion && 'animate-pulse')} />
           {simulating ? t('myzel3d.cmd.mode_sim', 'MODO SIMULACIÓN') : t('myzel3d.cmd.mode_live', 'TU RED EN VIVO')}
         </span>
 
@@ -707,7 +740,7 @@ export default function MyzelNetwork3DVisualizer() {
         </div>
       </div>
 
-      {/* Arena holográfica 3D/2.5D a ancho completo */}
+      {/* Arena 2.5D/2D a ancho completo — superficie integrada a la tarjeta (sin caja negra) */}
       <div
         ref={arenaRef}
         data-myz3d-scene
@@ -716,112 +749,56 @@ export default function MyzelNetwork3DVisualizer() {
         onPointerLeave={handlePointerLeave}
         onClick={handleClick}
         className={cn(
-          'relative mt-3 min-h-[560px] w-full select-none overflow-hidden rounded-xl border border-border',
-          'bg-[#EAF3EC] dark:bg-[#02150D]',
+          'relative mt-3 min-h-[560px] w-full select-none overflow-hidden rounded-xl border',
+          isDark ? 'border-[#0b3a2c]/70' : 'border-[#d8e7dd]',
         )}
         style={{
-          backgroundImage: isDark
-            ? 'radial-gradient(ellipse at 50% 35%, rgba(23,162,119,0.16), transparent 62%), radial-gradient(ellipse at 50% 130%, rgba(6,49,39,0.7), transparent 60%)'
-            : 'radial-gradient(ellipse at 50% 35%, rgba(11,158,109,0.10), transparent 62%), radial-gradient(ellipse at 50% 130%, rgba(196,209,192,0.35), transparent 60%)',
+          background: isDark
+            ? 'radial-gradient(ellipse at 50% 42%, #062920 0%, #041d17 82%)'
+            : 'radial-gradient(ellipse at 50% 42%, #f4f9f6 0%, #e7f0eb 84%)',
         }}
         role="img"
         aria-label={t('myzel3d.aria.scene', 'Visualizador orbital del micelio de 4 grados')}
       >
         <canvas ref={canvasRef} className="absolute inset-0 h-full w-full" aria-hidden="true" />
 
-        {/* 4 mini-tarjetas HUD flotantes glassmorphism */}
+        {/* 4 tarjetas KPI superiores */}
         <div className="pointer-events-none absolute inset-x-0 top-0 z-20 grid grid-cols-2 gap-2 p-3 md:grid-cols-4">
           <div className={hudCard}>
             <p className="flex items-center gap-1 text-[9px] font-black uppercase tracking-wider text-muted-foreground">
-              <Users size={11} className="text-[#0B9E6D] dark:text-[#34F5A5]" /> {t('myzel3d.hud.allies', 'Aliados activos')}
+              <Users size={11} className="text-[#10b981] dark:text-[#34d399]" /> {t('myzel3d.hud.allies', 'Aliados activos')}
             </p>
             <p className="mt-0.5 text-lg font-black tabular-nums text-foreground">{formatNumber(simulating ? 16 : totalPeers)}</p>
           </div>
           <div className={hudCard}>
             <p className="flex items-center gap-1 text-[9px] font-black uppercase tracking-wider text-muted-foreground">
-              <Gauge size={11} className="text-[#C98A12] dark:text-[#FFC53D]" /> {t('myzel3d.hud.perm', 'Permeabilidad')}
+              <Gauge size={11} className="text-[#c9962e] dark:text-[#e5b94c]" /> {t('myzel3d.hud.perm', 'Permeabilidad')}
             </p>
             <p className="mt-0.5 text-lg font-black tabular-nums text-foreground">{permPct} %</p>
             <div className="mt-1 flex gap-0.5" aria-hidden="true">
               {Array.from({ length: 10 }, (_, i) => (
                 <span
                   key={i}
-                  className={cn('h-1 flex-1 rounded-full', i < Math.round(perm * 10) ? 'bg-gradient-to-r from-[#2E4F3E] via-[#A3C9A8] to-[#D4AF37]' : 'bg-border/70')}
+                  className={cn('h-1 flex-1 rounded-full', i < Math.round(perm * 10) ? 'bg-gradient-to-r from-[#10b981] via-[#34d399] to-[#d4a843]' : 'bg-border/70')}
                 />
               ))}
             </div>
           </div>
           <div className={hudCard}>
             <p className="flex items-center gap-1 text-[9px] font-black uppercase tracking-wider text-muted-foreground">
-              <Sparkles size={11} className="text-[#0891B2] dark:text-[#22D3EE]" /> {t('myzel3d.hud.mult', 'Multiplicador XP')}
+              <Sparkles size={11} className="text-[#c9962e] dark:text-[#d4a843]" /> {t('myzel3d.hud.mult', 'Multiplicador XP')}
             </p>
             <p className="mt-0.5 text-lg font-black tabular-nums text-foreground">{multXp}</p>
           </div>
           <div className={hudCard}>
             <p className="flex items-center gap-1 text-[9px] font-black uppercase tracking-wider text-muted-foreground">
-              <Layers size={11} className="text-[#8B3FD9] dark:text-[#C084FC]" /> {t('myzel3d.hud.range', 'Rango de red')}
+              <Layers size={11} className="text-[#10b981] dark:text-[#34d399]" /> {t('myzel3d.hud.range', 'Rango de red')}
             </p>
             <p className="mt-0.5 text-lg font-black tabular-nums" style={{ color: ringPal[topGrade - 1] }}>G{topGrade}</p>
           </div>
         </div>
 
-        {/* 16 balizas orbitales (íconos nítidos vía DOM, posicionadas por la proyección) */}
-        {nodes.map((n, i) => {
-          const Icon = n.icon;
-          const col = ringPal[n.grade - 1];
-          return (
-            <div
-              key={`${n.grade}-${n.index}`}
-              ref={(el) => { nodeRefs.current[i] = el; }}
-              className="absolute left-0 top-0 z-10 will-change-transform"
-            >
-              <div className="-translate-x-1/2 -translate-y-1/2">
-                <button
-                  type="button"
-                  onClick={() => inspectNode(n)}
-                  onMouseEnter={() => inspectNode(n)}
-                  aria-label={n.handle ? `@${n.handle} · G${n.grade}` : `${t('myzel3d.status.slot', 'Slot disponible')} · G${n.grade}`}
-                  title={n.handle ? `@${n.handle}` : `${t('myzel3d.status.slot', 'Slot disponible')} G${n.grade}`}
-                  className={cn(
-                    'myz3d-float flex h-11 w-11 items-center justify-center rounded-full border backdrop-blur-md transition-shadow',
-                    n.active ? 'border-solid' : 'border-dashed bg-background/50',
-                  )}
-                  style={n.active
-                    ? { color: col, borderColor: hexA(col, 0.9), background: hexA(col, 0.16), boxShadow: `0 0 18px ${hexA(col, 0.55)}` }
-                    : { color: col, borderColor: hexA(col, 0.55) }}
-                >
-                  <Icon size={18} strokeWidth={2.4} />
-                </button>
-                {n.handle && (
-                  <span className="pointer-events-none absolute left-1/2 top-full mt-1 -translate-x-1/2 whitespace-nowrap rounded bg-black/65 px-1.5 py-0.5 text-[9px] font-bold text-white">
-                    @{n.handle}
-                  </span>
-                )}
-              </div>
-            </div>
-          );
-        })}
-
-        {/* Núcleo Reactor Central */}
-        <div ref={coreRef} className="absolute left-0 top-0 z-10 will-change-transform">
-          <div className="-translate-x-1/2 -translate-y-1/2">
-            <div
-              className="myz3d-corepulse relative flex h-28 w-28 flex-col items-center justify-center gap-0.5 rounded-full border border-[#A3C9A8]/70 text-center shadow-2xl"
-              style={{
-                background: isDark ? 'radial-gradient(circle at 50% 35%, #17362A 0%, #0B1F16 55%, #02150D 100%)' : 'radial-gradient(circle at 50% 35%, #F4F1EA 0%, #A3C9A8 60%, #2E4F3E 100%)',
-                boxShadow: `0 0 ${Math.round(30 + perm * 55)}px ${hexA(isDark ? '#34F5A5' : '#0B9E6D', 0.25 + perm * 0.4)}`,
-              }}
-            >
-              <Network size={18} className="text-[#A3C9A8] dark:text-[#34F5A5]" />
-              <span className={cn('max-w-[104px] truncate text-[11px] font-black', isDark ? 'text-[#F4F1EA]' : 'text-[#063127]')}>@{nickname}</span>
-              <span className="rounded-full border border-[#D4AF37]/50 bg-[#D4AF37]/20 px-1.5 py-0.5 text-[8px] font-black uppercase tracking-wider text-[#8F6B19] dark:text-[#FEF1A7]">
-                {t('myzel3d.core.level', 'Nivel {{level}}', { level: xpLevel })}
-              </span>
-            </div>
-          </div>
-        </div>
-
-        {/* Tarjeta Táctica Detallada (inspector) */}
+        {/* Tarjeta inspectora inferior (ícono Lucide + progreso + copiar enlace) */}
         {ins && (
           <motion.div
             initial={{ opacity: 0, y: 8 }}
@@ -842,7 +819,7 @@ export default function MyzelNetwork3DVisualizer() {
                     insStatus === t('myzel3d.status.active', 'Activo')
                       ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300'
                       : insStatus === t('myzel3d.status.simulated', 'Simulado')
-                        ? 'bg-[#C084FC]/15 text-[#7C3AED] dark:text-[#C084FC]'
+                        ? 'bg-[#d4a843]/15 text-[#8f6b19] dark:text-[#e5b94c]'
                         : 'bg-muted text-muted-foreground',
                   )}>
                     {insStatus}

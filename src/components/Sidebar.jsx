@@ -75,10 +75,11 @@ const Sidebar = ({ activeSection, setActiveSection, isOpen, onClose }) => {
       translationKey: 'navigation.profile'
     },
     {
+      // UI-2.2 — Participaciones y Tramos también con candado EA (isSectionLocked('tranches'))
       id: 'tranches',
       label: t('navigation.tranches'),
       icon: Landmark,
-      locked: false,
+      locked: isSectionLocked('tranches'),
       href: `${basePath}/tranches`,
       translationKey: 'navigation.tranches'
     },
@@ -250,11 +251,11 @@ const Sidebar = ({ activeSection, setActiveSection, isOpen, onClose }) => {
                       isLocked && !isActive && "opacity-75"
                    )}
                 >
-                   <div className="relative z-10 flex-shrink-0">
+                   <div className="relative z-10 flex-shrink-0 overflow-visible">
                        <item.icon 
                           size={20} 
                           className={cn(
-                            "transition-colors duration-200 drop-shadow-md",
+                            "w-5 h-5 shrink-0 overflow-visible transition-colors duration-200 drop-shadow-md",
                             isLocked && "opacity-75"
                           )} 
                           style={{ stroke: 'url(#icon-gold-gradient)' }}

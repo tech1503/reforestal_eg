@@ -147,15 +147,32 @@ Deno.serve(async (req: Request) => {
       const { data: authUser } = await svc.auth.admin.getUserById(p.id);
       const to = authUser?.user?.email;
       if (!to) continue;
+      // EA5 — marca legal según phase_mode (system_rules_config, en vivo)
+      const { data: phaseRow } = await svc
+        .from('system_rules_config')
+        .select('json_value')
+        .eq('rule_key', 'phase_mode')
+        .maybeSingle();
+      const phaseMode = String(phaseRow?.json_value ?? 'early_access').replace(/^"|"$/g, '');
+      const isEaMail = phaseMode === 'early_access';
+      const fromAddr = isEaMail
+        ? 'Reforestal <noreply@rfr.st>'
+        : (Deno.env.get('RESEND_FROM') ?? 'Reforestal eG <noreply@rfr.st>');
+      const mailSubject = isEaMail
+        ? 'Reforestal (Early Access) — aviso de 90 días (roll-back del prospecto)'
+        : 'Reforestal eG — aviso de 90 días (roll-back del prospecto)';
+      const legalNote = isEaMail
+        ? '<p><small>Durante la fase Early Access el proyecto es operado temporalmente por Peter Rosinski.</small></p>'
+        : '';
       if (RESEND_API_KEY) {
         const res = await fetch('https://api.resend.com/emails', {
           method: 'POST',
           headers: { Authorization: `Bearer ${RESEND_API_KEY}`, 'Content-Type': 'application/json' },
           body: JSON.stringify({
-            from: Deno.env.get('RESEND_FROM') ?? 'Reforestal eG <noreply@rfr.st>',
+            from: fromAddr,
             to: [to],
-            subject: 'Reforestal eG — aviso de 90 días (roll-back del prospecto)',
-            html: `<p>Han pasado 90 días desde tu última actividad. Tienes 14 días de gracia antes del roll-back automático de tu plaza provisional (Módulo V Cap. 2.1).</p><p>Entra en tu panel para conservarla: https://rfr.st/dashboard</p>`,
+            subject: mailSubject,
+            html: `<p>Han pasado 90 días desde tu última actividad. Tienes 14 días de gracia antes del roll-back automático de tu plaza provisional (Módulo V Cap. 2.1).</p><p>Entra en tu panel para conservarla: https://rfr.st/dashboard</p>${legalNote}`,
           }),
         });
         const jr = (await res.json().catch(() => ({}))) as { id?: string };

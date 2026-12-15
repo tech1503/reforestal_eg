@@ -26,6 +26,7 @@ import { useAuth } from '@/contexts/SupabaseAuthContext';
 import { useToast } from '@/components/ui/use-toast';
 import { supabase } from '@/lib/customSupabaseClient';
 import { cn, formatNumber } from '@/lib/utils';
+import { notifyOnce } from '@/utils/notificationUtils';
 import { useTranslation } from 'react-i18next';
 import { Badge } from '@/components/ui/badge';
 import { Progress } from '@/components/ui/progress';
@@ -205,6 +206,8 @@ export default function WalletSection() {
         p_metadata: item.kind === 'MISSION_UNLOCK' && shopMissionPick ? { mission_id: shopMissionPick } : null,
       });
       if (error) throw error;
+      // EA5 — aviso en campana por canje digital (deduplicado vía metadata.kind)
+      await notifyOnce(user?.id, 'digital_redeem', 'notifications.ea5.redeem.title', 'notifications.ea5.redeem.msg', { route: '/dashboard/wallet', item_id: item.id }, 'success');
       toast({
         title: t('r4.shop.bought', 'Compra realizada'),
         description: t('r4.shop.bought_desc', 'Gastaste {{p}} P y el efecto ya está activo.', { p: formatNumber(microToP(data?.spent_micro_p ?? item.price_micro_p)) }),

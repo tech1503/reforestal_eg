@@ -1534,6 +1534,39 @@
     "premium_unlocked": {
       "title": "Accès Premium débloqué",
       "message": "Vous avez reçu {{months}} mois d'accès Premium et {{points}} points bonus grâce à votre ami."
+    },
+    "ea5": {
+      "welcome": {
+        "title": "Bienvenue sur Reforestal !",
+        "msg_ea": "Projet écologique vivant à Pastaza : réussis des missions, gagne de l’XP et connecte ton réseau mycélien. Phase Early Access : gratuit et sans paiements.",
+        "msg_prod": "Bienvenue dans la coopérative Reforestal eG : réussis des missions, gagne de l’XP et fais grandir ton réseau mycélien."
+      },
+      "ally": {
+        "title": "Nouvel allié dans ton mycélium",
+        "msg": "@{{handle}} a rejoint ton réseau (degré {{degree}})."
+      },
+      "levelup": {
+        "title": "Nouveau niveau atteint !",
+        "msg": "Tu as atteint le niveau {{level}}. Explore ton arbre de compétences."
+      },
+      "cofounder": {
+        "title": "Préinscription confirmée",
+        "msg": "Tu figures désormais sur la liste des cofondateurs pionniers. Gratuit et sans engagement."
+      },
+      "admin": {
+        "new_cofounder": {
+          "title": "Nouveau cofondateur pionnier",
+          "msg": "Un nouveau pionnier a terminé sa préinscription comme cofondateur."
+        }
+      },
+      "redeem": {
+        "title": "Échange numérique activé",
+        "msg": "Ton échange de la boutique numérique est désormais actif."
+      },
+      "tranche": {
+        "title": "Mise à jour de ta tranche",
+        "msg": "Le statut de ta participation a changé. Consulte-le dans Participations et tranches."
+      }
     }
   },
   "contact": {
@@ -3936,6 +3969,26 @@
       "pulse": "Émettre une impulsion",
       "mode_sim": "Mode simulation",
       "mode_live": "Ton réseau en direct"
+    }
+  },
+  "ea5": {
+    "admin": {
+      "broadcast": {
+        "title": "Alertes et annonces à la cloche",
+        "subtitle": "Dernières alertes admin et envoi rapide d’annonces à la cloche de notifications.",
+        "list_empty": "Aucune alerte récente.",
+        "title_label": "Titre",
+        "message_label": "Message",
+        "audience_label": "Destinataires",
+        "audience_all": "Toute la communauté",
+        "audience_cofounders": "Cofondateurs pionniers",
+        "route_label": "Route facultative (ex. /dashboard)",
+        "send": "Envoyer l’annonce",
+        "sending": "Envoi…",
+        "sent": "Annonce envoyée à la cloche",
+        "type_alert": "Alerte admin",
+        "type_broadcast": "Annonce"
+      }
     }
   }
 }

@@ -48,6 +48,35 @@ export async function createNotification(userId, titleKey, messageKey, metadata 
 }
 
 /**
+ * EA5 — disparo cliente deduplicado: crea la notificación solo si el usuario
+ * aún no tiene una con el mismo metadata.kind (el trigger SQL añade dedup en BD,
+ * así que nunca se duplica aunque ambos caminos corran).
+ * @param {string} userId
+ * @param {string} kind  clave de dedup guardada en metadata.kind
+ * @param {string} titleKey
+ * @param {string} messageKey
+ * @param {object} [metadata={}]
+ * @param {string} [type='system']
+ */
+export async function notifyOnce(userId, kind, titleKey, messageKey, metadata = {}, type = 'system') {
+  if (!userId) return { success: false, error: { message: 'User ID is required' } };
+  try {
+    const { data: existing } = await supabase
+      .from('notifications')
+      .select('id')
+      .eq('user_id', userId)
+      .eq('metadata->>kind', kind)
+      .limit(1);
+    if (Array.isArray(existing) && existing.length > 0) {
+      return { success: true, error: null, data: { duplicate: true } };
+    }
+  } catch (err) {
+    // si falla la lectura de dedup, seguimos: el trigger/BD deduplica igualmente
+  }
+  return createNotification(userId, titleKey, messageKey, { ...(metadata || {}), kind }, type);
+}
+
+/**
  * Marks a notification as read.
  */
 export async function markNotificationAsRead(notificationId) {

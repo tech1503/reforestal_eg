@@ -12,6 +12,7 @@ import { Progress } from '@/components/ui/progress';
 import GoldCta from '@/components/ui/GoldCta';
 import TerraUtopiaAirlockCard from '@/components/early-access/TerraUtopiaAirlockCard';
 import { formatNumber } from '@/lib/utils';
+import { notifyOnce } from '@/utils/notificationUtils';
 
 /**
  * FASE EA2 — /dashboard/cofounders: progreso e hitos hacia el primer terreno
@@ -83,6 +84,8 @@ const CofoundersRankingSection = () => {
         p_acquisition_source: readAcquisitionSource(),
       });
       if (error) throw error;
+      // EA5 — aviso en campana deduplicado (puente cliente; el trigger SQL cubre el resto)
+      await notifyOnce(user?.id, 'cofounder_registered', 'notifications.ea5.cofounder.title', 'notifications.ea5.cofounder.msg', { route: '/dashboard/cofounders' }, 'success');
       toast({
         title: t('ea2.cofounders.form.success', '¡Listo!'),
         description: t('ea2.cofounders.form.success_desc', 'Registro guardado: gratuito, sin compromiso y sin emisión de Puntos (0 P / 0 €).'),

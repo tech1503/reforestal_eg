@@ -1534,6 +1534,39 @@
     "premium_unlocked": {
       "title": "Access Premium Unlocked",
       "message": "You have received {{months}} months of Premium access and {{points}} Bonus Points thanks to your friend."
+    },
+    "ea5": {
+      "welcome": {
+        "title": "Welcome to Reforestal!",
+        "msg_ea": "Living ecological project in Pastaza: complete quests, earn XP and connect your myzel network. Early Access phase: free and with no payments.",
+        "msg_prod": "Welcome to the Reforestal eG cooperative: complete quests, earn XP and grow your myzel network."
+      },
+      "ally": {
+        "title": "New ally in your myzel",
+        "msg": "@{{handle}} joined your network (Grade {{degree}})."
+      },
+      "levelup": {
+        "title": "New level reached!",
+        "msg": "You reached level {{level}}. Explore your Skill-Tree."
+      },
+      "cofounder": {
+        "title": "Pre-registration confirmed",
+        "msg": "You are now on the Pioneer Cofounders list. Free and non-binding."
+      },
+      "admin": {
+        "new_cofounder": {
+          "title": "New Pioneer Cofounder",
+          "msg": "A new pioneer completed the cofounder pre-registration."
+        }
+      },
+      "redeem": {
+        "title": "Digital redeem activated",
+        "msg": "Your digital shop redeem is now active."
+      },
+      "tranche": {
+        "title": "Update on your tranche",
+        "msg": "The status of your participation changed. Check it under Participations and Tranches."
+      }
     }
   },
   "contact": {
@@ -3936,6 +3969,26 @@
       "pulse": "Emit pulse",
       "mode_sim": "Simulation mode",
       "mode_live": "Your live network"
+    }
+  },
+  "ea5": {
+    "admin": {
+      "broadcast": {
+        "title": "Alerts and bell announcements",
+        "subtitle": "Latest admin alerts and quick announcements to the notification bell.",
+        "list_empty": "No recent alerts.",
+        "title_label": "Title",
+        "message_label": "Message",
+        "audience_label": "Audience",
+        "audience_all": "Whole community",
+        "audience_cofounders": "Pioneer Cofounders",
+        "route_label": "Optional route (e.g. /dashboard)",
+        "send": "Send announcement",
+        "sending": "Sending…",
+        "sent": "Announcement sent to the bell",
+        "type_alert": "Admin alert",
+        "type_broadcast": "Announcement"
+      }
     }
   }
 }
