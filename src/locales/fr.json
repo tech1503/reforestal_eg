@@ -3910,7 +3910,9 @@
     },
     "status": {
       "active": "Actif",
-      "latent": "Latent"
+      "latent": "Latent",
+      "slot": "Slot disponible",
+      "simulated": "Simulé"
     },
     "allies": "{{count}} alliés connectés",
     "empty": "Orbite latente, prête à s’éveiller",
@@ -3922,6 +3924,18 @@
       "g2": "Degré 2 — croissance organique : tes alliés du degré 1 connectent les leurs.",
       "g3": "Degré 3 — réseau vivant : accomplis des missions d’XP pour augmenter la perméabilité.",
       "g4": "Degré 4 — mycélium complet : tout le réseau respire vers ton noyau."
+    },
+    "hud": {
+      "allies": "Alliés actifs",
+      "perm": "Permeabilité",
+      "mult": "Multiplicateur XP",
+      "range": "Rang du réseau"
+    },
+    "cmd": {
+      "sim": "Simuler le réseau vivant",
+      "pulse": "Émettre une impulsion",
+      "mode_sim": "Mode simulation",
+      "mode_live": "Ton réseau en direct"
     }
   }
 }

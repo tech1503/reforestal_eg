@@ -3910,7 +3910,9 @@
     },
     "status": {
       "active": "Aktiv",
-      "latent": "Latent"
+      "latent": "Latent",
+      "slot": "Slot frei",
+      "simulated": "Simuliert"
     },
     "allies": "{{count}} verbundene Partner",
     "empty": "Latente Umlaufbahn, bereit zum Erwachen",
@@ -3922,6 +3924,18 @@
       "g2": "Grad 2 — organisches Wachstum: Deine Grad-1-Partner verbinden ihre eigenen.",
       "g3": "Grad 3 — lebendiges Netz: Schließe XP-Missionen ab, um die Permeabilität zu erhöhen.",
       "g4": "Grad 4 — komplettes Myzel: Das ganze Netz atmet zu deinem Kern."
+    },
+    "hud": {
+      "allies": "Aktive Alliierte",
+      "perm": "Permeabilität",
+      "mult": "XP-Multiplikator",
+      "range": "Netzwerk-Rang"
+    },
+    "cmd": {
+      "sim": "Lebendiges Netz simulieren",
+      "pulse": "Impuls aussenden",
+      "mode_sim": "Simulationsmodus",
+      "mode_live": "Dein Live-Netz"
     }
   }
 }

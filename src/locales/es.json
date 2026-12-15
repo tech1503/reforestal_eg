@@ -4001,7 +4001,9 @@
     },
     "status": {
       "active": "Activo",
-      "latent": "Latente"
+      "latent": "Latente",
+      "slot": "Slot disponible",
+      "simulated": "Simulado"
     },
     "allies": "{{count}} aliados conectados",
     "empty": "Órbita latente, lista para despertar",
@@ -4013,6 +4015,18 @@
       "g2": "Grado 2 — expansión orgánica: tus aliados del Grado 1 conectan los suyos.",
       "g3": "Grado 3 — red viva: completa misiones de XP para subir la permeabilidad.",
       "g4": "Grado 4 — micelio completo: toda la red respira hacia tu núcleo."
+    },
+    "hud": {
+      "allies": "Aliados activos",
+      "perm": "Permeabilidad",
+      "mult": "Multiplicador XP",
+      "range": "Rango de red"
+    },
+    "cmd": {
+      "sim": "Simular red viva",
+      "pulse": "Emitir pulso",
+      "mode_sim": "Modo simulación",
+      "mode_live": "Tu red en vivo"
     }
   }
 }

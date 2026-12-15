@@ -748,12 +748,17 @@ describe('UI-1 — Land-Dollar personal activo desde el registro (0 XP) + marca 
     expect(sb).toContain('brandName');
   });
 
-  it('Sidebar: píldora de candado compacta con Lock + «Próximamente» en tokens gold (contraste claro/oscuro)', () => {
+  it('Sidebar (UI-2.1): SOLO ícono <Lock /> a la derecha con aria-label «Próximamente»; sin píldora de texto en las filas', () => {
     const sb = read('src/components/Sidebar.jsx');
+    // el texto «Próximamente» solo vive en el title/aria-label accesible del ícono
     expect(sb).toContain('navigation.coming_soon');
-    expect(sb).toContain('<Lock size={8} />');
-    expect(sb).toContain('text-gold-200');
-    expect(sb).toContain('border-gold/50');
+    expect(sb).toContain('aria-label={lockLabel}');
+    expect(sb).toContain('title={lockLabel}');
+    expect(sb).toContain('<Lock size={14}');
+    // la píldora visible con texto desapareció de las filas del Sidebar
+    expect(sb).not.toContain('text-gold-200');
+    expect(sb).not.toContain('border-gold/50');
+    expect(sb).not.toContain('<Lock size={8} />');
   });
 
   it('WalletSection monta la tarjeta Land-Dollar personal en el panel «Fase 4 · Phygital»', () => {
@@ -841,7 +846,7 @@ describe('UI-2 — MyzelNetwork3DVisualizer al final de WalletSection (2.5D↔2D
     const maps = {};
     for (const lang of langs) maps[lang] = flat(JSON.parse(read(`src/locales/${lang}.json`)));
     const keys = Object.keys(maps.es).filter((k) => k.startsWith('myzel3d.'));
-    expect(keys.length).toBe(26);
+    expect(keys.length).toBe(36); // 26 originales + 10 de UI-2.1 (hud.*, cmd.*, status.slot/simulated)
     for (const lang of langs) {
       for (const k of keys) {
         expect(typeof maps[lang][k], `${lang}:${k}`).toBe('string');

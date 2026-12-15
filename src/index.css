@@ -152,6 +152,36 @@
   h1, h2, h3, h4, h5, h6 {
     @apply tracking-tight font-bold;
   }
+
+  /* UI-2.1 — scrollbar fina integrada al tema en el menú lateral
+     (elimina la barra nativa gruesa clara de Windows) */
+  .sidebar-nav {
+    scrollbar-width: thin;
+    scrollbar-color: hsl(var(--muted-foreground) / 0.35) transparent;
+  }
+  .sidebar-nav::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+  .sidebar-nav::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  .sidebar-nav::-webkit-scrollbar-thumb {
+    background: hsl(var(--muted-foreground) / 0.30);
+    border-radius: 999px;
+  }
+  .sidebar-nav::-webkit-scrollbar-thumb:hover {
+    background: hsl(var(--muted-foreground) / 0.55);
+  }
+  .dark .sidebar-nav {
+    scrollbar-color: rgba(196, 209, 192, 0.35) transparent;
+  }
+  .dark .sidebar-nav::-webkit-scrollbar-thumb {
+    background: rgba(196, 209, 192, 0.28);
+  }
+  .dark .sidebar-nav::-webkit-scrollbar-thumb:hover {
+    background: rgba(196, 209, 192, 0.45);
+  }
 }
 
 @layer utilities {

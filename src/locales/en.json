@@ -3910,7 +3910,9 @@
     },
     "status": {
       "active": "Active",
-      "latent": "Latent"
+      "latent": "Latent",
+      "slot": "Slot available",
+      "simulated": "Simulated"
     },
     "allies": "{{count}} connected allies",
     "empty": "Latent orbit, ready to wake up",
@@ -3922,6 +3924,18 @@
       "g2": "Degree 2 — organic growth: your Degree 1 allies connect theirs.",
       "g3": "Degree 3 — living network: finish XP missions to raise permeability.",
       "g4": "Degree 4 — full mycelium: the whole network breathes into your core."
+    },
+    "hud": {
+      "allies": "Active allies",
+      "perm": "Permeability",
+      "mult": "XP multiplier",
+      "range": "Network rank"
+    },
+    "cmd": {
+      "sim": "Simulate living network",
+      "pulse": "Emit pulse",
+      "mode_sim": "Simulation mode",
+      "mode_live": "Your live network"
     }
   }
 }

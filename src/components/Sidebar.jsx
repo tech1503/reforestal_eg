@@ -51,6 +51,9 @@ const Sidebar = ({ activeSection, setActiveSection, isOpen, onClose }) => {
   const flags = uiFeatureFlags(config);
   // UI-1 — marca condicional según phase_mode: «Reforestal» en Early Access, «Reforestal eG» en producción
   const brandName = isEarlyAccess ? 'Reforestal' : t('navigation.brand', 'Reforestal eG');
+  // UI-2.1 — candado SOLO como ícono <Lock /> a la derecha (accesible vía title/aria-label);
+  // el texto «Próximamente» ya no se renderiza en las filas del Sidebar.
+  const lockLabel = t('navigation.coming_soon', 'Próximamente');
 
   const basePath = '/dashboard';
 
@@ -200,25 +203,28 @@ const Sidebar = ({ activeSection, setActiveSection, isOpen, onClose }) => {
       <aside
         aria-label={t('navigation.menu', 'Navegación principal')}
         className={cn(
-            "fixed inset-y-0 left-0 z-40 w-64 transform transition-transform duration-300 ease-in-out motion-reduce:transition-none bg-gradient-to-b from-[#063127] via-[#215141] to-[#5b8370] dark:from-[#011101] dark:via-[#063127] dark:to-[#243524] border-r border-white/10 dark:border-border md:relative md:translate-x-0 flex flex-col shadow-2xl md:shadow-none",
+            // UI-2.1 — mismo fondo exacto que el lienzo del Dashboard (bg-background en claro;
+            // transparente en oscuro para dejar ver el verde selva #063127 del body),
+            // separado solo por un borde sutil.
+            "fixed inset-y-0 left-0 z-40 w-64 transform transition-transform duration-300 ease-in-out motion-reduce:transition-none bg-background dark:bg-transparent border-r border-border md:relative md:translate-x-0 flex flex-col shadow-2xl md:shadow-none",
             isOpen ? 'translate-x-0' : '-translate-x-full'
         )}
       >
-        <div className="p-4 flex items-center justify-between h-[64px] border-b border-white/20 w-full bg-transparent">
+        <div className="p-4 flex items-center justify-between h-[64px] border-b border-border w-full bg-transparent">
           <div className="flex items-center gap-3">
                <img src={logoDorado} alt={brandName} className="w-8 h-8" />
-               <span className="font-bold text-lg text-white tracking-tight drop-shadow-sm">{brandName}</span>
+               <span className="font-bold text-lg text-[#063127] dark:text-white tracking-tight">{brandName}</span>
           </div>
           <button
             onClick={onClose}
-            className="md:hidden text-white/80 hover:bg-white/10 p-2 rounded-lg transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#fef1a7]"
+            className="md:hidden text-foreground/70 hover:bg-muted p-2 rounded-lg transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#fef1a7]"
             aria-label={t('common.close', 'Cerrar')}
           >
             <ChevronLeft className="w-5 h-5" />
           </button>
         </div>
 
-        <nav className="flex-1 overflow-y-auto py-6 px-3 space-y-2" aria-label={t('navigation.menu', 'Navegación principal')}>
+        <nav className="sidebar-nav flex-1 overflow-y-auto py-6 px-3 space-y-2" aria-label={t('navigation.menu', 'Navegación principal')}>
           {menuItems.map((item) => {
              const isActive = activeSection === item.id;
              // FASE EA2 — candado dinámico por sección (section_locks, reversible desde /admin)
@@ -231,15 +237,15 @@ const Sidebar = ({ activeSection, setActiveSection, isOpen, onClose }) => {
                     onClick={() => handleNavigation(item)}
                     aria-current={isActive ? 'page' : undefined}
                     className={cn(
-                       "w-full flex items-center gap-3 px-3 py-3 rounded-lg transition-all duration-200 motion-reduce:transition-none group relative overflow-hidden text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#fef1a7] focus-visible:ring-offset-2 focus-visible:ring-offset-[#063127]",
+                       "w-full flex items-center gap-3 px-3 py-3 rounded-lg transition-all duration-200 motion-reduce:transition-none group relative overflow-hidden text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#fef1a7] focus-visible:ring-offset-2 focus-visible:ring-offset-background",
                       
                       // Estilos para ítems normales
-                      isActive && !isHighlight && "bg-white/20 text-white font-bold shadow-md border border-white/30",
-                      !isActive && !isHighlight && "text-white/90 hover:bg-white/10 hover:text-white border border-transparent",
+                      isActive && !isHighlight && "bg-muted text-foreground font-bold shadow-sm border border-border",
+                      !isActive && !isHighlight && "text-foreground/75 hover:bg-muted hover:text-foreground border border-transparent",
                       
                       // Estilos para el ítem DESTACADO (Quests)
-                      isActive && isHighlight && "bg-white/20 border border-[#cf9c2a] shadow-glow",
-                      !isActive && isHighlight && "border border-[#cf9c2a]/40 hover:bg-white/10 hover:border-[#cf9c2a] shadow-glow",
+                      isActive && isHighlight && "bg-muted border border-[#cf9c2a] shadow-glow",
+                      !isActive && isHighlight && "border border-[#cf9c2a]/40 hover:bg-muted hover:border-[#cf9c2a] shadow-glow",
                       
                       isLocked && !isActive && "opacity-75"
                    )}
@@ -253,11 +259,8 @@ const Sidebar = ({ activeSection, setActiveSection, isOpen, onClose }) => {
                           )} 
                           style={{ stroke: 'url(#icon-gold-gradient)' }}
                        />
-                       {isLocked && (
-                           <div className="absolute -top-1 -right-1 bg-[#063127] rounded-full p-0.5 border border-[#cf9c2a]/30 shadow-sm">
-                               <Lock size={8} style={{ stroke: 'url(#icon-gold-gradient)' }} />
-                           </div>
-                       )}
+                       {/* UI-2.1 — el candado ya no va como mini-insignia sobre el ícono:
+                           solo queda el <Lock /> a la derecha de la fila (ver más abajo). */}
                    </div>
                    
                    <div className="flex-1 relative z-10 whitespace-nowrap overflow-hidden flex items-center gap-2">
@@ -269,9 +272,17 @@ const Sidebar = ({ activeSection, setActiveSection, isOpen, onClose }) => {
                        )}>
                            {t(item.translationKey)}
                        </span>
+                        {/* UI-2.1 — SOLO ícono <Lock /> compacto a la derecha, en tono gold,
+                            con title/aria-label accesibles; sin píldora de texto «Próximamente»
+                            para que ningún nombre de sección se recorte. */}
                         {isLocked && (
-                          <span className="inline-flex items-center gap-1 rounded-full border border-gold/50 bg-black/40 px-2 py-0.5 text-[9px] font-black uppercase tracking-wider text-gold-200">
-                            <Lock size={8} /> {t('navigation.coming_soon', 'Próximamente')}
+                          <span
+                            className="flex-shrink-0 inline-flex items-center text-[#8F6B19] dark:text-[#fef1a7]"
+                            role="img"
+                            aria-label={lockLabel}
+                            title={lockLabel}
+                          >
+                            <Lock size={14} aria-hidden="true" className="drop-shadow-sm" style={{ stroke: 'url(#icon-gold-gradient)' }} />
                           </span>
                         )}
                    </div>
@@ -284,10 +295,10 @@ const Sidebar = ({ activeSection, setActiveSection, isOpen, onClose }) => {
           <PillarXpBars />
         </div>*/}
 
-        <div className="p-4 border-t border-white/20 w-full bg-black/10 dark:bg-transparent">
+        <div className="p-4 border-t border-border w-full bg-transparent">
             <button
                onClick={handleSignOut}
-               className="w-full flex items-center gap-3 px-3 py-2 rounded-lg text-white/90 hover:bg-red-500/20 hover:text-white transition-colors duration-200 motion-reduce:transition-none font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#fef1a7]"
+               className="w-full flex items-center gap-3 px-3 py-2 rounded-lg text-foreground/80 hover:bg-red-500/10 hover:text-red-600 dark:hover:text-red-400 transition-colors duration-200 motion-reduce:transition-none font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#fef1a7]"
             >
               <LogOut 
                  size={18} 

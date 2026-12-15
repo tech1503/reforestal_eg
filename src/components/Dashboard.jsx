@@ -103,7 +103,7 @@ const Dashboard = () => {
   }, [profile, authLoading, navigate]);
 
   if (authLoading) return (
-      <div className="flex h-screen items-center justify-center bg-slate-50">
+      <div className="flex h-screen items-center justify-center bg-background">
           <Loader2 className="animate-spin text-emerald-600 w-8 h-8" />
           <span className="sr-only">{t('common.loading')}</span>
       </div>
@@ -111,8 +111,11 @@ const Dashboard = () => {
 
   // R2-B: suscripciones de pago eliminadas (corte FGO) — un único dashboard para todos los socios.
 
+  // UI-2.1 — el lienzo raíz comparte el fondo exacto del tema (bg-background en claro;
+  // en oscuro queda transparente para mostrar el verde selva #063127 del body),
+  // igual que Sidebar y Header.
   return (
-    <div className="flex h-screen bg-slate-50 dark:bg-transparent overflow-hidden font-sans text-sm">
+    <div className="flex h-screen bg-background dark:bg-transparent overflow-hidden font-sans text-sm">
       {!isSidebarOpen && (
         <button
           className="md:hidden fixed top-3 left-4 z-50 p-2 bg-white/90 backdrop-blur text-emerald-800 border border-emerald-100 rounded-lg shadow-md hover:bg-emerald-50 transition-all"

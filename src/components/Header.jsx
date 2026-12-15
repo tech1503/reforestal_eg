@@ -53,7 +53,7 @@ const Header = ({ activeSection }) => {
   };
 
   return (
-    <header className="bg-white/80 dark:bg-[#063127]/30 backdrop-blur-xl text-foreground h-16 flex items-center justify-between px-4 md:px-6 shadow-sm sticky top-0 z-30 transition-normal border-b border-border dark:border-white/5">
+    <header className="bg-background dark:bg-transparent backdrop-blur-xl text-foreground h-16 flex items-center justify-between px-4 md:px-6 shadow-sm sticky top-0 z-30 transition-normal border-b border-border">
 
       <div className="flex items-center gap-4 pl-10 md:pl-0"> 
         <div>
