@@ -1176,17 +1176,17 @@
   },
   "home": {
     "sign_in": "Sign In",
-    "main_title": "Biodiversity and thriving local communities grow together in the Amazon.",
-    "subtitle": "We’re turning Amazon stewardship from a side-project into a professional mission. Join the first German Cooperative (eG) built to make impact measurable, transparent, and yours.",
-    "hero_badge": "Building the Future",
+    "main_title": "Create Ecosystems. Make Every m² Count.",
+    "subtitle": "Reforestal brings together ecosystem creation, scientific monitoring and local knowledge in Pastaza, Ecuador. We measure the land we create in square metres, making each stage of the process traceable and transparent.",
+    "hero_badge": "PASTAZA · ECUADOR · EARLY ACCESS",
     "cta_buttons": {
       "start_your_mission": "Start your Quest"
     },
     "m2_section": {
-      "label": "Real Impact Metrics",
-      "caption": "Protected Forever",
-      "title": "Why we measure in m², not just trees.",
-      "body": "Planting a tree is a start, but a whole ecosystem is the mission. A single tree is a data point, but a square meter of the Amazon is a home for biodiversity, a carbon sink, and a legacy. We don't just count saplings—we secure the land they grow on."
+      "label": "m², not trees",
+      "caption": "1 m² of created ecosystem",
+      "title": "Why We Measure Ecosystems in m², Not Trees.",
+      "body": "An ecosystem cannot be measured by counting trees alone. Its development involves multiple elements, from native vegetation and soil conditions to biodiversity and ecological relationships. At Reforestal, we use square metres as a unit to monitor the ecosystem areas we create through ongoing measurement and verification."
     },
     "ecosystem_title": "An integrated platform for professional impact.",
     "feature_invest_title": "Secure the Planet",
@@ -1207,7 +1207,7 @@
       "quote": "We make protecting the Amazon our top priority.",
       "button": "Support the project"
     },
-    "cta_final_title": "Radically Transparent. Legally Bound.",
+    "cta_final_title": "Ready to explore Reforestal?",
     "cta_final_points": [
       {
         "title": "The German eG:",
@@ -1222,7 +1222,27 @@
         "text": "Access real-time data and track your managed m² through your personal Dashboard."
       }
     ],
-    "cta_final_button": "Begin the Mission"
+    "cta_final_button": "Explore the Platform",
+    "cta_primary": "Explore the Platform",
+    "cta_secondary": "See how it works",
+    "steps": {
+      "title": "Your Participation Becomes Experience.",
+      "subtitle": "Discover a new way to engage with Reforestal. Complete interactive missions, collect Experience Points (XP) and invite others to join your network. Every action brings you closer to understanding the project and becoming part of its community.",
+      "s1_title": "Complete Missions",
+      "s1_desc": "Take part in interactive quizzes, activities and challenges to explore Reforestal and learn more about ecosystem creation.",
+      "s2_title": "Earn Experience Points",
+      "s2_desc": "Complete missions and collect XP. Your points add up as a record of your activity and experience within the platform.",
+      "s3_title": "Build Your Network",
+      "s3_desc": "Get your personal Land Dollar automatically when you register. Share your unique QR code or referral link with friends and connect with others through your own growing network."
+    },
+    "account": {
+      "title": "What’s included in your free account",
+      "item1": "Missions & Pastaza check-in",
+      "item2": "Digital Land Dollar with your own QR",
+      "item3": "Myzel Network 2.5D, levels & badges",
+      "item4": "Pioneer Co-founder Circle"
+    },
+    "cta_final_subtitle": "Discover the platform, complete your first mission and start building your experience."
   },
   "auth": {
     "welcome": "Welcome Back",
@@ -3010,7 +3030,10 @@
       "split_cell": "{{p}} P member · buy-in {{b}} P · 50/50 on completion",
       "buyin_hint": "Only applies to skip the cooldown in Waves 3–4 (Waves 1–2 are always free from 0 P)",
       "lang_es_source": "ES — source language (base fields above)",
-      "lang_source": "{{lang}} — active source language"
+      "lang_source": "{{lang}} — active source language",
+      "cooldown": "Cooldown (h)",
+      "cooldown_hint": "Empty = automatic: 72 h in Waves 3–4, 0 h in Waves 1–2.",
+      "correct_answer": "correct_answer (index \"0\"/\"1\" or text; empty = no grading)"
     },
     "gov": {
       "title": "Voting & Governance",
@@ -4028,6 +4051,15 @@
         "type_alert": "Admin alert",
         "type_broadcast": "Announcement"
       }
+    }
+  },
+  "info": {
+    "symbol_section": {
+      "badge": "Land-Dollar",
+      "title": "A New Symbol of Value.",
+      "body1": "Reforestal is a Terra Utopia project that explores a different relationship with value, one grounded in the creation of ecosystems and the power of collective action. The Land Dollar embodies this vision, turning a familiar financial symbol into a statement about what sustains life.",
+      "body2": "Reforestal is at the beginning of its journey. Your support during this Genesis Phase helps establish the foundations of the project and bring its ecosystem creation model to life. The Land Dollar represents a different understanding of value, one connected to measurable ecological impact.",
+      "cta": "Get My Digital Land Dollar"
     }
   }
 }

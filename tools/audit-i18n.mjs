@@ -51,7 +51,9 @@ const SEO_RE = /invertir|inversi|investieren|investment|geldanlage|rendite|plant
 const STARTNEXT_RE = /startnext/i;
 const TERRA_RE = /terra utopia/i;
 const ADMIN_NS_RE = /^(phase7|admin|phase9)\./;
-const TERRA_ALLOW = (key) => key.startsWith('pageDe.') || key === 'terms.contact.company';
+// SYNC-4: la sección Land-Dollar de InfoSections (info.symbol_section.*) puede
+// nombrar "Terra Utopia" (proyecto matriz) igual que pageDe.* y terms.contact.company.
+const TERRA_ALLOW = (key) => key.startsWith('pageDe.') || key === 'terms.contact.company' || key.startsWith('info.symbol_section.');
 
 function listFiles(dir, exts, out = []) {
   for (const e of fs.readdirSync(dir, { withFileTypes: true })) {

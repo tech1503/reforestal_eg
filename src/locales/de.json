@@ -1176,17 +1176,17 @@
   },
   "home": {
     "sign_in": "Anmelden",
-    "main_title": "Biodiversität und lokale Zukunftsperspektiven wachsen gemeinsam im Amazonasgebiet.",
-    "subtitle": "Wir machen Amazonas-Schutz von einem Nebenprojekt zu einer professionellen Mission. Werde Teil der ersten deutschen Genossenschaft (eG), die Wirkung messbar, transparent und zu deiner Sache macht.",
-    "hero_badge": "Zukunft bauen",
+    "main_title": "Ökosysteme schaffen. Lass jeden m² zählen.",
+    "subtitle": "Reforestal vereint die Schaffung von Ökosystemen, wissenschaftliches Monitoring und lokales Wissen in Pastaza, Ecuador. Wir messen das Land, das wir schaffen, in Quadratmetern und machen jede Phase des Prozesses nachvollziehbar und transparent.",
+    "hero_badge": "PASTAZA · ECUADOR · EARLY ACCESS",
     "cta_buttons": {
       "start_your_mission": "Mission beginnen"
     },
     "m2_section": {
-      "label": "Reale Wirkungsmetriken",
-      "caption": "Für immer geschützt",
-      "title": "Warum wir in m² messen, anstatt Bäume zu zählen.",
-      "body": "Einen Baum zu pflanzen ist ein Anfang, aber ein ganzes Ökosystem ist die Mission. Ein einzelner Baum ist nur ein Datenpunkt – aber ein Quadratmeter Amazonas ist ein Zuhause für Artenvielfalt, ein Kohlenstoffspeicher und ein Erbe für die Zukunft. Wir zählen nicht nur Setzlinge – wir sichern das Land, auf dem sie wachsen."
+      "label": "m² statt Bäume",
+      "caption": "1 m² geschaffenes Ökosystem",
+      "title": "Warum wir Ökosysteme in m² messen, nicht in Bäumen.",
+      "body": "Ein Ökosystem lässt sich nicht allein durch das Zählen von Bäumen messen. Seine Entwicklung umfasst viele Elemente — von einheimischer Vegetation und Bodenbedingungen bis hin zu Biodiversität und ökologischen Beziehungen. Bei Reforestal nutzen wir Quadratmeter als Einheit, um die Ökosystemflächen, die wir schaffen, durch laufende Messung und Verifizierung zu überwachen."
     },
     "ecosystem_title": "Eine integrierte Plattform für professionelle Wirkung.",
     "feature_invest_title": "Den Planeten sichern",
@@ -1207,7 +1207,7 @@
       "quote": "Wir machen den Schutz des Amazonas zu unserer höchsten Priorität.",
       "button": "Projekt unterstützen"
     },
-    "cta_final_title": "Radikal transparent. Rechtlich bindend.",
+    "cta_final_title": "Bereit, Reforestal zu entdecken?",
     "cta_final_points": [
       {
         "title": "Die deutsche eG:",
@@ -1222,7 +1222,27 @@
         "text": "Erhalte Zugang zu Echtzeit-Daten und verfolge deine verwalteten m² über dein persönliches Dashboard."
       }
     ],
-    "cta_final_button": "Mission beginnen"
+    "cta_final_button": "Plattform erkunden",
+    "cta_primary": "Plattform erkunden",
+    "cta_secondary": "So funktioniert es",
+    "steps": {
+      "title": "Deine Teilnahme wird zu Erfahrung.",
+      "subtitle": "Entdecke eine neue Art, bei Reforestal mitzumachen. Schließe interaktive Missionen ab, sammle Erfahrungspunkte (XP) und lade andere ein, deinem Netzwerk beizutreten. Jede Aktion bringt dich dem Projekt näher und macht dich zu einem Teil seiner Community.",
+      "s1_title": "Missionen abschließen",
+      "s1_desc": "Nimm an interaktiven Quizfragen, Aktivitäten und Challenges teil, um Reforestal zu erkunden und mehr über die Schaffung von Ökosystemen zu erfahren.",
+      "s2_title": "Erfahrungspunkte sammeln",
+      "s2_desc": "Schließe Missionen ab und sammle XP. Deine Punkte summieren sich als Nachweis deiner Aktivität und Erfahrung in der Plattform.",
+      "s3_title": "Baue dein Netzwerk auf",
+      "s3_desc": "Du erhältst automatisch deinen persönlichen Land-Dollar bei der Registrierung. Teile deinen einzigartigen QR-Code oder Empfehlungslink mit Freunden und verbinde dich mit anderen über dein wachsendes Netzwerk."
+    },
+    "account": {
+      "title": "Was dein kostenloses Konto enthält",
+      "item1": "Missionen & Pastaza-Check-in",
+      "item2": "Digitaler Land-Dollar mit eigenem QR",
+      "item3": "Myzel-Netzwerk 2.5D, Level & Abzeichen",
+      "item4": "Kreis der Pionier-Mitbegründer"
+    },
+    "cta_final_subtitle": "Entdecke die Plattform, schließe deine erste Mission ab und baue deine Erfahrung auf."
   },
   "auth": {
     "welcome": "Willkommen zurück",
@@ -3010,7 +3030,10 @@
       "split_cell": "{{p}} P Mitglied · Buy-in {{b}} P · 50/50 beim Abschluss",
       "buyin_hint": "Gilt nur zum Überspringen des Cooldowns in Welle 3–4 (Welle 1–2 sind immer gratis ab 0 P)",
       "lang_es_source": "ES — Quellsprache (Basisfelder oben)",
-      "lang_source": "{{lang}} — aktive Quellsprache"
+      "lang_source": "{{lang}} — aktive Quellsprache",
+      "cooldown": "Cooldown (h)",
+      "cooldown_hint": "Leer = automatisch: 72 h in Wellen 3–4, 0 h in Wellen 1–2.",
+      "correct_answer": "correct_answer (Index \"0\"/\"1\" oder Text; leer = keine Korrektur)"
     },
     "gov": {
       "title": "Abstimmungen & Governance",
@@ -4028,6 +4051,15 @@
         "type_alert": "Admin-Alarm",
         "type_broadcast": "Durchsage"
       }
+    }
+  },
+  "info": {
+    "symbol_section": {
+      "badge": "Land-Dollar",
+      "title": "Ein neues Symbol für Wert.",
+      "body1": "Reforestal ist ein Terra Utopia Projekt, das eine andere Beziehung zu Wert erkundet — eine, die auf der Schaffung von Ökosystemen und der Kraft kollektiven Handelns beruht. Der Land-Dollar verkörpert diese Vision und verwandelt ein vertrautes finanzielles Symbol in eine Aussage darüber, was das Leben trägt.",
+      "body2": "Reforestal steht am Anfang seines Weges. Deine Unterstützung in dieser Genesis-Phase hilft, die Grundlagen des Projekts zu legen und sein Modell der Ökosystemschaffung zum Leben zu erwecken. Der Land-Dollar steht für ein anderes Verständnis von Wert — eines, das mit messbarer ökologischer Wirkung verbunden ist.",
+      "cta": "Meinen digitalen Land-Dollar gratis aktivieren"
     }
   }
 }

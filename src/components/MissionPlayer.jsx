@@ -70,17 +70,68 @@ const YouTubeEmbed = ({ videoId }) => {
     );
 };
 
+// SYNC-4: alias de ui_type sembrados y de Admin → forma canónica del reproductor.
+// sliders/slider_100/allocation_sliders → percent_regulator; barometer → star_barometer;
+// open/text → free_text. Si hay question pero el ui_type no se reconoce, cae a free_text
+// (nunca un paso obligatorio queda sin input).
+const normalizeUiType = (step) => {
+    const u = String(step?.ui_type || '').toLowerCase();
+    if (u === 'single_choice' || u === 'multiple_choice') return u;
+    if (u === 'circular_slider') return 'circular_slider';
+    if (u === 'percent_regulator' || u === 'sliders' || u === 'slider_100' || u === 'allocation_sliders') return 'percent_regulator';
+    if (u === 'star_barometer' || u === 'barometer' || u === 'scale_5') return 'star_barometer';
+    if (u === 'two_phase_text') return 'two_phase_text';
+    if (u === 'free_text' || u === 'open' || u === 'text') return 'free_text';
+    if (step?.question) return 'free_text';
+    return u || '';
+};
+
+// SYNC-4: ¿el paso es interactivo? (type question o ui_type/question sin ser content)
+const isQuestionStep = (step) =>
+    step?.type === 'question' || (step?.type !== 'content' && Boolean(step?.ui_type || step?.question));
+
+// SYNC-4: valor enviado para una opción — compatible con correct_answer:
+// índice ("0"/"1") si correct_answer es índice; texto de la opción base si es texto.
+const choiceValue = (step, idx) => {
+    const ca = step?.correct_answer;
+    const opts = Array.isArray(step?.options) ? step.options : [];
+    const hasCa = ca !== undefined && ca !== null && ca !== '';
+    const isIndexCa = hasCa && (Array.isArray(ca)
+        ? ca.every((v) => /^\d+$/.test(String(v).trim()))
+        : /^\d+$/.test(String(ca).trim()));
+    if (hasCa && !isIndexCa) return String(opts[idx] ?? idx);
+    return String(idx);
+};
+
+// SYNC-4: comparación tolerante índice/texto (cliente), igual que ea7_choice_match en BD
+const stepMatches = (step, answer) => {
+    const ca = step?.correct_answer;
+    if (ca === undefined || ca === null || ca === '') return true;
+    const opts = Array.isArray(step?.options) ? step.options : [];
+    const resolve = (v) => {
+        const s = String(v);
+        if (/^\d+$/.test(s) && opts.length > Number(s)) return String(opts[Number(s)] ?? s);
+        return s;
+    };
+    if (normalizeUiType(step) === 'multiple_choice') {
+        const a = (Array.isArray(answer) ? answer : [answer]).map((x) => resolve(x).toLowerCase()).sort();
+        const c = (Array.isArray(ca) ? ca : [ca]).map((x) => resolve(x).toLowerCase()).sort();
+        return JSON.stringify(a) === JSON.stringify(c);
+    }
+    return resolve(answer).toLowerCase() === resolve(ca).toLowerCase();
+};
+
 const initialAnswerFor = (step) => {
-    const uiType = step?.ui_type;
+    const uiType = normalizeUiType(step);
     if (uiType === 'multiple_choice' || uiType === 'single_choice') return uiType === 'multiple_choice' ? [] : '';
     if (uiType === 'percent_regulator' || uiType === 'circular_slider') return {};
-    if (uiType === 'star_barometer' || uiType === 'scale_5') return '';
+    if (uiType === 'star_barometer') return '';
     if (uiType === 'two_phase_text') return { phase1: '', phase2: '' };
     return '';
 };
 
-const isRegulator = (uiType) => uiType === 'percent_regulator' || uiType === 'circular_slider';
-const isStarBarometer = (uiType) => uiType === 'star_barometer' || uiType === 'scale_5';
+const isRegulator = (uiType) => { const u = normalizeUiType({ ui_type: uiType }); return u === 'percent_regulator' || u === 'circular_slider'; };
+const isStarBarometer = (uiType) => normalizeUiType({ ui_type: uiType }) === 'star_barometer';
 
 const normalizePoles = (poles = []) => poles.map((p) => (typeof p === 'string' ? p : p.pole));
 
@@ -314,18 +365,24 @@ const MissionPlayer = () => {
       if (parsedSteps.length > 0) {
           parsedSteps = parsedSteps.map((step, idx) => {
               const transStep = parsedStepsTrans[idx] || {};
-              return {
-                  ...step,
-                  title: transStep.title || step.title || `Step ${idx + 1}`,
-                  content: transStep.content || step.content || '',
-                  media_url: step.media_url || '',
-                  options: (transStep.options && transStep.options.length > 0 && transStep.options.some(o => o)) 
-                           ? step.options.map((o, i) => transStep.options[i] || o) 
-                           : (step.options || []),
-                  poles: (transStep.poles && transStep.poles.length > 0 && transStep.poles.some(p => p))
-                         ? step.poles.map((p, i) => transStep.poles[i] || p)
-                         : (step.poles || [])
-              };
+              // SYNC-4: merge campo a campo SOLO de traducibles (title/content/question/
+              // options/poles/placeholder). NUNCA se sobrescribe type, ui_type, scale,
+              // correct_answer ni is_required del paso base.
+              const merged = { ...step };
+              merged.title = transStep.title || step.title || `Step ${idx + 1}`;
+              merged.content = transStep.content || step.content || '';
+              merged.media_url = step.media_url || '';
+              if (transStep.question !== undefined && transStep.question !== null) merged.question = transStep.question;
+              if (transStep.placeholder !== undefined && transStep.placeholder !== null) merged.placeholder = transStep.placeholder;
+              merged.options = (transStep.options && transStep.options.length > 0 && transStep.options.some(o => o))
+                           ? (step.options || []).map((o, i) => transStep.options[i] || o)
+                           : (step.options || []);
+              merged.poles = (transStep.poles && transStep.poles.length > 0 && transStep.poles.some(p => p))
+                         ? (step.poles || []).map((p, i) => transStep.poles[i] || p)
+                         : (step.poles || []);
+              // SYNC-4: pasos sembrados sin campo type quedan como question si son interactivos
+              if (isQuestionStep(merged) && merged.type !== 'content') merged.type = 'question';
+              return merged;
           });
       }
 
@@ -381,24 +438,27 @@ const MissionPlayer = () => {
       setStepAnswers(prev => ({ ...prev, [currentStepIndex]: val }));
   };
 
+  const stepUi = currentStep ? normalizeUiType(currentStep) : '';
+
   const validateCurrentStep = async () => {
       if (!currentStep) return true;
       if (currentStep.type === 'content') return true;
-      
+
       const answer = stepAnswers[currentStepIndex];
-      
+      const ui = stepUi;
+
        if (currentStep.is_required) {
            let isValid = true;
-           if (currentStep.ui_type === 'multiple_choice' && (!answer || answer.length === 0)) isValid = false;
-           if (isRegulator(currentStep.ui_type)) {
+           if (ui === 'multiple_choice' && (!answer || answer.length === 0)) isValid = false;
+           if (isRegulator(ui)) {
                const total = Object.values(answer || {}).reduce((a,b)=>a+b, 0);
                if (!isRegulatorValid(answer || {})) isValid = false; // Fase 5: suma exacta 100% (lineal y circular)
            }
-           if (currentStep.ui_type === 'two_phase_text') {
+           if (ui === 'two_phase_text') {
                const _p1 = String(answer?.phase1 || '').trim(); const _p2 = String(answer?.phase2 || '').trim(); const _min = Number(currentStep.min_chars) || MIN_COCREATION_CHARS; if (!_p1 || !_p2 || (_p1.length + _p2.length) < _min) isValid = false; // Fase 5: 2 fases + mín. 15 caracteres
            }
-           if (currentStep.ui_type === 'free_text') { const _min = Number(currentStep.min_chars) || 0; if (!String(answer || '').trim() || (_min > 0 && !textLengthOk(answer, _min))) isValid = false; }
-       if (typeof answer === 'string' && !answer.trim() && !isRegulator(currentStep.ui_type) && currentStep.ui_type !== 'two_phase_text' && currentStep.ui_type !== 'free_text') isValid = false;
+           if (ui === 'free_text') { const _min = Number(currentStep.min_chars) || 0; if (!String(answer || '').trim() || (_min > 0 && !textLengthOk(answer, _min))) isValid = false; }
+       if (typeof answer === 'string' && !answer.trim() && !isRegulator(ui) && ui !== 'two_phase_text' && ui !== 'free_text') isValid = false;
 
           if (!isValid) {
               toast({ variant: "destructive", title: t('common.error'), description: t('common.required_field', "This field is required.") });
@@ -407,7 +467,8 @@ const MissionPlayer = () => {
       }
 
       if (currentStep.correct_answer !== undefined && currentStep.correct_answer !== null && currentStep.correct_answer !== '') {
-          if (String(answer) !== String(currentStep.correct_answer)) {
+          // SYNC-4: tolerancia índice/texto (igual que ea7_choice_match en BD)
+          if (!stepMatches(currentStep, answer)) {
               
               if (!penalizedSteps.has(currentStepIndex)) {
                   let penaltyAmount = 0;
@@ -769,25 +830,27 @@ const MissionPlayer = () => {
                             )}
 
                             <div className="flex-1 mt-1">
-                                {currentStep.type === 'question' && (
+                                {isQuestionStep(currentStep) && (
                                     <div className="space-y-4">
-                                        {(currentStep.ui_type === 'single_choice' || currentStep.ui_type === 'multiple_choice') && (
+                                        {(stepUi === 'single_choice' || stepUi === 'multiple_choice') && (
                                             <div className="grid gap-3">
                                                 {(currentStep.options || []).map((opt, idx) => {
-                                                    const isMulti = currentStep.ui_type === 'multiple_choice';
+                                                    const isMulti = stepUi === 'multiple_choice';
                                                     const currentAnswers = Array.isArray(stepAnswers[currentStepIndex]) ? stepAnswers[currentStepIndex] : [];
-                                                    const isSelected = isMulti ? currentAnswers.includes(String(idx)) : String(stepAnswers[currentStepIndex]) === String(idx);
-                                                    const letter = String.fromCharCode(65 + idx); 
-                                                    
+                                                    // SYNC-4: valor compatible con correct_answer (índice o texto de la opción base)
+                                                    const optVal = choiceValue(currentStep, idx);
+                                                    const isSelected = isMulti ? currentAnswers.includes(optVal) : String(stepAnswers[currentStepIndex]) === optVal;
+                                                    const letter = String.fromCharCode(65 + idx);
+
                                                     const toggleOption = () => {
                                                         if (isMulti) {
                                                             let newAnswers = [...currentAnswers];
-                                                            if (isSelected) newAnswers = newAnswers.filter(val => val !== String(idx));
-                                                            else newAnswers.push(String(idx));
+                                                            if (isSelected) newAnswers = newAnswers.filter(val => val !== optVal);
+                                                            else newAnswers.push(optVal);
                                                             newAnswers.sort((a, b) => Number(a) - Number(b));
                                                             handleAnswerUpdate(newAnswers);
                                                         } else {
-                                                            handleAnswerUpdate(String(idx));
+                                                            handleAnswerUpdate(optVal);
                                                         }
                                                     };
 
@@ -826,16 +889,16 @@ const MissionPlayer = () => {
                                             </div>
                                         )}
 
-                                        {isRegulator(currentStep.ui_type) && currentStep.ui_type === 'circular_slider' && (
+                                        {isRegulator(stepUi) && stepUi === 'circular_slider' && (
                                             // Fase 5: reguladores circulares SVG (anillos) — suma exacta 100%
                                             <CircularRegulator poles={normalizePoles(currentStep.poles || [])} values={stepAnswers[currentStepIndex] || {}} onChange={handleAnswerUpdate} />
                                         )}
 
-                                        {isRegulator(currentStep.ui_type) && currentStep.ui_type !== 'circular_slider' && (
+                                        {isRegulator(stepUi) && stepUi !== 'circular_slider' && (
                                             <ResourceAllocator poles={normalizePoles(currentStep.poles || [])} values={stepAnswers[currentStepIndex] || {}} onChange={handleAnswerUpdate} />
                                         )}
 
-                                        {isStarBarometer(currentStep.ui_type) && (
+                                        {isStarBarometer(stepUi) && (
                                             <div className="flex justify-center gap-2 md:gap-4 py-6 bg-black/5 dark:bg-white/5 rounded-xl border border-white/10 shadow-inner">
                                                 {[1,2,3,4,5].map(num => {
                                                     const isActive = stepAnswers[currentStepIndex] >= num;
@@ -862,7 +925,7 @@ const MissionPlayer = () => {
                                             </div>
                                         )}
 
-                                        {currentStep.ui_type === 'two_phase_text' && (
+                                        {stepUi === 'two_phase_text' && (
                                             <TwoPhaseText
                                                 value={stepAnswers[currentStepIndex] || { phase1: '', phase2: '' }}
                                                 onChange={handleAnswerUpdate}
@@ -870,10 +933,10 @@ const MissionPlayer = () => {
                                             />
                                         )}
 
-                                        {currentStep.ui_type === 'free_text' && (
+                                        {stepUi === 'free_text' && (
                                             <div className="relative group">
                                                 <Textarea
-                                                    placeholder={t('mission.write_answer', "Write your detailed answer here...")}
+                                                    placeholder={currentStep.placeholder || t('mission.write_answer', "Write your detailed answer here...")}
                                                     value={stepAnswers[currentStepIndex] || ''}
                                                     onChange={(e) => handleAnswerUpdate(e.target.value)}
                                                     className="relative min-h-[120px] text-sm p-4 rounded-xl bg-background/60 border-2 border-border focus-visible:border-[#5b8370] focus-visible:ring-[#5b8370]/20 shadow-inner resize-none font-medium"

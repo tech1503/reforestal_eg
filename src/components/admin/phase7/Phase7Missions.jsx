@@ -37,9 +37,14 @@ const EMPTY_BLOCK = { ui_type: 'multiple_choice', question: '', optionsText: '',
 const EMPTY_FORM = {
   id: null, mission_code: '', title: '', description: '', subtitle: '',
   wave_number: 2, impact_credit_reward: 15,
-  xp_total: 0, buy_in_points: 0, sort_order: 0, is_active: true,
+  xp_total: 0, buy_in_points: 0, sort_order: 0, is_active: true, cooldown_hours: null,
   blocks: [], translations: {},
 };
+// SYNC-4: alias de ui_type que el editor preserva tal cual (sin degradar a free_text)
+const isChoiceUi = (u) => u === 'multiple_choice' || u === 'single_choice';
+const isSliderUi = (u) => u === 'percent_regulator' || u === 'sliders' || u === 'slider_100' || u === 'allocation_sliders' || u === 'circular_slider';
+const isStarUi = (u) => u === 'star_barometer' || u === 'barometer' || u === 'scale_5';
+const isTextUi = (u) => u === 'free_text' || u === 'open' || u === 'text' || u === 'two_phase_text';
 
 const Phase7Missions = () => {
   const { t } = useTranslation();
@@ -59,7 +64,7 @@ const Phase7Missions = () => {
     try {
       const { data, error } = await supabase
         .from('genesis_missions')
-        .select('id, title, subtitle, description, mission_code, wave_number, category, is_active, status, xp_rewards, buy_in_points, impact_credit_reward, steps, sort_order')
+        .select('id, title, subtitle, description, mission_code, wave_number, category, is_active, status, xp_rewards, buy_in_points, impact_credit_reward, steps, sort_order, cooldown_hours')
         .order('wave_number', { ascending: true, nullsFirst: false })
         .order('sort_order', { ascending: true })
         .limit(100);
@@ -129,13 +134,18 @@ const Phase7Missions = () => {
       buy_in_points: m.buy_in_points ?? 0,
       sort_order: m.sort_order ?? 0,
       is_active: !!m.is_active,
+      cooldown_hours: m.cooldown_hours ?? null,
       blocks: steps.map((s) => ({
+        // SYNC-4: preserva el ui_type REAL sembrado (star_barometer, sliders,
+        // multiple_choice, single_choice, free_text…) sin degradarlo a free_text
         ui_type: s.ui_type || 'free_text',
         question: s.question || s.title || '',
         optionsText: Array.isArray(s.options) ? s.options.join('\n') : '',
         polesText: Array.isArray(s.poles) ? s.poles.map((p) => (typeof p === 'string' ? p : p.pole)).join('\n') : '',
         min_chars: s.min_chars ?? 15,
         is_required: s.is_required !== false,
+        scale: s.scale ?? undefined,
+        correct_answer: s.correct_answer ?? '',
       })),
       translations,
     });
@@ -150,11 +160,19 @@ const Phase7Missions = () => {
   const removeBlock = (i) => setForm((f) => ({ ...f, blocks: f.blocks.filter((_, j) => j !== i) }));
 
   const buildSteps = () => form.blocks.map((b) => {
-    const step = { ui_type: b.ui_type, question: b.question, is_required: !!b.is_required };
-    if (b.ui_type === 'multiple_choice') step.options = b.optionsText.split('\n').map((s) => s.trim()).filter(Boolean);
-    if (b.ui_type === 'percent_regulator') step.poles = b.polesText.split('\n').map((s) => s.trim()).filter(Boolean).map((pole) => ({ pole }));
-    if (b.ui_type === 'star_barometer') step.scale = 5;
-    if (b.ui_type === 'free_text') step.min_chars = Number(b.min_chars) || 15;
+    // SYNC-4: todo bloque interactivo sale con type: 'question' (la BD lo normaliza
+    // igualmente en admin_upsert_mission) y preserva scale/options/poles/correct_answer
+    const step = { type: 'question', ui_type: b.ui_type, question: b.question, is_required: !!b.is_required };
+    if (isChoiceUi(b.ui_type)) step.options = b.optionsText.split('\n').map((s) => s.trim()).filter(Boolean);
+    if (isSliderUi(b.ui_type) && b.ui_type !== 'circular_slider') step.poles = b.polesText.split('\n').map((s) => s.trim()).filter(Boolean).map((pole) => ({ pole }));
+    if (isStarUi(b.ui_type)) step.scale = Number(b.scale) || 5;
+    if (isTextUi(b.ui_type)) step.min_chars = Number(b.min_chars) || 15;
+    if (b.correct_answer !== undefined && b.correct_answer !== null && String(b.correct_answer).trim() !== '') {
+      const ca = String(b.correct_answer).trim();
+      step.correct_answer = isChoiceUi(b.ui_type) && b.ui_type === 'multiple_choice' && ca.includes(',')
+        ? ca.split(',').map((x) => x.trim()).filter(Boolean)
+        : ca;
+    }
     return step;
   });
 
@@ -175,12 +193,12 @@ const Phase7Missions = () => {
       const ts = trSteps[i] || {};
       const base = baseSteps[i] || { ui_type: b.ui_type };
       const step = { ...base, question: ts.question ?? base.question, is_required: !!b.is_required };
-      if (b.ui_type === 'multiple_choice') {
+      if (isChoiceUi(b.ui_type)) {
         step.options = ts.optionsText
           ? ts.optionsText.split('\n').map((s) => s.trim()).filter(Boolean)
           : (Array.isArray(ts.options) && ts.options.length ? ts.options : base.options);
       }
-      if (b.ui_type === 'percent_regulator') {
+      if (isSliderUi(b.ui_type) && b.ui_type !== 'circular_slider') {
         step.poles = ts.polesText
           ? ts.polesText.split('\n').map((s) => s.trim()).filter(Boolean).map((pole) => ({ pole }))
           : (Array.isArray(ts.poles) && ts.poles.length ? ts.poles : base.poles);
@@ -283,6 +301,8 @@ const Phase7Missions = () => {
         p_is_active: !!form.is_active,
         p_sort_order: Number(form.sort_order) || 0,
         p_translations: translations,
+        // SYNC-4: cooldown explícito del admin (null → default: 72 h en olas >= 3, 0 en olas 1-2)
+        p_cooldown_hours: form.cooldown_hours === null || form.cooldown_hours === undefined || form.cooldown_hours === '' ? null : Number(form.cooldown_hours),
       });
       if (error) throw error;
       toast({ title: t('phase9.common.saved', 'Guardado'), description: form.title });
@@ -359,6 +379,11 @@ const Phase7Missions = () => {
                 <p className="text-[9px] text-muted-foreground mt-0.5">{t('phase9.missions.buyin_hint', 'Solo aplica para saltar cooldown en Olas 3–4 (Olas 1–2 son siempre gratuitas desde 0 P)')}</p>
               </div>
               <div>
+                <label className={labelCls}>{t('phase9.missions.cooldown', 'Cooldown (h)')}</label>
+                <input type="number" min="0" className={inputCls} value={form.cooldown_hours ?? ''} onChange={(e) => setForm({ ...form, cooldown_hours: e.target.value === '' ? null : Number(e.target.value) })} placeholder="auto: 72 en olas 3-4" />
+                <p className="text-[9px] text-muted-foreground mt-0.5">{t('phase9.missions.cooldown_hint', 'Vacío = automático: 72 h en Olas 3-4, 0 h en Olas 1-2.')}</p>
+              </div>
+              <div>
                 <label className={labelCls}>{t('phase9.missions.sort', 'Orden')}</label>
                 <input type="number" className={inputCls} value={form.sort_order} onChange={(e) => setForm({ ...form, sort_order: e.target.value })} />
               </div>
@@ -396,13 +421,19 @@ const Phase7Missions = () => {
                     </div>
                   </div>
                   <input className={inputCls} placeholder={t('phase9.missions.question', 'Pregunta')} value={b.question} onChange={(e) => setBlock(i, { question: e.target.value })} />
-                  {b.ui_type === 'multiple_choice' && (
+                  {isChoiceUi(b.ui_type) && (
                     <textarea className={inputCls} rows={3} placeholder={t('phase9.missions.options', 'Opciones (una por línea)')} value={b.optionsText} onChange={(e) => setBlock(i, { optionsText: e.target.value })} />
                   )}
-                  {b.ui_type === 'percent_regulator' && (
+                  {isChoiceUi(b.ui_type) && (
+                    <input className={inputCls} placeholder={t('phase9.missions.correct_answer', 'correct_answer (índice "0"/"1" o texto; vacío = sin corrección)')} value={b.correct_answer || ''} onChange={(e) => setBlock(i, { correct_answer: e.target.value })} />
+                  )}
+                  {isSliderUi(b.ui_type) && b.ui_type !== 'circular_slider' && (
                     <textarea className={inputCls} rows={3} placeholder={t('phase9.missions.poles', 'Ejes del slider (uno por línea) — deben sumar 100%')} value={b.polesText} onChange={(e) => setBlock(i, { polesText: e.target.value })} />
                   )}
-                  {b.ui_type === 'free_text' && (
+                  {isStarUi(b.ui_type) && (
+                    <input type="number" min="1" max="10" className={`${inputCls} max-w-[90px]`} value={b.scale ?? 5} onChange={(e) => setBlock(i, { scale: Number(e.target.value) })} />
+                  )}
+                  {isTextUi(b.ui_type) && (
                     <div className="flex items-center gap-2">
                       <label className="text-[11px] font-bold text-muted-foreground">{t('phase9.missions.min_chars', 'Mín. caracteres')}</label>
                       <input type="number" min="1" className={`${inputCls} max-w-[90px]`} value={b.min_chars} onChange={(e) => setBlock(i, { min_chars: e.target.value })} />
@@ -454,10 +485,10 @@ const Phase7Missions = () => {
                   <div key={i} className="rounded-md border border-border/50 bg-background/50 p-2 space-y-1.5">
                     <Badge variant="outline" className="text-[9px]">{t(BLOCK_LABEL[b.ui_type], b.ui_type)} #{i + 1}</Badge>
                     <input className={inputCls} placeholder={t('phase9.missions.question', 'Pregunta')} value={langStepValue(activeLang, i, 'question', b.question)} onChange={(e) => setLangStepField(activeLang, i, { question: e.target.value })} />
-                    {b.ui_type === 'multiple_choice' && (
+                    {isChoiceUi(b.ui_type) && (
                       <textarea className={inputCls} rows={2} placeholder={t('phase9.missions.options', 'Opciones (una por línea)')} value={langStepValue(activeLang, i, 'optionsText', b.optionsText)} onChange={(e) => setLangStepField(activeLang, i, { optionsText: e.target.value })} />
                     )}
-                    {b.ui_type === 'percent_regulator' && (
+                    {isSliderUi(b.ui_type) && b.ui_type !== 'circular_slider' && (
                       <textarea className={inputCls} rows={2} placeholder={t('phase9.missions.poles', 'Ejes del slider (uno por línea)')} value={langStepValue(activeLang, i, 'polesText', b.polesText)} onChange={(e) => setLangStepField(activeLang, i, { polesText: e.target.value })} />
                     )}
                   </div>

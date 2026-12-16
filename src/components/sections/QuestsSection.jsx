@@ -105,10 +105,13 @@ const QuestsSection = () => {
           }
       });
 
-      // Fase 5: última misión de ola >= 3 completada (para el cooldown)
+      // Fase 5 / SYNC-4: última misión de ola >= 3 completada (para el cooldown).
+      // Solo misiones con wave_number >= 3 (alineado con internal_mission_access):
+      // completar misiones de Ola 1 u Ola 2 no debe mostrar falsos bloqueos de cooldown.
       const wave3plus = (complexMissionsRes.data || []).filter(m => (m.wave_number || 0) >= 3);
+      const wave3Ids = new Set(wave3plus.map(m => m.id));
       const lastW3 = (complexHistoryRes.data || [])
-        .filter(h => complexCompletedSet.has(h.mission_id))
+        .filter(h => wave3Ids.has(h.mission_id) && complexCompletedSet.has(h.mission_id))
         .map(h => h.created_at)
         .sort()
         .pop() || null;

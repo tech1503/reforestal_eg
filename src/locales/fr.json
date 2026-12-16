@@ -1176,17 +1176,17 @@
   },
   "home": {
     "sign_in": "Se Connecter",
-    "main_title": "La biodiversité et l'avenir des communautés grandissent ensemble en Amazonie.",
-    "subtitle": "Nous transformons la protection Amazon, d'un projet parallèle, en une mission professionnelle. Rejoignez la première coopérative allemande (eG) qui rend l'impact mesurable, transparent et centré sur votre cause.",
-    "hero_badge": "Construire l'avenir",
+    "main_title": "Créez des écosystèmes. Faites compter chaque m².",
+    "subtitle": "Reforestal réunit la création d’écosystèmes, le suivi scientifique et les savoirs locaux à Pastaza, en Équateur. Nous mesurons la terre que nous créons en mètres carrés, rendant chaque étape du processus traçable et transparente.",
+    "hero_badge": "PASTAZA · ÉQUATEUR · ACCÈS ANTICIPÉ",
     "cta_buttons": {
       "start_your_mission": "Lancez votre mission"
     },
     "m2_section": {
-      "label": "Métriques d'Impact Réel",
-      "caption": "Protégé pour Toujours",
-      "title": "Pourquoi nous mesurons en m², pas seulement en arbres.",
-      "body": "Planter un arbre est un début, mais tout un écosystème est la mission. Un seul arbre est un point de données, mais un mètre carré d'Amazonie est un foyer pour la biodiversité, un puits de carbone et un héritage. Nous ne comptons pas seulement les jeunes arbres — nous sécurisons la terre sur laquelle ils poussent."
+      "label": "m², pas des arbres",
+      "caption": "1 m² d’écosystème créé",
+      "title": "Pourquoi nous mesurons les écosystèmes en m² et non en arbres.",
+      "body": "Un écosystème ne se mesure pas en comptant seulement les arbres. Son développement implique de nombreux éléments, de la végétation native et des conditions du sol à la biodiversité et aux relations écologiques. Chez Reforestal, nous utilisons les mètres carrés comme unité pour surveiller les zones d’écosystème que nous créons grâce à une mesure et une vérification continues."
     },
     "ecosystem_title": "Une plateforme intégrée pour un impact professionnel.",
     "feature_invest_title": "Sécuriser la Planète",
@@ -1207,7 +1207,7 @@
       "quote": "Nous faisons de la protection de l'Amazonie notre priorité absolue.",
       "button": "Soutenir le projet"
     },
-    "cta_final_title": "Radicalement Transparent. Légalement Lié.",
+    "cta_final_title": "Prêt à explorer Reforestal ?",
     "cta_final_points": [
       {
         "title": "La eG Allemande :",
@@ -1222,7 +1222,27 @@
         "text": "Accédez aux données en temps réel et suivez vos m² gérés via votre tableau de bord personnel."
       }
     ],
-    "cta_final_button": "Commencer la Mission"
+    "cta_final_button": "Explorer la plateforme",
+    "cta_primary": "Explorer la plateforme",
+    "cta_secondary": "Voir comment ça marche",
+    "steps": {
+      "title": "Votre participation devient expérience.",
+      "subtitle": "Découvrez une nouvelle façon de participer à Reforestal. Accomplissez des missions interactives, cumulez des points d’expérience (XP) et invitez d’autres personnes à rejoindre votre réseau. Chaque action vous rapproche du projet et fait de vous un membre de sa communauté.",
+      "s1_title": "Accomplir des missions",
+      "s1_desc": "Participez à des quiz interactifs, des activités et des défis pour explorer Reforestal et en savoir plus sur la création d’écosystèmes.",
+      "s2_title": "Gagner des points d’expérience",
+      "s2_desc": "Accomplissez des missions et cumulez des XP. Vos points s’additionnent comme le reflet de votre activité et de votre expérience au sein de la plateforme.",
+      "s3_title": "Construisez votre réseau",
+      "s3_desc": "Recevez automatiquement votre Land-Dollar personnel lors de votre inscription. Partagez votre code QR ou votre lien de parrainage unique avec vos amis et connectez-vous avec d’autres via votre réseau en pleine croissance."
+    },
+    "account": {
+      "title": "Ce que comprend votre compte gratuit",
+      "item1": "Missions et check-in de Pastaza",
+      "item2": "Land-Dollar numérique avec votre propre QR",
+      "item3": "Réseau Myzel 2.5D, niveaux et badges",
+      "item4": "Cercle des cofondateurs pionniers"
+    },
+    "cta_final_subtitle": "Découvrez la plateforme, accomplissez votre première mission et commencez à construire votre expérience."
   },
   "auth": {
     "welcome": "Bon retour",
@@ -3010,7 +3030,10 @@
       "split_cell": "{{p}} P membre · buy-in {{b}} P · 50/50 à la complétion",
       "buyin_hint": "S’applique uniquement pour passer le cooldown des Vagues 3–4 (Vagues 1–2 toujours gratuites dès 0 P)",
       "lang_es_source": "ES — langue source (champs de base ci-dessus)",
-      "lang_source": "{{lang}} — langue source active"
+      "lang_source": "{{lang}} — langue source active",
+      "cooldown": "Cooldown (h)",
+      "cooldown_hint": "Vide = automatique : 72 h en Vagues 3–4, 0 h en Vagues 1–2.",
+      "correct_answer": "correct_answer (index \"0\"/\"1\" ou texte ; vide = sans correction)"
     },
     "gov": {
       "title": "Votes et gouvernance",
@@ -4028,6 +4051,15 @@
         "type_alert": "Alerte admin",
         "type_broadcast": "Annonce"
       }
+    }
+  },
+  "info": {
+    "symbol_section": {
+      "badge": "Land-Dollar",
+      "title": "Un nouveau symbole de valeur.",
+      "body1": "Reforestal est un projet de Terra Utopia qui explore une autre relation à la valeur, fondée sur la création d’écosystèmes et sur le pouvoir de l’action collective. Le Land-Dollar incarne cette vision, transformant un symbole financier familier en une déclaration sur ce qui soutient la vie.",
+      "body2": "Reforestal en est au début de son parcours. Votre soutien durant cette phase Genesis aide à établir les fondations du projet et à donner vie à son modèle de création d’écosystèmes. Le Land-Dollar représente une autre compréhension de la valeur, liée à un impact écologique mesurable.",
+      "cta": "Obtenir mon Land-Dollar numérique"
     }
   }
 }
