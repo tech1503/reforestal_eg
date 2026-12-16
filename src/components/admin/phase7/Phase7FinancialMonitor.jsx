@@ -29,6 +29,7 @@ const Phase7FinancialMonitor = () => {
   const [events, setEvents] = useState([]);           // C2 — últimos movimientos del ledger de Puntos
   const [loading, setLoading] = useState(true);
   const [running, setRunning] = useState(null);
+  const [catalogBySku, setCatalogBySku] = useState({}); // SYNC-2 (B7) — títulos de catálogo por sku
 
   // Umbral de retiro leído en vivo desde la config (cero hardcode)
   const minCashoutEur = ruleNum(config, 'fgo_min_cashout_eur', 25);
@@ -67,11 +68,18 @@ const Phase7FinancialMonitor = () => {
       try {
         const { data: ev } = await supabase
           .from('p_ledger_events')
-          .select('id,event_type,delta_micro_p,eur_tax_value,created_at,user_id')
+          .select('id,event_type,delta_micro_p,eur_tax_value,created_at,user_id,metadata,profiles:user_id(referral_code, name)')
           .order('created_at', { ascending: false })
           .limit(15);
         setEvents(Array.isArray(ev) ? ev : []);
       } catch { setEvents([]); }
+      // SYNC-2 (B7) — catálogo por sku para nombrar artículos en canjes DIGITAL_SHOP
+      try {
+        const { data: catRows } = await supabase.from('digital_shop_catalog').select('sku, title_es, title_de');
+        const m = {};
+        for (const c of (catRows || [])) if (c?.sku) m[c.sku] = c;
+        setCatalogBySku(m);
+      } catch { setCatalogBySku({}); }
     } catch (e) {
       toast({ variant: 'destructive', title: t('phase7.common.error', 'Error'), description: e.message });
     } finally {
@@ -205,9 +213,16 @@ const Phase7FinancialMonitor = () => {
               <ul className="space-y-1 max-h-56 overflow-y-auto custom-scrollbar">
                 {events.map((ev) => {
                   const p = Number(ev.delta_micro_p || 0) / mpp;
+                  // SYNC-2 (B7): @nickname vía profiles + nombre legible del artículo en canjes de tienda
+                  const isShop = ev.event_type === 'DIGITAL_SHOP_PURCHASE'
+                    || (ev.event_type === 'SPEND' && String(ev.metadata?.context || '').startsWith('DIGITAL_SHOP:'));
+                  const sku = ev.metadata?.sku || String(ev.metadata?.context || '').replace('DIGITAL_SHOP:', '') || '';
+                  const itemLabel = ev.metadata?.item_title || catalogBySku[sku]?.title_es || catalogBySku[sku]?.title_de || sku || '';
                   return (
                     <li key={ev.id} className="flex items-center gap-2 text-xs border-b border-border/40 pb-1">
+                      <span className="font-mono text-[10px] text-muted-foreground shrink-0">@{ev.profiles?.referral_code || ev.profiles?.name || String(ev.user_id).slice(0, 8) + '…'}</span>
                       <Badge variant="outline">{t(pEventLabelKey(ev.event_type), t('r3.wallet.history.events.OTHER', 'Movimiento de Puntos'))}</Badge>
+                      {isShop && itemLabel && <span className="text-[10px] text-muted-foreground truncate">{itemLabel}</span>}
                       <span className={`font-black tabular-nums ${p >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-amber-600 dark:text-amber-400'}`}>
                         {p >= 0 ? '+' : '−'}{Math.abs(p).toLocaleString(undefined, { maximumFractionDigits: 2 })} P
                       </span>

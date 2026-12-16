@@ -264,29 +264,29 @@ const Sidebar = ({ activeSection, setActiveSection, isOpen, onClose }) => {
                            solo queda el <Lock /> a la derecha de la fila (ver más abajo). */}
                    </div>
                    
-                   <div className="flex-1 relative z-10 whitespace-nowrap overflow-hidden flex items-center gap-2">
+                   <div className="flex-1 min-w-0 relative z-10 whitespace-nowrap">
                        <span className={cn(
-                          "text-sm tracking-wide transition-all duration-200",
+                          "block truncate text-sm tracking-wide transition-all duration-200",
                           !isActive && "font-medium",
                           isActive && "font-bold",
-                          isHighlight && "text-gradient-gold font-bold" 
+                          isHighlight && "text-gradient-gold font-bold"
                        )}>
                            {t(item.translationKey)}
                        </span>
-                        {/* UI-2.1 — SOLO ícono <Lock /> compacto a la derecha, en tono gold,
-                            con title/aria-label accesibles; sin píldora de texto «Próximamente»
-                            para que ningún nombre de sección se recorte. */}
-                        {isLocked && (
-                          <span
-                            className="flex-shrink-0 inline-flex items-center text-[#8F6B19] dark:text-[#fef1a7]"
-                            role="img"
-                            aria-label={lockLabel}
-                            title={lockLabel}
-                          >
-                            <Lock size={14} aria-hidden="true" className="drop-shadow-sm" style={{ stroke: 'url(#icon-gold-gradient)' }} />
-                          </span>
-                        )}
                    </div>
+                   {/* SYNC-2 (B10) — <Lock /> como hermano derecho con shrink-0, FUERA del
+                       contenedor con overflow-hidden: el candado dorado nunca se recorta
+                       (ej. «Participaciones y Tramos» en early_access). */}
+                   {isLocked && (
+                     <span
+                       className="relative z-10 shrink-0 inline-flex items-center text-[#8F6B19] dark:text-[#fef1a7]"
+                       role="img"
+                       aria-label={lockLabel}
+                       title={lockLabel}
+                     >
+                       <Lock size={14} aria-hidden="true" className="shrink-0 drop-shadow-sm" style={{ stroke: 'url(#icon-gold-gradient)' }} />
+                     </span>
+                   )}
                 </button>
              )
           })}

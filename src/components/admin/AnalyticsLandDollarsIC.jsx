@@ -12,6 +12,7 @@ const AnalyticsLandDollarsIC = () => {
   const [ldMetrics, setLdMetrics] = useState(null);
   const [icMetrics, setIcMetrics] = useState(null);
   const [history, setHistory] = useState([]);
+  const [catalogBySku, setCatalogBySku] = useState({}); // SYNC-2 (B7) — títulos de catálogo por sku
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -74,13 +75,21 @@ const AnalyticsLandDollarsIC = () => {
           event_type,
           metadata,
           created_at,
-          profiles:user_id(name, email)
+          profiles:user_id(name, email, referral_code)
         `)
         .order('created_at', { ascending: false })
         .limit(20);
 
       if (histError) throw histError;
-        
+
+      // SYNC-2 (B7) — catálogo por sku para nombrar artículos en canjes DIGITAL_SHOP
+      try {
+        const { data: catRows } = await supabase.from('digital_shop_catalog').select('sku, title_es, title_de');
+        const m = {};
+        for (const c of (catRows || [])) if (c?.sku) m[c.sku] = c;
+        setCatalogBySku(m);
+      } catch { setCatalogBySku({}); }
+
       setHistory(historyData || []);
 
     } catch (err) {
@@ -165,18 +174,24 @@ const AnalyticsLandDollarsIC = () => {
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-border">
-                    {history.map((item) => (
+                    {history.map((item) => {
+                      // SYNC-2 (B7): @nickname vía profiles + nombre legible del artículo en canjes de tienda
+                      const isShop = item.event_type === 'DIGITAL_SHOP_PURCHASE'
+                        || (item.event_type === 'SPEND' && String(item.metadata?.context || '').startsWith('DIGITAL_SHOP:'));
+                      const sku = item.metadata?.sku || String(item.metadata?.context || '').replace('DIGITAL_SHOP:', '') || '';
+                      const itemLabel = item.metadata?.item_title || catalogBySku[sku]?.title_es || catalogBySku[sku]?.title_de || sku;
+                      return (
                       <tr key={item.id} className="hover:bg-muted/30 transition-colors">
                         <td className="p-3">
                             <div className="font-medium text-foreground">
-                                {item.profiles?.name || 'System'}
+                                {item.profiles?.referral_code ? `@${item.profiles.referral_code}` : (item.profiles?.name || 'System')}
                             </div>
                             <div className="text-[12px] text-muted-foreground hidden sm:block">{item.profiles?.email}</div>
                         </td>
                         <td className="p-3">
                             <div className="text-foreground font-medium text-xs">{item.event_type}</div>
                             <div className="text-[12px] text-muted-foreground truncate max-w-[120px]" title={item.metadata?.context}>
-                                {item.metadata?.context || '—'}
+                                {isShop ? (itemLabel || '—') : (item.metadata?.context || '—')}
                             </div>
                         </td>
                         <td className="p-3 text-right font-bold text-gold">{(Number(item.delta_micro_p) / 1000).toFixed(0)} P</td>
@@ -184,7 +199,8 @@ const AnalyticsLandDollarsIC = () => {
                           {format(new Date(item.created_at), 'HH:mm')}
                         </td>
                       </tr>
-                    ))}
+                      );
+                    })}
                     {history.length === 0 && (
                         <tr><td colSpan="4" className="p-4 text-center text-foreground text-xs">No activity recorded yet.</td></tr>
                     )}

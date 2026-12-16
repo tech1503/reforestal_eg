@@ -1066,3 +1066,107 @@ describe('EA5 — Admin «Alertas y Comunicados a Campana», migración EA5 y cr
     }
   });
 });
+
+describe('SYNC-2 — B10 candado Sidebar fuera del contenedor recortado + B9 panel Mis Canjes + B7/B8 admin + locales es limpios', () => {
+  it('Sidebar (B10): <Lock /> es hermano derecho shrink-0 FUERA del div overflow-hidden; el texto usa truncate flex-1', async () => {
+    const sb = read('src/components/Sidebar.jsx');
+    // el candado ya no vive dentro del contenedor recortado
+    expect(sb).toContain('relative z-10 shrink-0 inline-flex items-center');
+    expect(sb).toContain('<Lock size={14}');
+    expect(sb).toContain('className="shrink-0 drop-shadow-sm"');
+    // el contenedor del texto ya no tiene overflow-hidden y el span trunca
+    expect(sb).toContain('flex-1 min-w-0 relative z-10 whitespace-nowrap');
+    expect(sb).toContain('block truncate text-sm');
+    // render: en tranches (EA) el candado cuelga directo del <button>
+    const { default: Sidebar } = await import('@/components/Sidebar');
+    render(<MemoryRouter><Sidebar activeSection="dashboard" setActiveSection={() => {}} isOpen onClose={() => {}} /></MemoryRouter>);
+    const tranchesBtn = screen.getByText('navigation.tranches').closest('button');
+    const lock = tranchesBtn.querySelector('[aria-label="Próximamente"]');
+    expect(lock).toBeTruthy();
+    expect(lock.tagName).toBe('SPAN');
+    expect(lock.parentElement).toBe(tranchesBtn); // hermano derecho, no dentro del truncate
+    expect(tranchesBtn.querySelector('span.truncate')).toBeTruthy();
+  });
+
+  it('WalletSection (B9): panel «Mis canjes y beneficios activos» con boosts + canjes resueltos por catálogo/metadata y toast descriptivo sin notifyOnce', async () => {
+    const w = read('src/components/sections/WalletSection.jsx');
+    // panel y fuentes de datos
+    expect(w).toContain("r4.redeems.title");
+    expect(w).toContain("'user_active_xp_boosts'");
+    expect(w).toContain("'DIGITAL_SHOP_PURCHASE'");
+    expect(w).toContain("startsWith('DIGITAL_SHOP:')");
+    // resolución de título: metadata.item_title || catálogo por sku || sku
+    expect(w).toContain('md.item_title');
+    expect(w).toContain('catalogBySku[sku]');
+    // sin doble notificación genérica en cliente tras purchase_digital_shop_item
+    expect(w).not.toContain("notifyOnce(user?.id, 'digital_redeem'");
+    expect(w).not.toContain("from '@/utils/notificationUtils'");
+    // toast descriptivo: artículo · −X P · beneficio
+    expect(w).toContain('shopTitle(item)} · −${spentP} P');
+    // render: el panel aparece debajo de la Tienda Digital
+    const { default: WalletSection } = await import('@/components/sections/WalletSection');
+    const { container } = render(<MemoryRouter><WalletSection /></MemoryRouter>);
+    await waitFor(() => expect(screen.getByText('Tienda digital de Puntos')).toBeTruthy());
+    expect(screen.getByText('Mis canjes y beneficios activos')).toBeTruthy();
+    expect(screen.getByText('Todavía no tienes canjes ni beneficios activos.')).toBeTruthy();
+    const shopSec = screen.getByText('Tienda digital de Puntos').closest('section');
+    const redeemSec = screen.getByText('Mis canjes y beneficios activos').closest('section');
+    expect(container.textContent.indexOf('Tienda digital de Puntos')).toBeLessThan(container.textContent.indexOf('Mis canjes y beneficios activos'));
+    expect(shopSec).toBeTruthy(); expect(redeemSec).toBeTruthy();
+  });
+
+  it('MyzelNetwork3DVisualizer (B1-UI): mapeo defensivo degree/depth + public_handle/handle/nickname del RPC myzel_network', () => {
+    const v = read('src/components/sections/MyzelNetwork3DVisualizer.jsx');
+    expect(v).toContain("rpc('myzel_network'");
+    expect(v).toContain('r?.degree ?? r?.depth');
+    expect(v).toContain('r?.public_handle || r?.handle || r?.nickname');
+  });
+
+  it('Admin (B5/B6/B7/B8): UserManagement saldo desde p_lots + Cofundador EA + €0.00 oculto en EA; ledger/monitor/auditoría con @nickname y título de artículo', () => {
+    const um = read('src/components/admin/UserManagement.jsx');
+    expect(um).toContain("from('p_lots')");
+    expect(um).toContain('micro_p_remaining');
+    expect(um).toContain("from('cofounder_waitlist')");
+    expect(um).toContain('is_cofounder_ea');
+    expect(um).toContain("isEarlyAccess && Number(user.land_dollar_amount) === 0");
+
+    const nl = read('src/components/admin/phase7/Phase7NetworkLedger.jsx');
+    expect(nl).toContain('profiles:user_id(referral_code, name)');
+    expect(nl).toContain('l.profiles?.referral_code');
+    expect(nl).toContain('shopItemLabel');
+    expect(nl).toContain("!isEarlyAccess && <TableHead>"); // columna € oculta en EA
+    expect(nl).not.toContain('.toFixed(3) P'); // nunca -10.000 P
+
+    const fm = read('src/components/admin/phase7/Phase7FinancialMonitor.jsx');
+    expect(fm).toContain('profiles:user_id(referral_code, name)');
+    expect(fm).toContain('ev.profiles?.referral_code');
+    expect(fm).toContain('ev.metadata?.item_title || catalogBySku[sku]');
+
+    const au = read('src/components/admin/AnalyticsLandDollarsIC.jsx');
+    expect(au).toContain('referral_code');
+    expect(au).toContain('item.metadata?.item_title || catalogBySku[sku]');
+  });
+
+  it('Locales (B7): es.json sin "Tous"/"Membre"/"Événement" en phase7.network y r4.redeems con paridad exacta es/de/en/fr', () => {
+    const langs = ['es', 'de', 'en', 'fr'];
+    const flat = (o, pfx = '', out = {}) => {
+      for (const [k, v] of Object.entries(o)) {
+        const p = pfx ? `${pfx}.${k}` : k;
+        if (v && typeof v === 'object') flat(v, p, out); else out[p] = v;
+      }
+      return out;
+    };
+    const maps = {};
+    for (const lang of langs) maps[lang] = flat(JSON.parse(read(`src/locales/${lang}.json`)));
+    const net = maps.es['phase7.network.filter_all'];
+    expect(net).toBe('Todos');
+    expect(maps.es['phase7.network.user_col']).toBe('Miembro');
+    expect(maps.es['phase7.network.event_col']).toBe('Evento');
+    expect(maps.es['phase7.network.eur_col']).toBe('Valor informativo (€)');
+    const esRaw = read('src/locales/es.json');
+    expect(/"(Tous|Membre|Événement)"/.test(esRaw)).toBe(false);
+    const rk = Object.keys(maps.es).filter((k) => k.startsWith('r4.redeems.'));
+    expect(rk.length).toBe(6);
+    for (const lang of langs) for (const k of rk) expect(typeof maps[lang][k], `${lang}:${k}`).toBe('string');
+  });
+});

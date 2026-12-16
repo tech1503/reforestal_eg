@@ -117,7 +117,12 @@ export default function MyzelNetwork3DVisualizer() {
         if (!mounted) return;
         const rows = Array.isArray(netRes?.data) ? netRes.data : [];
         setPeers(rows
-          .map((r) => ({ degree: Number(r?.degree), handle: r?.public_handle || 'miembro' }))
+          .map((r) => ({
+            // SYNC-2 (B1-UI): nombres reales del RPC ea6 (degree/public_handle/peer_id)
+            // con fallbacks a variantes (depth / handle / nickname / user_id / node_id).
+            degree: Number(r?.degree ?? r?.depth),
+            handle: r?.public_handle || r?.handle || r?.nickname || 'miembro',
+          }))
           .filter((p) => p.degree >= 1 && p.degree <= 4 && Number.isFinite(p.degree)));
         if (!xpRes?.error && xpRes?.data) {
           setXpLevel(Number(xpRes.data.xp_level) || 1);

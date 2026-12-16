@@ -10,27 +10,50 @@ import { Share2, Loader2, RefreshCw, QrCode, Link2 } from 'lucide-react';
 import { APP_URL } from '@/utils/phase4Phygital';
 import { pEventLabelKey } from '@/utils/pLedgerLabels';
 import AdminPanelHint from '@/components/admin/AdminPanelHint';
+import { useSystemConfig } from '@/contexts/SystemConfigContext';
 
 // C3 — filtros de tipos de evento del ledger (etiquetas legibles vía pLedgerLabels)
 const EVENT_FILTERS = ['ALL', 'MYZEL_ACTIVITY', 'SPEND', 'MISSION_BUYIN', 'WEG_X_CONTRIBUTION'];
 
+// SYNC-2 (B7) — ¿el evento es un canje de la tienda digital?
+const isShopEvent = (l) => l.event_type === 'DIGITAL_SHOP_PURCHASE'
+  || (l.event_type === 'SPEND' && String(l.metadata?.context || '').startsWith('DIGITAL_SHOP:'));
+
+// SYNC-2 (B7) — nombre legible del artículo: metadata.item_title || catálogo por sku || sku
+const shopItemLabel = (l, catalogBySku) => {
+  const md = l.metadata || {};
+  const sku = md.sku || String(md.context || '').replace('DIGITAL_SHOP:', '') || '';
+  return md.item_title || catalogBySku[sku]?.title_es || catalogBySku[sku]?.title_de || sku || '—';
+};
+
+// SYNC-2 (B8) — delta_micro_p → P una sola vez, sin 3 decimales forzados (-10 P, nunca -10.000 P)
+const fmtP = (micro) => `${(Number(micro || 0) / 1000).toLocaleString(undefined, { maximumFractionDigits: 2 })} P`;
+
 const Phase7NetworkLedger = () => {
   const { t } = useTranslation();
   const { toast } = useToast();
+  const { isEarlyAccess } = useSystemConfig();
   const [ledger, setLedger] = useState([]);
   const [edges, setEdges] = useState([]);
   const [filter, setFilter] = useState('ALL');
   const [campaigns, setCampaigns] = useState([]);
+  const [catalogBySku, setCatalogBySku] = useState({});
   const [loading, setLoading] = useState(true);
 
   const fetchData = useCallback(async () => {
     setLoading(true);
     try {
-      let q = supabase.from('p_ledger_events').select('id, user_id, delta_micro_p, event_type, eur_tax_value, created_at').order('created_at', { ascending: false }).limit(80);
+      let q = supabase.from('p_ledger_events').select('id, user_id, delta_micro_p, event_type, eur_tax_value, created_at, metadata, profiles:user_id(referral_code, name)').order('created_at', { ascending: false }).limit(80);
       if (filter !== 'ALL') q = q.eq('event_type', filter);
       const { data, error } = await q;
       if (error) throw error;
       setLedger(data || []);
+      try {
+        const { data: catRows } = await supabase.from('digital_shop_catalog').select('sku, title_es, title_de');
+        const m = {};
+        for (const c of (catRows || [])) if (c?.sku) m[c.sku] = c;
+        setCatalogBySku(m);
+      } catch { setCatalogBySku({}); }
       const { data: edgeRows, error: eErr } = await supabase
         .from('mycelium_edges')
         .select('id, origin, status, activated_at, created_at')
@@ -91,18 +114,26 @@ const Phase7NetworkLedger = () => {
                     <TableHead>{t('phase7.network.user_col', 'Socio')}</TableHead>
                     <TableHead>{t('phase7.network.delta_col', 'Delta (P)')}</TableHead>
                     <TableHead>{t('phase7.network.event_col', 'Evento')}</TableHead>
-                    <TableHead>{t('phase7.network.eur_col', 'Valor informativo (€)')}</TableHead>
+                    {/* SYNC-2 (B8) — columna € oculta durante early_access */}
+                    {!isEarlyAccess && <TableHead>{t('phase7.network.eur_col', 'Valor informativo (€)')}</TableHead>}
                     <TableHead>{t('phase7.network.created_col', 'Fecha')}</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
-                  {ledger.length === 0 && <TableRow><TableCell colSpan={5} className="text-center text-muted-foreground">{t('phase7.common.empty', 'No entries')}</TableCell></TableRow>}
+                  {ledger.length === 0 && <TableRow><TableCell colSpan={isEarlyAccess ? 4 : 5} className="text-center text-muted-foreground">{t('phase7.common.empty', 'No entries')}</TableCell></TableRow>}
                   {ledger.map((l) => (
                     <TableRow key={l.id}>
-                      <TableCell className="font-mono text-xs">{String(l.user_id).slice(0, 8)}…</TableCell>
-                      <TableCell className={l.delta_micro_p < 0 ? 'text-red-500 font-semibold' : 'text-emerald-600 dark:text-emerald-400 font-semibold'}>{(Number(l.delta_micro_p) / 1000).toFixed(3)} P</TableCell>
-                      <TableCell className="text-xs"><Badge variant="outline">{t(pEventLabelKey(l.event_type), l.event_type)}</Badge></TableCell>
-                      <TableCell><Badge variant="outline">{l.eur_tax_value}</Badge></TableCell>
+                      {/* SYNC-2 (B7) — @nickname resuelto vía profiles, nunca UUID truncado */}
+                      <TableCell className="font-mono text-xs">@{l.profiles?.referral_code || l.profiles?.name || String(l.user_id).slice(0, 8) + '…'}</TableCell>
+                      <TableCell className={l.delta_micro_p < 0 ? 'text-red-500 font-semibold' : 'text-emerald-600 dark:text-emerald-400 font-semibold'}>{fmtP(l.delta_micro_p)}</TableCell>
+                      <TableCell className="text-xs">
+                        <Badge variant="outline">{t(pEventLabelKey(l.event_type), l.event_type)}</Badge>
+                        {/* SYNC-2 (B7) — canjes de tienda muestran el nombre legible del artículo */}
+                        {isShopEvent(l) && (
+                          <span className="ml-1.5 text-[10px] text-muted-foreground">{shopItemLabel(l, catalogBySku)}</span>
+                        )}
+                      </TableCell>
+                      {!isEarlyAccess && <TableCell><Badge variant="outline">{l.eur_tax_value}</Badge></TableCell>}
                       <TableCell className="text-xs text-muted-foreground">{new Date(l.created_at).toLocaleString()}</TableCell>
                     </TableRow>
                   ))}

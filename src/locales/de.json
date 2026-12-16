@@ -869,7 +869,8 @@
       "socios_por_estado": "Mitglieder nach Status",
       "dos_cajas": "Die beiden Kassen",
       "estado_socio": "Mitgliedsstatus",
-      "sin_datos": "Keine Daten verfügbar"
+      "sin_datos": "Keine Daten verfügbar",
+      "cofounder_ea": "Mitgründer EA"
     },
     "evaluation": "Bewertung",
     "ranking": "Rangliste",
@@ -3746,7 +3747,8 @@
       "no_slot": "Für diesen Artikel brauchst Du einen aktiven Slot",
       "no_mission": "Wähle zuerst die Mission, die Du vorzeitig freischalten möchtest.",
       "empty": "Der digitale Shop hat noch keine aktiven Artikel.",
-      "err": "Kauf konnte nicht abgeschlossen werden"
+      "err": "Kauf konnte nicht abgeschlossen werden",
+      "benefit_on": "Vorteil aktiviert"
     },
     "admin": {
       "tab": "Freischaltungen & Shop",
@@ -3793,6 +3795,14 @@
       "saved": "Konfiguration gespeichert",
       "saved_desc": "Die Änderung wird sofort in der ganzen App wirksam.",
       "err": "Speichern fehlgeschlagen"
+    },
+    "redeems": {
+      "overline": "Dein Fortschritt im Shop",
+      "title": "Meine Einlösungen und aktiven Vorteile",
+      "empty": "Du hast noch keine Einlösungen oder aktiven Vorteile.",
+      "boosts_title": "Aktive XP-Boosts",
+      "boost_line": "+{{v}} XP · noch ~{{h}} Std.",
+      "list_title": "Letzte Einlösungen"
     }
   },
   "s3": {

@@ -12,10 +12,12 @@ import { investorProfiles } from '@/constants/investorProfiles';
 import { useRealtimeProfileUpdate } from '@/hooks/useRealtimeProfileUpdate';
 import { useTranslation } from 'react-i18next';
 import { deleteUserCascade } from '@/services/userService';
+import { useSystemConfig } from '@/contexts/SystemConfigContext';
 
 const UserManagement = () => {
   const { toast } = useToast();
   const { t } = useTranslation();
+  const { isEarlyAccess } = useSystemConfig();
   useRealtimeProfileUpdate();
 
   const [users, setUsers] = useState([]);
@@ -44,8 +46,34 @@ const UserManagement = () => {
       if (profileError) throw profileError;
 
       // C1 — saldo de puntos desde el ledger FGO (p_ledger_events, Micro-P)
-      const { data: pEvents } = await supabase.from('p_ledger_events').select('user_id, delta_micro_p');
+      const { data: pEvents } = await supabase.from('p_ledger_events').select('user_id, delta_micro_p, event_type, metadata');
+      // SYNC-2 (B5) — saldo real desde p_lots (RLS admin permite SELECT vía
+      // p_lots_select_own_or_admin): suma de micro_p_remaining de lotes disponibles.
+      let lotsMap = null;
+      try {
+        const { data: lotRows, error: lotsErr } = await supabase.from('p_lots').select('user_id, state, micro_p_remaining');
+        if (!lotsErr && Array.isArray(lotRows)) {
+          lotsMap = lotRows.reduce((acc, l) => {
+            const rem = Number(l.micro_p_remaining || 0);
+            if (rem > 0) acc[l.user_id] = (acc[l.user_id] || 0) + rem;
+            return acc;
+          }, {});
+        }
+      } catch { lotsMap = null; }
+      // Fallback si p_lots estuviera restringido: ledger neto sin pares duplicados
+      // (SPEND DIGITAL_SHOP:* cuyo DIGITAL_SHOP_PURCHASE ya descuenta) ni eventos internos
+      const shopPurchaseRefs = {};
+      for (const e of (pEvents || [])) {
+        if (e.event_type === 'DIGITAL_SHOP_PURCHASE' && e.metadata?.ref_id) {
+          (shopPurchaseRefs[e.user_id] = shopPurchaseRefs[e.user_id] || new Set()).add(String(e.metadata.ref_id));
+        }
+      }
       const pBalanceMap = (pEvents || []).reduce((acc, e) => {
+        const ctx = String(e.metadata?.context || '');
+        if (e.event_type === 'SPEND' && ctx.startsWith('DIGITAL_SHOP:') && e.metadata?.ref_id
+            && shopPurchaseRefs[e.user_id]?.has(String(e.metadata.ref_id))) {
+          return acc; // asiento duplicado: ya lo descuenta el DIGITAL_SHOP_PURCHASE
+        }
         acc[e.user_id] = (acc[e.user_id] || 0) + Number(e.delta_micro_p || 0);
         return acc;
       }, {});
@@ -53,14 +81,22 @@ const UserManagement = () => {
       let landDollars = [];
       try { const { data: ld } = await supabase.from('land_dollar_tokens').select('*'); landDollars = ld || []; } catch (e) {}
 
+      // SYNC-2 (B6) — badge Cofundador EA cruzando cofounder_waitlist
+      let cofounderSet = new Set();
+      try {
+        const { data: cfRows } = await supabase.from('cofounder_waitlist').select('user_id');
+        cofounderSet = new Set((cfRows || []).map((r) => r.user_id));
+      } catch (e) {}
+
       const mergedUsers = (profiles || []).map(user => {
-        const pBalance = (pBalanceMap[user.id] || 0) / 1000;
+        const pBalance = ((lotsMap ? (lotsMap[user.id] || 0) : (pBalanceMap[user.id] || 0)) / 1000);
         const userLandDollar = landDollars?.find(l => l.first_claimed_by_user_id === user.id);
 
         return {
           ...user,
           coop_status: user.coop_membership_status || 'PROSPECT',
           p_balance: pBalance,
+          is_cofounder_ea: cofounderSet.has(user.id),
           founding_pioneer_access_status: user.founding_pioneer_access_status || 'pending',
           has_land_dollar: !!userLandDollar,
           land_dollar_id: userLandDollar?.id,
@@ -303,7 +339,15 @@ const UserManagement = () => {
                     return (
                       <tr key={user.id} className="hover:bg-muted/5 transition-colors">
                         <td className="p-4"><div className="flex flex-col"><span className="font-semibold">{user.name || 'Unnamed'}</span><span className="text-xs text-muted-foreground">{user.email}</span></div></td>
-                        <td className="p-4"><span className="font-mono text-emerald-700 bg-emerald-50 px-2 py-1 rounded">@{user.referral_code || 'N/A'}</span></td>
+                        <td className="p-4">
+                          <span className="font-mono text-emerald-700 bg-emerald-50 px-2 py-1 rounded">@{user.referral_code || 'N/A'}</span>
+                          {/* SYNC-2 (B6) — badge Cofundador EA si está en cofounder_waitlist */}
+                          {user.is_cofounder_ea && (
+                            <Badge className="ml-2 bg-gradient-gold-brand text-[#063127] font-black text-[9px] h-4">
+                              {t('admin.c1.cofounder_ea', 'Cofundador EA')}
+                            </Badge>
+                          )}
+                        </td>
                         <td className="p-4"><Badge variant="outline" className={`gap-1 pr-3 capitalize ${badgeClass}`}>{ProfileIcon && <ProfileIcon className="w-3 h-3" />}{user.genesis_profile || 'None'}</Badge></td>
                         
                         {/* NUEVO CONTENIDO: VISTA DE PORCENTAJES COMPACTA */}
@@ -351,7 +395,9 @@ const UserManagement = () => {
                             {user.has_land_dollar ? (
                                 <div className="flex flex-col items-center gap-1">
                                     <div className="flex items-center gap-1 font-bold text-foreground">
-                                        <Wallet className="w-3 h-3"/> €{parseFloat(user.land_dollar_amount).toFixed(2)}
+                                        <Wallet className="w-3 h-3"/>
+                                        {/* SYNC-2 (B6) — en early_access se oculta el €0.00 */}
+                                        {isEarlyAccess && Number(user.land_dollar_amount) === 0 ? '—' : `€${parseFloat(user.land_dollar_amount).toFixed(2)}`}
                                     </div>
                                     <Badge variant={['active','issued'].includes(user.land_dollar_status) ? "default" : "destructive"} 
                                            className={`text-[9px] h-4 ${['active','issued'].includes(user.land_dollar_status) ? 'bg-green-600' : 'bg-red-600'}`}>

@@ -26,7 +26,6 @@ import { useAuth } from '@/contexts/SupabaseAuthContext';
 import { useToast } from '@/components/ui/use-toast';
 import { supabase } from '@/lib/customSupabaseClient';
 import { cn, formatNumber } from '@/lib/utils';
-import { notifyOnce } from '@/utils/notificationUtils';
 import { useTranslation } from 'react-i18next';
 import { Badge } from '@/components/ui/badge';
 import { Progress } from '@/components/ui/progress';
@@ -89,6 +88,9 @@ export default function WalletSection() {
   const [shopMissions, setShopMissions] = useState([]);
   const [shopSlotPick, setShopSlotPick] = useState('');
   const [shopMissionPick, setShopMissionPick] = useState('');
+  // SYNC-2 (B9) — panel «Mis canjes y beneficios activos»
+  const [boosts, setBoosts] = useState([]);
+  const [catalogAll, setCatalogAll] = useState([]);
 
   // Controles de acciones (cantidades en Puntos, IBAN)
   const [parkAmount, setParkAmount] = useState('');
@@ -146,6 +148,16 @@ export default function WalletSection() {
           .limit(20);
         setEvents(Array.isArray(evRows) ? evRows : []);
       } catch { setEvents([]); }
+      // SYNC-2 (B9) — boosts de XP activos (multiplicador + tiempo restante)
+      try {
+        const { data: boostRows } = await supabase
+          .from('user_active_xp_boosts')
+          .select('shop_item_id,boost_add,starts_at,expires_at')
+          .eq('user_id', user.id)
+          .gt('expires_at', new Date().toISOString())
+          .order('expires_at', { ascending: true });
+        setBoosts(Array.isArray(boostRows) ? boostRows : []);
+      } catch { setBoosts([]); }
     } catch (err) {
       console.warn('[Wallet] resumen no disponible:', err?.message || err);
       toast({ variant: 'destructive', title: t('r3.wallet.toast.err', 'No se pudo cargar la cartera'), description: err?.message || String(err) });
@@ -158,14 +170,18 @@ export default function WalletSection() {
   const fetchShop = useCallback(async () => {
     if (!user?.id) return;
     try {
-      const [itemsRes, slotsRes, missionsRes] = await Promise.all([
+      const [itemsRes, slotsRes, missionsRes, catalogRes] = await Promise.all([
         supabase.from('digital_shop_catalog').select('id,sku,kind,title_es,title_de,description_es,description_de,price_micro_p,boost_add,duration_hours,effect_json').eq('is_active', true).order('price_micro_p', { ascending: true }),
         supabase.from('user_unlock_slots').select('slot_index,state,node_id,maturing_ends_at').eq('user_id', user.id).eq('state', 'ACTIVE'),
         supabase.from('genesis_missions').select('id,mission_code,title,cooldown_hours').eq('status', 'active'),
+        // SYNC-2 (B9) — catálogo completo (incluye inactivos) para resolver títulos
+        // de canjes históricos pre-ea6 por sku
+        supabase.from('digital_shop_catalog').select('id,sku,kind,title_es,title_de'),
       ]);
       setShopItems(Array.isArray(itemsRes.data) ? itemsRes.data : []);
       setShopSlots(Array.isArray(slotsRes.data) ? slotsRes.data : []);
       setShopMissions(Array.isArray(missionsRes.data) ? missionsRes.data : []);
+      setCatalogAll(Array.isArray(catalogRes.data) ? catalogRes.data : []);
     } catch (err) {
       console.warn('[R4 Shop]', err?.message || err);
     }
@@ -206,11 +222,13 @@ export default function WalletSection() {
         p_metadata: item.kind === 'MISSION_UNLOCK' && shopMissionPick ? { mission_id: shopMissionPick } : null,
       });
       if (error) throw error;
-      // EA5 — aviso en campana por canje digital (deduplicado vía metadata.kind)
-      await notifyOnce(user?.id, 'digital_redeem', 'notifications.ea5.redeem.title', 'notifications.ea5.redeem.msg', { route: '/dashboard/wallet', item_id: item.id }, 'success');
+      // SYNC-2 (B9): SIN notificación genérica en cliente — ea6 inserta en SQL la
+      // notificación detallada (usuario + admin). El toast inmediato ya describe
+      // artículo, puntos gastados y beneficio activado.
+      const spentP = formatNumber(microToP(data?.spent_micro_p ?? item.price_micro_p));
       toast({
         title: t('r4.shop.bought', 'Compra realizada'),
-        description: t('r4.shop.bought_desc', 'Gastaste {{p}} P y el efecto ya está activo.', { p: formatNumber(microToP(data?.spent_micro_p ?? item.price_micro_p)) }),
+        description: `${shopTitle(item)} · −${spentP} P · ${shopEffectNote(item) || t('r4.shop.benefit_on', 'Beneficio activado')}`,
         className: 'bg-[#1A1612] border-[#A3C9A8]/40 text-[#F4F1EA]',
       });
       await fetchAll();
@@ -362,6 +380,29 @@ export default function WalletSection() {
     }
     return null;
   };
+
+  // SYNC-2 (B9) — «Mis canjes y beneficios activos»: catálogo por sku (incluye
+  // artículos inactivos para compras históricas pre-ea6) + canjes del ledger
+  const catalogBySku = useMemo(() => {
+    const m = {};
+    for (const c of catalogAll) if (c?.sku) m[c.sku] = c;
+    return m;
+  }, [catalogAll]);
+
+  const redemptions = useMemo(() => (events || [])
+    .filter((ev) => ev.event_type === 'DIGITAL_SHOP_PURCHASE'
+      || (ev.event_type === 'SPEND' && String(ev.metadata?.context || '').startsWith('DIGITAL_SHOP:')))
+    .map((ev) => {
+      const md = ev.metadata || {};
+      const sku = md.sku || String(md.context || '').replace('DIGITAL_SHOP:', '') || '';
+      const cat = catalogBySku[sku];
+      const title = md.item_title
+        || (cat ? ((lang === 'de' ? (cat.title_de || cat.title_es) : (cat.title_es || cat.title_de)) || sku) : null)
+        || sku || '—';
+      const effect = md.effect_summary || md.effect
+        || (cat?.kind ? t(SHOP_KIND_KEY[cat.kind] || 'r4.shop.kind_cosmetic') : '');
+      return { id: ev.id, title, effect, p: microToP(ev.delta_micro_p), date: ev.created_at };
+    }), [events, catalogBySku, lang, t]);
 
   return (
     <div className="space-y-6 pb-10">
@@ -694,6 +735,67 @@ export default function WalletSection() {
                   </div>
                 );
               })}
+            </div>
+          )}
+        </section>
+      )}
+
+      {/* SYNC-2 (B9) — «Mis Canjes y Beneficios Activos» debajo de la Tienda Digital (0 €/dm² en EA) */}
+      {shopEnabled && (
+        <section aria-labelledby="r4-redeems" className="rounded-2xl border border-border bg-card p-5 shadow-sm">
+          <p id="r4-redeems" className={cn(overlineCls, 'text-[#5b8370] dark:text-[#A3C9A8] mb-1')}>
+            <Zap size={13} /> {t('r4.redeems.overline', 'Tu progreso en la tienda')}
+          </p>
+          <h2 className="text-xl font-extrabold text-[#1A1612] dark:text-[#F4F1EA]">{t('r4.redeems.title', 'Mis canjes y beneficios activos')}</h2>
+
+          {boosts.length === 0 && redemptions.length === 0 ? (
+            <p className="text-xs text-muted-foreground border border-dashed border-border rounded-2xl p-4 text-center mt-4">
+              {t('r4.redeems.empty', 'Todavía no tienes canjes ni beneficios activos.')}
+            </p>
+          ) : (
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 mt-4">
+              <div>
+                <p className="text-[10px] font-black uppercase tracking-[0.22em] text-[#5b8370] dark:text-[#A3C9A8] mb-2">
+                  {t('r4.redeems.boosts_title', 'Boosts de XP activos')}
+                </p>
+                {boosts.length === 0 ? (
+                  <p className="text-xs text-muted-foreground">—</p>
+                ) : (
+                  <ul className="space-y-1.5">
+                    {boosts.map((b, i) => {
+                      const hLeft = Math.max(0, (new Date(b.expires_at).getTime() - Date.now()) / 3600000);
+                      return (
+                        <li key={`${b.shop_item_id}-${i}`} className="flex items-center gap-2 text-xs border-b border-border/40 pb-1.5">
+                          <Zap size={12} className="text-gold shrink-0" />
+                          <span className="font-black text-[#2E4F3E] dark:text-[#A3C9A8]">
+                            {t('r4.redeems.boost_line', '+{{v}} XP · quedan ~{{h}} h', { v: Number(b.boost_add) || 0, h: Math.round(hLeft) })}
+                          </span>
+                          <span className="ml-auto text-muted-foreground">{new Date(b.expires_at).toLocaleString()}</span>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                )}
+              </div>
+              <div>
+                <p className="text-[10px] font-black uppercase tracking-[0.22em] text-[#5b8370] dark:text-[#A3C9A8] mb-2">
+                  {t('r4.redeems.list_title', 'Canjes recientes')}
+                </p>
+                {redemptions.length === 0 ? (
+                  <p className="text-xs text-muted-foreground">—</p>
+                ) : (
+                  <ul className="space-y-1.5 max-h-56 overflow-y-auto custom-scrollbar">
+                    {redemptions.map((r) => (
+                      <li key={r.id} className="flex items-center gap-3 text-xs border-b border-border/40 pb-1.5">
+                        <span className="font-bold text-foreground truncate">{r.title}</span>
+                        {r.effect && <span className="text-muted-foreground truncate">{r.effect}</span>}
+                        <span className="font-black tabular-nums text-amber-700 dark:text-amber-400 shrink-0">−{formatNumber(Math.abs(r.p))} P</span>
+                        <span className="ml-auto text-muted-foreground shrink-0">{new Date(r.date).toLocaleString()}</span>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </div>
             </div>
           )}
         </section>

@@ -869,7 +869,8 @@
       "socios_por_estado": "Membres par statut",
       "dos_cajas": "Les deux caisses",
       "estado_socio": "Statut de membre",
-      "sin_datos": "Aucune donnée disponible"
+      "sin_datos": "Aucune donnée disponible",
+      "cofounder_ea": "Co-fondateur EA"
     },
     "evaluation": "Évaluation",
     "ranking": "Classement",
@@ -3746,7 +3747,8 @@
       "no_slot": "Il te faut un slot actif pour cet article",
       "no_mission": "Choisis d'abord la mission à débloquer en avance.",
       "empty": "La boutique numérique n'a pas encore d'articles actifs.",
-      "err": "L'achat n'a pas pu être terminé"
+      "err": "L'achat n'a pas pu être terminé",
+      "benefit_on": "Avantage activé"
     },
     "admin": {
       "tab": "Déblocages & Boutique",
@@ -3793,6 +3795,14 @@
       "saved": "Configuration enregistrée",
       "saved_desc": "Le changement se propage instantanément à toute l'app.",
       "err": "Échec de l'enregistrement"
+    },
+    "redeems": {
+      "overline": "Ta progression dans la boutique",
+      "title": "Mes échanges et avantages actifs",
+      "empty": "Tu n'as encore aucun échange ni avantage actif.",
+      "boosts_title": "Boosts XP actifs",
+      "boost_line": "+{{v}} XP · ~{{h}} h restantes",
+      "list_title": "Échanges récents"
     }
   },
   "s3": {

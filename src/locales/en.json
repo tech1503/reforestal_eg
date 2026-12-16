@@ -869,7 +869,8 @@
       "socios_por_estado": "Members by status",
       "dos_cajas": "The two boxes",
       "estado_socio": "Member status",
-      "sin_datos": "No data available"
+      "sin_datos": "No data available",
+      "cofounder_ea": "EA Co-founder"
     },
     "evaluation": "Evaluation",
     "ranking": "Ranking",
@@ -3746,7 +3747,8 @@
       "no_slot": "You need an active slot for this item",
       "no_mission": "Pick the mission you want to unlock early first.",
       "empty": "The digital shop has no active items yet.",
-      "err": "The purchase could not be completed"
+      "err": "The purchase could not be completed",
+      "benefit_on": "Benefit activated"
     },
     "admin": {
       "tab": "Unlocks & Shop",
@@ -3793,6 +3795,14 @@
       "saved": "Config saved",
       "saved_desc": "The change rolls out to the whole app instantly.",
       "err": "Could not save"
+    },
+    "redeems": {
+      "overline": "Your shop progress",
+      "title": "My redemptions and active benefits",
+      "empty": "You have no redemptions or active benefits yet.",
+      "boosts_title": "Active XP boosts",
+      "boost_line": "+{{v}} XP · ~{{h}} h left",
+      "list_title": "Recent redemptions"
     }
   },
   "s3": {

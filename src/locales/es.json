@@ -976,7 +976,8 @@
       "socios_por_estado": "Socios por estado",
       "dos_cajas": "Las dos cajas",
       "estado_socio": "Estado de socio",
-      "sin_datos": "Sin datos disponibles"
+      "sin_datos": "Sin datos disponibles",
+      "cofounder_ea": "Cofundador EA"
     },
     "evaluation": "Evaluación",
     "ranking": "Ranking",
@@ -2935,19 +2936,19 @@
       "slug": "Slug",
       "link": "Enlace",
       "graph": "Grafo Myzel 2D (tus 4 grados)",
-      "ledger_desc": "Ledger de Points par type d’événement (étiquettes lisibles, en direct)",
-      "filter_all": "Tous",
-      "user_col": "Membre",
+      "ledger_desc": "Ledger de Puntos por tipo de evento (etiquetas legibles, en vivo)",
+      "filter_all": "Todos",
+      "user_col": "Miembro",
       "delta_col": "Delta (P)",
-      "event_col": "Événement",
-      "eur_col": "Valeur informative (€)",
+      "event_col": "Evento",
+      "eur_col": "Valor informativo (€)",
       "created_col": "Date",
-      "edges_title": "Connexions entre membres (en direct)",
-      "edges_desc": "{{n}} connexions P2P symétriques : invitations et demandes acceptées.",
+      "edges_title": "Conexiones entre socios (en vivo)",
+      "edges_desc": "{{n}} conexiones P2P simétricas: invitaciones y solicitudes aceptadas.",
       "origin_invite": "invitation",
       "origin_peer": "demande",
       "status_active": "active",
-      "status_pending": "en attente"
+      "status_pending": "pendiente"
     },
     "missions": {
       "title": "Gestor de Misiones (genesis_missions)",
@@ -3696,9 +3697,9 @@
           "STAGE_A_CASHOUT_REQUESTED": "Retiro bancario solicitado",
           "DIGITAL_SHOP_PURCHASE": "Compra en la tienda digital",
           "OTHER": "Movimiento de Puntos",
-          "MYZEL_ACTIVITY": "Activité de ton réseau",
-          "MISSION_BUYIN": "Déblocage de mission",
-          "MISSION_ENTRY": "Accès à la mission"
+          "MYZEL_ACTIVITY": "Actividad de tu red",
+          "MISSION_BUYIN": "Desbloqueo de misión",
+          "MISSION_ENTRY": "Acceso a misión"
         }
       },
       "toast": {
@@ -3837,7 +3838,8 @@
       "no_slot": "Necesitas un slot activo para este artículo",
       "no_mission": "Elige primero la misión que quieres desbloquear antes de tiempo.",
       "empty": "La tienda digital aún no tiene artículos activos.",
-      "err": "No se pudo completar la compra"
+      "err": "No se pudo completar la compra",
+      "benefit_on": "Beneficio activado"
     },
     "admin": {
       "tab": "Desbloqueos y Tienda",
@@ -3884,6 +3886,14 @@
       "saved": "Configuración guardada",
       "saved_desc": "El cambio se propaga al instante a toda la app.",
       "err": "No se pudo guardar"
+    },
+    "redeems": {
+      "overline": "Tu progreso en la tienda",
+      "title": "Mis canjes y beneficios activos",
+      "empty": "Todavía no tienes canjes ni beneficios activos.",
+      "boosts_title": "Boosts de XP activos",
+      "boost_line": "+{{v}} XP · quedan ~{{h}} h",
+      "list_title": "Canjes recientes"
     }
   },
   "s3": {
