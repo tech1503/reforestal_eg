@@ -18,6 +18,7 @@ import ThemeSwitcher from '@/components/ThemeSwitcher';
 import { cn, formatNumber } from '@/lib/utils';
 import PillarXpBars from '../ui/PillarXpBars';
 import { pEventLabelKey } from '@/utils/pLedgerLabels';
+import BadgesShowcase from '@/components/BadgesShowcase';
 
 const staggerContainer = {
   hidden: {},
@@ -456,6 +457,11 @@ const ProfileSettings = () => {
                                     <p className="text-xs text-[#F4F1EA]/85">{t('profile.fgo.land_dollar', 'Land-Dollars activos')}: <b className="tabular-nums">{prepaidLdCredits ?? 0} LD</b></p>
                                     <p className="text-xs text-[#F4F1EA]/85">{t('profile.fgo.xp', 'XP total')}: <b className="tabular-nums">{Number(profile?.xp) || 0} XP</b></p>
                                     <p className="text-xs text-[#F4F1EA]/85">{t('profile.fgo.coop', 'Estado cooperativo')}: <b>{profile?.coop_membership_status || 'PROSPECT'}</b></p>
+                                </motion.div>
+
+                                {/* SYNC-3 — Vitrina «Mis Insignias» (compras cosméticas de la Tienda Digital) */}
+                                <motion.div variants={staggerItem} className="w-full mb-4 text-left">
+                                    <BadgesShowcase variant="card" />
                                 </motion.div>
 
                                 {/* C4 — Historial limpio de Puntos desde p_ledger_events (pLedgerLabels) */}

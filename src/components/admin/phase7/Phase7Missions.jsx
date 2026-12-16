@@ -7,8 +7,10 @@ import { Switch } from '@/components/ui/switch';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { useToast } from '@/components/ui/use-toast';
 import { useTranslation } from 'react-i18next';
-import { Sprout, Loader2, RefreshCw, Plus, Trash2, ListChecks } from 'lucide-react';
+import { Sprout, Loader2, RefreshCw, Plus, Trash2, ListChecks, Check, Languages } from 'lucide-react';
 import AdminPanelHint from '@/components/admin/AdminPanelHint';
+import { autoTranslateMission } from '@/services/missionAutoTranslator';
+import { cn } from '@/lib/utils';
 
 /**
  * FASE 9 — Gestión de Misiones/Quests/Gamificación (admin).
@@ -26,6 +28,8 @@ const BLOCK_LABEL = {
   free_text: 'phase9.missions.block_open',
 };
 const LANGS = ['de', 'es', 'en', 'fr'];
+// SYNC-3 — pestañas de idioma del editor (ES | DE | EN | FR)
+const TAB_LANGS = ['es', 'de', 'en', 'fr'];
 
 const EMPTY_BLOCK = { ui_type: 'multiple_choice', question: '', optionsText: '', polesText: '', min_chars: 15, is_required: true };
 // C3: category queda como valor interno legacy de la columna (NOT NULL en la tabla);
@@ -46,6 +50,9 @@ const Phase7Missions = () => {
   const [toggling, setToggling] = useState(null);
   const [editing, setEditing] = useState(false);
   const [form, setForm] = useState(EMPTY_FORM);
+  // SYNC-3 — idioma fuente activo del editor + estado del autotraductor
+  const [activeLang, setActiveLang] = useState('es');
+  const [translating, setTranslating] = useState(false);
 
   const fetchData = useCallback(async () => {
     setLoading(true);
@@ -81,9 +88,35 @@ const Phase7Missions = () => {
     }
   };
 
-  const openCreate = () => { setForm(EMPTY_FORM); setEditing(true); };
-  const openEdit = (m) => {
+  const openCreate = () => { setForm(EMPTY_FORM); setActiveLang('es'); setEditing(true); };
+  const openEdit = async (m) => {
     const steps = Array.isArray(m.steps) ? m.steps : [];
+    // SYNC-3 — carga las filas existentes de genesis_mission_translations
+    // (es/de/en/fr) con subtitle y steps_translation: NUNCA translations vacío
+    // ni steps_translation pisado con [].
+    let translations = {};
+    if (m.id) {
+      try {
+        const { data: trs } = await supabase
+          .from('genesis_mission_translations')
+          .select('language_code,title,subtitle,description,steps_translation')
+          .eq('genesis_mission_id', m.id);
+        (trs || []).forEach((tr) => {
+          let stepsT = tr.steps_translation;
+          if (typeof stepsT === 'string' && stepsT.trim()) {
+            try { stepsT = JSON.parse(stepsT); } catch { stepsT = []; }
+          }
+          translations[tr.language_code] = {
+            title: tr.title || '',
+            subtitle: tr.subtitle || '',
+            description: tr.description || '',
+            steps_translation: Array.isArray(stepsT) ? stepsT : [],
+          };
+        });
+      } catch (e) {
+        console.warn('[Phase7Missions] translations load:', e?.message || e);
+      }
+    }
     setForm({
       id: m.id,
       mission_code: m.mission_code || '',
@@ -104,8 +137,9 @@ const Phase7Missions = () => {
         min_chars: s.min_chars ?? 15,
         is_required: s.is_required !== false,
       })),
-      translations: {},
+      translations,
     });
+    setActiveLang('es');
     setEditing(true);
   };
 
@@ -124,23 +158,122 @@ const Phase7Missions = () => {
     return step;
   });
 
+  // SYNC-3 — ¿el idioma tiene traducción cargada/editada? (check en la pestaña)
+  const langLoaded = (lang) => {
+    const tr = form.translations[lang];
+    return !!(tr && (tr.title || tr.subtitle || tr.description || (Array.isArray(tr.steps_translation) && tr.steps_translation.length)));
+  };
+
+  // SYNC-3 — steps_translation de un idioma: parte de los bloques traducidos
+  // guardados en translations[lang] (forma editor: question/optionsText/polesText)
+  // y cae al bloque base si falta alguno.
+  const buildStepsTranslation = (lang) => {
+    const tr = form.translations[lang] || {};
+    const trSteps = Array.isArray(tr.steps_translation) ? tr.steps_translation : [];
+    const baseSteps = buildSteps();
+    return form.blocks.map((b, i) => {
+      const ts = trSteps[i] || {};
+      const base = baseSteps[i] || { ui_type: b.ui_type };
+      const step = { ...base, question: ts.question ?? base.question, is_required: !!b.is_required };
+      if (b.ui_type === 'multiple_choice') {
+        step.options = ts.optionsText
+          ? ts.optionsText.split('\n').map((s) => s.trim()).filter(Boolean)
+          : (Array.isArray(ts.options) && ts.options.length ? ts.options : base.options);
+      }
+      if (b.ui_type === 'percent_regulator') {
+        step.poles = ts.polesText
+          ? ts.polesText.split('\n').map((s) => s.trim()).filter(Boolean).map((pole) => ({ pole }))
+          : (Array.isArray(ts.poles) && ts.poles.length ? ts.poles : base.poles);
+      }
+      if (ts.title) step.title = ts.title;
+      return step;
+    });
+  };
+
+  // SYNC-3 — editar campo del idioma activo: 'es' vive en los campos base;
+  // el resto en translations[lang].
+  const setLangField = (lang, key, value) => {
+    if (lang === 'es') { setForm((f) => ({ ...f, [key]: value })); return; }
+    setForm((f) => ({
+      ...f,
+      translations: { ...f.translations, [lang]: { ...(f.translations[lang] || {}), [key]: value } },
+    }));
+  };
+  // patch: { question } | { optionsText } | { polesText } | { title }
+  const setLangStepField = (lang, i, patch) => {
+    if (lang === 'es') { setBlock(i, patch); return; }
+    setForm((f) => {
+      const tr = { ...(f.translations[lang] || {}) };
+      const stepsT = Array.isArray(tr.steps_translation) ? [...tr.steps_translation] : [];
+      stepsT[i] = { ...(stepsT[i] || {}), ...patch };
+      return { ...f, translations: { ...f.translations, [lang]: { ...tr, steps_translation: stepsT } } };
+    });
+  };
+  // valor mostrado en el panel del idioma activo para un campo de bloque
+  const langStepValue = (lang, i, key, baseValue) => {
+    if (lang === 'es') return baseValue;
+    const ts = form.translations[lang]?.steps_translation?.[i] || {};
+    return ts[key] ?? baseValue;
+  };
+
+  // SYNC-3 — Botón ✨ Traducir misión a los 4 idiomas (online, con fallback)
+  const handleAutoTranslate = async () => {
+    if (translating) return;
+    setTranslating(true);
+    try {
+      const res = await autoTranslateMission({
+        supabaseClient: supabase,
+        sourceLang: activeLang,
+        title: activeLang === 'es' ? form.title : (form.translations[activeLang]?.title || form.title),
+        subtitle: activeLang === 'es' ? form.subtitle : (form.translations[activeLang]?.subtitle || form.subtitle),
+        description: activeLang === 'es' ? form.description : (form.translations[activeLang]?.description || form.description),
+        steps: buildSteps(),
+      });
+      setForm((f) => ({ ...f, translations: { ...f.translations, ...res.translations } }));
+      toast({
+        title: t('admin.missions.translate_done', 'Traducción lista: revisa las pestañas ES/DE/EN/FR antes de guardar'),
+        description: `proveedor: ${res.provider}`,
+        className: 'bg-[#1A1612] border-[#A3C9A8]/40 text-[#F4F1EA]',
+      });
+    } catch (e) {
+      toast({ variant: 'destructive', title: t('admin.missions.translate_err', 'No se pudo traducir la misión'), description: e?.message || String(e) });
+    } finally {
+      setTranslating(false);
+    }
+  };
+
   const save = async () => {
     if (!form.title.trim()) return;
     setSaving(true);
     try {
-      const translations = {};
+      // SYNC-3 — las columnas base se sincronizan con el idioma fuente activo
+      const srcLang = TAB_LANGS.includes(activeLang) ? activeLang : 'es';
+      const srcTr = srcLang === 'es' ? null : (form.translations[srcLang] || null);
+      const pTitle = (srcTr?.title || form.title).trim();
+      const pDescription = srcTr?.description ?? form.description;
+      const pSubtitle = srcTr?.subtitle || form.subtitle || null;
+
+      // p_translations completo para los idiomas cargados (incluye subtitle
+      // y steps_translation) + siempre 'es' desde los campos base.
+      const translations = { es: { title: form.title.trim() || null, subtitle: form.subtitle || null, description: form.description || null, steps_translation: buildSteps() } };
       for (const lang of LANGS) {
+        if (lang === 'es') continue;
         const tr = form.translations[lang];
-        if (tr && (tr.title || tr.description)) {
-          translations[lang] = { title: tr.title || null, description: tr.description || null };
+        if (tr && (tr.title || tr.subtitle || tr.description || (Array.isArray(tr.steps_translation) && tr.steps_translation.length))) {
+          translations[lang] = {
+            title: tr.title || null,
+            subtitle: tr.subtitle || null,
+            description: tr.description || null,
+            steps_translation: buildStepsTranslation(lang),
+          };
         }
       }
       const { error } = await supabase.rpc('admin_upsert_mission', {
         p_mission_id: form.id,
         p_mission_code: form.mission_code?.trim() || null,
-        p_title: form.title.trim(),
-        p_description: form.description || null,
-        p_subtitle: form.subtitle || null,
+        p_title: pTitle,
+        p_description: pDescription || null,
+        p_subtitle: pSubtitle,
         p_wave_number: Number(form.wave_number) || 1,
         p_category: 'A', // C3: valor interno legacy de la columna; la UI no usa pilares
         p_impact_credit_reward: Number(form.impact_credit_reward) || 0,
@@ -223,6 +356,7 @@ const Phase7Missions = () => {
               <div>
                 <label className={labelCls}>{t('phase9.missions.buyin', 'Buy-In en Puntos')}</label>
                 <input type="number" min="0" className={inputCls} value={form.buy_in_points} onChange={(e) => setForm({ ...form, buy_in_points: e.target.value })} />
+                <p className="text-[9px] text-muted-foreground mt-0.5">{t('phase9.missions.buyin_hint', 'Solo aplica para saltar cooldown en Olas 3–4 (Olas 1–2 son siempre gratuitas desde 0 P)')}</p>
               </div>
               <div>
                 <label className={labelCls}>{t('phase9.missions.sort', 'Orden')}</label>
@@ -278,19 +412,58 @@ const Phase7Missions = () => {
               ))}
             </div>
 
-            {/* Traducciones */}
-            <details className="rounded-xl border border-border p-4">
-              <summary className="text-xs font-black uppercase tracking-wider text-muted-foreground cursor-pointer">{t('phase9.missions.translations', 'Traducciones (vacío = texto base)')}</summary>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-3 mt-3">
-                {LANGS.map((lang) => (
-                  <div key={lang} className="space-y-2 rounded-lg border border-border/60 p-3">
-                    <p className="text-[11px] font-black uppercase">{lang}</p>
-                    <input className={inputCls} placeholder={t('phase9.missions.title_f', 'Título')} value={form.translations[lang]?.title || ''} onChange={(e) => setForm({ ...form, translations: { ...form.translations, [lang]: { ...(form.translations[lang] || {}), title: e.target.value } } })} />
-                    <textarea className={inputCls} rows={2} placeholder={t('phase9.missions.desc_f', 'Descripción')} value={form.translations[lang]?.description || ''} onChange={(e) => setForm({ ...form, translations: { ...form.translations, [lang]: { ...(form.translations[lang] || {}), description: e.target.value } } })} />
+            {/* SYNC-3 — Traducciones con pestañas ES | DE | EN | FR + autotraductor online */}
+            <div className="rounded-xl border border-border p-4 space-y-3">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <p className="text-xs font-black uppercase tracking-wider text-muted-foreground">{t('phase9.missions.translations', 'Traducciones (vacío = texto base)')}</p>
+                <Button type="button" variant="outline" size="sm" onClick={handleAutoTranslate} disabled={translating} className="h-8 text-[11px] font-black">
+                  {translating ? <Loader2 className="h-3.5 w-3.5 animate-spin mr-1.5" /> : <Languages className="h-3.5 w-3.5 mr-1.5" />}
+                  {translating
+                    ? t('admin.missions.translate_loading', 'Traduciendo...')
+                    : `✨ ${t('admin.missions.translate_btn', 'Traducir misión a los 4 idiomas')}`}
+                </Button>
+              </div>
+              <div className="flex flex-wrap gap-1.5" role="tablist" aria-label="Idiomas">
+                {TAB_LANGS.map((lang) => (
+                  <button
+                    key={lang}
+                    type="button"
+                    role="tab"
+                    aria-selected={activeLang === lang}
+                    onClick={() => setActiveLang(lang)}
+                    className={cn(
+                      'px-3 py-1.5 rounded-lg text-[11px] font-black uppercase border flex items-center gap-1 transition-colors',
+                      activeLang === lang ? 'bg-gold/15 text-gold border-gold/40' : 'border-border text-muted-foreground hover:border-gold/30'
+                    )}
+                  >
+                    {lang}
+                    {langLoaded(lang) && <Check className="h-3 w-3 text-emerald-500" aria-label="traducido" />}
+                  </button>
+                ))}
+              </div>
+              <div className="space-y-2 rounded-lg border border-border/60 p-3">
+                <p className="text-[10px] font-black uppercase tracking-wider text-muted-foreground">
+                  {activeLang === 'es'
+                    ? t('phase9.missions.lang_es_source', 'ES — idioma fuente (campos base de arriba)')
+                    : t('phase9.missions.lang_source', '{{lang}} — idioma fuente activo', { lang: activeLang.toUpperCase() })}
+                </p>
+                <input className={inputCls} placeholder={t('phase9.missions.title_f', 'Título')} value={activeLang === 'es' ? form.title : (form.translations[activeLang]?.title || '')} onChange={(e) => setLangField(activeLang, 'title', e.target.value)} />
+                <input className={inputCls} placeholder={t('phase9.missions.subtitle_f', 'Subtítulo')} value={activeLang === 'es' ? form.subtitle : (form.translations[activeLang]?.subtitle || '')} onChange={(e) => setLangField(activeLang, 'subtitle', e.target.value)} />
+                <textarea className={inputCls} rows={2} placeholder={t('phase9.missions.desc_f', 'Descripción')} value={activeLang === 'es' ? form.description : (form.translations[activeLang]?.description || '')} onChange={(e) => setLangField(activeLang, 'description', e.target.value)} />
+                {form.blocks.map((b, i) => (
+                  <div key={i} className="rounded-md border border-border/50 bg-background/50 p-2 space-y-1.5">
+                    <Badge variant="outline" className="text-[9px]">{t(BLOCK_LABEL[b.ui_type], b.ui_type)} #{i + 1}</Badge>
+                    <input className={inputCls} placeholder={t('phase9.missions.question', 'Pregunta')} value={langStepValue(activeLang, i, 'question', b.question)} onChange={(e) => setLangStepField(activeLang, i, { question: e.target.value })} />
+                    {b.ui_type === 'multiple_choice' && (
+                      <textarea className={inputCls} rows={2} placeholder={t('phase9.missions.options', 'Opciones (una por línea)')} value={langStepValue(activeLang, i, 'optionsText', b.optionsText)} onChange={(e) => setLangStepField(activeLang, i, { optionsText: e.target.value })} />
+                    )}
+                    {b.ui_type === 'percent_regulator' && (
+                      <textarea className={inputCls} rows={2} placeholder={t('phase9.missions.poles', 'Ejes del slider (uno por línea)')} value={langStepValue(activeLang, i, 'polesText', b.polesText)} onChange={(e) => setLangStepField(activeLang, i, { polesText: e.target.value })} />
+                    )}
                   </div>
                 ))}
               </div>
-            </details>
+            </div>
 
             <div className="flex gap-3">
               <Button onClick={save} disabled={saving} className="bg-gradient-gold text-[#063127] font-bold">

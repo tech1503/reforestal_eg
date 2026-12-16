@@ -44,6 +44,15 @@ import {
   maturityDays,
 } from '@/utils/phase95SystemConfig';
 import { LOT_STATE_IN_MATURATION, pEventLabelKey } from '@/utils/pLedgerLabels';
+import { missionAccess } from '@/utils/phase5MissionsSkillTree';
+
+// SYNC-3 — códigos crudos de efecto que NUNCA se imprimen tal cual
+const RAW_EFFECT_KEY = {
+  cosmetic_badge: 'r4.redeems.effect_cosmetic',
+  xp_boost: 'r4.redeems.effect_xp',
+  slot_accelerator: 'r4.redeems.effect_slot',
+  mission_unlock: 'r4.redeems.effect_mission',
+};
 
 const EASE_EXIT = [0.4, 0, 1, 1];
 
@@ -170,18 +179,40 @@ export default function WalletSection() {
   const fetchShop = useCallback(async () => {
     if (!user?.id) return;
     try {
-      const [itemsRes, slotsRes, missionsRes, catalogRes] = await Promise.all([
+      const [itemsRes, slotsRes, missionsRes, catalogRes, responsesRes, unlockRes] = await Promise.all([
         supabase.from('digital_shop_catalog').select('id,sku,kind,title_es,title_de,description_es,description_de,price_micro_p,boost_add,duration_hours,effect_json').eq('is_active', true).order('price_micro_p', { ascending: true }),
         supabase.from('user_unlock_slots').select('slot_index,state,node_id,maturing_ends_at').eq('user_id', user.id).eq('state', 'ACTIVE'),
-        supabase.from('genesis_missions').select('id,mission_code,title,cooldown_hours').eq('status', 'active'),
+        supabase.from('genesis_missions').select('id,mission_code,title,cooldown_hours,wave_number,buy_in_points').eq('status', 'active'),
         // SYNC-2 (B9) — catálogo completo (incluye inactivos) para resolver títulos
         // de canjes históricos pre-ea6 por sku
-        supabase.from('digital_shop_catalog').select('id,sku,kind,title_es,title_de'),
+        supabase.from('digital_shop_catalog').select('id,sku,kind,title_es,title_de,description_es,description_de'),
+        // SYNC-3 — para filtrar solo misiones realmente en cooldown desbloqueable
+        supabase.from('user_quest_responses').select('mission_id,review_status,is_correct,created_at').eq('user_id', user.id),
+        supabase.from('mission_unlock_log').select('mission_id,method').eq('user_id', user.id).eq('method', 'LIFO_BUYIN'),
       ]);
       setShopItems(Array.isArray(itemsRes.data) ? itemsRes.data : []);
       setShopSlots(Array.isArray(slotsRes.data) ? slotsRes.data : []);
-      setShopMissions(Array.isArray(missionsRes.data) ? missionsRes.data : []);
       setCatalogAll(Array.isArray(catalogRes.data) ? catalogRes.data : []);
+      // SYNC-3 — solo misiones en cooldown (Olas 3–4) entran en el select de
+      // MISSION_UNLOCK: Olas 1–2 son siempre gratuitas y no se listan.
+      const completed = new Set((responsesRes.data || [])
+        .filter((r) => r.review_status === 'approved' || r.review_status === 'auto_approved' || r.is_correct)
+        .map((r) => r.mission_id));
+      const lastWaveCompletionAt = (responsesRes.data || [])
+        .filter((r) => completed.has(r.mission_id))
+        .map((r) => r.created_at).sort().pop() || null;
+      const unlocked = new Set((unlockRes.data || []).map((u) => u.mission_id));
+      let openTranche = '';
+      try { openTranche = window.localStorage.getItem(TRANCHE_STORAGE_KEY) || ''; } catch { openTranche = ''; }
+      const cooldownMissions = (missionsRes.data || []).filter((m) =>
+        missionAccess(m, {
+          hasSubscription: !!openTranche,
+          lastWaveCompletionAt,
+          unlockPaid: unlocked.has(m.id),
+          now: Date.now(),
+        }).state === 'cooldown'
+      );
+      setShopMissions(cooldownMissions);
     } catch (err) {
       console.warn('[R4 Shop]', err?.message || err);
     }
@@ -389,6 +420,21 @@ export default function WalletSection() {
     return m;
   }, [catalogAll]);
 
+  // SYNC-3 — nunca imprimir códigos crudos (cosmetic_badge, xp_boost,
+  // slot_accelerator): se resuelven a una descripción limpia localizada,
+  // priorizando la descripción del catálogo del artículo canjeado.
+  const cleanRedeemEffect = (md, cat) => {
+    const raw = String(md?.effect_summary || md?.effect || '').trim();
+    if (RAW_EFFECT_KEY[raw]) return t(RAW_EFFECT_KEY[raw]);
+    if (raw && !raw.includes('_') && raw.length < 80) return raw; // texto libre legible
+    if (cat) {
+      const desc = lang === 'de' ? (cat.description_de || cat.description_es) : (cat.description_es || cat.description_de);
+      if (desc) return desc;
+      return t(SHOP_KIND_KEY[cat.kind] || 'r4.shop.kind_cosmetic');
+    }
+    return '';
+  };
+
   const redemptions = useMemo(() => (events || [])
     .filter((ev) => ev.event_type === 'DIGITAL_SHOP_PURCHASE'
       || (ev.event_type === 'SPEND' && String(ev.metadata?.context || '').startsWith('DIGITAL_SHOP:')))
@@ -399,10 +445,9 @@ export default function WalletSection() {
       const title = md.item_title
         || (cat ? ((lang === 'de' ? (cat.title_de || cat.title_es) : (cat.title_es || cat.title_de)) || sku) : null)
         || sku || '—';
-      const effect = md.effect_summary || md.effect
-        || (cat?.kind ? t(SHOP_KIND_KEY[cat.kind] || 'r4.shop.kind_cosmetic') : '');
+      const effect = cleanRedeemEffect(md, cat);
       return { id: ev.id, title, effect, p: microToP(ev.delta_micro_p), date: ev.created_at };
-    }), [events, catalogBySku, lang, t]);
+    }), [events, catalogBySku, lang, t]); // eslint-disable-line react-hooks/exhaustive-deps
 
   return (
     <div className="space-y-6 pb-10">
@@ -712,13 +757,20 @@ export default function WalletSection() {
                       <select
                         value={shopMissionPick}
                         onChange={(e) => setShopMissionPick(e.target.value)}
-                        className="mt-3 w-full h-8 rounded-lg border border-border bg-popover text-popover-foreground px-2 text-[11px] font-bold"
+                        disabled={shopMissions.length === 0}
+                        className="mt-3 w-full h-8 rounded-lg border border-border bg-popover text-popover-foreground px-2 text-[11px] font-bold disabled:opacity-60"
                         aria-label={t('r4.shop.pick_mission', 'Elige la misión a desbloquear')}
                       >
-                        <option value="">{t('r4.shop.pick_mission', 'Elige la misión a desbloquear')}</option>
-                        {shopMissions.map((m) => (
-                          <option key={m.id} value={m.id}>{m.mission_code || m.title}</option>
-                        ))}
+                        {shopMissions.length === 0 ? (
+                          <option value="">{t('r4.redeems.no_cooldown', 'No tienes misiones en espera (Olas 1–2 son gratuitas)')}</option>
+                        ) : (
+                          <>
+                            <option value="">{t('r4.shop.pick_mission', 'Elige la misión a desbloquear')}</option>
+                            {shopMissions.map((m) => (
+                              <option key={m.id} value={m.id}>{m.mission_code || m.title}</option>
+                            ))}
+                          </>
+                        )}
                       </select>
                     )}
 

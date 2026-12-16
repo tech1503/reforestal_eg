@@ -961,6 +961,12 @@
           "submit": "Mitteilung veröffentlichen (28 Tage)"
         }
       }
+    },
+    "missions": {
+      "translate_btn": "Mission in 4 Sprachen übersetzen",
+      "translate_loading": "Übersetze...",
+      "translate_done": "Übersetzung fertig: vor dem Speichern die Reiter ES/DE/EN/FR prüfen",
+      "translate_err": "Mission konnte nicht übersetzt werden"
     }
   },
   "gamification": {
@@ -1024,6 +1030,11 @@
     "history": {
       "title": "Letzte Punkte-Bewegungen",
       "empty": "Noch keine Bewegungen."
+    },
+    "badges": {
+      "title": "Meine Badges",
+      "empty": "Du hast noch keine Badges im Digitalen Shop eingelöst.",
+      "cosmetic_desc": "Kosmetisches Badge aktiv in deinem Profil"
     }
   },
   "genesisQuest": {
@@ -2996,7 +3007,10 @@
       "reward_hint": "Punkte für das Mitglied, das die Mission abschließt; die andere Hälfte geht an sein Netz und die Kasse (50/50).",
       "xp_total": "XP-Basis (gesamt)",
       "xp_total_hint": "Wird als XP × aktiver Multiplikator des Mitglieds gutgeschrieben; niemals Punkte.",
-      "split_cell": "{{p}} P Mitglied · Buy-in {{b}} P · 50/50 beim Abschluss"
+      "split_cell": "{{p}} P Mitglied · Buy-in {{b}} P · 50/50 beim Abschluss",
+      "buyin_hint": "Gilt nur zum Überspringen des Cooldowns in Welle 3–4 (Welle 1–2 sind immer gratis ab 0 P)",
+      "lang_es_source": "ES — Quellsprache (Basisfelder oben)",
+      "lang_source": "{{lang}} — aktive Quellsprache"
     },
     "gov": {
       "title": "Abstimmungen & Governance",
@@ -3794,7 +3808,17 @@
       "save_item": "Artikel speichern",
       "saved": "Konfiguration gespeichert",
       "saved_desc": "Die Änderung wird sofort in der ganzen App wirksam.",
-      "err": "Speichern fehlgeschlagen"
+      "err": "Speichern fehlgeschlagen",
+      "redeems_title": "Einlösungen der Mitglieder (Digitaler Shop)",
+      "redeems_sub": "Wer welchen Artikel mit welchem Nutzen, wie vielen Punkten und wann eingelöst hat. Nur Lesezugriff für den Vorstand.",
+      "redeems_search": "Nach @Nickname, E-Mail oder Artikel suchen…",
+      "redeems_refresh": "Aktualisieren",
+      "redeems_empty": "Noch keine Shop-Einlösungen vorhanden.",
+      "th_user": "Benutzer",
+      "th_item": "Eingelöster Artikel",
+      "th_kind": "Nutzen",
+      "th_points": "Punkte",
+      "th_date": "Datum/Uhrzeit"
     },
     "redeems": {
       "overline": "Dein Fortschritt im Shop",
@@ -3802,7 +3826,12 @@
       "empty": "Du hast noch keine Einlösungen oder aktiven Vorteile.",
       "boosts_title": "Aktive XP-Boosts",
       "boost_line": "+{{v}} XP · noch ~{{h}} Std.",
-      "list_title": "Letzte Einlösungen"
+      "list_title": "Letzte Einlösungen",
+      "effect_cosmetic": "Kosmetisches Badge aktiv in deinem Profil",
+      "effect_xp": "XP-Boost aktiv",
+      "effect_slot": "Slot-Reifebeschleuniger",
+      "effect_mission": "Mission vorzeitig freigeschaltet",
+      "no_cooldown": "Keine Missionen in Wartezeit (Welle 1–2 sind gratis)"
     }
   },
   "s3": {

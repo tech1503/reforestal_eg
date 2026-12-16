@@ -985,7 +985,13 @@
     "schema_mapping": "Mapeo de esquema",
     "schema_audit": "Auditoría de esquema",
     "final_validation": "Validación final",
-    "system_health": "Salud del sistema"
+    "system_health": "Salud del sistema",
+    "missions": {
+      "translate_btn": "Traducir misión a los 4 idiomas",
+      "translate_loading": "Traduciendo...",
+      "translate_done": "Traducción lista: revisa las pestañas ES/DE/EN/FR antes de guardar",
+      "translate_err": "No se pudo traducir la misión"
+    }
   },
   "gamification": {
     "sources": {
@@ -1048,6 +1054,11 @@
     "history": {
       "title": "Movimientos recientes de Puntos",
       "empty": "Aún no hay movimientos."
+    },
+    "badges": {
+      "title": "Mis Insignias",
+      "empty": "Aún no has canjeado insignias en la Tienda Digital.",
+      "cosmetic_desc": "Insignia cosmética activa en tu perfil"
     }
   },
   "genesisQuest": {
@@ -3087,7 +3098,10 @@
       "reward_hint": "Puntos para el socio que completa la misión; la otra mitad va a su red y a la caja (50/50).",
       "xp_total": "XP base (total)",
       "xp_total_hint": "Se acredita como XP × multiplicador activo del socio; nunca Puntos.",
-      "split_cell": "{{p}} P socio · buy-in {{b}} P · 50/50 al completar"
+      "split_cell": "{{p}} P socio · buy-in {{b}} P · 50/50 al completar",
+      "buyin_hint": "Solo aplica para saltar cooldown en Olas 3–4 (Olas 1–2 son siempre gratuitas desde 0 P)",
+      "lang_es_source": "ES — idioma fuente (campos base de arriba)",
+      "lang_source": "{{lang}} — idioma fuente activo"
     },
     "gov": {
       "title": "Votaciones y Gobernanza",
@@ -3885,7 +3899,17 @@
       "save_item": "Guardar artículo",
       "saved": "Configuración guardada",
       "saved_desc": "El cambio se propaga al instante a toda la app.",
-      "err": "No se pudo guardar"
+      "err": "No se pudo guardar",
+      "redeems_title": "Canjes realizados por usuarios (Tienda Digital)",
+      "redeems_sub": "Quién canjeó qué artículo, con qué beneficio, cuántos Puntos y cuándo. Solo lectura para el consejo.",
+      "redeems_search": "Buscar por @nickname, email o artículo…",
+      "redeems_refresh": "Actualizar",
+      "redeems_empty": "Aún no hay canjes de la tienda digital.",
+      "th_user": "Usuario",
+      "th_item": "Artículo canjeado",
+      "th_kind": "Beneficio",
+      "th_points": "Puntos",
+      "th_date": "Fecha/Hora"
     },
     "redeems": {
       "overline": "Tu progreso en la tienda",
@@ -3893,7 +3917,12 @@
       "empty": "Todavía no tienes canjes ni beneficios activos.",
       "boosts_title": "Boosts de XP activos",
       "boost_line": "+{{v}} XP · quedan ~{{h}} h",
-      "list_title": "Canjes recientes"
+      "list_title": "Canjes recientes",
+      "effect_cosmetic": "Insignia cosmética activa en tu perfil",
+      "effect_xp": "Boost de XP activo",
+      "effect_slot": "Acelerador de maduración de slot",
+      "effect_mission": "Misión desbloqueada antes de tiempo",
+      "no_cooldown": "No tienes misiones en espera (Olas 1–2 son gratuitas)"
     }
   },
   "s3": {

@@ -1166,7 +1166,9 @@ describe('SYNC-2 — B10 candado Sidebar fuera del contenedor recortado + B9 pan
     const esRaw = read('src/locales/es.json');
     expect(/"(Tous|Membre|Événement)"/.test(esRaw)).toBe(false);
     const rk = Object.keys(maps.es).filter((k) => k.startsWith('r4.redeems.'));
-    expect(rk.length).toBe(6);
+    // 6 claves SYNC-2 (B9) + 5 SYNC-3 (effect_cosmetic/xp/slot/mission + no_cooldown)
+    expect(rk.length).toBe(11);
+    for (const k of ['r4.redeems.effect_cosmetic', 'r4.redeems.effect_xp', 'r4.redeems.effect_slot', 'r4.redeems.effect_mission', 'r4.redeems.no_cooldown']) expect(rk).toContain(k);
     for (const lang of langs) for (const k of rk) expect(typeof maps[lang][k], `${lang}:${k}`).toBe('string');
   });
 });

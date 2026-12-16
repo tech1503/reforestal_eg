@@ -173,7 +173,7 @@ const QuestsSection = () => {
             const pointsCost = q.points_cost || 0;
             const canAfford = pointsCost <= (immatureBalance || 0);
             return {
-                id: q.id, type: 'genesis', title: trans.title, credits: 0, // R5-B: las misiones ya no emiten Puntos (solo XP)
+                id: q.id, type: 'genesis', title: trans.title, credits: Number(q.impact_credit_reward) || 0, // SYNC-3: recompensa real en Puntos configurada en Admin (⚡ +N)
                 description: trans.description, slug: null,
                 completed: complexCompletedSet.has(q.id), isPending: complexPendingSet.has(q.id),
                 targetRole: q.target_role, isLocked: access.locked, lockReason: access.reason,

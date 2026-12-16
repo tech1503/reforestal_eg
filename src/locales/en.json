@@ -961,6 +961,12 @@
           "submit": "Publish notice (28 days)"
         }
       }
+    },
+    "missions": {
+      "translate_btn": "Translate mission into 4 languages",
+      "translate_loading": "Translating...",
+      "translate_done": "Translation ready: review the ES/DE/EN/FR tabs before saving",
+      "translate_err": "Could not translate the mission"
     }
   },
   "gamification": {
@@ -1024,6 +1030,11 @@
     "history": {
       "title": "Recent Points movements",
       "empty": "No movements yet."
+    },
+    "badges": {
+      "title": "My Badges",
+      "empty": "You have not redeemed any badges in the Digital Shop yet.",
+      "cosmetic_desc": "Cosmetic badge active on your profile"
     }
   },
   "genesisQuest": {
@@ -2996,7 +3007,10 @@
       "reward_hint": "Points for the member who completes the mission; the other half goes to their network and the box (50/50).",
       "xp_total": "Base XP (total)",
       "xp_total_hint": "Credited as XP × the member’s active multiplier; never Points.",
-      "split_cell": "{{p}} P member · buy-in {{b}} P · 50/50 on completion"
+      "split_cell": "{{p}} P member · buy-in {{b}} P · 50/50 on completion",
+      "buyin_hint": "Only applies to skip the cooldown in Waves 3–4 (Waves 1–2 are always free from 0 P)",
+      "lang_es_source": "ES — source language (base fields above)",
+      "lang_source": "{{lang}} — active source language"
     },
     "gov": {
       "title": "Voting & Governance",
@@ -3794,7 +3808,17 @@
       "save_item": "Save item",
       "saved": "Config saved",
       "saved_desc": "The change rolls out to the whole app instantly.",
-      "err": "Could not save"
+      "err": "Could not save",
+      "redeems_title": "User redemptions (Digital Shop)",
+      "redeems_sub": "Who redeemed which item, with which benefit, how many Points and when. Read-only for the board.",
+      "redeems_search": "Search by @nickname, email or item…",
+      "redeems_refresh": "Refresh",
+      "redeems_empty": "No shop redemptions yet.",
+      "th_user": "User",
+      "th_item": "Redeemed item",
+      "th_kind": "Benefit",
+      "th_points": "Points",
+      "th_date": "Date/Time"
     },
     "redeems": {
       "overline": "Your shop progress",
@@ -3802,7 +3826,12 @@
       "empty": "You have no redemptions or active benefits yet.",
       "boosts_title": "Active XP boosts",
       "boost_line": "+{{v}} XP · ~{{h}} h left",
-      "list_title": "Recent redemptions"
+      "list_title": "Recent redemptions",
+      "effect_cosmetic": "Cosmetic badge active on your profile",
+      "effect_xp": "XP boost active",
+      "effect_slot": "Slot maturation accelerator",
+      "effect_mission": "Mission unlocked ahead of time",
+      "no_cooldown": "No missions waiting (Waves 1–2 are free)"
     }
   },
   "s3": {

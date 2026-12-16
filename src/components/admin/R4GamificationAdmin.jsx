@@ -56,6 +56,10 @@ const R4GamificationAdmin = () => {
   // S3 — configurador global de recompensas (P/XP) + auditoría de recompensas
   const [cfgForm, setCfgForm] = useState(emptyCfgForm);
   const [rewards, setRewards] = useState([]);
+  // SYNC-3 — tabla «Canjes realizados por usuarios (Tienda Digital)»
+  const [redeems, setRedeems] = useState([]);
+  const [redeemsSearch, setRedeemsSearch] = useState('');
+  const [redeemsLoading, setRedeemsLoading] = useState(false);
 
   const fetchAll = useCallback(async () => {
     setLoading(true);
@@ -83,7 +87,52 @@ const R4GamificationAdmin = () => {
     }
   }, []);
 
-  useEffect(() => { fetchAll(); }, [fetchAll]);
+  // SYNC-3 — canjes de la Tienda Digital por usuarios (p_ledger_events × profiles × catálogo)
+  const fetchRedeems = useCallback(async () => {
+    setRedeemsLoading(true);
+    try {
+      const [evRes, profRes, catRes] = await Promise.all([
+        supabase.from('p_ledger_events').select('id,user_id,event_type,delta_micro_p,created_at,metadata').order('created_at', { ascending: false }).limit(200),
+        supabase.from('profiles').select('id,nickname,email'),
+        supabase.from('digital_shop_catalog').select('id,sku,kind,title_es,title_de,description_es,description_de,effect_json'),
+      ]);
+      const profById = {};
+      (profRes.data || []).forEach((p) => { profById[p.id] = p; });
+      const catBySku = {};
+      (catRes.data || []).forEach((c) => { if (c?.sku) catBySku[c.sku] = c; });
+      const rows = (evRes.data || [])
+        .filter((ev) => ev.event_type === 'DIGITAL_SHOP_PURCHASE'
+          || (ev.event_type === 'SPEND' && String(ev.metadata?.context || '').startsWith('DIGITAL_SHOP:')))
+        .map((ev) => {
+          const md = ev.metadata || {};
+          const sku = md.sku || String(md.context || '').replace('DIGITAL_SHOP:', '') || '';
+          const c = catBySku[sku];
+          const p = profById[ev.user_id] || {};
+          const kindRaw = String(md.effect || '').trim();
+          const kindLabel = kindRaw && !kindRaw.includes('_')
+            ? kindRaw
+            : (c?.kind ? t(`r4.shop.kind_${String(c.kind).toLowerCase()}`) : (md.kind || '—'));
+          return {
+            id: ev.id,
+            nickname: p.nickname || '',
+            email: p.email || '',
+            userId: ev.user_id,
+            sku,
+            title: md.item_title || (c ? (lang === 'de' ? (c.title_de || c.title_es) : (c.title_es || c.title_de)) : null) || sku || '—',
+            kindLabel,
+            p: Number(ev.delta_micro_p || 0) / 1000,
+            date: ev.created_at,
+          };
+        });
+      setRedeems(rows);
+    } catch (err) {
+      console.warn('[R4 admin redeems]', err?.message || err);
+    } finally {
+      setRedeemsLoading(false);
+    }
+  }, [lang, t]);
+
+  useEffect(() => { fetchAll(); fetchRedeems(); }, [fetchAll, fetchRedeems]);
 
   // C3 — realtime + foco: los cambios del catálogo/tienda/reglas llegan al instante
   // (sincroniza con el árbol de desbloqueos de los socios)
@@ -435,6 +484,67 @@ const R4GamificationAdmin = () => {
             {t('r4.admin.save_item', 'Guardar artículo')}
           </Button>
         </div>
+      </section>
+
+      {/* ============ SYNC-3 — Canjes realizados por usuarios (Tienda Digital) ============ */}
+      <section className="rounded-2xl border border-border bg-card p-5 shadow-sm space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex items-center gap-2">
+            <ShoppingBag size={18} className="text-[#5b8370] dark:text-[#A3C9A8]" />
+            <div>
+              <h3 className="text-lg font-extrabold text-foreground">{t('r4.admin.redeems_title', 'Canjes realizados por usuarios (Tienda Digital)')}</h3>
+              <p className="text-xs text-muted-foreground">{t('r4.admin.redeems_sub', 'Quién canjeó qué artículo, con qué beneficio, cuántos Puntos y cuándo. Solo lectura para el consejo.')}</p>
+            </div>
+          </div>
+          <Button type="button" size="sm" variant="outline" onClick={fetchRedeems} disabled={redeemsLoading} className="h-8 text-[11px] font-black">
+            {redeemsLoading ? <Loader2 size={12} className="mr-1.5 animate-spin" /> : null}
+            {t('r4.admin.redeems_refresh', 'Actualizar')}
+          </Button>
+        </div>
+        <Input
+          value={redeemsSearch}
+          onChange={(e) => setRedeemsSearch(e.target.value)}
+          placeholder={t('r4.admin.redeems_search', 'Buscar por @nickname, email o artículo…')}
+          className="h-8 text-xs bg-background border-border"
+        />
+        {(() => {
+          const q = redeemsSearch.trim().toLowerCase();
+          const rows = q
+            ? redeems.filter((r) => [r.nickname, r.email, r.sku, r.title].some((v) => String(v || '').toLowerCase().includes(q)))
+            : redeems;
+          if (rows.length === 0) {
+            return <p className="text-xs text-muted-foreground border border-dashed border-border rounded-xl p-3">{t('r4.admin.redeems_empty', 'Aún no hay canjes de la tienda digital.')}</p>;
+          }
+          return (
+            <div className="overflow-x-auto rounded-xl border border-border">
+              <table className="w-full text-xs">
+                <thead>
+                  <tr className="bg-muted/50 text-left text-[10px] uppercase tracking-wider text-muted-foreground">
+                    <th className="px-3 py-2 font-black">{t('r4.admin.th_user', 'Usuario')}</th>
+                    <th className="px-3 py-2 font-black">{t('r4.admin.th_item', 'Artículo canjeado')}</th>
+                    <th className="px-3 py-2 font-black">{t('r4.admin.th_kind', 'Beneficio')}</th>
+                    <th className="px-3 py-2 font-black">{t('r4.admin.th_points', 'Puntos')}</th>
+                    <th className="px-3 py-2 font-black">{t('r4.admin.th_date', 'Fecha/Hora')}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {rows.map((r) => (
+                    <tr key={r.id} className="border-t border-border/60">
+                      <td className="px-3 py-2 font-bold">
+                        {r.nickname ? `@${r.nickname}` : (r.userId || '—')}
+                        {r.email && <span className="block text-[10px] font-normal text-muted-foreground">{r.email}</span>}
+                      </td>
+                      <td className="px-3 py-2">{r.title}</td>
+                      <td className="px-3 py-2 text-muted-foreground"><Badge variant="outline" className="text-[9px]">{r.kindLabel}</Badge></td>
+                      <td className="px-3 py-2 font-black tabular-nums text-amber-700 dark:text-amber-400">−{formatNumber(Math.abs(Number(r.p) || 0))} P</td>
+                      <td className="px-3 py-2 text-muted-foreground whitespace-nowrap">{r.date ? new Date(r.date).toLocaleString() : '—'}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          );
+        })()}
       </section>
 
       {/* ============ S3 — Configurador global de recompensas (P/XP), niveles XP, velocidad y curva ============ */}

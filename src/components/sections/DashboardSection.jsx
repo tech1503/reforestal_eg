@@ -23,6 +23,7 @@ import LandDollarDisplay from '@/components/LandDollarDisplay';
 //import ReforestaProjectWidget from '@/components/ReforestaProjectWidget';
 import PillarXpBars from '@/components/ui/PillarXpBars';
 import AnimatedNumber from '@/components/ui/AnimatedNumber';
+import BadgesShowcase from '@/components/BadgesShowcase';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { useToast } from '@/components/ui/use-toast';
@@ -224,6 +225,8 @@ const DashboardSection = () => {
             <p className="text-lg text-slate-600 dark:text-emerald-100/70 mt-2 font-medium max-w-2xl">
               {t('dashboard.subtitle', 'Visualiza tu impacto, desarrolla tus habilidades y fortalece el micelio de Reforestal.')}
             </p>
+            {/* SYNC-3 — insignias cosméticas junto al saludo */}
+            <BadgesShowcase variant="inline" />
             {isEarlyAccess && (
               <p className="mt-1 max-w-2xl text-[11px] font-medium text-muted-foreground">
                 {t('ea2.legal.operator', 'Reforestal · Early Access — plataforma comunitaria, · proyecto en preparación para futura transferencia a Reforestal eG en constitución · Operador:')}{' '}

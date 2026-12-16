@@ -961,6 +961,12 @@
           "submit": "Publier l'avis (28 jours)"
         }
       }
+    },
+    "missions": {
+      "translate_btn": "Traduire la mission en 4 langues",
+      "translate_loading": "Traduction en cours...",
+      "translate_done": "Traduction prête : vérifiez les onglets ES/DE/EN/FR avant de sauvegarder",
+      "translate_err": "Impossible de traduire la mission"
     }
   },
   "gamification": {
@@ -1024,6 +1030,11 @@
     "history": {
       "title": "Mouvements récents de Points",
       "empty": "Aucun mouvement pour le moment."
+    },
+    "badges": {
+      "title": "Mes badges",
+      "empty": "Vous n’avez pas encore échangé de badges dans la Boutique numérique.",
+      "cosmetic_desc": "Badge cosmétique actif sur votre profil"
     }
   },
   "genesisQuest": {
@@ -2996,7 +3007,10 @@
       "reward_hint": "Points pour le membre qui termine la mission ; l’autre moitié va à son réseau et à la caisse (50/50).",
       "xp_total": "XP de base (total)",
       "xp_total_hint": "Créditée en XP × multiplicateur actif du membre ; jamais de Points.",
-      "split_cell": "{{p}} P membre · buy-in {{b}} P · 50/50 à la complétion"
+      "split_cell": "{{p}} P membre · buy-in {{b}} P · 50/50 à la complétion",
+      "buyin_hint": "S’applique uniquement pour passer le cooldown des Vagues 3–4 (Vagues 1–2 toujours gratuites dès 0 P)",
+      "lang_es_source": "ES — langue source (champs de base ci-dessus)",
+      "lang_source": "{{lang}} — langue source active"
     },
     "gov": {
       "title": "Votes et gouvernance",
@@ -3794,7 +3808,17 @@
       "save_item": "Enregistrer l'article",
       "saved": "Configuration enregistrée",
       "saved_desc": "Le changement se propage instantanément à toute l'app.",
-      "err": "Échec de l'enregistrement"
+      "err": "Échec de l'enregistrement",
+      "redeems_title": "Échanges des utilisateurs (Boutique numérique)",
+      "redeems_sub": "Qui a échangé quel article, avec quel bénéfice, combien de Points et quand. Lecture seule pour le conseil.",
+      "redeems_search": "Rechercher par @pseudo, e-mail ou article…",
+      "redeems_refresh": "Actualiser",
+      "redeems_empty": "Aucun échange de boutique pour le moment.",
+      "th_user": "Utilisateur",
+      "th_item": "Article échangé",
+      "th_kind": "Bénéfice",
+      "th_points": "Points",
+      "th_date": "Date/Heure"
     },
     "redeems": {
       "overline": "Ta progression dans la boutique",
@@ -3802,7 +3826,12 @@
       "empty": "Tu n'as encore aucun échange ni avantage actif.",
       "boosts_title": "Boosts XP actifs",
       "boost_line": "+{{v}} XP · ~{{h}} h restantes",
-      "list_title": "Échanges récents"
+      "list_title": "Échanges récents",
+      "effect_cosmetic": "Badge cosmétique actif sur votre profil",
+      "effect_xp": "Boost XP actif",
+      "effect_slot": "Accélérateur de maturation de slot",
+      "effect_mission": "Mission débloquée en avance",
+      "no_cooldown": "Aucune mission en attente (Vagues 1–2 gratuites)"
     }
   },
   "s3": {
