@@ -1222,7 +1222,7 @@
         "text": "Accédez aux données en temps réel et suivez vos m² gérés via votre tableau de bord personnel."
       }
     ],
-    "cta_final_button": "Explorer la plateforme",
+    "cta_final_button": "Commencer la mission",
     "cta_primary": "Explorer la plateforme",
     "cta_secondary": "Voir comment ça marche",
     "steps": {
@@ -1684,7 +1684,14 @@
     "phase_1": "Phase 1 · Observation",
     "phase_2": "Phase 2 · Proposition",
     "phase1_placeholder": "Que observes-tu ? (15 car. min.)",
-    "phase2_placeholder": "Ta proposition… (15 car. min.)"
+    "phase2_placeholder": "Ta proposition… (15 car. min.)",
+    "block_type": {
+      "multiple_choice": "Choix multiple",
+      "single_choice": "Choix unique",
+      "percent_regulator": "Curseurs 100 %",
+      "star_barometer": "Baromètre 1–5 étoiles",
+      "free_text": "Question ouverte"
+    }
   },
   "gamification_admin": {
     "quest_engine": {
@@ -4057,7 +4064,7 @@
     "symbol_section": {
       "badge": "Land-Dollar",
       "title": "Un nouveau symbole de valeur.",
-      "body1": "Reforestal est un projet de Terra Utopia qui explore une autre relation à la valeur, fondée sur la création d’écosystèmes et sur le pouvoir de l’action collective. Le Land-Dollar incarne cette vision, transformant un symbole financier familier en une déclaration sur ce qui soutient la vie.",
+      "body1": "Reforestal est un projet de terra utopia qui explore une autre relation à la valeur, fondée sur la création d’écosystèmes et sur le pouvoir de l’action collective. Le Land-Dollar incarne cette vision, transformant un symbole financier familier en une déclaration sur ce qui soutient la vie.",
       "body2": "Reforestal en est au début de son parcours. Votre soutien durant cette phase Genesis aide à établir les fondations du projet et à donner vie à son modèle de création d’écosystèmes. Le Land-Dollar représente une autre compréhension de la valeur, liée à un impact écologique mesurable.",
       "cta": "Obtenir mon Land-Dollar numérique"
     }

@@ -45,6 +45,13 @@ const isChoiceUi = (u) => u === 'multiple_choice' || u === 'single_choice';
 const isSliderUi = (u) => u === 'percent_regulator' || u === 'sliders' || u === 'slider_100' || u === 'allocation_sliders' || u === 'circular_slider';
 const isStarUi = (u) => u === 'star_barometer' || u === 'barometer' || u === 'scale_5';
 const isTextUi = (u) => u === 'free_text' || u === 'open' || u === 'text' || u === 'two_phase_text';
+// SYNC-5: alias de ui_type → clave localizada canónica (cubre TODOS los alias)
+const blockLabelKey = (u) => {
+  if (isChoiceUi(u)) return u === 'single_choice' ? 'mission.block_type.single_choice' : 'mission.block_type.multiple_choice';
+  if (isSliderUi(u)) return 'mission.block_type.percent_regulator';
+  if (isStarUi(u)) return 'mission.block_type.star_barometer';
+  return 'mission.block_type.free_text';
+};
 
 const Phase7Missions = () => {
   const { t } = useTranslation();
@@ -234,6 +241,19 @@ const Phase7Missions = () => {
     return ts[key] ?? baseValue;
   };
 
+  // SYNC-5 — normaliza steps_translation al shape del editor (optionsText/
+  // polesText en texto plano) para que las pestañas ES|DE|EN|FR muestren de
+  // verdad el contenido traducido en los inputs al cambiar de idioma.
+  const toEditorSteps = (stepsTr) => (Array.isArray(stepsTr) ? stepsTr : []).map((s) => ({
+    ...s,
+    optionsText: Array.isArray(s.options)
+      ? s.options.map((o) => String(o)).join('\n')
+      : (s.optionsText || ''),
+    polesText: Array.isArray(s.poles)
+      ? s.poles.map((p) => (typeof p === 'string' ? p : p.pole)).filter(Boolean).join('\n')
+      : (s.polesText || ''),
+  }));
+
   // SYNC-3 — Botón ✨ Traducir misión a los 4 idiomas (online, con fallback)
   const handleAutoTranslate = async () => {
     if (translating) return;
@@ -247,7 +267,12 @@ const Phase7Missions = () => {
         description: activeLang === 'es' ? form.description : (form.translations[activeLang]?.description || form.description),
         steps: buildSteps(),
       });
-      setForm((f) => ({ ...f, translations: { ...f.translations, ...res.translations } }));
+      // SYNC-5: reflejar el contenido traducido en las pestañas (shape editor)
+      const translations = {};
+      for (const [lang, tr] of Object.entries(res.translations || {})) {
+        translations[lang] = { ...tr, steps_translation: toEditorSteps(tr.steps_translation) };
+      }
+      setForm((f) => ({ ...f, translations: { ...f.translations, ...translations } }));
       toast({
         title: t('admin.missions.translate_done', 'Traducción lista: revisa las pestañas ES/DE/EN/FR antes de guardar'),
         description: `proveedor: ${res.provider}`,
@@ -411,7 +436,7 @@ const Phase7Missions = () => {
               {form.blocks.map((b, i) => (
                 <div key={i} className="rounded-lg border border-border/70 bg-background/60 p-3 space-y-2">
                   <div className="flex items-center justify-between gap-2">
-                    <Badge variant="outline" className="text-[10px]">{t(BLOCK_LABEL[b.ui_type], b.ui_type)}</Badge>
+                    <Badge variant="outline" className="text-[10px]">{`#${i + 1} · ${t(blockLabelKey(b.ui_type), b.ui_type)}`}</Badge>
                     <div className="flex items-center gap-3">
                       <label className="flex items-center gap-1.5 text-[11px] font-bold text-foreground">
                         <input type="checkbox" checked={b.is_required} onChange={(e) => setBlock(i, { is_required: e.target.checked })} />
@@ -483,7 +508,7 @@ const Phase7Missions = () => {
                 <textarea className={inputCls} rows={2} placeholder={t('phase9.missions.desc_f', 'Descripción')} value={activeLang === 'es' ? form.description : (form.translations[activeLang]?.description || '')} onChange={(e) => setLangField(activeLang, 'description', e.target.value)} />
                 {form.blocks.map((b, i) => (
                   <div key={i} className="rounded-md border border-border/50 bg-background/50 p-2 space-y-1.5">
-                    <Badge variant="outline" className="text-[9px]">{t(BLOCK_LABEL[b.ui_type], b.ui_type)} #{i + 1}</Badge>
+                    <Badge variant="outline" className="text-[9px]">{`#${i + 1} · ${t(blockLabelKey(b.ui_type), b.ui_type)}`}</Badge>
                     <input className={inputCls} placeholder={t('phase9.missions.question', 'Pregunta')} value={langStepValue(activeLang, i, 'question', b.question)} onChange={(e) => setLangStepField(activeLang, i, { question: e.target.value })} />
                     {isChoiceUi(b.ui_type) && (
                       <textarea className={inputCls} rows={2} placeholder={t('phase9.missions.options', 'Opciones (una por línea)')} value={langStepValue(activeLang, i, 'optionsText', b.optionsText)} onChange={(e) => setLangStepField(activeLang, i, { optionsText: e.target.value })} />

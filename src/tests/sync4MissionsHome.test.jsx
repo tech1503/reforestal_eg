@@ -281,3 +281,158 @@ describe('SYNC-4 — Locales: paridad home.* / info.* en 4 idiomas', () => {
     }
   });
 });
+
+describe('SYNC-5 — MissionPlayer: enunciado real + insignia de tipo de bloque', () => {
+  it('fuente: encabezado question||title||prompt, insignia mission.block_type.*, sin "Step N" fabricado', () => {
+    const src = read('src/components/MissionPlayer.jsx');
+    expect(src).toContain('currentStep.question || currentStep.title || currentStep.prompt || `Step ${currentStepIndex + 1}`');
+    expect(src).toContain('t(`mission.block_type.${blockTypeLabelKey(currentStep)}`, stepUi)');
+    expect(src).toContain("merged.title = transStep.title || step.title || '';");
+    expect(src).toContain('blockTypeLabelKey');
+  });
+
+  it('render: muestra el enunciado como h2 y la insignia localizada del bloque star_barometer', async () => {
+    const { default: MissionPlayer } = await import('@/components/MissionPlayer');
+    render(
+      <MemoryRouter initialEntries={['/mission/m1']}>
+        <Routes><Route path="/mission/:id" element={<MissionPlayer />} /></Routes>
+      </MemoryRouter>
+    );
+    fireEvent.click(await screen.findByText(tMock('mission.start_btn')));
+    // enunciado real como encabezado principal (no "Step 1")
+    const h2 = await screen.findByRole('heading', { level: 2 });
+    expect(h2.textContent).toContain('¿Cómo valoras el proyecto?');
+    // insignia localizada del tipo de bloque
+    expect(await screen.findByText(tMock('mission.block_type.star_barometer'))).toBeTruthy();
+  }, 20000);
+});
+
+describe('SYNC-5 — Admin Phase7Missions: cabecera #N · tipo + pestañas ES|DE|EN|FR con traducción real', () => {
+  it('fuente: cabecera "#N · tipo localizado" con alias y normalización optionsText/polesText tras traducir', () => {
+    const src = read('src/components/admin/phase7/Phase7Missions.jsx');
+    expect(src).toContain('`#${i + 1} · ${t(blockLabelKey(b.ui_type), b.ui_type)}`');
+    expect(src).toContain("u === 'single_choice' ? 'mission.block_type.single_choice'");
+    expect(src).toContain("u === 'percent_regulator' || u === 'sliders' || u === 'slider_100' || u === 'allocation_sliders'");
+    expect(src).toContain('toEditorSteps');
+    expect(src).toContain('optionsText: Array.isArray(s.options)');
+    expect(src).toContain('polesText: Array.isArray(s.poles)');
+  });
+
+  it('render: tras ✨ traducir (fallback online mockeado), la pestaña DE muestra el enunciado traducido', async () => {
+    const fetchMock = vi.fn(async (url) => {
+      const u = String(url);
+      if (u.includes('mymemory')) {
+        const q = new URL(u).searchParams.get('q') || '';
+        return { ok: true, json: async () => ({ responseData: { translatedText: `T:${q}` } }) };
+      }
+      throw new Error('network');
+    });
+    const oldFetch = global.fetch;
+    global.fetch = fetchMock;
+    try {
+      const { default: Phase7Missions } = await import('@/components/admin/phase7/Phase7Missions');
+      render(<MemoryRouter><Phase7Missions /></MemoryRouter>);
+      // abrir el editor de la misión sembrada
+      const editBtn = await screen.findByText('✎');
+      fireEvent.click(editBtn);
+      // pulsar ✨ Traducir misión a los 4 idiomas (invoke devuelve error → fallback fetch)
+      const trBtn = await screen.findByText(/Traducir misión a los 4 idiomas/);
+      fireEvent.click(trBtn);
+      await waitFor(() => expect(fetchMock).toHaveBeenCalled());
+      // cambiar a la pestaña DE: el input de pregunta muestra el texto traducido
+      fireEvent.click(await screen.findByRole('tab', { name: /^de/ }));
+      await waitFor(() => expect(screen.getByDisplayValue('T:¿Cómo valoras el proyecto?')).toBeTruthy());
+      // y la cabecera del bloque muestra #1 · tipo localizado (editor + pestaña)
+      expect(screen.getAllByText(/#1 ·/).length).toBeGreaterThanOrEqual(1);
+      expect(screen.getAllByText(/#1 ·/).some((el) => el.textContent.includes(tMock('mission.block_type.star_barometer')))).toBe(true);
+    } finally {
+      global.fetch = oldFetch;
+    }
+  }, 30000);
+});
+
+describe('SYNC-5 — missionAutoTranslator: fallback online resiliente', () => {
+  it('fuente: timeout 3000 en edge, trozos <=380, MYMEMORY WARNING, respaldo googleapis, glosario ampliado', () => {
+    const src = read('src/services/missionAutoTranslator.js');
+    expect(src).toContain('3000');
+    expect(src).toContain('MAX_CHUNK = 380');
+    expect(src).toContain('MYMEMORY WARNING');
+    expect(src).toContain('translate.googleapis.com/translate_a/single');
+    expect(src).toContain("'Minga'");
+    expect(src).toContain("'Sumak Kawsay'");
+    expect(src).toContain("'Randi Randi'");
+  });
+
+  it('funcional: ante error de la edge usa MyMemory y ante fallo de MyMemory usa Google gtx', async () => {
+    const { autoTranslateMission, chunkText } = await import('@/services/missionAutoTranslator');
+    // chunkText: trozos <= 380
+    const long = 'palabra '.repeat(200); // > 380
+    for (const c of chunkText(long)) expect(c.length).toBeLessThanOrEqual(380);
+
+    const edgeDown = { functions: { invoke: () => Promise.resolve({ data: null, error: { message: '404' } }) } };
+    const oldFetch = global.fetch;
+    try {
+      // 1) MyMemory OK → provider mymemory, glosario protegido
+      global.fetch = vi.fn(async (url) => {
+        const q = new URL(String(url)).searchParams.get('q') || '';
+        return { ok: true, json: async () => ({ responseData: { translatedText: `DE(${q})` } }) };
+      });
+      const r1 = await autoTranslateMission({
+        supabaseClient: edgeDown, sourceLang: 'es',
+        title: 'Hola Myzel', subtitle: 'sub', description: 'desc',
+        steps: [{ ui_type: 'free_text', question: '¿Qué propones?' }],
+      });
+      expect(r1.provider).toBe('mymemory');
+      expect(r1.translations.de.title).toBe('DE(Hola Myzel)'); // glosario protegido y restaurado
+      expect(r1.translations.de.steps_translation[0].question).toBe('DE(¿Qué propones?)');
+      expect(r1.translations.es.title).toBe('Hola Myzel');
+
+      // 2) MyMemory caído → respaldo Google gtx
+      global.fetch = vi.fn(async (url) => {
+        const u = String(url);
+        if (u.includes('mymemory')) return { ok: false, status: 429 };
+        const q = new URL(u).searchParams.get('q') || '';
+        return { ok: true, json: async () => [[[`GTX(${q})`, 'src', null, null]]] };
+      });
+      const r2 = await autoTranslateMission({
+        supabaseClient: edgeDown, sourceLang: 'es',
+        title: 'Hola', subtitle: '', description: '',
+        steps: [],
+      });
+      expect(r2.provider).toBe('mymemory');
+      expect(r2.translations.fr.title).toBe('GTX(Hola)');
+    } finally {
+      global.fetch = oldFetch;
+    }
+  }, 30000);
+});
+
+describe('SYNC-5 — Migración ea8 + paridad de mission.block_type.*', () => {
+  it('ea8: DELETE con WHERE en temporales de myzel_distribute_activity + GRANT/RLS user_active_xp_boosts', () => {
+    const sql = read('supabase/migrations/20261217180000_ea8_fix_safeupdate_and_table_grants.sql');
+    expect(sql).toContain('DELETE FROM _c3_myzel_reach WHERE true;');
+    expect(sql).toContain('DELETE FROM _myzel_reach WHERE true;');
+    expect(sql).toContain('GRANT SELECT ON public.user_active_xp_boosts TO authenticated;');
+    expect(sql).toContain('GRANT ALL ON public.user_active_xp_boosts TO service_role;');
+    expect(sql).toContain('ALTER TABLE public.user_active_xp_boosts ENABLE ROW LEVEL SECURITY');
+    expect(sql).toContain('uaxb_select_own');
+    expect(sql).toContain('uaxb_select_admin');
+    expect(sql).toContain('auth.uid() = user_id');
+    expect(sql).toContain('public.is_admin()');
+    // no queda ningún DELETE/UPDATE sin WHERE en el archivo
+    const clean = sql.replace(/'(?:[^']|'')*'/g, "''").replace(/--[^\n]*/g, '');
+    for (const stmt of clean.split(';')) {
+      const t = stmt.trim().replace(/\s+/g, ' ');
+      if (/^(DELETE\s+FROM|UPDATE)\b/i.test(t)) expect(t).toMatch(/\bWHERE\b/i);
+    }
+  });
+
+  it('locales: mission.block_type.* son string en es/de/en/fr (5 claves)', () => {
+    const flat = (o, p = '', out = {}) => { for (const [k, v] of Object.entries(o)) { const kk = p ? p + '.' + k : k; if (v && typeof v === 'object') flat(v, kk, out); else out[kk] = v; } return out; };
+    const keys = ['mission.block_type.multiple_choice', 'mission.block_type.single_choice', 'mission.block_type.percent_regulator', 'mission.block_type.star_barometer', 'mission.block_type.free_text'];
+    for (const l of ['es', 'de', 'en', 'fr']) {
+      const m = flat(JSON.parse(read(`src/locales/${l}.json`)));
+      for (const k of keys) expect(typeof m[k], `${l}:${k}`).toBe('string');
+    }
+  });
+});

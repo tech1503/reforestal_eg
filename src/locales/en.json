@@ -1222,7 +1222,7 @@
         "text": "Access real-time data and track your managed m² through your personal Dashboard."
       }
     ],
-    "cta_final_button": "Explore the Platform",
+    "cta_final_button": "Start Mission",
     "cta_primary": "Explore the Platform",
     "cta_secondary": "See how it works",
     "steps": {
@@ -1684,7 +1684,14 @@
     "phase_1": "Phase 1 · Observation",
     "phase_2": "Phase 2 · Proposal",
     "phase1_placeholder": "What do you observe? (min. 15 chars)",
-    "phase2_placeholder": "Your proposal… (min. 15 chars)"
+    "phase2_placeholder": "Your proposal… (min. 15 chars)",
+    "block_type": {
+      "multiple_choice": "Multiple choice",
+      "single_choice": "Single choice",
+      "percent_regulator": "Sliders 100%",
+      "star_barometer": "Star barometer 1–5",
+      "free_text": "Open question"
+    }
   },
   "gamification_admin": {
     "quest_engine": {
@@ -4057,7 +4064,7 @@
     "symbol_section": {
       "badge": "Land-Dollar",
       "title": "A New Symbol of Value.",
-      "body1": "Reforestal is a Terra Utopia project that explores a different relationship with value, one grounded in the creation of ecosystems and the power of collective action. The Land Dollar embodies this vision, turning a familiar financial symbol into a statement about what sustains life.",
+      "body1": "Reforestal is a terra utopia project that explores a different relationship with value, one grounded in the creation of ecosystems and the power of collective action. The Land Dollar embodies this vision, turning a familiar financial symbol into a statement about what sustains life.",
       "body2": "Reforestal is at the beginning of its journey. Your support during this Genesis Phase helps establish the foundations of the project and bring its ecosystem creation model to life. The Land Dollar represents a different understanding of value, one connected to measurable ecological impact.",
       "cta": "Get My Digital Land Dollar"
     }

@@ -130,13 +130,13 @@ const InfoSections = () => {
               </h2>
               <p className="text-light/80 text-lg leading-relaxed font-light">
                 {t('info.symbol_section.body1')}
-              </p>
+              </p> <br />
               <p className="text-light/80 text-lg leading-relaxed font-light">
                 {t('info.symbol_section.body2')}
               </p>
               <Button
                 onClick={() => navigate('/auth')}
-                className="mt-4 h-auto py-4 px-8 rounded-full bg-gradient-gold text-[#063127] font-bold hover:scale-105 shadow-glow-lg transition-all text-base"
+                className="mt-4 h-auto py-4 px-8 rounded-full bg-gradient-gold text-foreground font-bold hover:scale-105 shadow-glow-lg transition-all text-base"
               >
                 {t('info.symbol_section.cta', 'Get My Digital Land Dollar')} <ArrowRight className="ml-2 w-5 h-5 inline-block" />
               </Button>

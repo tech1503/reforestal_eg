@@ -1222,7 +1222,7 @@
         "text": "Erhalte Zugang zu Echtzeit-Daten und verfolge deine verwalteten m² über dein persönliches Dashboard."
       }
     ],
-    "cta_final_button": "Plattform erkunden",
+    "cta_final_button": "Mission Beginnen",
     "cta_primary": "Plattform erkunden",
     "cta_secondary": "So funktioniert es",
     "steps": {
@@ -1684,7 +1684,14 @@
     "phase_1": "Phase 1 · Beobachtung",
     "phase_2": "Phase 2 · Vorschlag",
     "phase1_placeholder": "Was beobachtest du? (mind. 15 Zeichen)",
-    "phase2_placeholder": "Dein Vorschlag… (mind. 15 Zeichen)"
+    "phase2_placeholder": "Dein Vorschlag… (mind. 15 Zeichen)",
+    "block_type": {
+      "multiple_choice": "Mehrfachauswahl",
+      "single_choice": "Einzelauswahl",
+      "percent_regulator": "Schieberegler 100 %",
+      "star_barometer": "Sterne-Bewertung 1–5",
+      "free_text": "Offene Frage"
+    }
   },
   "gamification_admin": {
     "quest_engine": {
@@ -4057,7 +4064,7 @@
     "symbol_section": {
       "badge": "Land-Dollar",
       "title": "Ein neues Symbol für Wert.",
-      "body1": "Reforestal ist ein Terra Utopia Projekt, das eine andere Beziehung zu Wert erkundet — eine, die auf der Schaffung von Ökosystemen und der Kraft kollektiven Handelns beruht. Der Land-Dollar verkörpert diese Vision und verwandelt ein vertrautes finanzielles Symbol in eine Aussage darüber, was das Leben trägt.",
+      "body1": "Reforestal ist ein terra utopia Projekt, das eine andere Beziehung zu Wert erkundet — eine, die auf der Schaffung von Ökosystemen und der Kraft kollektiven Handelns beruht. Der Land-Dollar verkörpert diese Vision und verwandelt ein vertrautes finanzielles Symbol in eine Aussage darüber, was das Leben trägt.",
       "body2": "Reforestal steht am Anfang seines Weges. Deine Unterstützung in dieser Genesis-Phase hilft, die Grundlagen des Projekts zu legen und sein Modell der Ökosystemschaffung zum Leben zu erwecken. Der Land-Dollar steht für ein anderes Verständnis von Wert — eines, das mit messbarer ökologischer Wirkung verbunden ist.",
       "cta": "Meinen digitalen Land-Dollar gratis aktivieren"
     }

@@ -235,7 +235,7 @@ const HomePage = () => {
               <h2 className="text-3xl md:text-5xl font-black text-[#063127] mb-4 tracking-tight">{t('home.cta_final_title')}</h2>
               <p className="text-slate-600 text-lg md:text-xl max-w-2xl mx-auto mb-8 leading-relaxed">{t('home.cta_final_subtitle')}</p>
               <Button
-                onClick={() => navigate('/auth')}
+                onClick={() => navigate('/genesis-quest')}
                 className="h-auto w-full sm:w-auto text-lg md:text-xl px-10 py-6 rounded-full bg-gradient-to-r from-[#063127] to-[#5b8370] text-[#c2d2c1] hover:opacity-90 border-none shadow-lg hover:scale-105 transition-transform whitespace-normal"
               >
                 {t('home.cta_final_button')} <ArrowRight className="ml-3 w-5 h-5 shrink-0"/>
@@ -251,7 +251,7 @@ const HomePage = () => {
         <section className="bg-white text-[#063127] relative overflow-hidden py-16 md:py-20">
           <div className="container mx-auto px-6 text-center relative z-10">
             <Button 
-                onClick={() => navigate('/auth')} 
+                onClick={() => navigate('/genesis-quest')} 
                 className="h-auto w-full sm:w-auto text-lg md:text-xl px-10 py-6 rounded-full bg-gradient-to-r from-[#063127] to-[#5b8370] text-[#c2d2c1] hover:opacity-90 border-none shadow-lg hover:scale-105 transition-transform whitespace-normal"
             >
                 {t('home.cta_final_button')} <ArrowRight className="ml-3 w-5 h-5 shrink-0"/>

@@ -90,6 +90,18 @@ const normalizeUiType = (step) => {
 const isQuestionStep = (step) =>
     step?.type === 'question' || (step?.type !== 'content' && Boolean(step?.ui_type || step?.question));
 
+// SYNC-5: clave localizada de la insignia de tipo de bloque (alias → canónico)
+const BLOCK_TYPE_KEY = {
+    multiple_choice: 'multiple_choice',
+    single_choice: 'single_choice',
+    percent_regulator: 'percent_regulator',
+    circular_slider: 'percent_regulator',
+    star_barometer: 'star_barometer',
+    free_text: 'free_text',
+    two_phase_text: 'free_text',
+};
+const blockTypeLabelKey = (step) => BLOCK_TYPE_KEY[normalizeUiType(step)] || 'free_text';
+
 // SYNC-4: valor enviado para una opción — compatible con correct_answer:
 // índice ("0"/"1") si correct_answer es índice; texto de la opción base si es texto.
 const choiceValue = (step, idx) => {
@@ -369,7 +381,10 @@ const MissionPlayer = () => {
               // options/poles/placeholder). NUNCA se sobrescribe type, ui_type, scale,
               // correct_answer ni is_required del paso base.
               const merged = { ...step };
-              merged.title = transStep.title || step.title || `Step ${idx + 1}`;
+              // SYNC-5: nunca fabricar "Step N" como título — el encabezado prefiere el
+               // enunciado real (question/title/prompt) y "Step N" solo queda como
+               // último recurso visual en el render.
+               merged.title = transStep.title || step.title || '';
               merged.content = transStep.content || step.content || '';
               merged.media_url = step.media_url || '';
               if (transStep.question !== undefined && transStep.question !== null) merged.question = transStep.question;
@@ -819,10 +834,21 @@ const MissionPlayer = () => {
                             
                             {renderMedia(currentStep.media_url)}
 
+                            {/* SYNC-5: insignia localizada con el tipo de dinámica del bloque */}
+                            {isQuestionStep(currentStep) && stepUi && (
+                                <span className="inline-flex items-center gap-1 self-start rounded-full border border-[#5b8370]/40 bg-[#5b8370]/10 px-2.5 py-0.5 mb-2 text-[10px] font-black uppercase tracking-wider text-[#5b8370]">
+                                    {t(`mission.block_type.${blockTypeLabelKey(currentStep)}`, stepUi)}
+                                </span>
+                            )}
+
+                            {/* SYNC-5: encabezado principal = enunciado real, nunca "Step N" */}
                             <h2 className="text-xl md:text-2xl font-black text-[#063127] dark:text-white mb-3 leading-tight tracking-tight drop-shadow-sm break-words">
-                                {currentStep.title}
+                                {currentStep.question || currentStep.title || currentStep.prompt || `Step ${currentStepIndex + 1}`}
                             </h2>
-                            
+                            {currentStep.title && currentStep.question && currentStep.title !== currentStep.question && (
+                                <p className="text-sm md:text-base font-bold text-muted-foreground mb-3 break-words">{currentStep.title}</p>
+                            )}
+
                             {currentStep.content && (
                                 <p className="text-sm md:text-base text-muted-foreground leading-relaxed mb-5 font-medium whitespace-pre-wrap">
                                     {currentStep.content}

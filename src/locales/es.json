@@ -1246,7 +1246,7 @@
         "text": "Accede a datos en tiempo real y rastrea tus m² gestionados a través de tu Dashboard personal."
       }
     ],
-    "cta_final_button": "Explorar la Plataforma",
+    "cta_final_button": "Iniciar Misión",
     "cta_primary": "Explorar la Plataforma",
     "cta_secondary": "Ver cómo funciona",
     "steps": {
@@ -1708,7 +1708,14 @@
     "phase_1": "Fase 1 · Observación",
     "phase_2": "Fase 2 · Propuesta",
     "phase1_placeholder": "¿Qué observas? (mín. 15 caracteres)",
-    "phase2_placeholder": "Tu propuesta… (mín. 15 caracteres)"
+    "phase2_placeholder": "Tu propuesta… (mín. 15 caracteres)",
+    "block_type": {
+      "multiple_choice": "Opción múltiple",
+      "single_choice": "Opción única",
+      "percent_regulator": "Sliders 100 %",
+      "star_barometer": "Barómetro 1–5 estrellas",
+      "free_text": "Pregunta abierta"
+    }
   },
   "gamification_admin": {
     "quest_engine": {
@@ -4148,7 +4155,7 @@
     "symbol_section": {
       "badge": "Land-Dollar",
       "title": "Un nuevo símbolo de valor.",
-      "body1": "Reforestal es un proyecto de Terra Utopia que explora una relación diferente con el valor, fundamentada en la creación de ecosistemas y en el poder de la acción colectiva. El Land-Dollar encarna esta visión, convirtiendo un símbolo financiero conocido en una declaración sobre lo que sustenta la vida.",
+      "body1": "Reforestal es un proyecto de terra utopia que explora una relación diferente con el valor, fundamentada en la creación de ecosistemas y en el poder de la acción colectiva. El Land-Dollar encarna esta visión, convirtiendo un símbolo financiero conocido en una declaración sobre lo que sustenta la vida.",
       "body2": "Reforestal está al comienzo de su camino. Tu apoyo durante esta Fase Génesis ayuda a establecer las bases del proyecto y a dar vida a su modelo de creación de ecosistemas. El Land-Dollar representa una comprensión diferente del valor, conectada con un impacto ecológico medible.",
       "cta": "Activar mi Land-Dollar gratis"
     }
