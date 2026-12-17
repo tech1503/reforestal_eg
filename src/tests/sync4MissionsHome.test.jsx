@@ -436,3 +436,43 @@ describe('SYNC-5 — Migración ea8 + paridad de mission.block_type.*', () => {
     }
   });
 });
+
+describe('SYNC-5.1 — EA9: 55000 record "r" sin asignar — contrato de la cadena de envío de misiones', () => {
+  it('ea9 re-crea ambas sobrecargas de myzel_distribute_activity sin ninguna variable RECORD ni alias colliding', () => {
+    const sql = read('supabase/migrations/20261217200000_ea9_fix_mission_submit_unassigned_record.sql');
+    const code = sql.replace(/--[^\n]*/g, ''); // sin comentarios
+    // firmas exactas conservadas
+    expect(sql).toContain('CREATE OR REPLACE FUNCTION public.myzel_distribute_activity(\n  p_actor_id uuid, p_mission_id uuid, p_budget_micro_p bigint');
+    expect(sql).toContain('p_user_id UUID,\n    p_budget INTEGER,\n    p_source TEXT DEFAULT');
+    expect(sql).toContain('SECURITY DEFINER');
+    expect(sql).toContain('SET search_path = public');
+    expect(sql).toContain('GRANT EXECUTE ON FUNCTION public.myzel_distribute_activity(uuid, uuid, bigint) TO service_role;');
+    expect(sql).toContain('GRANT EXECUTE ON FUNCTION public.myzel_distribute_activity(uuid, integer, text, jsonb, text) TO service_role;');
+    // 0 variables RECORD en el código reparado (ni `r record`, ni `v_peer RECORD`)
+    expect(code).not.toMatch(/\brecord\b/i);
+    expect(code).not.toMatch(/\bFOR\s+r\s+IN\b/i);
+    expect(code).not.toMatch(/\b(?:r|v_peer)\s*\.\s*[a-z_]/i); // 0 lecturas r.<campo> / v_peer.<campo>
+    // alias del CTE recursivo renombrado (r → rc) y bucles sobre escalar explícito v_peer uuid
+    expect(code).toContain('FROM reach rc JOIN edges e ON e.a = rc.peer_id');
+    expect(code).toContain('FROM reach rc');
+    expect(code).toContain('d int; v_peer uuid;');
+    expect(code).toContain('v_peer UUID;');
+    expect(code).toContain('FOR v_peer IN SELECT peer_id FROM _c3_myzel_reach WHERE depth = d LOOP');
+    expect(code).toContain('FOR v_peer IN SELECT peer_id FROM _myzel_reach WHERE depth = v_deg ORDER BY peer_id ASC LOOP');
+    // cada FOR ... IN SELECT usa un escalar declarado (uuid), nunca un RECORD sin asignar
+    const fors = [...code.matchAll(/\bFOR\s+([a-z_][a-z0-9_]*)\s+IN\s+SELECT\b/gi)].map((m) => m[1].toLowerCase());
+    expect(fors.length).toBeGreaterThanOrEqual(2);
+    for (const v of new Set(fors)) {
+      expect(v).toBe('v_peer');
+      expect(new RegExp(`\\b${v}\\s+uuid\\s*;`, 'i').test(code)).toBe(true);
+    }
+    // escenarios A/B/C: estrato vacío → CONTINUE sin leer RECORD; remanente exacto al pool
+    expect(code).toContain('IF v_n = 0 THEN CONTINUE; END IF;');
+    expect(code).toContain('IF v_count = 0 THEN');
+    expect(code).toContain('v_pool := v_b - v_actor - v_sum;');
+    expect(code).toContain('INSERT INTO public.community_pool_ledger (delta_micro_p, reason, ref_id)');
+    // pg_safeupdate (ea8) se conserva
+    expect(code).toContain('DELETE FROM _c3_myzel_reach WHERE true;');
+    expect(code).toContain('DELETE FROM _myzel_reach WHERE true;');
+  });
+});
