@@ -12,7 +12,7 @@
  *  - PageDollar.jsx sin texto técnico "canonical link" visible.
  *  - Phase10QrAndTokens.jsx con columnas de métricas QR (admin_get_qr_analytics).
  */
-import { describe, it, expect, beforeAll } from 'vitest';
+import { describe, it, expect, beforeAll, vi } from 'vitest';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -133,6 +133,40 @@ describe('PRELAUNCH — Admin con métricas QR', () => {
     for (const lang of ['es', 'de', 'en', 'fr']) {
       const d = JSON.parse(read(`src/locales/${lang}.json`));
       for (const k of keys) expect(typeof d.phase10.qr[k]).toBe('string');
+    }
+  });
+});
+
+describe('PRELAUNCH-HOTFIX — .catch sobre builders + URL pública única (nunca localhost)', () => {
+  it('publicUrlFor y la pestaña Campañas QR devuelven https://www.reforest.al/... aunque VITE_APP_URL sea http://localhost:3000', async () => {
+    vi.stubEnv('VITE_PUBLIC_SITE_URL', '');
+    vi.stubEnv('VITE_APP_URL', 'http://localhost:3000');
+    vi.resetModules();
+    try {
+      const mod = await import('@/utils/phase4Phygital.js');
+      expect(mod.PUBLIC_APP_URL).toBe('https://www.reforest.al');
+      expect(mod.APP_URL).not.toMatch(/localhost|127\.0\.0\.1/i);
+      expect(mod.publicUrlFor('start')).toBe('https://www.reforest.al/start');
+      expect(mod.appUrlFor('a7X1K')).toBe('https://www.reforest.al/a7X1K');
+
+      // pestaña Admin "Campañas QR" (Phase95Campaigns) usa la URL pública centralizada
+      const camps = read('src/components/admin/phase95/Phase95Campaigns.jsx');
+      expect(camps).toContain('publicUrlFor');
+      expect(camps).not.toMatch(/\bAPP_URL\b/);
+
+      // Phase10QrAndTokens: sin .catch directo sobre el builder y sin placeholder {{app}}
+      const p10 = read('src/components/admin/phase10/Phase10QrAndTokens.jsx');
+      expect(p10).toContain("Promise.resolve(supabase.rpc('admin_get_qr_analytics'))");
+      expect(p10).not.toMatch(/supabase\.(rpc|from)\([^;)]*\)\s*\.\s*catch/);
+      expect(p10).toContain('{ app: PUBLIC_APP_URL }');
+
+      // TruequeSection: mismo blindaje del builder thenable
+      const trueque = read('src/components/sections/TruequeSection.jsx');
+      expect(trueque).toContain("Promise.resolve(supabase.rpc('get_p_wallet_summary'))");
+      expect(trueque).not.toMatch(/supabase\.(rpc|from)\([^;)]*\)\s*\.\s*catch/);
+    } finally {
+      vi.unstubAllEnvs();
+      vi.resetModules();
     }
   });
 });

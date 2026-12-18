@@ -23,19 +23,28 @@ export const LAND_DOLLAR_ASPECT = 2.34;
 // ---------------------------------------------------------------
 // Dominio oficial de producción (Fase 10): SIEMPRE www.reforest.al
 // ---------------------------------------------------------------
-export const APP_URL = String(
-  (typeof import.meta !== 'undefined' && import.meta.env && import.meta.env.VITE_APP_URL) || 'https://www.reforest.al'
+export const PROD_APP_URL = 'https://www.reforest.al';
+
+// ---------------------------------------------------------------
+// PRELAUNCH-HOTFIX — fuente única del dominio público:
+// VITE_PUBLIC_SITE_URL || VITE_APP_URL, sin barra final y NUNCA
+// localhost/127.0.0.1 (si el valor apunta a un host local de dev,
+// cae automáticamente al dominio real de producción).
+// ---------------------------------------------------------------
+const RAW_APP_URL = String(
+  (typeof import.meta !== 'undefined' && import.meta.env &&
+    (import.meta.env.VITE_PUBLIC_SITE_URL || import.meta.env.VITE_APP_URL)) || 'https://www.reforest.al'
 ).replace(/\/+$/, '');
+const LOCAL_HOST_RE = /localhost|127\.0\.0\.1/i;
+
+export const APP_URL = LOCAL_HOST_RE.test(RAW_APP_URL) ? PROD_APP_URL : RAW_APP_URL;
 
 /** URL canónica absoluta de un código/nickname: https://www.reforest.al/[code] */
 export const appUrlFor = (code) => `${APP_URL}/${normalizeQrCode(code)}`;
 
-// ---------------------------------------------------------------
-// PRELAUNCH-FIX ea11 — URL pública SIEMPRE de producción en Admin:
-// si APP_URL apunta a localhost/127.0.0.1 (dev), se usa el dominio real.
-// ---------------------------------------------------------------
-export const PROD_APP_URL = 'https://www.reforest.al';
-export const PUBLIC_APP_URL = /localhost|127\.0\.0\.1/i.test(APP_URL) ? PROD_APP_URL : APP_URL;
+// URL pública centralizada para mostrar/copiar (admin + enlaces de usuario):
+// alias seguro de APP_URL, jamás localhost.
+export const PUBLIC_APP_URL = APP_URL;
 
 /** URL pública para mostrar/copiar (nunca localhost): https://www.reforest.al/[code] */
 export const publicUrlFor = (code) => `${PUBLIC_APP_URL}/${normalizeQrCode(code)}`;

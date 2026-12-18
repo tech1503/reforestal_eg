@@ -7,17 +7,17 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { useToast } from '@/components/ui/use-toast';
 import { useTranslation } from 'react-i18next';
 import { Share2, Loader2, RefreshCw, QrCode, Link2 } from 'lucide-react';
-import { APP_URL } from '@/utils/phase4Phygital';
+import { PUBLIC_APP_URL } from '@/utils/phase4Phygital';
 import { pEventLabelKey } from '@/utils/pLedgerLabels';
 import { formatMicroP } from '@/utils/formatPoints';
 import AdminPanelHint from '@/components/admin/AdminPanelHint';
 import { useSystemConfig } from '@/contexts/SystemConfigContext';
 
-// ADMIN-SYNC 3 — base pública real de las campañas: nunca un host local de
-// desarrollo; el enlace mostrado/copiable es siempre el de la plataforma.
+// ADMIN-SYNC 3 — base pública centralizada en phase4Phygital (PUBLIC_APP_URL):
+// nunca un host local de desarrollo; el enlace mostrado/copiable es siempre el
+// de la plataforma (VITE_PUBLIC_SITE_URL, fallback https://www.reforest.al).
 const SITE_URL = (typeof import.meta !== 'undefined' && import.meta.env && import.meta.env.VITE_PUBLIC_SITE_URL) || 'https://www.reforest.al';
-const LOCAL_HOST_RE = /^https?:\/\/(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/i;
-const publicBase = String(APP_URL || SITE_URL).replace(LOCAL_HOST_RE, SITE_URL);
+const publicBase = PUBLIC_APP_URL || SITE_URL;
 const campaignUrl = (slug) => `${publicBase}/${slug}`;
 
 // C3 — filtros de tipos de evento del ledger (etiquetas legibles vía pLedgerLabels)

@@ -5,7 +5,7 @@ import { Switch } from '@/components/ui/switch';
 import { useToast } from '@/components/ui/use-toast';
 import { useTranslation } from 'react-i18next';
 import { QrCode, Loader2, RefreshCw, Plus, Save, Pencil, X } from 'lucide-react';
-import { APP_URL } from '@/utils/phase4Phygital';
+import { publicUrlFor } from '@/utils/phase4Phygital'; // prelaunch-hotfix: URL pública siempre www.reforest.al (nunca localhost)
 import AdminPanelHint from '@/components/admin/AdminPanelHint';
 
 const inputCls = 'w-full rounded-lg border border-border bg-background px-2.5 py-1.5 text-sm text-foreground focus:border-gold focus:outline-none';
@@ -80,7 +80,7 @@ const Phase95Campaigns = () => {
         p_is_active: !!form.is_active,
       });
       if (error) throw error;
-      toast({ title: t('phase9.common.saved', 'Guardado correctamente'), description: `${APP_URL}/${form.slug.trim()}` });
+      toast({ title: t('phase9.common.saved', 'Guardado correctamente'), description: publicUrlFor(form.slug.trim()) });
       setEditing(null);
       await fetchData();
     } catch (e) {
@@ -171,7 +171,7 @@ const Phase95Campaigns = () => {
           <tbody>
             {rows.map((r) => (
               <tr key={r.campaign_slug} className="border-b border-border/60 last:border-0">
-                <td className="px-4 py-2.5 font-mono text-xs font-bold">{APP_URL}/{r.campaign_slug}</td>
+                <td className="px-4 py-2.5 font-mono text-xs font-bold">{publicUrlFor(r.campaign_slug)}</td>
                 <td className="px-4 py-2.5 max-w-[280px] truncate">{r.custom_headline || '—'}</td>
                 <td className="px-4 py-2.5 text-xs text-muted-foreground">{r.default_sponsor_email || (r.show_manual_sponsor_input ? t('phase9.cfg.manual_sponsor', 'Campo manual') : '—')}</td>
                 <td className="px-4 py-2.5">

@@ -6,7 +6,7 @@ import { useToast } from '@/components/ui/use-toast';
 import { useTranslation } from 'react-i18next';
 import { QrCode, Loader2, RefreshCw, Plus, KeyRound, Power, PowerOff, UserPlus, Layers } from 'lucide-react';
 import AdminPanelHint from '@/components/admin/AdminPanelHint';
-import { PUBLIC_APP_URL as APP_URL } from '@/utils/phase4Phygital'; // ea11: nunca localhost en URLs públicas
+import { PUBLIC_APP_URL } from '@/utils/phase4Phygital'; // prelaunch-hotfix: nunca localhost en URLs públicas
 
 const inputCls = 'w-full rounded-lg border border-border bg-background px-2.5 py-1.5 text-sm text-foreground focus:border-gold focus:outline-none';
 const labelCls = 'block text-[10px] font-bold uppercase tracking-wider text-muted-foreground mb-1';
@@ -45,7 +45,8 @@ const Phase10QrAndTokens = () => {
           .select('short_code, status, is_active, assigned_sponsor_id, first_claimed_by_user_id, created_at')
           .order('created_at', { ascending: false })
           .limit(200),
-        supabase.rpc('admin_get_qr_analytics').catch(() => ({ data: null, error: null })), // ea11
+        // ea11 + prelaunch-hotfix: PostgrestBuilder es thenable SIN .catch → Promise.resolve
+        Promise.resolve(supabase.rpc('admin_get_qr_analytics')).catch(() => ({ data: null, error: null })),
       ]);
       if (camps.error) throw camps.error;
       if (toks.error) throw toks.error;
@@ -77,7 +78,7 @@ const Phase10QrAndTokens = () => {
       if (error) throw error;
       toast({
         title: !isActive ? t('phase10.qr.activated', 'Campaña activada') : t('phase10.qr.deactivated', 'Campaña desactivada'),
-        description: `${APP_URL}/${slug}`,
+        description: `${PUBLIC_APP_URL}/${slug}`,
       });
       await fetchData();
     } catch (e) {
@@ -133,11 +134,11 @@ const Phase10QrAndTokens = () => {
           <QrCode className="text-gold" /> {t('phase10.qr.title', 'Land-Dollars, Campañas QR y Tokens Cortos')}
         </h3>
         <p className="text-sm text-muted-foreground">
-          {t('phase10.qr.sub', 'Campañas: {{app}}/[slug] · Tokens seriados Base62: {{app}}/[token-short]. Todo auditado en admin_config_audit_log.', { app: APP_URL })}
+          {t('phase10.qr.sub', 'Campañas: {{app}}/[slug] · Tokens seriados Base62: {{app}}/[token-short]. Todo auditado en admin_config_audit_log.', { app: PUBLIC_APP_URL })}
         </p>
       </div>
 
-      <AdminPanelHint text={t('phase10.qr.hint', 'Activar/desactivar una campaña cambia solo su flag is_active (la página www.reforest.al/[slug] y sus datos se conservan). Crear un token genera un código Base62 en estado POOL; al asignarlo a un padrino (email) queda vinculado; al desactivarlo, el QR deja de resolver sin borrarse.')} />
+      <AdminPanelHint text={t('phase10.qr.hint', 'Activar/desactivar una campaña cambia solo su flag is_active (la página www.reforest.al/[slug] y sus datos se conservan). Crear un token genera un código Base62 en estado POOL; al asignarlo a un padrino (email) queda vinculado; al desactivarlo, el QR deja de resolver sin borrarse.', { app: PUBLIC_APP_URL })} />
 
       {/* Campañas QR */}
       <div className="rounded-xl border border-border bg-card overflow-hidden">
@@ -165,7 +166,7 @@ const Phase10QrAndTokens = () => {
             {campaigns.map((c) => (
               <tr key={c.campaign_slug} className="border-b border-border/60 last:border-0">
                 <td className="px-4 py-2.5 font-mono text-xs font-bold">{c.campaign_slug}</td>
-                <td className="px-4 py-2.5 font-mono text-xs text-muted-foreground">{APP_URL}/{c.campaign_slug}</td>
+                <td className="px-4 py-2.5 font-mono text-xs text-muted-foreground">{PUBLIC_APP_URL}/{c.campaign_slug}</td>
                 <td className="px-4 py-2.5 max-w-[260px] truncate">{c.custom_headline || '—'}</td>
                 {qrCells(c.campaign_slug)}
                 <td className="px-4 py-2.5 text-right">
@@ -173,7 +174,7 @@ const Phase10QrAndTokens = () => {
                     checked={!!c.is_active}
                     disabled={busy === `camp:${c.campaign_slug}`}
                     onCheckedChange={() => toggleCampaign(c.campaign_slug, c.is_active)}
-                    aria-label={`${APP_URL}/${c.campaign_slug}`}
+                    aria-label={`${PUBLIC_APP_URL}/${c.campaign_slug}`}
                   />
                 </td>
               </tr>
@@ -223,7 +224,7 @@ const Phase10QrAndTokens = () => {
         {lastBatch?.codes?.length > 0 && (
           <div className="rounded-lg border border-border bg-background/60 p-2">
             <p className="text-[10px] font-black uppercase tracking-wider text-muted-foreground mb-1 flex items-center gap-1">
-              <Layers className="w-3 h-3" /> {t('phase10.qr.last_batch', 'Últimos códigos creados ({{n}})', { n: lastBatch.count })} — {APP_URL}/[token]
+              <Layers className="w-3 h-3" /> {t('phase10.qr.last_batch', 'Últimos códigos creados ({{n}})', { n: lastBatch.count })} — {PUBLIC_APP_URL}/[token]
             </p>
             <p className="font-mono text-xs text-foreground break-words">{lastBatch.codes.join(', ')}</p>
           </div>
@@ -251,7 +252,7 @@ const Phase10QrAndTokens = () => {
             {tokens.map((tok) => (
               <tr key={tok.short_code} className="border-b border-border/60 last:border-0">
                 <td className="px-4 py-2.5 font-mono text-xs font-black">{tok.short_code}</td>
-                <td className="px-4 py-2.5 font-mono text-xs text-muted-foreground">{APP_URL}/{tok.short_code}</td>
+                <td className="px-4 py-2.5 font-mono text-xs text-muted-foreground">{PUBLIC_APP_URL}/{tok.short_code}</td>
                 <td className="px-4 py-2.5">
                   <span className={`text-[10px] font-black uppercase px-2 py-0.5 rounded-full ${tok.is_active ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-300' : 'bg-amber-500/15 text-amber-600 dark:text-amber-300'}`}>
                     {tok.status}{tok.is_active ? '' : ' · off'}

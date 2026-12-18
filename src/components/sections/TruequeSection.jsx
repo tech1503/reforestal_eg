@@ -78,7 +78,8 @@ const TruequeSection = () => {
       const [prods, myPurchases, walletRes] = await Promise.all([
         fetchTruequeProducts().catch(() => []),
         fetchMyPurchases(user.id).catch(() => []),
-        supabase.rpc('get_p_wallet_summary').catch(() => ({ data: null })),
+        // prelaunch-hotfix: PostgrestBuilder es thenable SIN .catch → Promise.resolve
+        Promise.resolve(supabase.rpc('get_p_wallet_summary')).catch(() => ({ data: null })),
       ]);
       setProducts(prods);
       setPurchases(myPurchases);
