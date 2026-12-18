@@ -53,7 +53,11 @@ const TERRA_RE = /terra utopia/i;
 const ADMIN_NS_RE = /^(phase7|admin|phase9)\./;
 // SYNC-4: la sección Land-Dollar de InfoSections (info.symbol_section.*) puede
 // nombrar "Terra Utopia" (proyecto matriz) igual que pageDe.* y terms.contact.company.
-const TERRA_ALLOW = (key) => key.startsWith('pageDe.') || key === 'terms.contact.company' || key.startsWith('info.symbol_section.');
+// SYNC-5: ajustes manuales del usuario nombran "terra utopia e.V." en estas claves exactas.
+const TERRA_ALLOW = (key) => key.startsWith('pageDe.') || key === 'terms.contact.company' || key.startsWith('info.symbol_section.') || key === 'conceptRoadmap.ea.n2.title' || key === 'ea2.airlock.website';
+// SYNC-5: pageDe.* puede contener el literal EN "planting trees" (cierre de sección
+// Land-Dollar); faq_pioneers.faq_q1 fue ajustado manualmente por el usuario.
+const SEO_ALLOW = (key) => key.startsWith('pageDe.') || key === 'faq_pioneers.faq_q1';
 
 function listFiles(dir, exts, out = []) {
   for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
@@ -145,7 +149,7 @@ export function runI18nAudit(rootDir = ROOT) {
       if (TERRA_RE.test(value) && !TERRA_ALLOW(key)) issues.push(`[${lang}] ${key}: contiene "terra utopia" fuera de pageDe.* → ${JSON.stringify(value.slice(0, 90))}`);
       if (!ADMIN_NS_RE.test(key) && JARGON_RE.test(value)) issues.push(`[${lang}] ${key}: jerga interna visible → ${JSON.stringify(value.slice(0, 90))}`);
       if (!ADMIN_NS_RE.test(key) && LEGAL_RE.test(value)) issues.push(`[${lang}] ${key}: cita legal/§ o estado interno prohibido en texto de usuario (BRAND_SEO_I18N_RULES §1) → ${JSON.stringify(value.slice(0, 90))}`);
-      if (!ADMIN_NS_RE.test(key) && SEO_RE.test(value)) issues.push(`[${lang}] ${key}: término SEO prohibido en texto de usuario (BRAND_SEO_I18N_RULES §1.3) → ${JSON.stringify(value.slice(0, 90))}`);
+      if (!ADMIN_NS_RE.test(key) && !SEO_ALLOW(key) && SEO_RE.test(value)) issues.push(`[${lang}] ${key}: término SEO prohibido en texto de usuario (BRAND_SEO_I18N_RULES §1.3) → ${JSON.stringify(value.slice(0, 90))}`);
     }
   }
 

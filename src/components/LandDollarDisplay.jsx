@@ -121,7 +121,7 @@ const LandDollarDisplay = ({
 
           {/* Dynamic QR Overlay */}
           {!isSuspended && (
-              <div className="absolute top-[44%] right-[22%] -translate-y-1/2 flex flex-col items-center w-[14%]">
+              <div className="absolute top-[50%] right-[15%] -translate-y-1/2 flex flex-col items-center w-[14%]">
                   <div className="bg-white/90 p-1 rounded-lg shadow-lg backdrop-blur-sm w-full aspect-square mb-2">
                       <QRCodeSVG value={qrData} className="w-full h-full object-contain mix-blend-multiply" />
                   </div>
@@ -131,7 +131,7 @@ const LandDollarDisplay = ({
                           <TooltipTrigger asChild>
                                <div 
                                   onClick={handleCopyLink}
-                                  className="bg-emerald-950/90 text-emerald-100 text-[9px] md:text-[10px] font-mono py-0.5 px-2 rounded-full border border-emerald-500/30 truncate max-w-full text-center shadow-md cursor-pointer hover:bg-emerald-800 transition-colors"
+                                  className="bg-gradient-gold text-darkBgDeep text-[8px] md:text-[10px] font-mono py-0.5 px-2 rounded-full border border-gold/50 truncate max-w-full text-center shadow-md cursor-pointer hover:bg-[#0a4d3d] transition-colors"
                                >
                                   {displayRef}
                                </div>
@@ -144,10 +144,10 @@ const LandDollarDisplay = ({
               </div>
           )}
 
-          <div className="absolute top-2 right-6 z-10">
+          <div className="absolute top-1.5 right-8 z-10">
                <span className={`px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-widest shadow-sm backdrop-blur-md ${
                    isSuspended ? 'bg-destructive/90 text-destructive-foreground' : 
-                   'bg-emerald-500/80 text-white'
+                   'bg-gradient-gold text-darkBgDeep border border-gold/50'
                }`}>
                   {isSuspended ? 'SUSPENDED' : 'ACTIVE'}
                </span>
@@ -159,7 +159,7 @@ const LandDollarDisplay = ({
         <Button 
             onClick={handleDownload} 
             disabled={isDownloading || isSuspended} 
-            className="bg-[#063127] hover:bg-[#0a4d3d] text-white shadow-lg min-w-[200px]"
+            className="bg-gradient-gold hover:bg-[#0a4d3d] text-darkBgDeep shadow-lg min-w-[200px]"
         >
             {isDownloading ? (
               <>

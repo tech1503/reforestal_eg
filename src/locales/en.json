@@ -147,9 +147,9 @@
       "title_pre": "One shared goal alongside",
       "independence": "We work hand in hand with the non-profit organization: they lead environmental education and secure real rainforest land in Ecuador to preserve and regenerate ecosystems, while at Reforestal we build the community and agroforestry model alongside families in Pastaza. Want to boost direct forest protection today? Explore their work or support through their official channels:",
       "no_points": "Your contribution goes directly to the independent work of the partner project and does not grant Points or XP inside Reforestal.",
-      "website": "Meet our partner",
-      "paypal": "Donate via PayPal",
-      "betterplace": "Support on betterplace.org"
+      "website": "Getting to know terra utopia e.V",
+      "paypal": "Donate",
+      "betterplace": "Support the campaign"
     },
     "auth": {
       "gdpr": "I agree that, in the future, my profile and my network graph will be transferred to Reforestal eG in formation (GDPR). Free platform: no payments or subscriptions.",
@@ -1861,12 +1861,12 @@
     "badge_knowledge": "Knowledge Base",
     "faq_title": "Frequently Asked Questions",
     "faq_subtitle": "Understand how we are transforming conservation into a truly sustainable economic model.",
-    "faq_q1": "Why are volunteering and one-off contributions not enough to strengthen the Amazon?",
-    "faq_a1": "Deforestation is not just a problem of lack of environmental awareness; it is a matter of economic survival. The forest guardians in Pastaza (Kichwa, Shuar, and Waorani families) face an extreme dilemma: live on $20 a month or accept extractivist offers of $10,000 for their land. At Reforestal, we understand that you cannot protect the jungle if you do not protect the economy of those who live in it.",
-    "faq_q2": "What is the Amazon Chakra and how does it generate profitability without extracting?",
-    "faq_a2": "The Chakra is a resilient productive ecosystem where species like cocoa and vanilla grow alongside plants that regenerate the forest. Profitability arises from organic productivity: high biodiversity translates into economic stability, protecting crops against pests. Initially, income comes from local raw materials, but the future direction is to export value-added products.",
-    "faq_q3": "How do you ensure transparency and minimize project risks?",
-    "faq_a3": "We operate under a German Cooperative (eG), which requires mandatory external audits and ensures every member has a voice and a vote. Furthermore, we mitigate climate risks (water storage), biological risks (biochar), financial, and social risks (alliances with local communities).",
+    "faq_q1": "Why are donations and volunteering not enough to curb deforestation in the Amazon?",
+    "faq_a1": "Deforestation is also driven by economic reality: for many families, keeping the forest standing must be compatible with generating income. That is why, at Reforestal, we work alongside communities in Pastaza to link the conservation of the Amazon with local productive and economic opportunities.",
+    "faq_q2": "What is an Amazonian *chakra*, and how does it combine biodiversity and production?",
+    "faq_a2": "The chakra is an ancestral agroforestry production system from the Amazon. It brings together native species and crops—such as fine-aroma cacao and vanilla—integrating biodiversity, ancestral knowledge, and productive activity within a single space. At Reforestal, this model inspires our approach to creating productive ecosystems in collaboration with communities in the Ecuadorian Amazon.",
+    "faq_q3": "What risks does the project entail, and how does Reforestal ensure transparency?",
+    "faq_a3": "Like any agroforestry project, Reforestal is exposed to climatic, biological, economic, and operational risks. For this reason, transparency regarding the model, its functioning, and the measurement of its impact is essential. A participatory structure is integrated into the planned organizational model and includes oversight and auditing mechanisms in accordance with applicable regulations.",
     "faq_q4": "How is the real impact of Reforestal measured?",
     "faq_a4": "Our success metric is not counting individual trees that could be cut down later. Instead, we measure the total extent of the regenerating ecosystem, an impact that is also externally validated by local universities.",
     "faq_q5": "What is the Land-Dollar?",
@@ -2266,17 +2266,15 @@
   },
   "pageDe": {
     "hero": {
-      "title": "Ecosystem-Dollars build rainforest value",
-      "btn": "Donate to terra utopia",
-      "btn2": "Donate",
-      "btn3": "Secure land now",
-      "subtitle": "Reforestal and terra utopia jointly regenerate rainforest ecosystems. Reforestal empowers its members through participation in harvests such as cocoa, bamboo, and vanilla, while terra utopia regenerates 100% for the common good."
+      "title": "A New Measure of Value. Rooted in the Land.",
+      "subtitle": "The Land Dollar represents a different way of understanding value: one rooted in the land and the ecosystems created through Reforestal. By connecting value to measurable land area, it offers a symbolic perspective on a regenerative model of development.",
+      "cta": "See How It Works"
     },
     "section1": {
-      "title": "What does your contribution achieve?",
-      "subtitle": "Every euro arrives in full.",
-      "p1": "Everything contributed goes to our first big agroforestry project in the Amazon: it enables the acquisition of land and tools and finances the necessary work.",
-      "p2": "At the outset, we engage in comprehensive planning together with our local experts: Indigenous communities and our forestry engineers."
+      "title": "What Does Your Contribution Make Possible?",
+      "subtitle": "Supporting a Long-Term Vision for the Amazon.",
+      "p1": "Your contribution supports Reforestal's development in the Ecuadorian Amazon, helping establish the conditions for diverse ecosystems to develop and thrive. Through land stewardship, agroforestry and collaboration with local communities, each contribution becomes part of a broader process of ecological development.",
+      "closing": "A long-term commitment that goes beyond planting trees."
     },
     "section2": {
       "title": "Why can't I participate in Reforestal yet?",
@@ -2288,41 +2286,31 @@
       "title": "What roles do terra utopia and Reforestal play?",
       "subtitle": "A shared goal—different approaches.",
       "list1": {
-        "item1": "Acquire land.",
-        "item2": "Secures existing forests.",
-        "item4": "Constructs minimally invasive treehouses.",
-        "item5": "Operates without profit motive.",
-        "item3": "Regenerated ecosystems"
+        "item1": "Acquires and secures land for long-term conservation.",
+        "item2": "Protects existing forests and their natural resources.",
+        "item3": "Supports the regeneration of degraded areas.",
+        "item4": "Develops low-impact infrastructure, including treehouses.",
+        "item5": "Provides the non-profit framework for the project's environmental and social mission."
       },
       "list2": {
-        "item1": "Lease land.",
-        "item2": "Regenerate mixed forest on",
-        "item3": "Harvest non-timber products",
-        "item4": "Harvests are transferred.",
-        "item5": "Distributes dividends to members."
+        "item1": "Leases land to develop diverse agroforestry systems.",
+        "item2": "Establishes mixed-species forest and agricultural areas.",
+        "item3": "Manages the cultivation and harvesting of non-timber forest products.",
+        "item4": "Develops productive activities in collaboration with local communities.",
+        "item5": "Connects ecological development with sustainable economic activities."
       },
-      "footer": "Here’s how two paths become one shared goal: maximum impact for the rainforest."
-    },
-    "section4": {
-      "title": "Why tree-based structures?",
-      "subtitle": "The rainforest is to become an experience.",
-      "p1": "A small portion of the surfaces acquired by terra utopia is used for nature-adjacent treehouses.",
-      "p2": "We need living space for visitors, workers, and residents. Rental income is just as vital to the overall project as a constant presence that safeguards against overexploitation.",
-      "p3": "Nature, local communities, and guests all build value together."
-    },
-    "section5": {
-      "title": "The Land-Dollar",
-      "subtitle": "Ballot of the Rainforest.",
-      "p3": "Real value and regenerative growth, not exploitation and destruction.",
-      "p1": "More powerful than choosing political representatives is the choice of what we use our money for.",
-      "p2": "The Land-Dollar symbolizes our regenerative economic model, offering an alternative to predominantly destructive economies through Reforestal."
+      "footer": "Here’s how two paths become one shared goal: maximum impact for the rainforest.",
+      "card1": {
+        "subtitle": "Land Protection & Project Development"
+      },
+      "card2": {
+        "subtitle": "Agroforestry & Regenerative Development"
+      }
     },
     "cta": {
-      "title": "Reforestal is launching soon",
-      "p1": "The cooperative is currently in the process of being established.",
-      "p2": "If you'd still like to get involved, you can become a member of terra utopia and follow us on social media.",
-      "btn1": "Join as a Member",
-      "btn2": "Reforestal"
+      "title": "Your Land Dollar. See It in Action.",
+      "subtitle": "Curious about how it works? Explore the system in real time and discover how your Land Dollar connects participants through a unique referral network.",
+      "btn": "See How It Works"
     },
     "seo": {
       "title": "Reforestal | Amazon Regeneration & Agroforestry in Ecuador",
@@ -3331,7 +3319,7 @@
         "body": "Communities of Pastaza, Ecuador: Amazonian chakra with native species, fine-aroma cacao and vanilla."
       },
       "n2": {
-        "title": "Teamwork with {{partner}}",
+        "title": "Teamwork with terra utopia e.V",
         "body": "Two complementary paths: {{partner}} drives environmental education and secures the first forest areas in Ecuador; Reforestal weaves the community and the future agroforestry model."
       },
       "n3": {

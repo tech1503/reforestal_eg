@@ -184,7 +184,7 @@ const DashboardSection = () => {
         {/* FASE EA2 — Early Access: pionero + acceso a cofundadores + esclusa externa */}
         {isEarlyAccess && (
           <div className="flex flex-wrap items-center gap-3 rounded-2xl border border-gold/30 bg-card p-4 shadow-sm">
-            <Badge className="badge-gold-gradient border border-gold/30 px-3 py-1 text-[10px] uppercase tracking-widest">
+            <Badge className="rounded-full bg-gold/15 px-3 py-1 text-[10px] font-black uppercase tracking-widest text-gold border border-gold/30">
               {t('ea2.badge.pioneer', 'Pionero Early Access')}
             </Badge>
             <p className="min-w-[200px] flex-1 text-xs text-muted-foreground">
@@ -215,7 +215,7 @@ const DashboardSection = () => {
         >
           <div className="text-center sm:text-left">
             <motion.div initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} transition={{ delay: 0.1 }}>
-              <Badge className="badge-gold-gradient shadow-sm mb-3 uppercase tracking-widest px-3 py-1 font-extrabold">
+              <Badge className="rounded-full bg-gold/15 px-3 py-1 text-[10px] font-black uppercase tracking-widest text-gold border border-gold/30">
                 {isEarlyAccess ? t('ea2.badge.pioneer', 'Pionero Early Access') : t('dashboard.status.verified', 'Socio Activo')}
               </Badge>
             </motion.div>

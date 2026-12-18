@@ -75,15 +75,6 @@ const Sidebar = ({ activeSection, setActiveSection, isOpen, onClose }) => {
       translationKey: 'navigation.profile'
     },
     {
-      // UI-2.2 — Participaciones y Tramos también con candado EA (isSectionLocked('tranches'))
-      id: 'tranches',
-      label: t('navigation.tranches'),
-      icon: Landmark,
-      locked: isSectionLocked('tranches'),
-      href: `${basePath}/tranches`,
-      translationKey: 'navigation.tranches'
-    },
-  {
       id: 'wallet',
       label: t('navigation.wallet'),
       icon: Wallet,
@@ -98,6 +89,40 @@ const Sidebar = ({ activeSection, setActiveSection, isOpen, onClose }) => {
       locked: false,
       href: `${basePath}/myzel`,
       translationKey: 'navigation.myzel'
+    },
+    {
+      id: 'quests',
+      label: t('navigation.quests'),
+      icon: Award,
+      locked: false,
+      href: `${basePath}/quests`,
+      translationKey: 'navigation.quests'
+    },
+    {
+      id: 'skilltree',
+      label: t('navigation.skilltree', 'Skill-Tree'),
+      icon: Network,
+      locked: false,
+      href: `${basePath}/skilltree`,
+      translationKey: 'navigation.skilltree'
+    },
+    {
+      // FASE EA2 — Cofundadores + ranking pionero (siempre disponible en Early Access)
+      id: 'cofounders',
+      label: t('navigation.cofounders', 'Cofundadores'),
+      icon: Rocket,
+      locked: false,
+      href: `${basePath}/cofounders`,
+      translationKey: 'navigation.cofounders'
+    },
+    {
+      // UI-2.2 — Participaciones y Tramos también con candado EA (isSectionLocked('tranches'))
+      id: 'tranches',
+      label: t('navigation.tranches'),
+      icon: Landmark,
+      locked: isSectionLocked('tranches'),
+      href: `${basePath}/tranches`,
+      translationKey: 'navigation.tranches'
     },
     {
       id: 'trueque',
@@ -124,22 +149,6 @@ const Sidebar = ({ activeSection, setActiveSection, isOpen, onClose }) => {
       translationKey: 'navigation.serendipity'
     },
     {
-      id: 'quests',
-      label: t('navigation.quests'),
-      icon: Award,
-      locked: false,
-      href: `${basePath}/quests`,
-      translationKey: 'navigation.quests'
-    },
-    {
-      id: 'skilltree',
-      label: t('navigation.skilltree', 'Skill-Tree'),
-      icon: Network,
-      locked: false,
-      href: `${basePath}/skilltree`,
-      translationKey: 'navigation.skilltree'
-    },
-    {
       id: 'field_pioneer',
       label: t('navigation.field_pioneer', 'Feld-Pionier D2D'),
       icon: ShieldCheck,
@@ -155,15 +164,7 @@ const Sidebar = ({ activeSection, setActiveSection, isOpen, onClose }) => {
       href: `${basePath}/founding_members`,
       translationKey: 'navigation.founding_members'
     },
-    {
-      // FASE EA2 — Cofundadores + ranking pionero (siempre disponible en Early Access)
-      id: 'cofounders',
-      label: t('navigation.cofounders', 'Cofundadores'),
-      icon: Rocket,
-      locked: false,
-      href: `${basePath}/cofounders`,
-      translationKey: 'navigation.cofounders'
-    },
+   
   ];
 
   const handleNavigation = (item) => {

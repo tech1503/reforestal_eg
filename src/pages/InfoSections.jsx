@@ -19,8 +19,6 @@ const InfoSections = () => {
     { id: 1, icon: <HeartHandshake className="w-5 h-5 text-[#8F6B19]" /> },
     { id: 2, icon: <Sprout className="w-5 h-5 text-[#8F6B19]" /> },
     { id: 3, icon: <ShieldCheck className="w-5 h-5 text-[#8F6B19]" /> },
-    { id: 4, icon: <BarChart3 className="w-5 h-5 text-[#8F6B19]" /> },
-    { id: 5, icon: <Coins className="w-5 h-5 text-[#8F6B19]" /> }
   ];
  
   return (
@@ -121,7 +119,7 @@ const InfoSections = () => {
 
           <div className="space-y-6 order-1 lg:order-2">
             <motion.div initial={{ opacity: 0, x: -30 }} whileInView={{ opacity: 1, x: 0 }} viewport={{ once: true }}>
-              <div className="inline-flex items-center gap-2 text-darkBgDeep font-bold tracking-widest text-xs uppercase mb-6 bg-gold px-4 py-2 rounded-full shadow-glow">
+              <div className="inline-flex items-center gap-2 text-darkBgDeep font-bold tracking-widest text-xs uppercase mb-6 bg-gradient-gold px-4 py-2 rounded-full shadow-glow">
                 <Coins size={18} />
                 <span>{t('info.symbol_section.badge', 'Land-Dollar')}</span>
               </div>
@@ -136,7 +134,7 @@ const InfoSections = () => {
               </p>
               <Button
                 onClick={() => navigate('/auth')}
-                className="mt-4 h-auto py-4 px-8 rounded-full bg-gradient-gold text-[#063127] font-bold hover:scale-105 shadow-glow-lg transition-all text-base"
+                className="mt-4 h-auto py-4 px-8 rounded-full bg-gradient-gold text-foreground font-bold hover:scale-105 shadow-glow-lg transition-all text-base"
               >
                 {t('info.symbol_section.cta', 'Get My Digital Land Dollar')} <ArrowRight className="ml-2 w-5 h-5 inline-block" />
               </Button>

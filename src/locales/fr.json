@@ -147,9 +147,9 @@
       "title_pre": "Un objectif commun aux côtés de",
       "independence": "Nous travaillons main dans la main avec l'association à but non lucratif : elle porte l'éducation environnementale et sécurise de véritables terres forestières en Équateur pour les préserver, tandis que Reforestal tisse la communauté et le modèle agroforestier avec les familles de Pastaza. Envie de soutenir la protection directe de la forêt dès aujourd'hui ? Découvrez leur action sur leurs canaux officiels :",
       "no_points": "Votre soutien va directement à l'action indépendante du projet partenaire et n'octroie ni Points ni XP sur Reforestal.",
-      "website": "Découvrir le partenaire",
-      "paypal": "Faire un don PayPal",
-      "betterplace": "Soutenir sur betterplace.org"
+      "website": "Découvrir terra utopia e.V.",
+      "paypal": "Faire un don",
+      "betterplace": "Soutenir la campagne"
     },
     "auth": {
       "gdpr": "J’accepte que, à l’avenir, mon profil et mon graphe de réseau soient transférés vers Reforestal eG en constitution (RGPD). Plateforme gratuite : sans paiements ni abonnements.",
@@ -1861,12 +1861,12 @@
     "badge_knowledge": "Base de Connaissances",
     "faq_title": "Foire Aux Questions",
     "faq_subtitle": "Comprenez comment nous transformons la conservation en un modèle économique véritablement durable.",
-    "faq_q1": "Pourquoi le bénévolat et les contributions ponctuelles ne suffisent-ils pas à renforcer l'Amazonie ?",
-    "faq_a1": "La déforestation n'est pas seulement un problème de manque de conscience environnementale ; c'est une question de survie économique. Les gardiens de la forêt font face à un dilemme extrême : vivre avec 20 dollars par mois ou accepter des offres extractivistes de 10 000 dollars. Chez Reforestal, nous comprenons qu'on ne peut protéger la jungle sans protéger l'économie de ceux qui y vivent.",
-    "faq_q2": "Qu'est-ce que le Chakra amazonien et comment génère-t-il de la rentabilité ?",
-    "faq_a2": "Le Chakra est un écosystème productif résilient où des espèces comme le cacao et la vanille poussent aux côtés de plantes qui régénèrent la forêt. La rentabilité découle de la productivité biologique : une grande biodiversité se traduit par une stabilité économique.",
-    "faq_q3": "Comment garantissez-vous la transparence et minimisez-vous les risques ?",
-    "faq_a3": "Nous opérons sous le statut de coopérative allemande (eG), ce qui exige des audits externes et garantit que chaque membre a voix au chapitre. Nous atténuons les risques climatiques, biologiques, financiers et sociaux.",
+    "faq_q1": "Pourquoi les dons et le bénévolat ne suffisent-ils pas à freiner la déforestation en Amazonie ?",
+    "faq_a1": "La déforestation répond également à une réalité économique : pour de nombreuses familles, préserver la forêt doit être compatible avec la génération de revenus. C’est pourquoi, chez Reforestal, nous travaillons aux côtés des communautés de Pastaza afin de concilier la conservation de l’Amazonie avec des opportunités productives et économiques locales.",
+    "faq_q2": "Qu'est-ce qu'une « chakra » amazonienne et comment concilie-t-elle biodiversité et production ?",
+    "faq_a2": "La « chakra » est un système ancestral de production agroforestale propre à l'Amazonie. On y trouve, côte à côte, des espèces indigènes et des cultures telles que le cacao fin aromatique et la vanille, alliant biodiversité, savoirs ancestraux et activité productive au sein d'un même espace. Chez Reforestal, ce modèle inspire notre manière de créer des écosystèmes productifs, en collaboration avec les communautés de l'Amazonie équatorienne.",
+    "faq_q3": "Quels sont les risques du projet et comment Reforestal garantit-elle la transparence ?",
+    "faq_a3": "Comme tout projet agroforestier, Reforestal est exposé à des risques climatiques, biologiques, économiques et opérationnels. C'est pourquoi la transparence concernant le modèle, son fonctionnement et la mesure de l'impact est fondamentale. La structure participative fait partie du modèle organisationnel prévu et prévoit des mécanismes de supervision et d'audit, conformément à la réglementation applicable.",
     "faq_q4": "Comment l'impact réel de Reforestal est-il mesuré ?",
     "faq_a4": "Notre mesure de succès n'est pas de compter les arbres individuels qui pourraient être coupés plus tard. Au lieu de cela, nous mesurons l'étendue totale de l'écosystème en régénération, validé en externe.",
     "faq_q5": "Qu'est-ce que le Land-Dollar ?",
@@ -2266,17 +2266,15 @@
   },
   "pageDe": {
     "hero": {
-      "title": "Les m²-Dollars créent de la forêt",
-      "subtitle": "Reforestal et terra utopia régénèrent ensemble des écosystèmes forestiers. Reforestal offre à ses membres une participation aux récoltes comme le cacao, le bambou et la vanille, tandis que terra utopia régénère à 100 % dans une logique d’intérêt général.",
-      "btn": "Soutenir terra utopia",
-      "btn2": "Transfère ton engagement",
-      "btn3": "Maintenant, sécurise des surfaces"
+      "title": "Une nouvelle mesure de la valeur. Enracinée dans la terre.",
+      "subtitle": "Le Land Dollar représente une autre façon de comprendre la valeur : une valeur enracinée dans la terre et dans les écosystèmes créés grâce à Reforestal. En reliant la valeur à une surface terrestre mesurable, il offre une perspective symbolique sur un modèle de développement régénératif.",
+      "cta": "Voir comment ça marche"
     },
     "section1": {
-      "title": "Quel est l'impact de ta contribution ?",
-      "subtitle": "Chaque euro arrive à destination !",
-      "p1": "Tout ce qui est contribué est destiné à notre premier grand projet agroforestier en Amazonie : acquisition de surfaces, outils et financement du travail nécessaire.",
-      "p2": "Au début, une planification détaillée est établie en collaboration avec nos expertes locales : les communautés indigènes et nos ingénieures forestières."
+      "title": "Que rend possible ta contribution ?",
+      "subtitle": "Soutenir une vision à long terme pour l'Amazonie.",
+      "p1": "Ta contribution soutient le développement de Reforestal en Amazonie équatorienne et aide à établir les conditions permettant à des écosystèmes divers de se développer et de prospérer. Grâce à la gestion des terres, à l'agroforesterie et à la collaboration avec les communautés locales, chaque contribution devient partie intégrante d'un processus plus large de développement écologique.",
+      "closing": "Un engagement à long terme qui va au-delà de la plantation d'arbres isolés."
     },
     "section2": {
       "p1": "Reforestal est encore en phase de création.",
@@ -2288,41 +2286,31 @@
       "title": "Quels rôles jouent terra utopia et Reforestal ?",
       "subtitle": "Un objectif commun – des approches différentes",
       "list1": {
-        "item1": "Achète des surfaces.",
-        "item2": "Protège les écosystèmes forestiers existants.",
-        "item3": "Régénère les écosystèmes",
-        "item4": "Construit des cabanes dans les arbres à intervention minimale.",
-        "item5": "N'a pas pour but de réaliser des profits."
+        "item1": "Acquiert et sécurise des terres pour une conservation à long terme.",
+        "item2": "Protège les forêts existantes et leurs ressources naturelles.",
+        "item3": "Soutient la régénération des zones dégradées.",
+        "item4": "Développe des infrastructures à faible impact, dont des cabanes dans les arbres.",
+        "item5": "Fournit le cadre à but non lucratif de la mission environnementale et sociale du projet."
       },
       "list2": {
-        "item1": "Loue des surfaces.",
-        "item2": "Régénère une forêt mixte.",
-        "item3": "Récolte de produits non ligneux",
-        "item4": "Transfère les récoltes.",
-        "item5": "Distribue des dividendes aux membres."
+        "item1": "Loue des terres pour développer divers systèmes agroforestiers.",
+        "item2": "Établit des zones forestières et agricoles à espèces mixtes.",
+        "item3": "Gère la culture et la récolte de produits forestiers non ligneux.",
+        "item4": "Développe des activités productives en collaboration avec les communautés locales.",
+        "item5": "Relie le développement écologique à des activités économiques durables."
       },
-      "footer": "Ainsi, deux chemins convergent vers un objectif commun : un impact maximal pour la forêt tropicale."
-    },
-    "section4": {
-      "title": "Pourquoi des maisons dans les arbres ?",
-      "subtitle": "La forêt tropicale doit devenir une expérience tangible.",
-      "p1": "Une petite partie des surfaces acquises par terra utopia est dédiée à des cabanes dans les arbres en harmonie avec la nature.",
-      "p2": "Nous avons besoin d’espaces d’hébergement pour les visiteurs, les travailleurs et les habitants. Les revenus locatifs sont tout aussi essentiels au projet global qu’une présence constante, qui protège contre l’exploitation abusive.",
-      "p3": "Ainsi, la nature, les populations locales et les invités en profitent tous de manière équitable."
-    },
-    "section5": {
-      "title": "La Terre-Dollar",
-      "subtitle": "Bulletin de vote de la forêt.",
-      "p1": "Plus puissant que le choix de nos représentants politiques est le choix de l'usage que nous faisons de notre argent.",
-      "p2": "Le Land-Dollar symbolise notre modèle économique régénératif, qui, grâce à Reforestal, propose une alternative à l’économie majoritairement destructive.",
-      "p3": "Valeurs réelles et croissance régénérative, plutôt qu’exploitation et destruction."
+      "footer": "Ainsi, deux chemins convergent vers un objectif commun : un impact maximal pour la forêt tropicale.",
+      "card1": {
+        "subtitle": "Protection des terres & développement du projet"
+      },
+      "card2": {
+        "subtitle": "Agroforesterie & développement régénératif"
+      }
     },
     "cta": {
-      "title": "Reforestal démarre bientôt.",
-      "p1": "La coopérative est actuellement en cours de création.",
-      "p2": "Si tu souhaites malgré tout t’engager dès maintenant, tu peux devenir membre de terra utopia et nous suivre sur les réseaux sociaux.",
-      "btn1": "Deviens membre",
-      "btn2": "Reforestal"
+      "title": "Ton Land Dollar. Vois-le en action.",
+      "subtitle": "Curieux de savoir comment ça marche ? Explore le système en temps réel et découvre comment ton Land Dollar connecte les participants grâce à un réseau de parrainage unique.",
+      "btn": "Voir comment ça marche"
     },
     "seo": {
       "title": "Reforestal | Régénération Amazonienne & Chakra en Équateur",
@@ -3331,7 +3319,7 @@
         "body": "Communautés de Pastaza, Équateur : chakra amazonienne avec espèces natives, cacao fin d’arôme et vanille."
       },
       "n2": {
-        "title": "Travail d’équipe avec {{partner}}",
+        "title": "Travail d’équipe avec terra utopia e.V",
         "body": "Deux voies complémentaires : {{partner}} encourage l’éducation environnementale et sécurise les premières zones de forêt en Équateur ; Reforestal tisse la communauté et le futur modèle agroforestier."
       },
       "n3": {

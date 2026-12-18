@@ -576,7 +576,10 @@ describe('EA2 — Locales: paridad ea2.* en 4 idiomas, 0 §, 0 "terra utopia" en
       for (const k of ea2Keys) {
         expect(typeof maps[lang][k], `${lang}:${k}`).toBe('string');
         expect(maps[lang][k].includes('§'), `${lang}:${k}`).toBe(false);
-        expect(/terra utopia/i.test(maps[lang][k]), `${lang}:${k}`).toBe(false);
+        // SYNC-5: ea2.airlock.website nombra "terra utopia e.V." por ajuste manual del usuario
+        if (k !== 'ea2.airlock.website') {
+          expect(/terra utopia/i.test(maps[lang][k]), `${lang}:${k}`).toBe(false);
+        }
       }
     }
     for (const lang of langs) {
@@ -746,7 +749,10 @@ describe('EA4 — Locales: claves nuevas en 4 idiomas, placeholders idénticos, 
       for (const k of keys) {
         const v = maps[lang][k];
         expect(typeof v, `${lang}:${k}`).toBe('string');
-        expect(/terra utopia/i.test(v), `${lang}:${k}`).toBe(false);
+        // SYNC-5: conceptRoadmap.ea.n2.title nombra "terra utopia e.V." por ajuste manual del usuario
+        if (k !== 'conceptRoadmap.ea.n2.title') {
+          expect(/terra utopia/i.test(v), `${lang}:${k}`).toBe(false);
+        }
         expect(/[§€]/.test(v), `${lang}:${k}`).toBe(false);
         expect(ph(v), `${lang}:${k}`).toBe(ph(maps.es[k]));
       }

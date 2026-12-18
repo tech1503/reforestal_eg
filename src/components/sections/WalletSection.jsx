@@ -779,7 +779,7 @@ export default function WalletSection() {
                       size="sm"
                       onClick={() => handleBuyShopItem(item)}
                       disabled={!!busy || (needsSlot && (!shopSlotPick || shopSlots.length === 0)) || (needsMission && !shopMissionPick)}
-                      className="mt-3 h-9 w-full bg-gradient-gold-brand text-[#063127] font-black text-xs hover:brightness-110"
+                      className="mt-3 h-9 w-full bg-gradient-gold-brand text-white font-black text-xs hover:brightness-110"
                     >
                       {busy === `shop:${item.id}` ? <Loader2 size={13} className="animate-spin" /> : <ShoppingBag size={13} className="mr-1.5" />}
                       {t('r4.shop.buy', 'Comprar con Puntos')}

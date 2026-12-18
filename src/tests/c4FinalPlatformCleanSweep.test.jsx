@@ -131,7 +131,9 @@ describe('C4 — wiring FGO de las secciones secundarias', () => {
     expect(visible).toContain('pEventLabelKey');
     expect(visible).not.toContain("from('gamification_history')");
     expect(visible).toContain('profile_bonus_claimed');
-    expect(visible).toContain('coop_membership_status');
+    // SYNC-5: el bloque de estado FGO quedó comentado por ajuste manual del usuario
+    // en ProfileSettings.jsx → se verifica sobre el fuente crudo, no el visible.
+    expect(src).toContain('coop_membership_status');
     expect(visible.match(LEGACY_FROM_RE)).toBeNull();
   });
 
