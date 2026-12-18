@@ -327,8 +327,8 @@ describe('SYNC-5 — Admin Phase7Missions: cabecera #N · tipo + pestañas ES|DE
       }
       throw new Error('network');
     });
-    const oldFetch = global.fetch;
-    global.fetch = fetchMock;
+    const oldFetch = globalThis.fetch;
+    globalThis.fetch = fetchMock;
     try {
       const { default: Phase7Missions } = await import('@/components/admin/phase7/Phase7Missions');
       render(<MemoryRouter><Phase7Missions /></MemoryRouter>);
@@ -346,7 +346,7 @@ describe('SYNC-5 — Admin Phase7Missions: cabecera #N · tipo + pestañas ES|DE
       expect(screen.getAllByText(/#1 ·/).length).toBeGreaterThanOrEqual(1);
       expect(screen.getAllByText(/#1 ·/).some((el) => el.textContent.includes(tMock('mission.block_type.star_barometer')))).toBe(true);
     } finally {
-      global.fetch = oldFetch;
+      globalThis.fetch = oldFetch;
     }
   }, 30000);
 });
@@ -370,10 +370,10 @@ describe('SYNC-5 — missionAutoTranslator: fallback online resiliente', () => {
     for (const c of chunkText(long)) expect(c.length).toBeLessThanOrEqual(380);
 
     const edgeDown = { functions: { invoke: () => Promise.resolve({ data: null, error: { message: '404' } }) } };
-    const oldFetch = global.fetch;
+    const oldFetch = globalThis.fetch;
     try {
       // 1) MyMemory OK → provider mymemory, glosario protegido
-      global.fetch = vi.fn(async (url) => {
+      globalThis.fetch = vi.fn(async (url) => {
         const q = new URL(String(url)).searchParams.get('q') || '';
         return { ok: true, json: async () => ({ responseData: { translatedText: `DE(${q})` } }) };
       });
@@ -388,7 +388,7 @@ describe('SYNC-5 — missionAutoTranslator: fallback online resiliente', () => {
       expect(r1.translations.es.title).toBe('Hola Myzel');
 
       // 2) MyMemory caído → respaldo Google gtx
-      global.fetch = vi.fn(async (url) => {
+      globalThis.fetch = vi.fn(async (url) => {
         const u = String(url);
         if (u.includes('mymemory')) return { ok: false, status: 429 };
         const q = new URL(u).searchParams.get('q') || '';
@@ -402,7 +402,7 @@ describe('SYNC-5 — missionAutoTranslator: fallback online resiliente', () => {
       expect(r2.provider).toBe('mymemory');
       expect(r2.translations.fr.title).toBe('GTX(Hola)');
     } finally {
-      global.fetch = oldFetch;
+      globalThis.fetch = oldFetch;
     }
   }, 30000);
 });

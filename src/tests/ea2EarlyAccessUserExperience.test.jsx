@@ -191,14 +191,18 @@ vi.mock('framer-motion', async () => {
     useSpring: (v) => motionValue(typeof v === 'object' && v !== null && 'get' in v ? v.get() : v),
     useMotionValueEvent: () => {},
     animate: () => ({ stop: () => {}, then: (res) => Promise.resolve().then(res) }),
-    useTransform: (v) => motionValue(0),
+    useTransform: () => motionValue(0),
   };
 });
 
 // EA5 — Sheet ligero para renderizar UserNotificationCenter en jsdom
 vi.mock('@/components/ui/sheet', async () => {
   const React = await import('react');
-  const el = (tag) => ({ children }) => React.createElement(tag, null, children);
+  const el = (tag) => {
+    const MockSheetEl = ({ children }) => React.createElement(tag, null, children);
+    MockSheetEl.displayName = `MockSheetEl(${tag})`;
+    return MockSheetEl;
+  };
   return {
     Sheet: ({ children }) => React.createElement(React.Fragment, null, children),
     SheetTrigger: ({ children }) => React.createElement(React.Fragment, null, children),

@@ -169,7 +169,7 @@ describe('R5-A — Archivo GoBD inmutable + verificación SHA-256', () => {
     expect(c).toContain('GOBD_DOCUMENT_NOT_FOUND');
     // el formato hex SHA-256 de Postgres equivale al digest hex de Node sobre el mismo texto (UTF-8)
     const payload = JSON.stringify({ doc: 'X', n: 1 });
-    const nodeHex = crypto.createHash('sha256').update(Buffer.from(payload, 'utf8')).digest('hex');
+    const nodeHex = crypto.createHash('sha256').update(globalThis.Buffer.from(payload, 'utf8')).digest('hex');
     expect(nodeHex).toMatch(/^[0-9a-f]{64}$/);
     expect(sinComentarios).toContain("'sha256'");
   });

@@ -37,4 +37,9 @@ export default [
         },
     },
     { files: ['tools/**/*.js', 'tailwind.config.js'], languageOptions: { globals: globals.node } },
+    // Tests: habilitar entorno node (globalThis, Buffer, process, etc.) para evitar falsos no-undef
+    {
+        files: ['src/tests/**/*.{js,jsx}'],
+        languageOptions: { globals: { ...globals.node } },
+    },
 ];
