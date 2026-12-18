@@ -16,6 +16,7 @@ import ThemeSwitcher from '@/components/ThemeSwitcher';
 import { supabase } from '@/lib/customSupabaseClient';
 import { useSystemConfig } from '@/contexts/SystemConfigContext';
 import { readAttribution } from '@/utils/phase4Phygital';
+import { attachQrAttributionFromStorage } from '@/services/phygitalService';
 import logoDorado from '@/assets/icons/Logo-Reforestal-1.svg';
 
 const AuthScreen = () => {
@@ -105,6 +106,7 @@ const AuthScreen = () => {
       if (isLogin) {
         const { error } = await signIn(email, password);
         if (error) throw error;
+        attachQrAttributionFromStorage(); // ea11: atribución QR post-login (segundo plano)
         toast({ title: t('auth.welcome'), description: t('auth.welcome_message', "Successfully signed in.") });
       } else {
         // C6 — el formulario de alta entrega el código de invitación persistido
@@ -112,6 +114,7 @@ const AuthScreen = () => {
         const inviteCode = readAttribution()?.code || null;
         const { data, error } = await signUp(email, password, name, nickname, inviteCode);
         if (error) throw error;
+        attachQrAttributionFromStorage(); // ea11: atribución QR tras registro (segundo plano)
         // FASE EA2 — tras autenticar: sella origen (?src=) + consentimiento RGPD (emite 0 P / 0 €)
         if (isEarlyAccess) {
           try {

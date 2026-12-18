@@ -42,3 +42,7 @@ src/locales/*.bak
 scripts/supabase-database.sql
 _locale_cleanup.cjs
 
+# Clonación Staging→Prod: dumps y semillas temporales (pueden contener datos)
+supabase/.temp/
+*.dump.sql
+

@@ -3457,7 +3457,13 @@
       "last_batch": "Latest codes created ({{n}})",
       "token_ok": "Token updated",
       "activated": "Campaign activated",
-      "deactivated": "Campaign deactivated"
+      "deactivated": "Campaign deactivated",
+      "metrics": "QR metrics",
+      "scans": "Scans",
+      "unique_visitors": "Uniques",
+      "registrations": "Registrations",
+      "last_scan": "Last scan",
+      "never": "never"
     },
     "users": {
       "title": "Direct member, gifts, quests & cooperative-status management",

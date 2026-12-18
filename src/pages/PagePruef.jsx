@@ -13,7 +13,7 @@ import { useNavigate } from 'react-router-dom';
 import { ClipboardCheck, Sprout, ArrowRight, Lock, ShieldCheck } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import LanguageSwitcher from '@/components/ui/LanguageSwitcher';
-import { LAND_DOLLAR_ASPECT, appUrlFor } from '@/utils/phase4Phygital';
+import { LAND_DOLLAR_ASPECT, setCanonicalUrl } from '@/utils/phase4Phygital';
 import { useQrAttribution } from '@/hooks/useQrAttribution';
 import { useSystemConfig } from '@/contexts/SystemConfigContext';
 import { ruleNum } from '@/utils/phase95SystemConfig';
@@ -29,6 +29,8 @@ const PagePruef = () => {
 
   // Conexión real con el motor de atribución/campaña
   const resolved = useQrAttribution('pruef');
+  // ea11: canonical dinámico de producción (sin texto técnico visible)
+  React.useEffect(() => { setCanonicalUrl('pruef'); }, []);
   const { config } = useSystemConfig();
   const reservedDm2 = ruleNum(config, 'day1_initial_reserved_dm2', 1);
 
@@ -92,9 +94,6 @@ const PagePruef = () => {
             {t('pageQr.cta_root', 'Enraizar mi 1 dm² ahora')}
             <ArrowRight className="ml-2 h-5 w-5" />
           </Button>
-          <p className="mt-4 text-[11px] font-bold uppercase tracking-[0.2em] text-[#A3C9A8]/80">
-            {t('pageQr.url_note', 'Enlace canónico: {{url}}', { url: appUrlFor('pruef') })}
-          </p>
         </motion.div>
       </section>
 

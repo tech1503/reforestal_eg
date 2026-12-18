@@ -3457,7 +3457,13 @@
       "last_batch": "Zuletzt erstellte Codes ({{n}})",
       "token_ok": "Token aktualisiert",
       "activated": "Kampagne aktiviert",
-      "deactivated": "Kampagne deaktiviert"
+      "deactivated": "Kampagne deaktiviert",
+      "metrics": "QR-Metriken",
+      "scans": "Scans",
+      "unique_visitors": "Eindeutige",
+      "registrations": "Registrierungen",
+      "last_scan": "Letzter Scan",
+      "never": "nie"
     },
     "users": {
       "title": "Direktverwaltung von Mitgliedern, Geschenken, Missionen & Kooperationsstatus",

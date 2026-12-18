@@ -6,9 +6,11 @@ import { Loader2, QrCode, Download } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 // IMPORTAMOS EL GENERADOR
 import { generateLandDollarWithQR } from '@/utils/landDollarGenerator';
+import { publicUrlFor } from '@/utils/phase4Phygital'; // ea11: URL pública siempre www.reforest.al (nunca localhost)
 
 const LandDollarsTable = () => {
     const [data, setData] = useState([]);
+    const [qrStats, setQrStats] = useState({}); // ea11: admin_get_qr_analytics por raw_code
     const [loading, setLoading] = useState(true);
     // ESTADO NUEVO PARA LA DESCARGA
     const [downloadingId, setDownloadingId] = useState(null);
@@ -21,6 +23,13 @@ const LandDollarsTable = () => {
                 .select('*, profiles:first_claimed_by_user_id(name, email)')
                 .order('created_at', { ascending: false });
             setData(res || []);
+            // ea11: métricas QR (escaneos / únicos / registros / último escaneo)
+            try {
+                const { data: qr } = await supabase.rpc('admin_get_qr_analytics');
+                const map = {};
+                for (const row of qr || []) map[String(row.raw_code || '').toLowerCase()] = row;
+                setQrStats(map);
+            } catch { /* ea11 aún no desplegada: métricas en 0 */ }
             setLoading(false);
         };
         
@@ -64,13 +73,20 @@ const LandDollarsTable = () => {
                         <TableHead>Value</TableHead>
                         <TableHead>Status</TableHead>
                         <TableHead>Ref Code</TableHead>
+                        <TableHead>URL pública</TableHead>
+                        <TableHead className="text-center">Escaneos</TableHead>
+                        <TableHead className="text-center">Únicos</TableHead>
+                        <TableHead className="text-center">Registros</TableHead>
+                        <TableHead>Último escaneo</TableHead>
                         <TableHead className="text-right">Digital Assets</TableHead>
                     </TableRow>
                 </TableHeader>
                 <TableBody>
                     {data.length === 0 ? (
-                        <TableRow><TableCell colSpan={5} className="text-center py-8 text-slate-500">No assets issued.</TableCell></TableRow>
-                    ) : data.map((row) => (
+                        <TableRow><TableCell colSpan={10} className="text-center py-8 text-slate-500">No assets issued.</TableCell></TableRow>
+                    ) : data.map((row) => {
+                        const s = qrStats[String(row.short_code || '').toLowerCase()] || null; // ea11
+                        return (
                         <TableRow key={row.id}>
                             <TableCell>
                                 <div className="font-medium">{row.profiles?.name || 'Guest User'}</div>
@@ -83,6 +99,11 @@ const LandDollarsTable = () => {
                                 </Badge>
                             </TableCell>
                             <TableCell className="font-mono text-xs">{row.short_code}</TableCell>
+                            <TableCell className="font-mono text-[10px] text-slate-500">{row.short_code ? publicUrlFor(row.short_code) : '—'}</TableCell>
+                            <TableCell className="text-center font-bold">{s ? s.total_scans : 0}</TableCell>
+                            <TableCell className="text-center text-slate-500">{s ? s.unique_visitors : 0}</TableCell>
+                            <TableCell className="text-center font-bold text-emerald-600">{s ? s.registrations_count : 0}</TableCell>
+                            <TableCell className="text-[10px] text-slate-500 whitespace-nowrap">{s?.last_scanned_at ? new Date(s.last_scanned_at).toLocaleString() : 'nunca'}</TableCell>
                             <TableCell className="text-right">
                                 <div className="flex justify-end gap-2">
                                     {/* Botón de Descarga Añadido */}
@@ -112,7 +133,7 @@ const LandDollarsTable = () => {
                                 </div>
                             </TableCell>
                         </TableRow>
-                    ))}
+                    ); })}
                 </TableBody>
             </Table>
         </div>

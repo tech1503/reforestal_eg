@@ -3548,7 +3548,13 @@
       "last_batch": "Últimos códigos creados ({{n}})",
       "token_ok": "Token actualizado",
       "activated": "Campaña activada",
-      "deactivated": "Campaña desactivada"
+      "deactivated": "Campaña desactivada",
+      "metrics": "Métricas QR",
+      "scans": "Escaneos",
+      "unique_visitors": "Únicos",
+      "registrations": "Registros",
+      "last_scan": "Último escaneo",
+      "never": "nunca"
     },
     "users": {
       "title": "Gestión directa de usuarios, regalos, misiones y estado cooperativo",

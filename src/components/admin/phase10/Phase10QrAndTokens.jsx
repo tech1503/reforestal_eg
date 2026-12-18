@@ -6,7 +6,7 @@ import { useToast } from '@/components/ui/use-toast';
 import { useTranslation } from 'react-i18next';
 import { QrCode, Loader2, RefreshCw, Plus, KeyRound, Power, PowerOff, UserPlus, Layers } from 'lucide-react';
 import AdminPanelHint from '@/components/admin/AdminPanelHint';
-import { APP_URL } from '@/utils/phase4Phygital';
+import { PUBLIC_APP_URL as APP_URL } from '@/utils/phase4Phygital'; // ea11: nunca localhost en URLs públicas
 
 const inputCls = 'w-full rounded-lg border border-border bg-background px-2.5 py-1.5 text-sm text-foreground focus:border-gold focus:outline-none';
 const labelCls = 'block text-[10px] font-bold uppercase tracking-wider text-muted-foreground mb-1';
@@ -24,6 +24,7 @@ const Phase10QrAndTokens = () => {
   const { toast } = useToast();
   const [campaigns, setCampaigns] = useState([]);
   const [tokens, setTokens] = useState([]);
+  const [qrStats, setQrStats] = useState({}); // ea11: admin_get_qr_analytics por raw_code
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(null);
 
@@ -36,7 +37,7 @@ const Phase10QrAndTokens = () => {
   const fetchData = useCallback(async () => {
     setLoading(true);
     try {
-      const [camps, toks] = await Promise.all([
+      const [camps, toks, qr] = await Promise.all([
         supabase.from('campaigns_and_events')
           .select('campaign_slug, custom_headline, is_active, show_manual_sponsor_input, updated_at')
           .order('campaign_slug'),
@@ -44,11 +45,15 @@ const Phase10QrAndTokens = () => {
           .select('short_code, status, is_active, assigned_sponsor_id, first_claimed_by_user_id, created_at')
           .order('created_at', { ascending: false })
           .limit(200),
+        supabase.rpc('admin_get_qr_analytics').catch(() => ({ data: null, error: null })), // ea11
       ]);
       if (camps.error) throw camps.error;
       if (toks.error) throw toks.error;
       setCampaigns(camps.data || []);
       setTokens(toks.data || []);
+      const map = {};
+      for (const row of qr?.data || []) map[String(row.raw_code || '').toLowerCase()] = row;
+      setQrStats(map);
     } catch (e) {
       toast({ variant: 'destructive', title: t('phase9.common.error', 'Error'), description: e.message });
     } finally {
@@ -80,6 +85,24 @@ const Phase10QrAndTokens = () => {
     } finally {
       setBusy(null);
     }
+  };
+
+  // ea11: métricas QR por código (raw_code en minúsculas)
+  const statsFor = (code) => qrStats[String(code || '').toLowerCase()] || null;
+  const fmtLastScan = (s) => {
+    if (!s) return t('phase10.qr.never', 'nunca');
+    try { return new Date(s).toLocaleString(); } catch { return String(s); }
+  };
+  const qrCells = (code) => {
+    const s = statsFor(code);
+    return (
+      <>
+        <td className="px-4 py-2.5 text-center font-bold">{s ? s.total_scans : 0}</td>
+        <td className="px-4 py-2.5 text-center text-muted-foreground">{s ? s.unique_visitors : 0}</td>
+        <td className="px-4 py-2.5 text-center text-emerald-600 dark:text-emerald-300 font-bold">{s ? s.registrations_count : 0}</td>
+        <td className="px-4 py-2.5 text-[11px] text-muted-foreground whitespace-nowrap">{fmtLastScan(s?.last_scanned_at)}</td>
+      </>
+    );
   };
 
   const runTokenAction = async (action, code) => {
@@ -131,6 +154,10 @@ const Phase10QrAndTokens = () => {
               <th className="px-4 py-3">Slug</th>
               <th className="px-4 py-3">URL</th>
               <th className="px-4 py-3">Titular</th>
+              <th className="px-4 py-3 text-center">{t('phase10.qr.scans', 'Escaneos')}</th>
+              <th className="px-4 py-3 text-center">{t('phase10.qr.unique_visitors', 'Únicos')}</th>
+              <th className="px-4 py-3 text-center">{t('phase10.qr.registrations', 'Registros')}</th>
+              <th className="px-4 py-3">{t('phase10.qr.last_scan', 'Último escaneo')}</th>
               <th className="px-4 py-3 text-right">{t('phase10.qr.state', 'Estado')}</th>
             </tr>
           </thead>
@@ -140,6 +167,7 @@ const Phase10QrAndTokens = () => {
                 <td className="px-4 py-2.5 font-mono text-xs font-bold">{c.campaign_slug}</td>
                 <td className="px-4 py-2.5 font-mono text-xs text-muted-foreground">{APP_URL}/{c.campaign_slug}</td>
                 <td className="px-4 py-2.5 max-w-[260px] truncate">{c.custom_headline || '—'}</td>
+                {qrCells(c.campaign_slug)}
                 <td className="px-4 py-2.5 text-right">
                   <Switch
                     checked={!!c.is_active}
@@ -151,7 +179,7 @@ const Phase10QrAndTokens = () => {
               </tr>
             ))}
             {campaigns.length === 0 && (
-              <tr><td colSpan={4} className="px-4 py-6 text-center text-muted-foreground text-sm">{t('phase9.common.empty', 'Sin entradas')}</td></tr>
+              <tr><td colSpan={8} className="px-4 py-6 text-center text-muted-foreground text-sm">{t('phase9.common.empty', 'Sin entradas')}</td></tr>
             )}
           </tbody>
         </table>
@@ -212,6 +240,10 @@ const Phase10QrAndTokens = () => {
               <th className="px-4 py-3">URL</th>
               <th className="px-4 py-3">Status</th>
               <th className="px-4 py-3">{t('phase10.qr.claimed_by', 'Reclamado por')}</th>
+              <th className="px-4 py-3 text-center">{t('phase10.qr.scans', 'Escaneos')}</th>
+              <th className="px-4 py-3 text-center">{t('phase10.qr.unique_visitors', 'Únicos')}</th>
+              <th className="px-4 py-3 text-center">{t('phase10.qr.registrations', 'Registros')}</th>
+              <th className="px-4 py-3">{t('phase10.qr.last_scan', 'Último escaneo')}</th>
               <th className="px-4 py-3 text-right">{t('phase9.cfg.actions', 'Acciones')}</th>
             </tr>
           </thead>
@@ -226,6 +258,7 @@ const Phase10QrAndTokens = () => {
                   </span>
                 </td>
                 <td className="px-4 py-2.5 font-mono text-[10px] text-muted-foreground">{tok.first_claimed_by_user_id ? String(tok.first_claimed_by_user_id).slice(0, 8) + '…' : '—'}</td>
+                {qrCells(tok.short_code)}
                 <td className="px-4 py-2.5 text-right">
                   <div className="inline-flex gap-1.5">
                     <Button size="sm" variant="outline"
@@ -245,7 +278,7 @@ const Phase10QrAndTokens = () => {
               </tr>
             ))}
             {tokens.length === 0 && (
-              <tr><td colSpan={5} className="px-4 py-6 text-center text-muted-foreground text-sm">{t('phase10.qr.no_tokens', 'Aún no hay tokens seriados. Crea el primer lote arriba.')}</td></tr>
+              <tr><td colSpan={9} className="px-4 py-6 text-center text-muted-foreground text-sm">{t('phase10.qr.no_tokens', 'Aún no hay tokens seriados. Crea el primer lote arriba.')}</td></tr>
             )}
           </tbody>
         </table>

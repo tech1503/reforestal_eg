@@ -191,7 +191,7 @@ describe('Fase 10 — Rutas raíz y páginas QR en App.jsx', () => {
       const src = read(p);
       expect(src).toContain('useQrAttribution(');
       expect(src).toContain('LAND_DOLLAR_ASPECT');
-      expect(src).toContain('appUrlFor(');
+      expect(src).toContain('setCanonicalUrl('); // ea11: canonical dinámico prod, sin texto técnico visible
       expect(src).toContain('/golden-hour/');
     }
     expect(read('src/pages/PageStreik.jsx')).toContain("useQrAttribution('streik')");

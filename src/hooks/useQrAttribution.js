@@ -6,7 +6,7 @@
  * resolución para que la página muestre el titular de campaña.
  */
 import { useEffect, useState } from 'react';
-import { resolveQrCode } from '@/services/phygitalService';
+import { resolveQrCode, logQrScan } from '@/services/phygitalService';
 import { normalizeQrCode, persistAttribution } from '@/utils/phase4Phygital';
 
 export const useQrAttribution = (code) => {
@@ -17,6 +17,7 @@ export const useQrAttribution = (code) => {
     if (!c) return undefined;
     let cancelled = false;
     persistAttribution(c, null);
+    logQrScan(c); // ea11: escaneo dinámico sin bloquear el render
     resolveQrCode(c)
       .then((r) => {
         if (cancelled) return;

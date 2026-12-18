@@ -31,6 +31,73 @@ export const APP_URL = String(
 export const appUrlFor = (code) => `${APP_URL}/${normalizeQrCode(code)}`;
 
 // ---------------------------------------------------------------
+// PRELAUNCH-FIX ea11 — URL pública SIEMPRE de producción en Admin:
+// si APP_URL apunta a localhost/127.0.0.1 (dev), se usa el dominio real.
+// ---------------------------------------------------------------
+export const PROD_APP_URL = 'https://www.reforest.al';
+export const PUBLIC_APP_URL = /localhost|127\.0\.0\.1/i.test(APP_URL) ? PROD_APP_URL : APP_URL;
+
+/** URL pública para mostrar/copiar (nunca localhost): https://www.reforest.al/[code] */
+export const publicUrlFor = (code) => `${PUBLIC_APP_URL}/${normalizeQrCode(code)}`;
+
+/**
+ * Actualiza dinámicamente <link rel="canonical"> en document.head hacia
+ * https://www.reforest.al/[code] (SEO producción; nunca localhost).
+ */
+export const setCanonicalUrl = (code) => {
+  if (typeof document === 'undefined') return;
+  try {
+    const href = `${PROD_APP_URL}/${normalizeQrCode(code)}`;
+    let link = document.head.querySelector('link[rel="canonical"]');
+    if (!link) {
+      link = document.createElement('link');
+      link.setAttribute('rel', 'canonical');
+      document.head.appendChild(link);
+    }
+    link.setAttribute('href', href);
+  } catch { /* head no disponible (SSR/tests) */ }
+};
+
+// ---------------------------------------------------------------
+// PRELAUNCH-FIX ea11 — captura de escaneos QR (log_qr_scan):
+// clave de visitante persistente + dedup por pestaña (sessionStorage).
+// ---------------------------------------------------------------
+export const VISITOR_SESSION_KEY = 'rfr_vsk';
+export const SCAN_LOG_PREFIX = 'rfr_scan_logged_';
+
+/** Clave de sesión del visitante (localStorage rfr_vsk, 1 por navegador). */
+export const getVisitorSessionKey = () => {
+  try {
+    let k = localStorage.getItem(VISITOR_SESSION_KEY);
+    if (!k) {
+      k = (typeof crypto !== 'undefined' && crypto.randomUUID)
+        ? crypto.randomUUID()
+        : `v-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
+      localStorage.setItem(VISITOR_SESSION_KEY, k);
+    }
+    return k;
+  } catch {
+    return `anon-${Date.now()}`;
+  }
+};
+
+/** ¿Esta pestaña ya registró el escaneo de este código? */
+export const wasScanLogged = (code) => {
+  try {
+    return sessionStorage.getItem(`${SCAN_LOG_PREFIX}${normalizeQrCode(code)}`) === '1';
+  } catch {
+    return false;
+  }
+};
+
+/** Marca el código como escaneado en esta pestaña (dedup por pestaña). */
+export const markScanLogged = (code) => {
+  try {
+    sessionStorage.setItem(`${SCAN_LOG_PREFIX}${normalizeQrCode(code)}`, '1');
+  } catch { /* storage no disponible */ }
+};
+
+// ---------------------------------------------------------------
 // Router universal www.reforest.al/[code]
 // ---------------------------------------------------------------
 export const LAND_DOLLAR_SHORT_RE = /^[A-Za-z0-9]{4,5}$/;

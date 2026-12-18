@@ -1,0 +1,7 @@
+# Reforestal eG — robots.txt (producción: www.reforest.al)
+User-agent: *
+Allow: /
+Disallow: /admin
+Disallow: /dashboard
+
+Sitemap: https://www.reforest.al/sitemap.xml

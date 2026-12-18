@@ -15,7 +15,7 @@ import { useNavigate } from 'react-router-dom';
 import { Megaphone, Sprout, ArrowRight, Lock, Leaf } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import LanguageSwitcher from '@/components/ui/LanguageSwitcher';
-import { LAND_DOLLAR_ASPECT, PHYGITAL_COLORS, appUrlFor } from '@/utils/phase4Phygital';
+import { LAND_DOLLAR_ASPECT, PHYGITAL_COLORS, setCanonicalUrl } from '@/utils/phase4Phygital';
 import { useQrAttribution } from '@/hooks/useQrAttribution';
 import { useSystemConfig } from '@/contexts/SystemConfigContext';
 import { ruleNum } from '@/utils/phase95SystemConfig';
@@ -31,6 +31,8 @@ const PageStreik = () => {
 
   // Conexión real con el motor de atribución/campaña
   const resolved = useQrAttribution('streik');
+  // ea11: canonical dinámico de producción (sin texto técnico visible)
+  React.useEffect(() => { setCanonicalUrl('streik'); }, []);
   const { config } = useSystemConfig();
   const reservedDm2 = ruleNum(config, 'day1_initial_reserved_dm2', 1);
 
@@ -94,9 +96,6 @@ const PageStreik = () => {
             {t('pageQr.cta_root', 'Enraizar mi 1 dm² ahora')}
             <ArrowRight className="ml-2 h-5 w-5" />
           </Button>
-          <p className="mt-4 text-[11px] font-bold uppercase tracking-[0.2em] text-[#A3C9A8]/80">
-            {t('pageQr.url_note', 'Enlace canónico: {{url}}', { url: appUrlFor('streik') })}
-          </p>
         </motion.div>
       </section>
 

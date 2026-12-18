@@ -6,7 +6,7 @@ import { ArrowRight, Sprout } from 'lucide-react';
 import LanguageSwitcher from '@/components/ui/LanguageSwitcher';
 import { Button } from '@/components/ui/button';
 import { useQrAttribution } from '@/hooks/useQrAttribution';
-import { appUrlFor } from '@/utils/phase4Phygital';
+import { setCanonicalUrl } from '@/utils/phase4Phygital';
 
 const PageUnderscore = () => {
   const { t } = useTranslation();
@@ -14,6 +14,8 @@ const PageUnderscore = () => {
   // Fase 10: conexión real con campaigns_and_events (campaign_slug = '_')
   // + atribución persistente → /golden-hour/_ → /genesis-quest → Paso 3
   useQrAttribution('_');
+  // ea11: canonical dinámico de producción (sin texto técnico visible)
+  React.useEffect(() => { setCanonicalUrl('_'); }, []);
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-background to-gold-700 flex items-center justify-center p-6 text-white text-center">
@@ -39,9 +41,6 @@ const PageUnderscore = () => {
           {t('pageQr.cta_root', 'Enraizar mi 1 dm² ahora')}
           <ArrowRight className="ml-2 h-4 w-4" />
         </Button>
-        <p className="mt-4 text-[10px] font-bold uppercase tracking-[0.2em] text-gold-200/60">
-          {t('pageQr.url_note', 'Enlace canónico: {{url}}', { url: appUrlFor('_') })}
-        </p>
       </motion.div>
     </div>
   );

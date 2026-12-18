@@ -16,7 +16,7 @@ import { Button } from '@/components/ui/button';
 import imgPageDollar from '@/assets/vegetacion-ref-arbol.webp';
 import LanguageSwitcher from '@/components/ui/LanguageSwitcher';
 import { useQrAttribution } from '@/hooks/useQrAttribution';
-import { appUrlFor } from '@/utils/phase4Phygital';
+import { setCanonicalUrl } from '@/utils/phase4Phygital';
 
 const fadeInUp = {
   hidden: { opacity: 0, y: 40 },
@@ -46,6 +46,8 @@ const PageDollar = () => {
   // Fase 10: conexión real con campaigns_and_events (campaign_slug = '$')
   // + atribución persistente → /golden-hour/$ → /genesis-quest → Paso 3
   useQrAttribution('$');
+  // ea11: canonical dinámico de producción (sin texto técnico visible)
+  React.useEffect(() => { setCanonicalUrl('$'); }, []);
 
   // Navega al flujo de plataforma/registro conservando cualquier parámetro
   // de referido/QR presente en la URL (?ref=, ?src=, token QR, etc.)
@@ -104,9 +106,6 @@ const PageDollar = () => {
             >
               {t('pageDe.hero.cta', 'See How It Works')} <ArrowRight className="w-6 h-6" />
             </Button>
-            <p className="text-[10px] font-bold uppercase tracking-[0.25em] text-white/60">
-              {t('pageQr.url_note', 'Canonical link: {{url}}', { url: appUrlFor('$') })}
-            </p>
           </motion.div>
         </motion.div>
       </section>
@@ -199,7 +198,7 @@ const PageDollar = () => {
             >
               <div className="absolute top-0 right-0 w-32 h-32 bg-gold/5 rounded-bl-full pointer-events-none" />
               <motion.div animate={floatingAnimation}><Globe className="w-12 h-12 text-gold mb-8" /></motion.div>
-              <h3 className="text-3xl font-black text-white mb-2">Terra Utopia</h3>
+              <h3 className="text-3xl font-black text-white mb-2">terra utopia</h3>
               <p className="text-lg text-gradient-gold font-bold mb-8">
                 {t('pageDe.section3.card1.subtitle', 'Land Protection & Project Development')}
               </p>
@@ -314,7 +313,7 @@ const PageDollar = () => {
               >
                 <Button
                   onClick={goToPlatform}
-                  className="btn-gold-gradient group relative w-full rounded-full px-6 py-6 md:py-7 text-lg md:text-xl hover:scale-[1.02] transition-all duration-300"
+                  className="btn-gold-gradient bg-gradient-gold group relative w-full rounded-full px-6 py-6 md:py-7 text-lg md:text-xl hover:scale-[1.02] transition-all duration-300"
                 >
                   <span className="relative z-10 flex items-center justify-center gap-3">
                     {t('pageDe.cta.btn', 'See How It Works')}

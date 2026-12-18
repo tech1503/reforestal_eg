@@ -4,6 +4,9 @@
  * supabase/migrations/20261124010000/20000/30000/40000.
  */
 import { supabase } from '@/lib/customSupabaseClient';
+import {
+  getVisitorSessionKey, wasScanLogged, markScanLogged, readAttribution,
+} from '@/utils/phase4Phygital';
 
 const rpc = async (name, params) => {
   const { data, error } = await supabase.rpc(name, params);
@@ -13,6 +16,43 @@ const rpc = async (name, params) => {
 
 // --- Router universal www.reforest.al/[code] (anon + authenticated) -------------
 export const resolveQrCode = (code) => rpc('resolve_qr_code', { p_code: code });
+
+// --- PRELAUNCH-FIX ea11 — Analítica dinámica de escaneos QR ----------------------
+/**
+ * Registra un escaneo QR vía log_qr_scan SIN bloquear el render.
+ * Dedup por pestaña (sessionStorage rfr_scan_logged_<code>) + ventana
+ * de 10 min en servidor por (raw_code, visitor_session_key).
+ */
+export const logQrScan = (code, landingPath = null) => {
+  try {
+    const c = String(code || '').trim();
+    if (!c) return Promise.resolve(null);
+    if (wasScanLogged(c)) return Promise.resolve(null);
+    markScanLogged(c);
+    return rpc('log_qr_scan', {
+      p_code: c,
+      p_session_key: getVisitorSessionKey(),
+      p_landing_path: landingPath || (typeof window !== 'undefined' ? window.location.pathname : null),
+      p_referrer: typeof document !== 'undefined' && document.referrer ? document.referrer : null,
+    }).catch(() => null); // fire-and-forget: nunca rompe la UI
+  } catch {
+    return Promise.resolve(null);
+  }
+};
+
+/** Atribución de registro por QR (post-login / genesis-quest). */
+export const attachMyQrAttribution = (code) => rpc('attach_my_qr_attribution', { p_code: code });
+
+/** Tras registro/login: si hay atribución en storage, la envía en segundo plano. */
+export const attachQrAttributionFromStorage = () => {
+  try {
+    const code = readAttribution()?.code || null;
+    if (!code) return Promise.resolve(null);
+    return attachMyQrAttribution(code).catch(() => null);
+  } catch {
+    return Promise.resolve(null);
+  }
+};
 
 // --- Autocompletado seguro de Padrino (anon + authenticated) ----------
 export const searchSponsorNicknames = (query) => rpc('search_sponsor_nicknames', { p_query: query });

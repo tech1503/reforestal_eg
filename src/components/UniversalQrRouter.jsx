@@ -24,7 +24,7 @@ import { useTranslation } from 'react-i18next';
 import { supabase } from '@/lib/customSupabaseClient';
 import { useAuth } from '@/contexts/SupabaseAuthContext';
 import { useFinancial } from '@/contexts/FinancialContext';
-import { resolveQrCode } from '@/services/phygitalService';
+import { resolveQrCode, logQrScan } from '@/services/phygitalService';
 import {
   normalizeQrCode, resolveQrRoute, persistAttribution,
 } from '@/utils/phase4Phygital';
@@ -63,6 +63,7 @@ const UniversalQrRouter = ({ forcedCode = null }) => {
 
     const run = async () => {
       setState({ loading: true, error: null, resolved: null, route: null });
+      logQrScan(code); // ea11: escaneo dinámico (dedup 10 min servidor + por pestaña)
       try {
         const resolved = await resolveQrCode(code);
         if (cancelled) return;

@@ -3457,7 +3457,13 @@
       "last_batch": "Derniers codes créés ({{n}})",
       "token_ok": "Token mis à jour",
       "activated": "Campagne activée",
-      "deactivated": "Campagne désactivée"
+      "deactivated": "Campagne désactivée",
+      "metrics": "Métriques QR",
+      "scans": "Scans",
+      "unique_visitors": "Uniques",
+      "registrations": "Inscriptions",
+      "last_scan": "Dernier scan",
+      "never": "jamais"
     },
     "users": {
       "title": "Gestion directe des membres, cadeaux, quêtes & statut coopératif",
