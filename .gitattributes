@@ -1,0 +1,3 @@
+# Artefacto público generado por tools/generate-llms.js (prebuild): fijar LF
+# para que `git status` quede limpio tras `npm run build:*` en cualquier SO.
+public/llms.txt text eol=lf

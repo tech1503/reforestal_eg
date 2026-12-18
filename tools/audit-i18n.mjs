@@ -1,4 +1,3 @@
-#!/usr/bin/env node
 /**
  * FASE 9 — Auditoría total de i18n (npm run audit:i18n).
  *

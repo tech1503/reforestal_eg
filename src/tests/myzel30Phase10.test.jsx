@@ -12,7 +12,7 @@ import { uiFeatureFlags, DEFAULT_UI_FLAGS, FALLBACK_CONFIG } from '@/utils/phase
 import { asQrUrl } from '@/utils/phase8StripeWallet';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
-const read = (rel) => fs.readFileSync(path.join(ROOT, rel), 'utf8');
+const read = (rel) => fs.readFileSync(path.join(ROOT, rel), 'utf8').replace(/\r\n/g, '\n');
 const readJson = (rel) => JSON.parse(read(rel));
 const LANGS = ['de', 'es', 'en', 'fr'];
 
