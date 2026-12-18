@@ -9,6 +9,8 @@ import { Badge } from '@/components/ui/badge';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import AdminPanelHint from '@/components/admin/AdminPanelHint';
+import { useSystemConfig } from '@/contexts/SystemConfigContext';
+import { formatMicroP, formatMicroPExact } from '@/utils/formatPoints';
 import {
   BookOpenCheck, Archive, Calculator, ClipboardList, Download, FileJson, ShieldCheck, Loader2, RefreshCw,
 } from 'lucide-react';
@@ -46,8 +48,10 @@ const toCsv = (rows) => {
 const fmtEur = (v) => `${Number(v || 0).toFixed(2)} €`;
 
 const R5BoardGovernanceAdmin = () => {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { toast } = useToast();
+  const { isEarlyAccess } = useSystemConfig();
+  const locale = i18n.language;
   const [tab, setTab] = useState('register');
 
   // ---- 1) Libro Oficial de Socios ----
@@ -368,20 +372,43 @@ const R5BoardGovernanceAdmin = () => {
                     </div>
                   </div>
                   <div className="rounded-xl border border-border p-3">
-                    <p className="text-xs uppercase tracking-wide text-muted-foreground font-bold mb-2">{t('admin.r5.accounting.provisiones', 'Provisiones por estado de puntos')}</p>
+                    <p className="text-xs uppercase tracking-wide text-muted-foreground font-bold mb-2 flex items-center gap-2">
+                      {t('admin.r5.accounting.provisiones', 'Provisiones por estado de puntos')}
+                      {/* ADMIN-SYNC 4 — columnas € atenuadas durante Early Access */}
+                      {isEarlyAccess && (
+                        <Badge variant="outline" className="text-[10px] text-muted-foreground normal-case tracking-normal">
+                          {t('admin.common.eur_locked', 'Bloqueado en Early Access')}
+                        </Badge>
+                      )}
+                    </p>
                     <Table>
                       <TableHeader><TableRow>
-                        <TableHead>Estado</TableHead><TableHead className="text-right">Micro-P</TableHead><TableHead className="text-right">EUR eq.</TableHead><TableHead className="text-right">Provisión</TableHead>
+                        <TableHead>Estado</TableHead>
+                        <TableHead className="text-right">{t('admin.r5.accounting.col_puntos', 'Puntos (P)')}</TableHead>
+                        {/* ADMIN-SYNC 4 — EUR eq. y Provisión solo en producción */}
+                        {!isEarlyAccess && <TableHead className="text-right">EUR eq.</TableHead>}
+                        {!isEarlyAccess && <TableHead className="text-right">Provisión</TableHead>}
                       </TableRow></TableHeader>
                       <TableBody>
-                        {provEntries.map(([k, v]) => (
+                        {provEntries.map(([k, v]) => {
+                          const micro = Number(v?.micro_p ?? v?.micro_p_total ?? 0);
+                          // ADMIN-SYNC 1 — etiqueta legible para la caja interna comunitaria
+                          const isPool = k === 'community_pool_ledger';
+                          return (
                           <TableRow key={k}>
-                            <TableCell className="text-xs font-semibold">{k}</TableCell>
-                            <TableCell className="text-right tabular-nums text-xs">{Number(v?.micro_p ?? v?.micro_p_total ?? 0).toLocaleString()}</TableCell>
-                            <TableCell className="text-right tabular-nums text-xs">{fmtEur(v?.eur_equivalent ?? v?.pasivo_eur_267bgb)}</TableCell>
-                            <TableCell className="text-right tabular-nums text-xs font-bold">{fmtEur(v?.provision_eur)}</TableCell>
+                            <TableCell className="text-xs font-semibold">
+                              {isPool ? t('admin.r5.accounting.state_pool', 'Caja interna comunitaria') : k}
+                              {isPool && <span className="block text-[10px] font-mono font-normal text-muted-foreground">{k}</span>}
+                            </TableCell>
+                            <TableCell className="text-right tabular-nums text-xs">
+                              <div className="font-bold">{formatMicroP(micro, locale)}</div>
+                              <div className="text-[10px] text-muted-foreground">{formatMicroPExact(micro, locale)}</div>
+                            </TableCell>
+                            {!isEarlyAccess && <TableCell className="text-right tabular-nums text-xs">{fmtEur(v?.eur_equivalent ?? v?.pasivo_eur_267bgb)}</TableCell>}
+                            {!isEarlyAccess && <TableCell className="text-right tabular-nums text-xs font-bold">{fmtEur(v?.provision_eur)}</TableCell>}
                           </TableRow>
-                        ))}
+                          );
+                        })}
                       </TableBody>
                     </Table>
                   </div>

@@ -813,7 +813,14 @@
       "system": "Action Système",
       "points_metrics": "Métriques de points",
       "total_p_distributed": "Points nets en circulation",
-      "p_awarded": "Points"
+      "p_awarded": "Points",
+      "total_issued": "Total émis",
+      "active_assets": "Actifs",
+      "inactive_pending": "Inactifs / En attente",
+      "ctx_shop": "Échange boutique numérique",
+      "ctx_myzel": "Écho du réseau Myzel",
+      "ctx_mission": "Récompense de mission",
+      "ctx_legacy": "Solde migré"
     },
     "notifications": {
       "title": "Centre de Notification Global",
@@ -870,7 +877,8 @@
       "dos_cajas": "Les deux caisses",
       "estado_socio": "Statut de membre",
       "sin_datos": "Aucune donnée disponible",
-      "cofounder_ea": "Co-fondateur EA"
+      "cofounder_ea": "Co-fondateur EA",
+      "puntos_sub": "En circulation : {{circ}} · Échangés en boutique : {{shop}}"
     },
     "evaluation": "Évaluation",
     "ranking": "Classement",
@@ -929,7 +937,9 @@
         "creditos": "Créances des tranches ouvertes",
         "movimientos": "Mouvements de la période",
         "provisiones": "Provisions selon le statut des points",
-        "resumen": "Résumé annuel {{year}} : limite {{limit}} € par membre ; membres avec disposition sur l'année : {{count}}."
+        "resumen": "Résumé annuel {{year}} : limite {{limit}} € par membre ; membres avec disposition sur l'année : {{count}}.",
+        "col_puntos": "Points (P)",
+        "state_pool": "Caisse communautaire interne"
       },
       "wf": {
         "from": "UUID cédant",
@@ -967,6 +977,9 @@
       "translate_loading": "Traduction en cours...",
       "translate_done": "Traduction prête : vérifiez les onglets ES/DE/EN/FR avant de sauvegarder",
       "translate_err": "Impossible de traduire la mission"
+    },
+    "common": {
+      "eur_locked": "Bloqué en Early Access"
     }
   },
   "gamification": {
@@ -2855,7 +2868,8 @@
       "points": "Points (50–100 P)",
       "note": "Note admin",
       "awarded": "récompensée (+50 P myzèle, +50 XP C)",
-      "idea": "Idée"
+      "idea": "Idée",
+      "socio": "Membre"
     },
     "pioneers": {
       "title": "Réclamations de pionniers",
@@ -2892,8 +2906,8 @@
       "created_col": "Date",
       "edges_title": "Connexions entre membres (en direct)",
       "edges_desc": "{{n}} connexions P2P symétriques : invitations et demandes acceptées.",
-      "origin_invite": "invitation",
-      "origin_peer": "demande",
+      "origin_invite": "Invitation QR",
+      "origin_peer": "Connexion entre membres",
       "status_active": "active",
       "status_pending": "en attente"
     },

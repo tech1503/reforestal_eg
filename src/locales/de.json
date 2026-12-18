@@ -813,7 +813,14 @@
       "system": "Systemaktion",
       "points_metrics": "Punkte-Kennzahlen",
       "total_p_distributed": "Umlaufende Nettopunkte",
-      "p_awarded": "Punkte"
+      "p_awarded": "Punkte",
+      "total_issued": "Gesamtausgabe",
+      "active_assets": "Aktive Assets",
+      "inactive_pending": "Inaktiv / Ausstehend",
+      "ctx_shop": "Einlösung im digitalen Shop",
+      "ctx_myzel": "Myzel-Netzwerk-Echo",
+      "ctx_mission": "Missionsbelohnung",
+      "ctx_legacy": "Migriertes Guthaben"
     },
     "notifications": {
       "title": "Globales Benachrichtigungszentrum",
@@ -870,7 +877,8 @@
       "dos_cajas": "Die beiden Kassen",
       "estado_socio": "Mitgliedsstatus",
       "sin_datos": "Keine Daten verfügbar",
-      "cofounder_ea": "Mitgründer EA"
+      "cofounder_ea": "Mitgründer EA",
+      "puntos_sub": "Im Umlauf: {{circ}} · Eingelöst im Shop: {{shop}}"
     },
     "evaluation": "Bewertung",
     "ranking": "Rangliste",
@@ -929,7 +937,9 @@
         "creditos": "Forderungen aus offenen Raten",
         "movimientos": "Bewegungen des Zeitraums",
         "provisiones": "Rückstellungen nach Punktestatus",
-        "resumen": "Jahresübersicht {{year}}: Limit {{limit}} € pro Mitglied; Mitglieder mit Verfügung im Jahr: {{count}}."
+        "resumen": "Jahresübersicht {{year}}: Limit {{limit}} € pro Mitglied; Mitglieder mit Verfügung im Jahr: {{count}}.",
+        "col_puntos": "Punkte (P)",
+        "state_pool": "Interne Gemeinschaftskasse"
       },
       "wf": {
         "from": "UUID Abgeber",
@@ -967,6 +977,9 @@
       "translate_loading": "Übersetze...",
       "translate_done": "Übersetzung fertig: vor dem Speichern die Reiter ES/DE/EN/FR prüfen",
       "translate_err": "Mission konnte nicht übersetzt werden"
+    },
+    "common": {
+      "eur_locked": "Im Early Access gesperrt"
     }
   },
   "gamification": {
@@ -2855,7 +2868,8 @@
       "points": "Punkte (50–100 P)",
       "note": "Admin-Notiz",
       "awarded": "prämiert (+50 P Myzel, +50 XP C)",
-      "idea": "Idee"
+      "idea": "Idee",
+      "socio": "Mitglied"
     },
     "pioneers": {
       "title": "Vererbte Pionier-Ansprüche",
@@ -2892,8 +2906,8 @@
       "created_col": "Datum",
       "edges_title": "Verbindungen zwischen Mitgliedern (live)",
       "edges_desc": "{{n}} symmetrische P2P-Verbindungen: Einladungen und angenommene Anfragen.",
-      "origin_invite": "Einladung",
-      "origin_peer": "Anfrage",
+      "origin_invite": "QR-Einladung",
+      "origin_peer": "Verbindung zwischen Mitgliedern",
       "status_active": "aktiv",
       "status_pending": "ausstehend"
     },

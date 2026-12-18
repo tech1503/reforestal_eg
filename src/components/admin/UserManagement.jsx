@@ -13,11 +13,13 @@ import { useRealtimeProfileUpdate } from '@/hooks/useRealtimeProfileUpdate';
 import { useTranslation } from 'react-i18next';
 import { deleteUserCascade } from '@/services/userService';
 import { useSystemConfig } from '@/contexts/SystemConfigContext';
+import { formatP } from '@/utils/formatPoints';
 
 const UserManagement = () => {
   const { toast } = useToast();
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { isEarlyAccess } = useSystemConfig();
+  const locale = i18n.language;
   useRealtimeProfileUpdate();
 
   const [users, setUsers] = useState([]);
@@ -389,7 +391,7 @@ const UserManagement = () => {
                         </td>
 
                         <td className="p-4"><Badge variant="outline" className={user.coop_status === 'ACTIVE_MEMBER' ? 'border-emerald-300 text-emerald-700 bg-emerald-50' : 'border-amber-300 text-amber-700 bg-amber-50'}>{user.coop_status}</Badge></td>
-                        <td className="p-4"><div className="flex items-center gap-1 font-mono"><Coins className="w-3 h-3 text-amber-500"/>{user.p_balance}</div></td>
+                        <td className="p-4"><div className="flex items-center gap-1 font-mono tabular-nums"><Coins className="w-3 h-3 text-amber-500"/>{formatP(user.p_balance, locale)}</div></td>
                         
                         <td className="p-4 text-center">
                             {user.has_land_dollar ? (

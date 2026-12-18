@@ -837,7 +837,14 @@
       "p_awarded": "Puntos",
       "source": "Origen",
       "date": "Fecha",
-      "system": "Acción del Sistema"
+      "system": "Acción del Sistema",
+      "total_issued": "Total emitidos",
+      "active_assets": "Activos",
+      "inactive_pending": "Inactivos / Pendientes",
+      "ctx_shop": "Canje tienda digital",
+      "ctx_myzel": "Eco de red Micelio",
+      "ctx_mission": "Recompensa de misión",
+      "ctx_legacy": "Saldo migrado"
     },
     "r5": {
       "tab": "Consejo: Libro, Archivo y Contabilidad",
@@ -889,7 +896,9 @@
         "creditos": "Créditos por tramos abiertos",
         "movimientos": "Movimientos del período",
         "provisiones": "Provisiones por estado de puntos",
-        "resumen": "Resumen anual {{year}}: límite {{limit}} € por socio; socios con disposición en el año: {{count}}."
+        "resumen": "Resumen anual {{year}}: límite {{limit}} € por socio; socios con disposición en el año: {{count}}.",
+        "col_puntos": "Puntos (P)",
+        "state_pool": "Caja interna comunitaria"
       },
       "wf": {
         "from": "UUID cedente",
@@ -977,7 +986,8 @@
       "dos_cajas": "Las dos cajas",
       "estado_socio": "Estado de socio",
       "sin_datos": "Sin datos disponibles",
-      "cofounder_ea": "Cofundador EA"
+      "cofounder_ea": "Cofundador EA",
+      "puntos_sub": "En circulación: {{circ}} · Canjeados en tienda: {{shop}}"
     },
     "evaluation": "Evaluación",
     "ranking": "Ranking",
@@ -991,6 +1001,9 @@
       "translate_loading": "Traduciendo...",
       "translate_done": "Traducción lista: revisa las pestañas ES/DE/EN/FR antes de guardar",
       "translate_err": "No se pudo traducir la misión"
+    },
+    "common": {
+      "eur_locked": "Bloqueado en Early Access"
     }
   },
   "gamification": {
@@ -2946,7 +2959,8 @@
       "points": "Puntos (50–100 P)",
       "note": "Nota admin",
       "awarded": "premiada (+50 P micelio, +50 XP C)",
-      "idea": "Idea"
+      "idea": "Idea",
+      "socio": "Socio"
     },
     "pioneers": {
       "title": "Reclamos heredados de pioneros",
@@ -2983,8 +2997,8 @@
       "created_col": "Date",
       "edges_title": "Conexiones entre socios (en vivo)",
       "edges_desc": "{{n}} conexiones P2P simétricas: invitaciones y solicitudes aceptadas.",
-      "origin_invite": "invitation",
-      "origin_peer": "demande",
+      "origin_invite": "Invitación QR",
+      "origin_peer": "Conexión entre socios",
       "status_active": "active",
       "status_pending": "pendiente"
     },

@@ -6,18 +6,24 @@ import StatsCard from '@/components/ui/StatsCard';
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer, PieChart, Pie, Cell } from 'recharts';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useTranslation } from 'react-i18next';
+import { useSystemConfig } from '@/contexts/SystemConfigContext';
+import { formatP } from '@/utils/formatPoints';
 
 // C1 — Overview 100 % FGO en vivo: socios por estado (coop_membership_status),
 // Land-Dollars activos, Puntos (P) emitidos (p_lots) y las Dos Cajas.
 // Cero lecturas a tablas legacy de niveles/beneficios.
 const AdminOverview = () => {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const { isEarlyAccess } = useSystemConfig();
+  const locale = i18n.language;
   const [stats, setStats] = useState({
     totalMembers: 0,
     prospect: 0,
     activeMember: 0,
     landDollarsActive: 0,
     pointsIssued: 0,
+    pointsCirculating: 0,
+    pointsShop: 0,
     communityPoolP: 0,
     welcomePoolEur: 0,
   });
@@ -67,6 +73,16 @@ const AdminOverview = () => {
       const { data: lots } = await supabase.from('p_lots').select('micro_p_initial');
       const pointsIssued = (lots || []).reduce((sum, l) => sum + (Number(l.micro_p_initial) || 0), 0) / 1000;
 
+      // 3b. Desglose para cuadrar con Gestión Financiera: en circulación (ledger
+      // neto) y canjeados en tienda digital (DIGITAL_SHOP_PURCHASE + SPEND pareado).
+      const { data: pEv } = await supabase.from('p_ledger_events').select('delta_micro_p, event_type, metadata');
+      const pointsCirculating = (pEv || []).reduce((sum, e) => sum + (Number(e.delta_micro_p) || 0), 0) / 1000;
+      const pointsShop = (pEv || []).reduce((sum, e) => {
+        const isShop = e.event_type === 'DIGITAL_SHOP_PURCHASE'
+          || (e.event_type === 'SPEND' && String(e.metadata?.context || '').startsWith('DIGITAL_SHOP:'));
+        return isShop ? sum + Math.abs(Number(e.delta_micro_p) || 0) / 1000 : sum;
+      }, 0);
+
       // 4. Saldos de las Dos Cajas
       const { data: poolRows } = await supabase.from('community_pool_ledger').select('delta_micro_p');
       const communityPoolP = (poolRows || []).reduce((sum, r) => sum + (Number(r.delta_micro_p) || 0), 0) / 1000;
@@ -79,6 +95,8 @@ const AdminOverview = () => {
         activeMember: countOf('ACTIVE_MEMBER'),
         landDollarsActive,
         pointsIssued,
+        pointsCirculating,
+        pointsShop,
         communityPoolP,
         welcomePoolEur,
       });
@@ -86,7 +104,10 @@ const AdminOverview = () => {
       setStatusDistribution(distMap);
       setPoolData([
         { name: t('admin.c1.caja_comunitaria', 'Caja comunitaria (P)'), value: communityPoolP },
-        { name: t('admin.c1.caja_bienvenida', 'Caja de bienvenida (€)'), value: Number(Number(welcomePoolEur).toFixed(2)) },
+        // ADMIN-SYNC 4 — en Early Access se oculta la barra € de Las dos cajas
+        ...(isEarlyAccess ? [] : [
+          { name: t('admin.c1.caja_bienvenida', 'Caja de bienvenida (€)'), value: Number(Number(welcomePoolEur).toFixed(2)) },
+        ]),
       ]);
     } catch (err) {
       console.error("Error fetching overview stats:", err);
@@ -122,22 +143,28 @@ const AdminOverview = () => {
     },
     {
         title: t('admin.c1.puntos_emitidos', 'Puntos (P) emitidos'),
-        value: stats.pointsIssued.toLocaleString(),
+        // ADMIN-SYNC 1 — formato único P (0–2 decimales) + desglose legible
+        value: formatP(stats.pointsIssued, locale),
+        change: t('admin.c1.puntos_sub', 'En circulación: {{circ}} · Canjeados en tienda: {{shop}}', {
+          circ: formatP(stats.pointsCirculating, locale),
+          shop: formatP(stats.pointsShop, locale),
+        }),
         icon: Coins,
         color: 'purple'
     },
     {
         title: t('admin.c1.caja_comunitaria', 'Caja comunitaria (P)'),
-        value: stats.communityPoolP.toLocaleString(),
+        value: formatP(stats.communityPoolP, locale),
         icon: Landmark,
         color: 'green'
     },
-    {
+    // ADMIN-SYNC 4 — tarjeta € oculta durante Early Access (visible en producción)
+    ...(isEarlyAccess ? [] : [{
         title: t('admin.c1.caja_bienvenida', 'Caja de bienvenida (€)'),
         value: `€${Number(stats.welcomePoolEur).toLocaleString('de-DE', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`,
         icon: PiggyBank,
         color: 'blue'
-    },
+    }]),
   ];
 
   const COLORS = ['#10b981', '#3b82f6', '#f59e0b', '#8b5cf6', '#ec4899'];

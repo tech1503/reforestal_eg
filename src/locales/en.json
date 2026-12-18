@@ -813,7 +813,14 @@
       "system": "System Action",
       "points_metrics": "Points metrics",
       "total_p_distributed": "Net points in circulation",
-      "p_awarded": "Points"
+      "p_awarded": "Points",
+      "total_issued": "Total issued",
+      "active_assets": "Assets",
+      "inactive_pending": "Inactive / Pending",
+      "ctx_shop": "Digital shop redemption",
+      "ctx_myzel": "Myzel network echo",
+      "ctx_mission": "Mission reward",
+      "ctx_legacy": "Migrated balance"
     },
     "notifications": {
       "title": "Global Notification Center",
@@ -870,7 +877,8 @@
       "dos_cajas": "The two boxes",
       "estado_socio": "Member status",
       "sin_datos": "No data available",
-      "cofounder_ea": "EA Co-founder"
+      "cofounder_ea": "EA Co-founder",
+      "puntos_sub": "In circulation: {{circ}} · Redeemed in shop: {{shop}}"
     },
     "evaluation": "Evaluation",
     "ranking": "Ranking",
@@ -929,7 +937,9 @@
         "creditos": "Receivables from open tranches",
         "movimientos": "Period movements",
         "provisiones": "Provisions by points status",
-        "resumen": "Annual summary {{year}}: limit {{limit}} € per member; members with disposition in the year: {{count}}."
+        "resumen": "Annual summary {{year}}: limit {{limit}} € per member; members with disposition in the year: {{count}}.",
+        "col_puntos": "Points (P)",
+        "state_pool": "Internal community pool"
       },
       "wf": {
         "from": "UUID transferor",
@@ -967,6 +977,9 @@
       "translate_loading": "Translating...",
       "translate_done": "Translation ready: review the ES/DE/EN/FR tabs before saving",
       "translate_err": "Could not translate the mission"
+    },
+    "common": {
+      "eur_locked": "Locked in Early Access"
     }
   },
   "gamification": {
@@ -2855,7 +2868,8 @@
       "points": "Points (50–100 P)",
       "note": "Admin note",
       "awarded": "awarded (+50 P myzel, +50 XP C)",
-      "idea": "Idea"
+      "idea": "Idea",
+      "socio": "Member"
     },
     "pioneers": {
       "title": "Legacy pioneer claims",
@@ -2892,8 +2906,8 @@
       "created_col": "Date",
       "edges_title": "Connections between members (live)",
       "edges_desc": "{{n}} symmetric P2P connections: invitations and accepted requests.",
-      "origin_invite": "invitation",
-      "origin_peer": "request",
+      "origin_invite": "QR invitation",
+      "origin_peer": "Peer connection",
       "status_active": "active",
       "status_pending": "pending"
     },

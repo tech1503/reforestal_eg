@@ -6,9 +6,12 @@ import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContaine
 import { Loader2, RefreshCw } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { format } from 'date-fns';
+import { formatMicroP, formatP, formatDeltaP } from '@/utils/formatPoints';
+import { pEventLabelKey } from '@/utils/pLedgerLabels';
 
 const AnalyticsLandDollarsIC = () => {
-  const { t } = useTranslation(); 
+  const { t, i18n } = useTranslation();
+  const locale = i18n.language;
   const [ldMetrics, setLdMetrics] = useState(null);
   const [icMetrics, setIcMetrics] = useState(null);
   const [history, setHistory] = useState([]);
@@ -118,15 +121,15 @@ const AnalyticsLandDollarsIC = () => {
         <CardContent>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             <div className="p-4 bg-background rounded-lg border border-border">
-              <div className="text-sm text-muted-foreground uppercase font-bold tracking-wider">{t('admin.analytics.total')} Issued</div>
+              <div className="text-sm text-muted-foreground uppercase font-bold tracking-wider">{t('admin.analytics.total_issued', 'Total emitidos')}</div>
               <div className="text-3xl font-bold text-foreground mt-1">{ldMetrics?.total}</div>
             </div>
             <div className="p-4 bg-gold/5 rounded-lg border border-gold/30">
-              <div className="text-sm text-gold uppercase font-bold tracking-wider">{t('admin.analytics.active')} Assets</div>
+              <div className="text-sm text-gold uppercase font-bold tracking-wider">{t('admin.analytics.active_assets', 'Activos')}</div>
               <div className="text-3xl font-bold text-foreground mt-1">{ldMetrics?.active}</div>
             </div>
             <div className="p-4 bg-background rounded-lg border border-border opacity-70">
-              <div className="text-sm text-muted-foreground uppercase font-bold tracking-wider">{t('admin.analytics.inactive')} / Pending</div>
+              <div className="text-sm text-muted-foreground uppercase font-bold tracking-wider">{t('admin.analytics.inactive_pending', 'Inactivos / Pendientes')}</div>
               <div className="text-3xl font-bold text-foreground mt-1">{ldMetrics?.inactive}</div>
             </div>
           </div>
@@ -140,7 +143,7 @@ const AnalyticsLandDollarsIC = () => {
             </CardHeader>
             <CardContent>
               <div className="mb-6 flex items-baseline gap-2">
-                <span className="text-3xl font-bold text-gold">{icMetrics?.total?.toLocaleString()}</span>
+                <span className="text-3xl font-bold text-gold">{formatP(icMetrics?.total || 0, locale)}</span>
                 <span className="text-sm text-muted-foreground font-medium">{t('admin.analytics.total_p_distributed', 'Puntos netos en circulación')}</span>
               </div>
               
@@ -180,6 +183,17 @@ const AnalyticsLandDollarsIC = () => {
                         || (item.event_type === 'SPEND' && String(item.metadata?.context || '').startsWith('DIGITAL_SHOP:'));
                       const sku = item.metadata?.sku || String(item.metadata?.context || '').replace('DIGITAL_SHOP:', '') || '';
                       const itemLabel = item.metadata?.item_title || catalogBySku[sku]?.title_es || catalogBySku[sku]?.title_de || sku;
+                      // ADMIN-SYNC 1 — contexto legible (ISSUE → recompensa misión / eco Micelio / saldo migrado / canje tienda)
+                      const ctx = String(item.metadata?.context || item.metadata?.source || '').toUpperCase();
+                      const ctxLabel = isShop
+                        ? t('admin.analytics.ctx_shop', 'Canje tienda digital')
+                        : ctx.includes('MYZEL')
+                          ? t('admin.analytics.ctx_myzel', 'Eco de red Micelio')
+                          : ctx.includes('MISSION')
+                            ? t('admin.analytics.ctx_mission', 'Recompensa de misión')
+                            : (ctx.includes('LEGACY') || ctx.includes('BACKFILL') || ctx.includes('MIGR'))
+                              ? t('admin.analytics.ctx_legacy', 'Saldo migrado')
+                              : '';
                       return (
                       <tr key={item.id} className="hover:bg-muted/30 transition-colors">
                         <td className="p-3">
@@ -189,12 +203,12 @@ const AnalyticsLandDollarsIC = () => {
                             <div className="text-[12px] text-muted-foreground hidden sm:block">{item.profiles?.email}</div>
                         </td>
                         <td className="p-3">
-                            <div className="text-foreground font-medium text-xs">{item.event_type}</div>
+                            <div className="text-foreground font-medium text-xs">{t(pEventLabelKey(item.event_type), item.event_type)}</div>
                             <div className="text-[12px] text-muted-foreground truncate max-w-[120px]" title={item.metadata?.context}>
-                                {isShop ? (itemLabel || '—') : (item.metadata?.context || '—')}
+                                {isShop ? (itemLabel || '—') : (ctxLabel || item.metadata?.context || '—')}
                             </div>
                         </td>
-                        <td className="p-3 text-right font-bold text-gold">{(Number(item.delta_micro_p) / 1000).toFixed(0)} P</td>
+                        <td className="p-3 text-right font-bold text-gold tabular-nums">{formatDeltaP(Number(item.delta_micro_p) / 1000, locale)}</td>
                         <td className="p-3 text-right text-muted-foreground font-mono text-[12px]">
                           {format(new Date(item.created_at), 'HH:mm')}
                         </td>

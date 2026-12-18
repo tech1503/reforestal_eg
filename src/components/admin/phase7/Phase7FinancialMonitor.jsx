@@ -10,6 +10,7 @@ import AdminPanelHint from '@/components/admin/AdminPanelHint';
 import { useSystemConfig } from '@/contexts/SystemConfigContext';
 import { ruleNum } from '@/utils/phase95SystemConfig';
 import { pEventLabelKey, P_EVENT_CASHOUT_REQUESTED } from '@/utils/pLedgerLabels';
+import { formatP, formatDeltaP } from '@/utils/formatPoints';
 
 const CRONS = [
   { id: 'run_monthly_soft_entropy', key: 'cron_entropy' },
@@ -19,9 +20,10 @@ const CRONS = [
 ];
 
 const Phase7FinancialMonitor = () => {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { toast } = useToast();
-  const { config } = useSystemConfig();
+  const { config, isEarlyAccess } = useSystemConfig();
+  const locale = i18n.language;
   const [overview, setOverview] = useState(null);
   const [pools, setPools] = useState(null); // R3-B — dos cajas comunitarias vía get_p_wallet_summary
   const [cronLog, setCronLog] = useState([]);
@@ -132,7 +134,7 @@ const Phase7FinancialMonitor = () => {
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-black text-foreground tabular-nums">
-              {pools ? (Number(pools.community_pool_micro_p || 0) / (Number(pools.micro_p_per_p) || 1000)).toLocaleString(undefined, { maximumFractionDigits: 2 }) : '—'} P
+              {pools ? formatP(Number(pools.community_pool_micro_p || 0) / (Number(pools.micro_p_per_p) || 1000), locale) : '—'}
             </div>
             <div className="text-xs text-muted-foreground mt-1">
               {t('r3.admin.pools.internal.label', 'Saldo interno de la comunidad (Puntos) · libro interno comunitario')}
@@ -142,17 +144,23 @@ const Phase7FinancialMonitor = () => {
             </div>
           </CardContent>
         </Card>
-        <Card className="border-brand-gold/25 bg-card/80 backdrop-blur-sm">
+        <Card className={`border-brand-gold/25 bg-card/80 backdrop-blur-sm ${isEarlyAccess ? 'opacity-60' : ''}`}>
           <CardHeader className="pb-2">
             <CardTitle className="text-base flex items-center gap-2">
               <Gift className="h-4 w-4 text-gold" />
               {t('r3.admin.pools.welcome.title', 'Caja de Bienvenida Comunitaria')}
+              {/* ADMIN-SYNC 4 — métricas € atenuadas durante Early Access */}
+              {isEarlyAccess && (
+                <Badge variant="outline" className="text-[10px] text-muted-foreground">
+                  {t('admin.common.eur_locked', 'Bloqueado en Early Access')}
+                </Badge>
+              )}
             </CardTitle>
             <CardDescription>{t('r3.admin.pools.welcome.hint', 'Disponible para primeros aportes de bienvenida y para retiros pendientes de 25,00 € o más.')}</CardDescription>
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-black text-foreground tabular-nums">
-              {pools ? Number(pools.welcome_sponsorship_pool_eur || 0).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : '—'} €
+              {isEarlyAccess ? '—' : (pools ? `${Number(pools.welcome_sponsorship_pool_eur || 0).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })} €` : '—')}
             </div>
             <div className="text-xs text-muted-foreground mt-1">
               {t('r3.admin.pools.welcome.label', 'Saldo de bienvenida (€) · aportes comunitarios sin destinatario')}
@@ -172,17 +180,27 @@ const Phase7FinancialMonitor = () => {
               <Banknote className="h-4 w-4 text-gold" />
               {t('r3.admin.withdrawals.title', 'Retiros pendientes')}
             </CardTitle>
-            <CardDescription>{t('r3.admin.withdrawals.hint', 'Solicitudes de retiro pendientes de liquidación (desde 25,00 €).', { min: fmtEur(minCashoutEur) })}</CardDescription>
+            <CardDescription>
+              {t('r3.admin.withdrawals.hint', 'Solicitudes de retiro pendientes de liquidación (desde 25,00 €).', { min: fmtEur(minCashoutEur) })}
+              {/* ADMIN-SYNC 4 — importes € ocultos durante Early Access */}
+              {isEarlyAccess && (
+                <Badge variant="outline" className="ml-2 text-[10px] text-muted-foreground">
+                  {t('admin.common.eur_locked', 'Bloqueado en Early Access')}
+                </Badge>
+              )}
+            </CardDescription>
           </CardHeader>
           <CardContent className="space-y-2">
             <div className="text-2xl font-black text-foreground tabular-nums">
               {t('r3.admin.withdrawals.count', '{{count}} solicitudes pendientes', { count: withdrawals.length })}
             </div>
+            {!isEarlyAccess && (
             <div className="text-xs text-muted-foreground">
               {t('r3.admin.withdrawals.total', 'Total pendiente: {{eur}} €', { eur: fmtEur(pendingTotalEur) })}
               {' · '}
               {t('r3.admin.withdrawals.min', 'Mínimo vigente: {{min}} €', { min: fmtEur(minCashoutEur) })}
             </div>
+            )}
             {withdrawals.length === 0 ? (
               <p className="text-xs text-muted-foreground">{t('r3.admin.withdrawals.empty', 'No hay retiros pendientes.')}</p>
             ) : (
@@ -190,7 +208,7 @@ const Phase7FinancialMonitor = () => {
                 {withdrawals.slice(0, 8).map((w) => (
                   <li key={w.id} className="flex items-center gap-2 text-xs border-b border-border/40 pb-1">
                     <Badge variant="outline">{t(pEventLabelKey(w.event_type), t('r3.wallet.history.events.OTHER', 'Movimiento de Puntos'))}</Badge>
-                    <span className="font-black tabular-nums">{fmtEur(w.eur_tax_value)} €</span>
+                    {!isEarlyAccess && <span className="font-black tabular-nums">{fmtEur(w.eur_tax_value)} €</span>}
                     <span className="ml-auto text-muted-foreground">{new Date(w.created_at).toLocaleString()}</span>
                   </li>
                 ))}
@@ -224,9 +242,9 @@ const Phase7FinancialMonitor = () => {
                       <Badge variant="outline">{t(pEventLabelKey(ev.event_type), t('r3.wallet.history.events.OTHER', 'Movimiento de Puntos'))}</Badge>
                       {isShop && itemLabel && <span className="text-[10px] text-muted-foreground truncate">{itemLabel}</span>}
                       <span className={`font-black tabular-nums ${p >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-amber-600 dark:text-amber-400'}`}>
-                        {p >= 0 ? '+' : '−'}{Math.abs(p).toLocaleString(undefined, { maximumFractionDigits: 2 })} P
+                        {formatDeltaP(p, locale)}
                       </span>
-                      {Number(ev.eur_tax_value) > 0 && (
+                      {!isEarlyAccess && Number(ev.eur_tax_value) > 0 && (
                         <span className="text-muted-foreground tabular-nums">{fmtEur(ev.eur_tax_value)} €</span>
                       )}
                       <span className="ml-auto text-muted-foreground">{new Date(ev.created_at).toLocaleString()}</span>

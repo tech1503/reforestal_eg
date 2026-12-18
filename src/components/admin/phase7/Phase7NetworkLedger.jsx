@@ -9,8 +9,16 @@ import { useTranslation } from 'react-i18next';
 import { Share2, Loader2, RefreshCw, QrCode, Link2 } from 'lucide-react';
 import { APP_URL } from '@/utils/phase4Phygital';
 import { pEventLabelKey } from '@/utils/pLedgerLabels';
+import { formatMicroP } from '@/utils/formatPoints';
 import AdminPanelHint from '@/components/admin/AdminPanelHint';
 import { useSystemConfig } from '@/contexts/SystemConfigContext';
+
+// ADMIN-SYNC 3 — base pública real de las campañas: nunca un host local de
+// desarrollo; el enlace mostrado/copiable es siempre el de la plataforma.
+const SITE_URL = (typeof import.meta !== 'undefined' && import.meta.env && import.meta.env.VITE_PUBLIC_SITE_URL) || 'https://www.reforest.al';
+const LOCAL_HOST_RE = /^https?:\/\/(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/i;
+const publicBase = String(APP_URL || SITE_URL).replace(LOCAL_HOST_RE, SITE_URL);
+const campaignUrl = (slug) => `${publicBase}/${slug}`;
 
 // C3 — filtros de tipos de evento del ledger (etiquetas legibles vía pLedgerLabels)
 const EVENT_FILTERS = ['ALL', 'MYZEL_ACTIVITY', 'SPEND', 'MISSION_BUYIN', 'WEG_X_CONTRIBUTION'];
@@ -26,15 +34,14 @@ const shopItemLabel = (l, catalogBySku) => {
   return md.item_title || catalogBySku[sku]?.title_es || catalogBySku[sku]?.title_de || sku || '—';
 };
 
-// SYNC-2 (B8) — delta_micro_p → P una sola vez, sin 3 decimales forzados (-10 P, nunca -10.000 P)
-const fmtP = (micro) => `${(Number(micro || 0) / 1000).toLocaleString(undefined, { maximumFractionDigits: 2 })} P`;
-
 const Phase7NetworkLedger = () => {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { toast } = useToast();
   const { isEarlyAccess } = useSystemConfig();
+  const locale = i18n.language;
   const [ledger, setLedger] = useState([]);
   const [edges, setEdges] = useState([]);
+  const [edgeProfiles, setEdgeProfiles] = useState({});
   const [filter, setFilter] = useState('ALL');
   const [campaigns, setCampaigns] = useState([]);
   const [catalogBySku, setCatalogBySku] = useState({});
@@ -56,11 +63,19 @@ const Phase7NetworkLedger = () => {
       } catch { setCatalogBySku({}); }
       const { data: edgeRows, error: eErr } = await supabase
         .from('mycelium_edges')
-        .select('id, origin, status, activated_at, created_at')
+        .select('id, user_low_id, user_high_id, origin, status, activated_at, created_at')
         .order('created_at', { ascending: false })
         .limit(60);
       if (eErr) throw eErr;
       setEdges(edgeRows || []);
+      // ADMIN-SYNC 3 — resuelve ambos extremos contra profiles (@nickname, sin UUID)
+      try {
+        const ids = [...new Set((edgeRows || []).flatMap((e) => [e.user_low_id, e.user_high_id]).filter(Boolean))];
+        if (ids.length > 0) {
+          const { data: profs } = await supabase.from('profiles').select('id, referral_code, name, email').in('id', ids);
+          setEdgeProfiles(Object.fromEntries((profs || []).map((p) => [p.id, p])));
+        }
+      } catch { setEdgeProfiles({}); }
       const { data: camps, error: cErr } = await supabase.from('campaigns_and_events').select('campaign_slug, custom_headline, is_active').order('campaign_slug');
       if (cErr) throw cErr;
       setCampaigns(camps || []);
@@ -125,7 +140,7 @@ const Phase7NetworkLedger = () => {
                     <TableRow key={l.id}>
                       {/* SYNC-2 (B7) — @nickname resuelto vía profiles, nunca UUID truncado */}
                       <TableCell className="font-mono text-xs">@{l.profiles?.referral_code || l.profiles?.name || String(l.user_id).slice(0, 8) + '…'}</TableCell>
-                      <TableCell className={l.delta_micro_p < 0 ? 'text-red-500 font-semibold' : 'text-emerald-600 dark:text-emerald-400 font-semibold'}>{fmtP(l.delta_micro_p)}</TableCell>
+                      <TableCell className={l.delta_micro_p < 0 ? 'text-red-500 font-semibold' : 'text-emerald-600 dark:text-emerald-400 font-semibold'}>{formatMicroP(l.delta_micro_p, locale)}</TableCell>
                       <TableCell className="text-xs">
                         <Badge variant="outline">{t(pEventLabelKey(l.event_type), l.event_type)}</Badge>
                         {/* SYNC-2 (B7) — canjes de tienda muestran el nombre legible del artículo */}
@@ -152,16 +167,23 @@ const Phase7NetworkLedger = () => {
             <CardContent>
               <div className="space-y-1 max-h-48 overflow-y-auto custom-scrollbar">
                 {edges.length === 0 && <div className="text-xs text-muted-foreground">{t('phase7.common.empty', 'No entries')}</div>}
-                {edges.map((e) => (
+                {edges.map((e) => {
+                  // ADMIN-SYNC 3 — @requester ↔ @addressee resueltos vía profiles (nunca UUID truncado)
+                  const nickOf = (id) => {
+                    const p = edgeProfiles[id];
+                    return p ? `@${p.referral_code || p.name || (p.email || '').split('@')[0] || '…'}` : '…';
+                  };
+                  return (
                   <div key={e.id} className="text-xs flex gap-2 items-center border-b border-border/40 pb-1">
-                    <Badge variant="outline">{e.origin === 'INVITE' ? t('phase7.network.origin_invite', 'invitación') : t('phase7.network.origin_peer', 'solicitud')}</Badge>
-                    <span className="font-mono">{String(e.id).slice(0, 8)}…</span>
+                    <Badge variant="outline">{e.origin === 'INVITE' ? t('phase7.network.origin_invite', 'Invitación QR') : t('phase7.network.origin_peer', 'Conexión entre socios')}</Badge>
+                    <span className="font-mono font-semibold">{nickOf(e.user_low_id)} ↔ {nickOf(e.user_high_id)}</span>
                     <Badge className={e.status === 'ACTIVE' ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30' : 'bg-muted text-muted-foreground border border-border'}>
                       {e.status === 'ACTIVE' ? t('phase7.network.status_active', 'activa') : t('phase7.network.status_pending', 'pendiente')}
                     </Badge>
                     <span className="text-muted-foreground ml-auto">{new Date(e.activated_at || e.created_at).toLocaleDateString()}</span>
                   </div>
-                ))}
+                  );
+                })}
               </div>
             </CardContent>
           </Card>
@@ -177,7 +199,7 @@ const Phase7NetworkLedger = () => {
                   {campaigns.map((c) => (
                     <TableRow key={c.campaign_slug}>
                       <TableCell className="font-mono text-xs">{c.campaign_slug}</TableCell>
-                      <TableCell className="text-xs">{APP_URL}/{c.campaign_slug}</TableCell>
+                      <TableCell className="text-xs font-mono">{campaignUrl(c.campaign_slug)}</TableCell>
                       <TableCell><Badge className={c.is_active ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30' : 'bg-muted text-muted-foreground border border-border'}>{c.is_active ? t('phase7.missions.active', 'activa') : t('phase7.missions.inactive', 'inactiva')}</Badge></TableCell>
                     </TableRow>
                   ))}
