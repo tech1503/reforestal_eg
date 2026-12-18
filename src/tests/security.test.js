@@ -1,6 +1,20 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { sanitizeInput, checkRateLimit } from '../utils/securityUtils';
 
+// Mock limpio del cliente Supabase: securityUtils.js importa `@/lib/customSupabaseClient`,
+// que lanza throw si faltan VITE_SUPABASE_URL / VITE_SUPABASE_ANON_KEY. En CI (sin .env)
+// este test no debe depender de credenciales reales.
+vi.mock('@/lib/customSupabaseClient', () => {
+  const supabaseMock = {
+    rpc: vi.fn().mockResolvedValue({ data: null, error: null }),
+  };
+  return {
+    supabase: supabaseMock,
+    customSupabaseClient: supabaseMock,
+    default: supabaseMock,
+  };
+});
+
 // jsdom no está disponible como dependencia en este entorno; stub mínimo en memoria.
 class LocalStorageStub {
   constructor() { this.store = new Map(); }
