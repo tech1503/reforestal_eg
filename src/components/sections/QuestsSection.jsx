@@ -603,7 +603,7 @@ const QuestsSection = () => {
   const displayedQuests = activeTab === 'active' ? activeQuests : completedQuests;
 
   return (
-    <div className="relative w-full overflow-hidden rounded-3xl shadow-sm bg-card border border-border">
+    <div className="relative w-full overflow-hidden rounded-3xl shadow-sm bg-transparent border border-border">
       <div className="p-5 md:p-8 space-y-6">
         <SectionIntro id="quests" />
         {/* FASE EA2 — Early Access: pionero + cofundadores + esclusa externa (sin dm² ni cobros) */}

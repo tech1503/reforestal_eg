@@ -146,7 +146,7 @@ const DashboardSection = () => {
   const goldDash = ((Number(matureBalance) || 0) / totalLifo) * 534;
 
   return (
-    <div className="relative w-full min-h-screen bg-background dark:bg-transparent overflow-hidden transition-colors duration-500">
+    <div className="relative w-full min-h-screen bg-transparent overflow-hidden transition-colors duration-500">
       
       {/* FONDOS ANIMADOS LATENTES */}
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-0 overflow-hidden">
@@ -184,7 +184,7 @@ const DashboardSection = () => {
         {/* FASE EA2 — Early Access: pionero + acceso a cofundadores + esclusa externa */}
         {isEarlyAccess && (
           <div className="flex flex-wrap items-center gap-3 rounded-2xl border border-gold/30 bg-card p-4 shadow-sm">
-            <Badge className="bg-gold/15 text-gold border border-gold/30 px-3 py-1 text-[10px] font-black uppercase tracking-widest">
+            <Badge className="badge-gold-gradient border border-gold/30 px-3 py-1 text-[10px] uppercase tracking-widest">
               {t('ea2.badge.pioneer', 'Pionero Early Access')}
             </Badge>
             <p className="min-w-[200px] flex-1 text-xs text-muted-foreground">
@@ -192,7 +192,7 @@ const DashboardSection = () => {
             </p>
             <Button
               onClick={() => navigate('/dashboard/cofounders')}
-              className="h-10 rounded-xl bg-gradient-gold px-4 text-sm font-black text-[#063127] hover:brightness-110 shadow-glow"
+              className="btn-gold-gradient h-10 rounded-xl px-4 text-sm"
             >
               {t('ea2.banner.cta', 'Ver cofundadores')}
             </Button>
@@ -215,7 +215,7 @@ const DashboardSection = () => {
         >
           <div className="text-center sm:text-left">
             <motion.div initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} transition={{ delay: 0.1 }}>
-              <Badge className="bg-amber-100 text-amber-900 border border-amber-300 dark:border-0 dark:bg-gradient-gold dark:text-[#063127] shadow-sm dark:shadow-glow mb-3 font-extrabold uppercase tracking-widest px-3 py-1">
+              <Badge className="badge-gold-gradient shadow-sm mb-3 uppercase tracking-widest px-3 py-1 font-extrabold">
                 {isEarlyAccess ? t('ea2.badge.pioneer', 'Pionero Early Access') : t('dashboard.status.verified', 'Socio Activo')}
               </Badge>
             </motion.div>
@@ -241,7 +241,7 @@ const DashboardSection = () => {
               title={isEarlyAccess
                 ? t('ea2.dashboard.share_hint', 'Comparte tu enlace personal www.reforest.al/[nickname] para sumar aliados a tu Red Micelio.')
                 : t('dashboard.direct.gift_hint', 'Comparte tu enlace personal www.reforest.al/[nickname] o configura el presupuesto del regalo (100 P = 1 dm²) en la Red Myzel.')}
-              className="bg-emerald-600 hover:bg-emerald-700 dark:hover:bg-emerald-500 text-white font-bold rounded-2xl shadow-lg dark:shadow-glow h-12 px-5 text-sm group"
+              className="btn-forest-gradient rounded-2xl h-12 px-5 text-sm group"
             >
               <Gift className="w-4 h-4 mr-2 group-hover:scale-110 transition-transform" />
               {isEarlyAccess ? t('ea2.dashboard.share', 'Compartir mi enlace') : t('dashboard.direct.gift', 'Regalar Land-Dollar')}
@@ -251,7 +251,7 @@ const DashboardSection = () => {
               onClick={() => navigate('/dashboard/trueque')}
               title={t('dashboard.direct.market_hint', 'Abre el Mercado Comunitario: canjea Land-Dollars digitales con tus puntos y aporta al Fondo Comunitario.')}
               //variant="outline"
-              className="bg-emerald-600 hover:bg-emerald-700 dark:hover:bg-emerald-500 text-white font-bold rounded-2xl shadow-lg dark:shadow-glow h-12 px-5 text-sm group"
+              className="btn-forest-gradient rounded-2xl h-12 px-5 text-sm group"
             >
               <ShoppingBag className="w-4 h-4 mr-2" />
               {t('dashboard.direct.market', 'Mercado Comunitario')}
@@ -260,7 +260,7 @@ const DashboardSection = () => {
             <Button
               onClick={() => navigate('/dashboard/quests')}
               title={t('dashboard.direct.quests_hint', 'Abre tus misiones: desbloquea niveles y gana XP en Ecología, Transparencia y Comunidad.')}
-              className="bg-emerald-600 hover:bg-emerald-700 dark:hover:bg-emerald-500 text-white font-bold rounded-2xl shadow-lg dark:shadow-glow h-12 px-5 text-sm group"
+              className="btn-forest-gradient rounded-2xl h-12 px-5 text-sm group"
             >
               <Unlock className="w-4 h-4 mr-2 group-hover:scale-110 transition-transform" />
               {t('dashboard.direct.quests', 'Desbloquear Misiones')}
@@ -298,7 +298,7 @@ const DashboardSection = () => {
                 </Button>
               </div>
               <Button
-                className="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold"
+                className="btn-forest-gradient w-full"
                 onClick={() => { setIsGiftModalOpen(false); navigate('/dashboard/myzel'); }}
               >
                 {isEarlyAccess ? t('ea2.dashboard.share_modal_cta', 'Abrir mi Red Micelio') : t('dashboard.gift_modal.open_panel', 'Configurar presupuesto de regalo en la Red Myzel')}

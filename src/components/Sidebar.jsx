@@ -245,7 +245,7 @@ const Sidebar = ({ activeSection, setActiveSection, isOpen, onClose }) => {
                       !isActive && !isHighlight && "text-foreground/75 hover:bg-muted hover:text-foreground border border-transparent",
                       
                       // Estilos para el ítem DESTACADO (Quests)
-                      isActive && isHighlight && "bg-muted border border-[#cf9c2a] shadow-glow",
+                      isActive && isHighlight && "bg-gradient-forest border border-[#cf9c2a] shadow-glow",
                       !isActive && isHighlight && "border border-[#cf9c2a]/40 hover:bg-muted hover:border-[#cf9c2a] shadow-glow",
                       
                       isLocked && !isActive && "opacity-75"
@@ -269,7 +269,8 @@ const Sidebar = ({ activeSection, setActiveSection, isOpen, onClose }) => {
                           "block truncate text-sm tracking-wide transition-all duration-200",
                           !isActive && "font-medium",
                           isActive && "font-bold",
-                          isHighlight && "text-gradient-gold font-bold"
+                          isHighlight && isActive && "text-[#FEF1A7] font-bold",
+                           isHighlight && !isActive && "text-gradient-gold font-bold"
                        )}>
                            {t(item.translationKey)}
                        </span>

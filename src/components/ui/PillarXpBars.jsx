@@ -69,9 +69,9 @@ export default function PillarXpBars({ className }) {
   }, [pillars, loading, seenKey, t, toast]);
 
   return (
-    <div className={cn('rounded-xl border border-white/10 bg-black/25 backdrop-blur-sm p-3 space-y-2.5', className)} aria-label={t('pillars.title', 'Progreso de XP')}>
+    <div className={cn('rounded-xl border border-white/10 bg-black backdrop-blur-sm p-3 space-y-2.5', className)} aria-label={t('pillars.title', 'Progreso de XP')}>
       <div className="flex items-center justify-between">
-        <p className="text-[9px] font-black uppercase tracking-[0.22em] text-[#A3C9A8] inline-flex items-center gap-1.5">
+        <p className="text-[9px] font-black uppercase tracking-[0.22em] text-[#4E614E] inline-flex items-center gap-1.5">
           <Sparkles size={11} />
           {t('pillars.title', 'Tu Progreso')}
         </p>

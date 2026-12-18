@@ -43,12 +43,14 @@
     --brand-gold-mid: #cf9c2a;
     --brand-gold-dark: #8F6B19;
     --brand-gold-deep: #734b07;
-    --brand-emerald: #17a277;
-    --brand-mint: #82c6ba;
+    --brand-emerald: #243524;
+    --brand-mint: #5b8370;
     --brand-sage: #cdd090;
     --brand-light: #EDEDED;
     --brand-mist: #c4d1c0;
     --brand-gradient-hero: linear-gradient(135deg, #022402 0%, #243524 45%, #4E614E 100%);
+    /* Gradiente metálico oro-bronce de alto contraste sobre blanco (modo claro) */
+    --text-gold-gradient: linear-gradient(to bottom, #5B3B04 0%, #9A6F12 25%, #CFA028 50%, #9A6F12 75%, #5B3B04 100%);
     --brand-gradient-gold: linear-gradient(to bottom, #734b07 0%, #cf9c2a 25%, #fef1a7 50%, #cf9c2a 75%, #734b07 100%);
     --brand-gradient-gold-radial: radial-gradient(circle at center, #fef1a7 0%, #cf9c2a 40%, #734b07 100%);
 
@@ -99,12 +101,14 @@
     --brand-gold-mid: #cf9c2a;
     --brand-gold-dark: #8F6B19;
     --brand-gold-deep: #734b07;
-    --brand-emerald: #17a277;
-    --brand-mint: #82c6ba;
+    --brand-emerald: #243524;
+    --brand-mint: #5b8370;
     --brand-sage: #cdd090;
     --brand-light: #EDEDED;
     --brand-mist: #c4d1c0;
-    --brand-gradient-hero: linear-gradient(160deg, #011101 0%, #063127 55%, #17a277 130%);
+    --brand-gradient-hero: linear-gradient(160deg, #011101 0%, #063127 60%, #243524 100%);
+    /* Gradiente metálico luminoso (modo oscuro) */
+    --text-gold-gradient: linear-gradient(to bottom, #8F6B19 0%, #cf9c2a 25%, #fef1a7 50%, #cf9c2a 75%, #8F6B19 100%);
     --brand-gradient-gold: linear-gradient(to bottom, #734b07 0%, #cf9c2a 25%, #fef1a7 50%, #cf9c2a 75%, #734b07 100%);
     --brand-gradient-gold-radial: radial-gradient(circle at center, #fef1a7 0%, #cf9c2a 40%, #734b07 100%);
 
@@ -114,8 +118,8 @@
     --glass-bg: 166 60% 10% / 0.55;
     --glass-border: 152 30% 60% / 0.16;
     --glow-gold: 0 0 28px rgba(197, 155, 39, 0.45);
-    --shadow-card: 0 2px 12px rgba(0, 0, 0, 0.35), 0 0 0 1px rgba(130, 198, 186, 0.08);
-    --shadow-card-hover: 0 8px 24px rgba(0, 0, 0, 0.45), 0 0 32px rgba(23, 162, 119, 0.12);
+    --shadow-card: 0 2px 12px rgba(0, 0, 0, 0.35), 0 0 0 1px rgba(197, 155, 39, 0.14);
+    --shadow-card-hover: 0 8px 24px rgba(0, 0, 0, 0.45), 0 0 32px rgba(197, 155, 39, 0.14);
   }
 }
 
@@ -206,9 +210,12 @@
     box-shadow: 0 0 30px -5px rgba(197, 155, 39, 0.4);
   }
 
-  /* NUEVA CLASE PARA TEXTOS O ICONOS METÁLICOS */
+  /* Texto metálico dorado legible en Claro (bronce alto contraste) y Oscuro (luminoso) */
   .text-gradient-gold {
-    @apply bg-gradient-gold bg-clip-text text-transparent drop-shadow-md;
+    background-image: var(--text-gold-gradient);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
   }
 }
 
@@ -250,4 +257,18 @@
   .text-brand-mist { color: var(--brand-mist); }
   .border-brand-gold { border-color: var(--brand-gold); }
   .shadow-glow-brand { box-shadow: var(--glow-gold); }
+
+  /* --- Utilidades maestras de tema: dorado metálico y bosque (contraste garantizado Claro/Oscuro) --- */
+  .btn-gold-gradient {
+    @apply bg-gradient-gold text-[#063127] font-bold shadow-glow hover:brightness-105 transition-all;
+  }
+
+  .btn-forest-gradient {
+    @apply bg-gradient-forest text-[#FEF1A7] font-bold shadow-md hover:brightness-110 transition-all;
+    border: 1px solid rgba(207, 156, 42, 0.35);
+  }
+
+  .badge-gold-gradient {
+    @apply bg-gradient-gold text-[#063127] font-bold;
+  }
 }

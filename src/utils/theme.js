@@ -23,10 +23,10 @@ export const BRAND_TOKENS = {
   goldDark: '#8F6B19',
   goldDeep: '#734b07',
   goldShadow: '#5B3B04',
-  // Esmeraldas (paleta emerald)
-  emerald: '#17a277',
-  mint: '#82c6ba',
-  sage: '#cdd090',
+  // Verdes bosque (paleta emerald redirigida: 0 verde agua/esmeralda)
+  emerald: '#4E614E',
+  mint: '#8fa898',
+  sage: '#e4ebe2',
   // Neutros cálidos
   light: '#EDEDED',          // reforestal.light / fondo claro cálido
   mist: '#c4d1c0',           // texto secundario sobre oscuro
@@ -35,10 +35,10 @@ export const BRAND_TOKENS = {
 
 /** Degradados corporativos (idénticos a tailwind.config.js backgroundImage). */
 export const BRAND_GRADIENTS = {
-  gold: 'linear-gradient(to bottom, #734b07 0%, #cf9c2a 25%, #fef1a7 50%, #cf9c2a 75%, #734b07 100%)',
+  gold: 'linear-gradient(135deg, #734b07 0%, #cf9c2a 25%, #fef1a7 50%, #cf9c2a 75%, #734b07 100%)',
   goldRadial: 'radial-gradient(circle at center, #fef1a7 0%, #cf9c2a 40%, #734b07 100%)',
   hero: 'linear-gradient(135deg, #022402 0%, #243524 45%, #4E614E 100%)',
-  heroDark: 'linear-gradient(160deg, #011101 0%, #063127 55%, #17a277 130%)',
+  heroDark: 'linear-gradient(160deg, #011101 0%, #063127 60%, #243524 100%)',
 };
 
 export const THEME_STORAGE_KEY = 'reforestal-theme';

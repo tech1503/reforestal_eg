@@ -85,7 +85,7 @@ const ComingSoonFeatureGate = ({ flagKey, eaLockKey, cofoundersCta = false }) =>
   };
 
   return (
-    <div className="min-h-[70vh] flex items-center justify-center p-6 bg-background">
+    <div className="min-h-[70vh] flex items-center justify-center p-6 bg-transparent">
       <motion.div
         initial={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: 32, scale: 0.96 }}
         animate={{ opacity: 1, y: 0, scale: 1 }}
@@ -93,7 +93,7 @@ const ComingSoonFeatureGate = ({ flagKey, eaLockKey, cofoundersCta = false }) =>
         className="relative w-full max-w-lg overflow-hidden rounded-3xl border border-gold/30 bg-white/80 dark:bg-[#05231c]/80 backdrop-blur-2xl shadow-2xl dark:shadow-glow-lg p-8 text-center"
       >
         {/* halos 2.5D */}
-        <div aria-hidden="true" className="pointer-events-none absolute -top-16 -left-16 h-48 w-48 rounded-full bg-emerald-400/25 dark:bg-emerald-500/15 blur-3xl" />
+        <div aria-hidden="true" className="pointer-events-none absolute -top-16 -left-16 h-48 w-48 rounded-full bg-[#cf9c2a]/25 dark:bg-[#cf9c2a]/10 blur-3xl" />
         <div aria-hidden="true" className="pointer-events-none absolute -bottom-16 -right-16 h-48 w-48 rounded-full bg-amber-400/25 dark:bg-amber-500/10 blur-3xl" />
 
         <div className="relative z-10">
@@ -118,9 +118,9 @@ const ComingSoonFeatureGate = ({ flagKey, eaLockKey, cofoundersCta = false }) =>
             {t(meta.descKey, 'Estamos preparando esta función. Mientras tanto, todo lo demás sigue funcionando con normalidad.')}
           </p>
 
-          <div className="mt-5 inline-flex items-start gap-2 rounded-2xl border border-emerald-500/25 bg-emerald-50 dark:bg-emerald-950/30 px-4 py-3 text-left">
-            <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600 dark:text-emerald-400" />
-            <p className="text-[11px] leading-relaxed text-emerald-800 dark:text-emerald-200/80 font-semibold">
+          <div className="mt-5 inline-flex items-start gap-2 rounded-2xl border border-[#5b8370]/40 bg-[#5b8370]/10 dark:bg-[#243524]/60 px-4 py-3 text-left">
+            <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-[#5B3B04] dark:text-[#cf9c2a]" />
+            <p className="text-[11px] leading-relaxed text-[#243524] dark:text-[#FEF1A7] font-semibold">
               {t('comingSoon.safe_note', 'Esta sección está bloqueada momentaneamente, estamos trabajando para brindarte lo mejor.')}
             </p>
           </div>
@@ -131,7 +131,7 @@ const ComingSoonFeatureGate = ({ flagKey, eaLockKey, cofoundersCta = false }) =>
               {t('comingSoon.back', 'Volver al panel')}
             </Button>*/}
             {cofoundersCta && (
-              <Button onClick={() => navigate('/dashboard/cofounders')} className="bg-gradient-gold text-gradient-gold font-black rounded-xl shadow-glow">
+              <Button onClick={() => navigate('/dashboard/cofounders')} className="btn-gold-gradient rounded-xl">
                 {t('ea2.cofoundersCta', 'Ir a Cofundadores')}
               </Button>
             )}

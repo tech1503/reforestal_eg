@@ -51,12 +51,32 @@ module.exports = {
           foreground: "hsl(var(--card-foreground))",
         },
 
-        // --- PALETA ESMERALD ---
+        // --- PALETA BOSQUE/PINO/OLIVA/MUSGO (redirige emerald y teal: 0 verde agua/esmeralda) ---
         emerald: {
-          100: '#cdd090', 
-          300: '#82c6ba', 
-          500: '#17a277', 
-          700: '#055b4f', 
+          50: '#f3f6f2',
+          100: '#e4ebe2',
+          200: '#c4d1c0',
+          300: '#8fa898',
+          400: '#5b8370',
+          500: '#4E614E',
+          600: '#243524',
+          700: '#0d3b2e',
+          800: '#063127',
+          900: '#022402',
+          950: '#011101',
+        },
+        teal: {
+          50: '#f3f6f2',
+          100: '#e4ebe2',
+          200: '#c4d1c0',
+          300: '#8fa898',
+          400: '#5b8370',
+          500: '#4E614E',
+          600: '#243524',
+          700: '#0d3b2e',
+          800: '#063127',
+          900: '#022402',
+          950: '#011101',
         },
 
         yellow: {
@@ -112,7 +132,9 @@ module.exports = {
         }
       },
       backgroundImage: {
-        'gradient-gold': 'linear-gradient(to bottom, #734b07 0%, #cf9c2a 25%, #fef1a7 50%, #cf9c2a 75%, #734b07 100%)',
+        'gradient-gold': 'linear-gradient(135deg, #734b07 0%, #cf9c2a 25%, #fef1a7 50%, #cf9c2a 75%, #734b07 100%)',
+        'gradient-gold-soft': 'linear-gradient(135deg, rgba(115,75,7,0.16) 0%, rgba(207,156,42,0.24) 50%, rgba(115,75,7,0.16) 100%)',
+        'gradient-forest': 'linear-gradient(135deg, #022402 0%, #063127 55%, #243524 100%)',
         'gradient-gold-radial': 'radial-gradient(circle at center, #fef1a7 0%, #cf9c2a 40%, #734b07 100%)',
       },
       borderRadius: {

@@ -29,9 +29,9 @@ const HomePage = () => {
 
   // SYNC-4 — experiencia en 3 pasos (01/02/03)
   const steps = [
-    { icon: <ListChecks className="w-8 h-8" />, num: '01', title: t('home.steps.s1_title'), description: t('home.steps.s1_desc'), color: "from-emerald-400 to-teal-500" },
-    { icon: <TrendingUp className="w-8 h-8" />, num: '02', title: t('home.steps.s2_title'), description: t('home.steps.s2_desc'), color: "from-teal-400 to-cyan-500" },
-    { icon: <Users className="w-8 h-8" />, num: '03', title: t('home.steps.s3_title'), description: t('home.steps.s3_desc'), color: "from-cyan-400 to-blue-500" }
+    { icon: <ListChecks className="w-8 h-8" />, num: '01', title: t('home.steps.s1_title'), description: t('home.steps.s1_desc'), color: "from-[#022402] to-[#243524]" },
+    { icon: <TrendingUp className="w-8 h-8" />, num: '02', title: t('home.steps.s2_title'), description: t('home.steps.s2_desc'), color: "from-[#063127] to-[#0d3b2e]" },
+    { icon: <Users className="w-8 h-8" />, num: '03', title: t('home.steps.s3_title'), description: t('home.steps.s3_desc'), color: "from-[#243524] to-[#5b8370]" }
   ];
 
   // SYNC-4 — vitrina compacta: qué incluye la cuenta gratuita
@@ -69,7 +69,7 @@ const HomePage = () => {
             <LanguageSwitcher className="text-foreground hover:bg-light rounded-full transition-fast" />
             <Button 
                 onClick={() => navigate('/auth')} 
-                className="rounded-full px-5 md:px-8 h-auto min-h-[2.5rem] md:h-12 text-sm md:text-base bg-gradient-to-r text-foreground hover:scale-105 border-none shadow-glow whitespace-nowrap py-2"
+                className="btn-gold-gradient rounded-full px-5 md:px-8 h-auto min-h-[2.5rem] md:h-12 text-sm md:text-base hover:scale-105 whitespace-nowrap py-2"
             >
                 {t('auth.sign_in')}
             </Button>
@@ -180,7 +180,7 @@ const HomePage = () => {
            
           <div className="container mx-auto px-6 relative z-10">
             <div className="text-center mb-16 md:mb-20 max-w-3xl mx-auto">
-              <motion.h2 initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} className="text-4xl md:text-6xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-forest to-emerald-600 mb-6 drop-shadow-sm px-2">
+              <motion.h2 initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} className="text-4xl md:text-6xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-forest to-[#cf9c2a] mb-6 drop-shadow-sm px-2">
                 {t('home.steps.title')}
               </motion.h2>
               <motion.p initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: 0.1 }} className="text-slate-600 text-lg md:text-xl leading-relaxed">
@@ -205,7 +205,7 @@ const HomePage = () => {
                     <motion.div 
                         animate={{ y: [0, -8, 0] }}
                         transition={{ repeat: Infinity, duration: 4, ease: "easeInOut", delay: index * 1 }}
-                        className={`w-16 h-16 md:w-20 md:h-20 mb-6 md:mb-8 rounded-2xl bg-gradient-to-br ${step.color} flex items-center justify-center text-white shadow-lg group-hover:scale-110 transition-transform duration-500 relative z-10`}
+                        className={`w-16 h-16 md:w-20 md:h-20 mb-6 md:mb-8 rounded-2xl bg-gradient-to-br ${step.color} flex items-center justify-center text-[#FEF1A7] shadow-lg group-hover:scale-110 transition-transform duration-500 relative z-10`}
                     >
                         {step.icon}
                     </motion.div>
@@ -225,7 +225,7 @@ const HomePage = () => {
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-6 mb-10">
                 {accountItems.map((item, idx) => (
                   <div key={idx} className="flex items-center gap-3 p-4 rounded-2xl bg-emerald-50/60 border border-emerald-100 text-left">
-                    <span className="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-400 to-teal-500 text-white flex items-center justify-center shrink-0 shadow-md">
+                    <span className="w-10 h-10 rounded-xl bg-gradient-gold text-[#063127] flex items-center justify-center shrink-0 shadow-md">
                       {item.icon}
                     </span>
                     <span className="text-sm font-semibold text-slate-700 leading-snug">{item.text}</span>

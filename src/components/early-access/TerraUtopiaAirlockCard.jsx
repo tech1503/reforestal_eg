@@ -26,7 +26,7 @@ const TerraUtopiaAirlockCard = () => {
 
   return (
     <section aria-labelledby="ea2-airlock" className="rounded-2xl border border-gold/30 bg-card p-5 shadow-sm">
-      <p id="ea2-airlock" className="text-[10px] font-black uppercase tracking-[0.22em] text-[#5b8370] dark:text-[#A3C9A8]">
+      <p id="ea2-airlock" className="text-[10px] font-black uppercase tracking-[0.22em] text-[#5b8370] dark:text-[#cf9c2a]">
         {t('ea2.airlock.overline', 'Eclusa de apoyo externo')}
       </p>
       <h2 className="mt-1 text-xl font-extrabold text-foreground">

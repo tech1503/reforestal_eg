@@ -162,7 +162,7 @@ const SkillTreeSection = () => {
   if (loading) return <div className="h-64 flex justify-center items-center"><Loader2 className="w-10 h-10 animate-spin text-gold" /></div>;
 
   return (
-    <div className="relative w-full overflow-hidden rounded-3xl shadow-sm bg-card border border-border">
+    <div className="relative w-full overflow-hidden rounded-3xl shadow-sm bg-transparent border border-border">
       <div className="p-5 md:p-8 space-y-6">
         <SectionIntro id="skilltree" />
         <div className="flex items-center gap-3 mb-2">

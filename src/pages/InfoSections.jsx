@@ -16,11 +16,11 @@ const InfoSections = () => {
   const [activeFaq, setActiveFaq] = useState(null);
 
   const faqs = [
-    { id: 1, icon: <HeartHandshake className="w-5 h-5 text-emerald-700" /> },
-    { id: 2, icon: <Sprout className="w-5 h-5 text-emerald-700" /> },
-    { id: 3, icon: <ShieldCheck className="w-5 h-5 text-emerald-700" /> },
-    { id: 4, icon: <BarChart3 className="w-5 h-5 text-emerald-700" /> },
-    { id: 5, icon: <Coins className="w-5 h-5 text-emerald-700" /> }
+    { id: 1, icon: <HeartHandshake className="w-5 h-5 text-[#8F6B19]" /> },
+    { id: 2, icon: <Sprout className="w-5 h-5 text-[#8F6B19]" /> },
+    { id: 3, icon: <ShieldCheck className="w-5 h-5 text-[#8F6B19]" /> },
+    { id: 4, icon: <BarChart3 className="w-5 h-5 text-[#8F6B19]" /> },
+    { id: 5, icon: <Coins className="w-5 h-5 text-[#8F6B19]" /> }
   ];
  
   return (
@@ -33,7 +33,7 @@ const InfoSections = () => {
               initial={{ opacity: 0, y: 20 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
-              className="inline-flex items-center gap-2 px-5 py-2 rounded-full bg-emerald-50 border border-emerald-100 text-emerald-800 text-sm font-bold mb-6 shadow-sm"
+              className="inline-flex items-center gap-2 px-5 py-2 rounded-full bg-[#cf9c2a]/15 border border-[#cf9c2a]/40 text-[#5B3B04] text-sm font-bold mb-6 shadow-sm"
             >
               <HelpCircle size={18} />
               <span className="uppercase tracking-widest">
@@ -60,24 +60,24 @@ const InfoSections = () => {
                 transition={{ delay: index * 0.1 }}
                 className={`border rounded-2xl overflow-hidden transition-all duration-300 ${
                   activeFaq === faq.id 
-                    ? 'bg-white border-emerald-600 shadow-md' 
-                    : 'bg-slate-50 border-slate-200 hover:border-emerald-600/50'
+                    ? 'bg-white border-[#cf9c2a] shadow-md' 
+                    : 'bg-slate-50 border-slate-200 hover:border-[#cf9c2a]/50'
                 }`}>
                 <button
                   onClick={() => setActiveFaq(activeFaq === faq.id ? null : faq.id)}
                   className="w-full flex items-center justify-between p-6 text-left"
                 >
                   <div className="flex items-center gap-5">
-                    <div className="p-3 rounded-xl bg-emerald-100/50 shadow-inner">
+                    <div className="p-3 rounded-xl bg-[#cf9c2a]/15 shadow-inner">
                       {faq.icon}
                     </div>
 
-                    <span className={`font-bold text-lg pr-4 ${activeFaq === faq.id ? 'text-emerald-700' : 'text-slate-800'}`}>
+                    <span className={`font-bold text-lg pr-4 ${activeFaq === faq.id ? 'text-[#8F6B19]' : 'text-slate-800'}`}>
                       {t(`faq_pioneers.faq_q${faq.id}`, `Question ${faq.id} missing translation`)}
                     </span>
                   </div>
  
-                  <ChevronDown className={`w-6 h-6 shrink-0 text-emerald-700 transform transition-transform duration-300 ${activeFaq === faq.id ? 'rotate-180' : ''}`} />
+                  <ChevronDown className={`w-6 h-6 shrink-0 text-[#8F6B19] transform transition-transform duration-300 ${activeFaq === faq.id ? 'rotate-180' : ''}`} />
                 </button>
                  
                 <AnimatePresence>
@@ -136,7 +136,7 @@ const InfoSections = () => {
               </p>
               <Button
                 onClick={() => navigate('/auth')}
-                className="mt-4 h-auto py-4 px-8 rounded-full bg-gradient-gold text-foreground font-bold hover:scale-105 shadow-glow-lg transition-all text-base"
+                className="mt-4 h-auto py-4 px-8 rounded-full bg-gradient-gold text-[#063127] font-bold hover:scale-105 shadow-glow-lg transition-all text-base"
               >
                 {t('info.symbol_section.cta', 'Get My Digital Land Dollar')} <ArrowRight className="ml-2 w-5 h-5 inline-block" />
               </Button>
