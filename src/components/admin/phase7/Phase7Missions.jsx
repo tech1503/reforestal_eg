@@ -65,6 +65,8 @@ const Phase7Missions = () => {
   // SYNC-3 — idioma fuente activo del editor + estado del autotraductor
   const [activeLang, setActiveLang] = useState('es');
   const [translating, setTranslating] = useState(false);
+  // SYNC-6 — filtro superior Activas / Borradores / Todas (por defecto Activas)
+  const [statusFilter, setStatusFilter] = useState('active');
 
   const fetchData = useCallback(async () => {
     setLoading(true);
@@ -343,6 +345,21 @@ const Phase7Missions = () => {
   const inputCls = 'w-full rounded-lg border border-border bg-background px-3 py-2 text-sm text-foreground focus:border-gold focus:outline-none';
   const labelCls = 'block text-[11px] font-bold uppercase tracking-wider text-muted-foreground mb-1';
 
+  // SYNC-6 — una misión es "Activa" sólo si is_active = true Y status = 'active'
+  const isActiveMission = (m) => m.is_active === true && String(m.status || '').toLowerCase() === 'active';
+  const activeCount = missions.filter(isActiveMission).length;
+  const draftCount = missions.length - activeCount;
+  const visibleMissions = statusFilter === 'all'
+    ? missions
+    : statusFilter === 'draft'
+      ? missions.filter((m) => !isActiveMission(m))
+      : missions.filter(isActiveMission);
+  const FILTERS = [
+    { id: 'active', key: 'phase9.missions.filter_active', n: activeCount },
+    { id: 'draft', key: 'phase9.missions.filter_draft', n: draftCount },
+    { id: 'all', key: 'phase9.missions.filter_all', n: missions.length },
+  ];
+
   return (
     <div className="space-y-4">
       <AdminPanelHint text={t('phase10.hints.missions')} />
@@ -356,6 +373,23 @@ const Phase7Missions = () => {
           <Button variant="outline" size="sm" onClick={fetchData}><RefreshCw className="h-4 w-4 mr-2" />{t('phase9.common.refresh', 'Actualizar')}</Button>
           <Button size="sm" onClick={openCreate} className="bg-gradient-gold text-[#063127] font-bold"><Plus className="h-4 w-4 mr-2" />{t('phase9.missions.new', 'Nueva misión')}</Button>
         </div>
+      </div>
+
+      {/* SYNC-6 — filtro superior Activas (N) / Borradores (N) / Todas (N) */}
+      <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label={t('phase9.missions.filter_label', 'Filtro por estado')}>
+        {FILTERS.map((f) => (
+          <Button
+            key={f.id}
+            type="button"
+            size="sm"
+            variant={statusFilter === f.id ? 'default' : 'outline'}
+            className={statusFilter === f.id ? 'bg-gradient-gold text-[#063127] font-bold' : ''}
+            aria-pressed={statusFilter === f.id}
+            onClick={() => setStatusFilter(f.id)}
+          >
+            {t(f.key)} ({f.n})
+          </Button>
+        ))}
       </div>
 
       {editing && (
@@ -552,8 +586,8 @@ const Phase7Missions = () => {
                   </TableRow>
                 </TableHeader>
                 <TableBody>
-                  {missions.length === 0 && <TableRow><TableCell colSpan={7} className="text-center text-muted-foreground">{t('phase9.common.empty', 'Sin entradas')}</TableCell></TableRow>}
-                  {missions.map((m) => (
+                  {visibleMissions.length === 0 && <TableRow><TableCell colSpan={7} className="text-center text-muted-foreground">{t('phase9.common.empty', 'Sin entradas')}</TableCell></TableRow>}
+                  {visibleMissions.map((m) => (
                     <TableRow key={m.id}>
                       <TableCell className="font-mono text-xs">{m.mission_code || m.id.slice(0, 8)}</TableCell>
                       <TableCell className="font-medium text-sm max-w-[240px] truncate">{m.title}</TableCell>
@@ -564,8 +598,8 @@ const Phase7Missions = () => {
                         <div className="flex items-center gap-2">
                           <Switch checked={!!m.is_active} disabled={toggling === m.id} onCheckedChange={() => toggle(m)} />
                           {toggling === m.id && <Loader2 className="h-3 w-3 animate-spin text-gold" />}
-                          <Badge className={m.is_active ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30' : 'bg-muted text-muted-foreground border border-border'}>
-                            {m.is_active ? t('phase9.common.active', 'Activo') : t('phase9.common.inactive', 'Pausado')}
+                          <Badge className={isActiveMission(m) ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30' : 'bg-amber-500/10 text-amber-700 dark:text-amber-400 border border-amber-500/30'}>
+                            {isActiveMission(m) ? t('phase9.common.active', 'Activa') : t('phase9.missions.badge_draft', 'Borrador')}
                           </Badge>
                         </div>
                       </TableCell>

@@ -6,6 +6,8 @@ import { Loader2, Bell, Check, Trash2, User, Trophy, AlertCircle, MessageSquare,
 import { format } from 'date-fns';
 import { useToast } from '@/components/ui/use-toast';
 import { useTranslation } from 'react-i18next';
+import { useAuth } from '@/contexts/SupabaseAuthContext';
+import { useNavigate } from 'react-router-dom';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '@/components/ui/dialog';
 import { Textarea } from '@/components/ui/textarea';
 import { createNotification } from '@/utils/notificationUtils'; 
@@ -13,6 +15,8 @@ import { createNotification } from '@/utils/notificationUtils';
 const AdminNotificationCenter = () => {
     const { t } = useTranslation(); 
     const { toast } = useToast();
+    const { user } = useAuth();
+    const navigate = useNavigate();
     const [notifications, setNotifications] = useState([]);
     const [loading, setLoading] = useState(true);
 
@@ -24,7 +28,9 @@ const AdminNotificationCenter = () => {
     const fetchNotifications = useCallback(async () => {
         setLoading(true);
         try {
-            const { data, error } = await supabase
+            // SYNC-6 — sólo alertas dirigidas al admin: type = 'admin_alert'
+            // o filas con user_id = admin.id (según RLS notifications_select_own_or_admin)
+            let query = supabase
                 .from('notifications')
                 .select(`
                     *,
@@ -33,7 +39,13 @@ const AdminNotificationCenter = () => {
                         name,
                         role
                     )
-                `)
+                `);
+            if (user?.id) {
+                query = query.or(`notification_type.eq.admin_alert,user_id.eq.${user.id}`);
+            } else {
+                query = query.eq('notification_type', 'admin_alert');
+            }
+            const { data, error } = await query
                 .order('created_at', { ascending: false })
                 .limit(100);
             
@@ -44,7 +56,7 @@ const AdminNotificationCenter = () => {
         } finally {
             setLoading(false);
         }
-    }, []);
+    }, [user?.id]);
 
     useEffect(() => {
         fetchNotifications();
@@ -66,6 +78,16 @@ const AdminNotificationCenter = () => {
     const markAsRead = async (id) => {
         await supabase.from('notifications').update({ is_read: true }).eq('id', id);
         setNotifications(notifications.map(n => n.id === id ? { ...n, is_read: true } : n));
+    };
+
+    // SYNC-6 — abrir notificación: marca leída y navega a la pestaña admin
+    // correspondiente (metadata.route o metadata.tab -> /admin?tab=...)
+    const openNotification = async (n) => {
+        if (!n.is_read) await markAsRead(n.id);
+        const meta = (n.metadata && typeof n.metadata === 'object') ? n.metadata
+            : (() => { try { return JSON.parse(n.metadata || '{}'); } catch { return {}; } })();
+        const route = meta.route || (meta.tab ? `/admin?tab=${meta.tab}` : null);
+        if (route) navigate(route);
     };
 
     const deleteNotification = async (id) => {
@@ -177,7 +199,9 @@ const AdminNotificationCenter = () => {
                             }
 
                             return (
-                                <div key={n.id} className={`p-5 flex gap-4 transition-colors hover:bg-emerald-800 ${n.is_read ? 'bg-background' : 'bg-blue-50/30'}`}>
+                                <div key={n.id} role="button" tabIndex={0} onClick={() => openNotification(n)}
+                                    onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); openNotification(n); } }}
+                                    className={`p-5 flex gap-4 transition-colors hover:bg-emerald-800 cursor-pointer ${n.is_read ? 'bg-background' : 'bg-blue-50/30'}`}>
                                     <div className="pt-1.5">
                                         <div className={`w-2.5 h-2.5 rounded-full ${n.is_read ? 'bg-emerald-500' : 'bg-red-600 shadow-sm shadow-blue-300 ring-2 ring-white'}`} />
                                     </div>

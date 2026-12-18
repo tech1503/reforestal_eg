@@ -3145,7 +3145,12 @@
       "lang_source": "{{lang}} — idioma fuente activo",
       "cooldown": "Cooldown (h)",
       "cooldown_hint": "Vacío = automático: 72 h en Olas 3–4, 0 h en Olas 1–2.",
-      "correct_answer": "correct_answer (índice \"0\"/\"1\" o texto; vacío = sin corrección)"
+      "correct_answer": "correct_answer (índice \"0\"/\"1\" o texto; vacío = sin corrección)",
+      "filter_label": "Filtro por estado",
+      "filter_active": "Activas",
+      "filter_draft": "Borradores",
+      "filter_all": "Todas",
+      "badge_draft": "Borrador"
     },
     "gov": {
       "title": "Votaciones y Gobernanza",

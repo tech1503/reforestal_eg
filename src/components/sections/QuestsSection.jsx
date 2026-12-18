@@ -83,7 +83,8 @@ const QuestsSection = () => {
       const [simpleQuestsRes, complexMissionsRes, simpleHistoryRes, complexHistoryRes, purchasesRes, pioneerRes,
         unlockRes, checkinRes] = await Promise.all([
           supabase.from('gamification_actions').select(`*, gamification_action_translations(language_code, action_title, description)`).in('action_type', ['Quest', 'quest', 'Mission Quest', 'mission_quest', 'Custom', 'custom', 'Gamification', 'gamification', 'Profile', 'profile', 'Contribution', 'contribution', 'Referral', 'referral']).eq('is_active', true).eq('is_visible', true),
-          supabase.from('genesis_missions').select(`*, genesis_mission_translations!genesis_mission_translations_genesis_mission_id_fkey(language_code, title, description)`).eq('status', 'active'),
+          // SYNC-6: el usuario sólo ve misiones activas (is_active = true Y status = 'active')
+          supabase.from('genesis_missions').select(`*, genesis_mission_translations!genesis_mission_translations_genesis_mission_id_fkey(language_code, title, description)`).eq('status', 'active').eq('is_active', true),
           supabase.from('gamification_history').select('action_name').eq('user_id', user.id),
           supabase.from('user_quest_responses').select('mission_id, review_status, is_correct, created_at').eq('user_id', user.id),
           supabase.from('user_purchases').select('product_id, exchange_products!inner(unlocks_quest_id)').eq('user_id', user.id).not('exchange_products.unlocks_quest_id', 'is', null),

@@ -3054,7 +3054,12 @@
       "lang_source": "{{lang}} — langue source active",
       "cooldown": "Cooldown (h)",
       "cooldown_hint": "Vide = automatique : 72 h en Vagues 3–4, 0 h en Vagues 1–2.",
-      "correct_answer": "correct_answer (index \"0\"/\"1\" ou texte ; vide = sans correction)"
+      "correct_answer": "correct_answer (index \"0\"/\"1\" ou texte ; vide = sans correction)",
+      "filter_label": "Filtre par statut",
+      "filter_active": "Actives",
+      "filter_draft": "Brouillons",
+      "filter_all": "Toutes",
+      "badge_draft": "Brouillon"
     },
     "gov": {
       "title": "Votes et gouvernance",

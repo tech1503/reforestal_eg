@@ -3054,7 +3054,12 @@
       "lang_source": "{{lang}} — active source language",
       "cooldown": "Cooldown (h)",
       "cooldown_hint": "Empty = automatic: 72 h in Waves 3–4, 0 h in Waves 1–2.",
-      "correct_answer": "correct_answer (index \"0\"/\"1\" or text; empty = no grading)"
+      "correct_answer": "correct_answer (index \"0\"/\"1\" or text; empty = no grading)",
+      "filter_label": "Status filter",
+      "filter_active": "Active",
+      "filter_draft": "Drafts",
+      "filter_all": "All",
+      "badge_draft": "Draft"
     },
     "gov": {
       "title": "Voting & Governance",

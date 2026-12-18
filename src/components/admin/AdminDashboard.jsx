@@ -7,7 +7,7 @@ import {
 } from 'lucide-react';
 import { useAuth } from '@/contexts/SupabaseAuthContext';
 import { Button } from '@/components/ui/button';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import ThemeSwitcher from '@/components/ThemeSwitcher';
 import LanguageSwitcher from '@/components/ui/LanguageSwitcher';
@@ -125,6 +125,16 @@ const AdminDashboard = () => {
       if (child) ActiveComponent = child.component;
     }
   });
+
+  // SYNC-6 — deep-link ?tab=<id> (AdminNotificationCenter navega a la pestaña
+  // admin correspondiente con /admin?tab=users|coop_ea1|coop_cocreation|coop_r4)
+  const [searchParams] = useSearchParams();
+  useEffect(() => {
+    const tab = searchParams.get('tab');
+    if (!tab) return;
+    const all = menuItems.flatMap((it) => [it, ...(it.children || [])]);
+    if (all.some((it) => it.id === tab)) setActiveSection(tab);
+  }, [searchParams]);
 
   if (loading || profile?.role !== 'admin') return <div className="h-screen flex items-center justify-center bg-background"><Loader2 className="animate-spin text-gold" /></div>;
 

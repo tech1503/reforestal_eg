@@ -3054,7 +3054,12 @@
       "lang_source": "{{lang}} — aktive Quellsprache",
       "cooldown": "Cooldown (h)",
       "cooldown_hint": "Leer = automatisch: 72 h in Wellen 3–4, 0 h in Wellen 1–2.",
-      "correct_answer": "correct_answer (Index \"0\"/\"1\" oder Text; leer = keine Korrektur)"
+      "correct_answer": "correct_answer (Index \"0\"/\"1\" oder Text; leer = keine Korrektur)",
+      "filter_label": "Statusfilter",
+      "filter_active": "Aktive",
+      "filter_draft": "Entwürfe",
+      "filter_all": "Alle",
+      "badge_draft": "Entwurf"
     },
     "gov": {
       "title": "Abstimmungen & Governance",
