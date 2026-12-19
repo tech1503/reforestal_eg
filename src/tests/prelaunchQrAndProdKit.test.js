@@ -21,6 +21,7 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
 const read = (rel) => fs.readFileSync(path.join(ROOT, rel), 'utf8');
 
 const EA11 = 'supabase/migrations/20261219100000_ea11_qr_scan_analytics_and_attribution.sql';
+const EA11B = 'supabase/migrations/20261219110000_ea11b_fix_qr_analytics_max_uuid.sql';
 const HOOKS = 'supabase/prod_bootstrap/02_cross_schema_hooks.sql';
 
 let libpg = null;
@@ -52,6 +53,25 @@ describe('PRELAUNCH ea11 — migración QR analytics (AST + contenido)', () => {
     expect(sql).toContain('registrations_count');
     expect(sql).toContain('first_claimed_by_user_id');
     expect(sql).toContain('ENABLE ROW LEVEL SECURITY');
+  });
+});
+
+describe('PRELAUNCH ea11b — fix 42883 max(uuid) en admin_get_qr_analytics', () => {
+  it('ea11b parsea con libpg-query (AST PostgreSQL válido)', async () => {
+    const r = await libpg.parse(read(EA11B));
+    expect(r.stmts.length).toBeGreaterThan(0);
+  });
+
+  it('ea11b redefine la firma exacta con cast ::text antes del MAX sobre uuid', () => {
+    const sql = read(EA11B);
+    expect(sql).toContain('CREATE OR REPLACE FUNCTION public.admin_get_qr_analytics()');
+    expect(sql).toContain('SECURITY DEFINER');
+    expect(sql).toContain('SET search_path = public');
+    expect(sql).toContain('GRANT EXECUTE ON FUNCTION public.admin_get_qr_analytics() TO authenticated, service_role');
+    // agregado sobre uuid corregido: MAX(uuid::text)::uuid
+    expect(sql).toContain('MAX(e.sponsor_user_id::text)::uuid');
+    // y ningún MAX/MIN sobre la columna uuid sin el cast intermedio
+    expect(sql).not.toMatch(/\b(max|min)\(\s*(?:e\.)?sponsor_user_id\s*\)/i);
   });
 });
 
