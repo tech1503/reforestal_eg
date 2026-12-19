@@ -100,7 +100,11 @@ if [ "$DO_DB_BOOTSTRAP" = 1 ] || [ "$DO_SYNC" = 1 ] || [ "$DO_DEPLOY" = 1 ]; the
 fi
 
 validate_no_placeholder() { # $1 = nombre de variable
-  local name="$1" val="${!name:-}"
+  local name="$1"
+  # OJO (MINGW64): no declarar `val` en el mismo `local` que `name`;
+  # bash expande todos los args antes de ejecutar `local` y `${!name}`
+  # fallaría con "invalid indirect expansion" si name aún no existe.
+  local val="${!name:-}"
   case "$val" in
     *PEGA_AQUI*|*TU_PASSWORD*|*SERVICE_ROLE_DE_STAGING*)
       die "$name todavía contiene un placeholder sin rellenar" ;;
@@ -108,7 +112,8 @@ validate_no_placeholder() { # $1 = nombre de variable
 }
 
 validate_db_uri() { # $1 = nombre de variable
-  local name="$1" val="${!name:-}"
+  local name="$1"
+  local val="${!name:-}"
   [ -n "$val" ] || die "falta $name (revísalo en el .env correspondiente)"
   validate_no_placeholder "$name"
   case "$val" in
