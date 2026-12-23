@@ -272,7 +272,7 @@ const AuthScreen = () => {
                         className="mt-0.5 shrink-0"
                       />
                       <span>
-                        {t('ea2.auth.gdpr', 'Acepto que, en el futuro, mi perfil y mi grafo de la red se cedan a Reforestal eG en constitución (RGPD). Plataforma gratuita: sin pagos ni suscripciones.')}
+                        {t('ea2.auth.gdpr', 'Acepto que, en el futuro, mi perfil y mi grafo de la red se cedan a Reforestal eG en constitución (RGPD). Plataforma Early Access gratuita.')}
                       </span>
                     </label>
                   )}

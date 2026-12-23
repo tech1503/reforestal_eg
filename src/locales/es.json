@@ -72,6 +72,7 @@
     },
     "cofoundersCta": "Ir a Cofundadores",
     "lock": {
+      "ea_note": "Plataforma Early Access (gratuita): esta sección se activará con la futura Cooperativa Reforestal eG.",
       "tranches": {
         "title": "Participaciones y tramos llegan pronto",
         "desc": "En preparación para la siguiente etapa: mientras avanzamos en la protección de las primeras tierras en Pastaza y consolidamos nuestro círculo de cofundadores, preparamos este espacio para la cooperativa."
@@ -139,7 +140,7 @@
         "gdpr": "Acepto que, en el futuro, mi perfil y mi grafo de la red se cedan a Reforestal eG en constitución (consentimiento RGPD obligatorio).",
         "submit": "Unirme a la lista de cofundadores",
         "success": "¡Listo!",
-        "success_desc": "Registro guardado: gratuito, sin compromiso y sin emisión de Puntos (0 P / 0 €)."
+        "success_desc": "Registro guardado: gratuito, sin compromiso y sin emisión de Puntos (0 P)."
       },
       "pioneers_link": "Ver pioneros fundadores"
     },
@@ -153,7 +154,7 @@
       "betterplace": "Apoyar en la campaña"
     },
     "auth": {
-      "gdpr": "Acepto que, en el futuro, mi perfil y mi grafo de la red se cedan a Reforestal eG en constitución (RGPD). Plataforma gratuita: sin pagos ni suscripciones.",
+      "gdpr": "Acepto que, en el futuro, mi perfil y mi grafo de la red se cedan a Reforestal eG en constitución (RGPD). Plataforma Early Access gratuita.",
       "gdpr_required": "Debes aceptar el consentimiento RGPD para continuar.",
       "legal": "Reforestal · Early Access — plataforma comunitaria · proyecto en preparación para futura transferencia a Reforestal eG en constitución · Operador:"
     },
@@ -477,7 +478,7 @@
       "pop_up_title3": "Explora las misiones",
       "pop_up_desc3": "Explora las misiones de la chakra amazónica en Pastaza: completa retos, comparte tu perspectiva y suma XP unificado y puntos comunitarios. Cada paso desbloquea nuevas oportunidades dentro de la comunidad.",
       "skill_tree": "Ver árbol de habilidades",
-      "skill_subtitle": "Gana XP unificado y desbloquea habilidades.",
+      "skill_subtitle": "Tus 3 pilares de XP, en vivo.",
       "skill_tree_hint": "Tus barras de XP por pilar (Ambiente, Colaboración, Datos) están en el menú lateral y en tu Perfil."
     },
     "premium": {
@@ -555,6 +556,17 @@
   },
   "admin": {
     "title": "Panel de Administración",
+    "hard_delete": {
+      "btn": "Eliminar usuario",
+      "title": "Eliminar usuario definitivamente",
+      "desc": "Vas a borrar de forma permanente a {{email}} y todos sus registros vinculados (Puntos, XP, micelio, misiones, archivos).",
+      "gobd_note": "Resguardo legal: si el usuario tiene tramos/participaciones o documentos en el archivo GoBD / libro de socios, el borrado se bloquea y debe usarse la baja legal/anonimización.",
+      "reason_ph": "Motivo del borrado (queda en admin_audit_logs)",
+      "confirm": "Sí, eliminar definitivamente",
+      "cancel": "Cancelar",
+      "ok": "Usuario eliminado",
+      "err": "No se pudo eliminar el usuario"
+    },
     "communityy": "Área Pioneros Fundadores",
     "community": {
       "title": "Contenido del Área de Fundadores",
@@ -3046,47 +3058,58 @@
     "how": "¿Cómo funciona esta sección?",
     "dashboard": {
       "title": "Tu punto de encuentro",
-      "body": "Resumen vivo de tus Puntos, XP, nivel y red. En Early Access todo es gratuito y reversible: sin cobros ni compromisos."
+      "body": "Resumen vivo de tus Puntos (P), XP, nivel, suelo consolidado y red micelio. Como socio de la Cooperativa Reforestal eG, todo queda registrado y auditable.",
+      "body_ea": "Plataforma Early Access (gratuita): explora tu panel, misiones y red. Todo es reversible; más adelante llegará la futura Cooperativa Reforestal eG."
     },
     "wallet": {
       "title": "Tu cartera",
-      "body": "Tus Puntos Comunitarios (P) en maduración o listos para usar. En Early Access son solo reconocimiento; con la eG respaldarán participaciones."
+      "body": "Tus Puntos (P) en sus 4 estados: en maduración, maduros de libre elección, reservados y saldo permanente, con historial completo y tienda digital.",
+      "body_ea": "En Early Access tus Puntos Comunitarios (P) son solo reconocimiento gratuito; con la futura Cooperativa Reforestal eG respaldarán participaciones."
     },
     "myzel": {
       "title": "Tu red Myzel",
-      "body": "Red simétrica de hasta 4 grados: sin jerarquía, cada conexión vale lo mismo. Las misiones reparten 50/50 entre ti y tu red y tu permeabilidad crece con tu actividad. La caja de patrocinio comunitaria se activa al constituirse la eG (producción)."
+      "body": "Red simétrica de hasta 4 grados sin jerarquía: las misiones reparten 50/50 entre ti y tu red, y la caja de patrocinio comunitaria opera en producción con la eG.",
+      "body_ea": "Red simétrica de hasta 4 grados en la Plataforma Early Access (gratuita): invita por enlace/QR y crece tu micelio; la caja de patrocinio llega con la futura Cooperativa Reforestal eG."
     },
     "quests": {
       "title": "Misiones",
-      "body": "Completa las misiones de las olas de 30 días y suma XP por pilar (Ambiente, Colaboración, Datos) además de Puntos con reparto 50/50."
+      "body": "Completa las misiones de las olas de 30 días: XP por pilar (Ambiente, Colaboración, Datos) y Puntos con reparto 50/50 entre ti y tu red.",
+      "body_ea": "Misiones gratuitas de la Plataforma Early Access: suma XP por pilar y Puntos comunitarios con reparto 50/50. Sin compromisos."
     },
     "skilltree": {
       "title": "Árbol de desbloqueos",
-      "body": "Invierte tu XP unificado en nodos de aprendizaje y herramientas comunitarias. Los desbloqueos otorgan solo XP, nunca Puntos."
+      "body": "Usa tu XP unificado en nodos de aprendizaje y herramientas de la cooperativa. Los desbloqueos otorgan solo XP, nunca Puntos, y quedan permanentes.",
+      "body_ea": "En Early Access los desbloqueos son gratuitos: gasta tu XP en nodos y consigue solo XP (nunca Puntos)."
     },
     "field_pioneer": {
       "title": "Pionero de campo",
-      "body": "Certifícate como Pionero de Campo (venta directa D2D) y consigue el sello de cera. Disponible con la futura eG."
+      "body": "Certifícate como Pionero de Campo (venta directa D2D) con la cooperativa y consigue el sello de cera.",
+      "body_ea": "Disponible con la futura Cooperativa Reforestal eG: hoy, en la Plataforma Early Access (gratuita), aún no está activa."
     },
     "trueque": {
       "title": "Mercado Comunitario",
-      "body": "Canjea tus Puntos por productos reales de las chakras amazónicas. Se activa en producción; en Early Access permanece bloqueado."
+      "body": "Canjea tus Puntos por productos reales de las chakras amazónicas en el Mercado Comunitario de la cooperativa.",
+      "body_ea": "En la Plataforma Early Access (gratuita) aún está bloqueado; llegará con la futura Cooperativa Reforestal eG."
     },
     "subscription": {
       "title": "Suscripciones",
-      "body": "Sin pagos ni suscripciones: en Early Access la plataforma es gratuita. Las participaciones de la eG llegan en producción."
+      "body": "Gestiona tus participaciones y tramos de la Cooperativa Reforestal eG desde aquí.",
+      "body_ea": "En la Plataforma Early Access (gratuita) no hay suscripciones; las participaciones de la futura Cooperativa Reforestal eG llegarán más adelante."
     },
     "governance": {
       "title": "Gobernanza",
-      "body": "Vota las propuestas de la cooperativa (una persona, un voto). Activo en producción."
+      "body": "Vota las propuestas de la cooperativa (una persona, un voto) en las asambleas de la eG.",
+      "body_ea": "Las votaciones de la futura Cooperativa Reforestal eG llegarán más adelante; hoy solo existe la Plataforma Early Access (gratuita)."
     },
     "serendipity": {
       "title": "Sorteos Comunitarios",
-      "body": "Sorteos mensuales de la comunidad. Activo en producción."
+      "body": "Sorteos mensuales de la comunidad para los socios de la cooperativa.",
+      "body_ea": "Sorteos comunitarios de la futura Cooperativa Reforestal eG; hoy Plataforma Early Access (gratuita)."
     },
     "tranches": {
       "title": "Tus participaciones",
-      "body": "Suscribe participaciones de la eG cuando se constituya. En Early Access, únete antes como cofundador."
+      "body": "Suscribe y gestiona tus participaciones y tramos de la eG (0 % IVA) con respaldo en dm².",
+      "body_ea": "Únete como cofundador en la Plataforma Early Access (gratuita); las participaciones de la futura Cooperativa Reforestal eG llegarán más adelante."
     }
   },
   "phase9": {
@@ -3988,6 +4011,7 @@
   "s3": {
     "progression": {
       "overline": "Progresión de niveles XP",
+      "ea_note": "Plataforma Early Access (gratuita): aquí ves tus niveles de XP y desbloqueos gratuitos (solo XP, nunca Puntos).",
       "title": "Tu nivel, tu red y tus desbloqueos",
       "current": "Nivel {{level}} · {{xp}} XP acumulados",
       "next": "Siguiente nivel: {{xp}} XP",
@@ -4043,6 +4067,7 @@
     "tree": {
       "title": "Árbol de desbloqueos",
       "subtitle": "Nivel XP {{level}} · {{xp}} XP · multiplicador ×{{f}} · {{slots}} de 4 slots · {{shares}} participaciones computables",
+      "subtitle_ea": "Nivel XP {{level}} · {{xp}} XP · multiplicador ×{{f}} · {{slots}} de 4 slots · desbloqueos gratuitos",
       "overline": "Desbloqueos del micelio (en vivo)",
       "only_xp": "Los desbloqueos otorgan solo XP; nunca Puntos.",
       "slots_title": "Slots de desbloqueo en paralelo ({{n}} de 4)",

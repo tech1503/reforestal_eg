@@ -1,11 +1,12 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Gauge, Layers, Loader2, RefreshCw, TrendingUp, Users } from 'lucide-react';
+import { Gauge, Layers, Loader2, RefreshCw, Sparkles, TrendingUp, Users } from 'lucide-react';
 import { supabase } from '@/lib/customSupabaseClient';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
 import { useToast } from '@/components/ui/use-toast';
+import { useSystemConfig } from '@/contexts/SystemConfigContext';
 import { cn, formatNumber } from '@/lib/utils';
 
 /**
@@ -19,6 +20,10 @@ import { cn, formatNumber } from '@/lib/utils';
 const XpProgressionPanel = ({ summary: summaryProp, onRefreshed }) => {
   const { t, i18n } = useTranslation();
   const { toast } = useToast();
+  // EA13 — modo dual: en early_access el panel explica SOLO niveles de XP y
+  // desbloqueos gratuitos; en production se muestra la tabla FGO completa
+  // (cupo de aliados Grado 1, aviso de Puntos no captados, participaciones).
+  const { isEarlyAccess } = useSystemConfig();
   const lang = (i18n.language || 'es').split('-')[0];
 
   const [summary, setSummary] = useState(summaryProp || null);
@@ -110,13 +115,19 @@ const XpProgressionPanel = ({ summary: summaryProp, onRefreshed }) => {
               <span>{nextMin > 0 ? t('s3.progression.next', 'Siguiente nivel: {{xp}} XP', { xp: formatNumber(nextMin) }) : '—'}</span>
             </div>
             <Progress value={progressPct} className="h-2" indicatorClassName="bg-gradient-to-r from-[#2E4F3E] to-[#A3C9A8]" />
+            {isEarlyAccess ? (
+              <p className="text-[11px] text-muted-foreground mt-1.5 inline-flex items-center gap-1.5">
+                <Sparkles size={12} /> {t('s3.progression.ea_note', 'Plataforma Early Access (gratuita): aquí ves tus niveles de XP y desbloqueos gratuitos (solo XP, nunca Puntos).')}
+              </p>
+            ) : (
             <p className="text-[11px] text-muted-foreground mt-1.5 inline-flex items-center gap-1.5">
               <Users size={12} /> {t('s3.progression.g1', 'Aliados directos (Grado 1): {{current}} / {{max}}', { current: curG1, max: maxG1 })}
             </p>
+            )}
           </div>
 
-          {/* Aviso transparente D_Myzel < 100 % + actualización al 100 % */}
-          {missedP > 0 && (
+          {/* Aviso transparente D_Myzel < 100 % + actualización al 100 % (solo production: habla de Puntos/aportes) */}
+          {!isEarlyAccess && missedP > 0 && (
             <div className="rounded-xl border border-amber-500/30 bg-amber-50 dark:bg-amber-950/30 px-4 py-3 flex flex-wrap items-center gap-3">
               <p className="text-[11px] font-bold text-amber-800 dark:text-amber-300 flex-1 min-w-[200px]">
                 {t('s3.missed.notice', 'Con 1 breve actualización habrías recibido {{p}} P adicionales en los últimos 7 días.', { p: formatNumber(missedP) })}
@@ -142,7 +153,7 @@ const XpProgressionPanel = ({ summary: summaryProp, onRefreshed }) => {
                     <tr className="bg-muted/50 text-left text-[10px] uppercase tracking-wider text-muted-foreground">
                       <th className="px-3 py-2 font-black">{t('s3.progression.th_level', 'Nivel')}</th>
                       <th className="px-3 py-2 font-black">{t('s3.progression.th_min_xp', 'XP mínimos')}</th>
-                      <th className="px-3 py-2 font-black">{t('s3.progression.th_g1', 'Aliados directos máx.')}</th>
+                      {!isEarlyAccess && <th className="px-3 py-2 font-black">{t('s3.progression.th_g1', 'Aliados directos máx.')}</th>}
                       <th className="px-3 py-2 font-black">{t('s3.progression.th_unlock', 'Desbloqueos del nivel')}</th>
                     </tr>
                   </thead>
@@ -157,7 +168,7 @@ const XpProgressionPanel = ({ summary: summaryProp, onRefreshed }) => {
                             {isCurrent && <Badge className="ml-2 bg-[#2E4F3E] text-[#F4F1EA] border-0 text-[9px]">{t('dashboard.xp_card.level', 'Nivel')} {level}</Badge>}
                           </td>
                           <td className="px-3 py-2 tabular-nums">{formatNumber(Number(row?.min_xp) || 0)}</td>
-                          <td className="px-3 py-2 tabular-nums">{formatNumber(Number(row?.max_degree1_contacts) || 0)}</td>
+                          {!isEarlyAccess && <td className="px-3 py-2 tabular-nums">{formatNumber(Number(row?.max_degree1_contacts) || 0)}</td>}
                           <td className="px-3 py-2 text-muted-foreground">{unlockSummary(row)}</td>
                         </tr>
                       );

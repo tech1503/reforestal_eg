@@ -5,7 +5,7 @@ import { Badge } from '@/components/ui/badge';
 import { useToast } from '@/components/ui/use-toast';
 import { useTranslation } from 'react-i18next';
 import {
-  Search, Loader2, RefreshCw, UserCog, Gift, Sprout, CreditCard, Ban, CheckCircle2, Trash2, Unlock, Award,
+  Search, Loader2, RefreshCw, UserCog, Gift, Sprout, CreditCard, Ban, CheckCircle2, Trash2, Unlock, Award, UserX, AlertTriangle,
 } from 'lucide-react';
 import AdminPanelHint from '@/components/admin/AdminPanelHint';
 
@@ -51,6 +51,8 @@ const Phase10UserSuperAdmin = () => {
   const [missionMode, setMissionMode] = useState('UNLOCK');
   const [subAction, setSubAction] = useState('ACTIVATE');
   const [planCode, setPlanCode] = useState('explorador');
+  // EA13 — confirmación explícita inline para el borrado duro GoBD-safe
+  const [hardDeleteConfirm, setHardDeleteConfirm] = useState(false);
 
   const search = useCallback(async () => {
     const q = query.trim();
@@ -75,6 +77,7 @@ const Phase10UserSuperAdmin = () => {
   const openUser = useCallback(async (u) => {
     setSelected(u);
     setReason('');
+    setHardDeleteConfirm(false);
     try {
       // C4 — ficha 360° FGO: participaciones, tramos y lotes P (0 tablas legacy)
       const [m, sh, tr, lo] = await Promise.all([
@@ -100,6 +103,14 @@ const Phase10UserSuperAdmin = () => {
       const { data, error } = await supabase.rpc(name, params);
       if (error) throw error;
       toast({ title: t('phase10.users.ok', 'Acción ejecutada y auditada'), description: `${name} → ${JSON.stringify(data).slice(0, 140)}` });
+      // EA13 — tras el borrado duro se refresca el listado (el usuario ya no existe)
+      if (name === 'admin_hard_delete_user' && data?.ok) {
+        setSelected(null);
+        setResults([]);
+        setQuery('');
+        setHardDeleteConfirm(false);
+        return data;
+      }
       if (selected) await openUser(selected);
       return data;
     } catch (e) {
@@ -108,6 +119,16 @@ const Phase10UserSuperAdmin = () => {
     } finally {
       setBusy(null);
     }
+  };
+
+  // EA13 — «Eliminar usuario»: borrado duro con resguardo legal GoBD/eG.
+  // El RPC aborta si el usuario tiene tramos/participaciones o actas GoBD.
+  const handleHardDelete = () => {
+    if (!selected) return;
+    rpc('admin_hard_delete_user', {
+      p_target_user_id: selected.id,
+      p_reason: reason.trim() || 'admin_reset',
+    }, 'HARD_DELETE');
   };
 
   const userActions = selected ? [
@@ -337,6 +358,41 @@ const Phase10UserSuperAdmin = () => {
                 </Button>
               </div>
             </div>
+          </section>
+
+          {/* 5) EA13 — Eliminar usuario (borrado duro GoBD-safe) con confirmación explícita */}
+          <section className="rounded-xl border border-red-400/40 p-4 space-y-2">
+            <p className="font-black text-sm text-foreground flex items-center gap-1.5"><UserX className="w-4 h-4 text-red-500" /> {t('admin.hard_delete.title', '5 · Eliminar usuario definitivamente')}</p>
+            {!hardDeleteConfirm ? (
+              <div className="flex flex-wrap items-center gap-2">
+                <Button size="sm" variant="outline"
+                  title={t('admin.hard_delete.btn', 'Eliminar usuario')}
+                  disabled={!!busy}
+                  onClick={() => setHardDeleteConfirm(true)}>
+                  <UserX className="w-3.5 h-3.5 mr-1 text-red-500" />
+                  {t('admin.hard_delete.btn', 'Eliminar usuario')}
+                </Button>
+                <p className="text-[11px] text-muted-foreground">{t('admin.hard_delete.gobd_note', 'Resguardo legal: con tramos/participaciones o actas GoBD el RPC bloquea el borrado y exige la baja legal/anonimización.')}</p>
+              </div>
+            ) : (
+              <div className="rounded-lg border border-red-400/50 bg-red-50 dark:bg-red-950/20 p-3 space-y-2">
+                <p className="text-xs font-bold text-red-700 dark:text-red-300 flex items-start gap-1.5">
+                  <AlertTriangle className="w-3.5 h-3.5 mt-0.5 shrink-0" />
+                  {t('admin.hard_delete.desc', 'Vas a borrar de forma permanente a {{email}} y todos sus registros vinculados (Puntos, XP, micelio, misiones, archivos).', { email: selected.email || '' })}
+                </p>
+                <div className="flex flex-wrap gap-2">
+                  <Button size="sm" variant="destructive"
+                    disabled={!!busy}
+                    onClick={handleHardDelete}>
+                    {busy === 'HARD_DELETE' ? <Loader2 className="w-3.5 h-3.5 mr-1 animate-spin" /> : <UserX className="w-3.5 h-3.5 mr-1" />}
+                    {t('admin.hard_delete.confirm', 'Sí, eliminar definitivamente')}
+                  </Button>
+                  <Button size="sm" variant="outline" disabled={!!busy} onClick={() => setHardDeleteConfirm(false)}>
+                    {t('admin.hard_delete.cancel', 'Cancelar')}
+                  </Button>
+                </div>
+              </div>
+            )}
           </section>
         </div>
       )}

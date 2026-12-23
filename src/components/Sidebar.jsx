@@ -22,7 +22,10 @@ import {
 import { useAuth } from '@/contexts/SupabaseAuthContext';
 import { useSystemConfig } from '@/contexts/SystemConfigContext';
 import { uiFeatureFlags } from '@/utils/phase95SystemConfig';
-import PillarXpBars from '@/components/ui/PillarXpBars';
+// EA13 — <PillarXpBars /> ya no vive en el Sidebar (vuelve al diseño original);
+// las barras por pilar se renderizan en la tarjeta «Ver árbol de habilidades»
+// del Dashboard y en el Perfil.
+// import PillarXpBars from '@/components/ui/PillarXpBars';
 import { cn } from '@/lib/utils';
 import { useNavigate } from 'react-router-dom';
 import logoDorado from '@/assets/icons/Logo-Reforestal-1.svg';
@@ -298,10 +301,12 @@ const Sidebar = ({ activeSection, setActiveSection, isOpen, onClose }) => {
           })}
         </nav>
 
-        {/* EA12 — barras de XP por pilar (xp_award_log) vuelven al Sidebar */}
-        <div className="px-4 pb-2 pt-0">
+        {/* EA13 — Sidebar vuelve al diseño original: sin barras de XP por pilar.
+            <PillarXpBars /> vive ahora en DashboardSection (tarjeta Skill-Tree)
+            y en ProfileSettings. */}
+        {/* <div className="px-4 pb-2 pt-0">
           <PillarXpBars />
-        </div>
+        </div> */}
 
         <div className="p-4 border-t border-border w-full bg-transparent">
             <button

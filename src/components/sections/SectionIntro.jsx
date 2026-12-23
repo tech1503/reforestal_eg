@@ -2,18 +2,27 @@ import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
 import { HelpCircle, ChevronDown } from 'lucide-react';
+import { useSystemConfig } from '@/contexts/SystemConfigContext';
 import { cn } from '@/lib/utils';
 
 /**
  * FASE 9 — Banner introductorio colapsable "¿Cómo funciona esta sección?".
  * Explica en 2–3 líneas qué hace el socio aquí y qué gana.
  * Uso: <SectionIntro id="wallet" />  →  claves sectionIntro.<id>.{title,body}
+ *
+ * EA13 — MODO DUAL: en early_access usa sectionIntro.<id>.body_ea (texto EA,
+ * con fallback a body); en production usa sectionIntro.<id>.body (texto
+ * operativo de la Cooperativa Reforestal eG). Al pasar a production no hay
+ * mezcla de textos.
  */
 const SectionIntro = ({ id, className }) => {
   const { t } = useTranslation();
+  const { isEarlyAccess } = useSystemConfig();
   const [open, setOpen] = useState(false);
   const title = t(`sectionIntro.${id}.title`, '');
-  const body = t(`sectionIntro.${id}.body`, '');
+  const body = isEarlyAccess
+    ? t(`sectionIntro.${id}.body_ea`, t(`sectionIntro.${id}.body`, ''))
+    : t(`sectionIntro.${id}.body`, '');
 
   return (
     <div className={cn('rounded-2xl border border-[#A3C9A8]/30 bg-gradient-to-br from-[#2E4F3E]/10 to-transparent dark:from-[#A3C9A8]/10 dark:to-transparent shadow-sm overflow-hidden', className)}>

@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import SectionIntro from '@/components/sections/SectionIntro';
+import XpProgressionPanel from '@/components/sections/XpProgressionPanel';
 import { useTranslation } from 'react-i18next';
 import { motion, useReducedMotion } from 'framer-motion';
 import { Loader2, Layers, Lock, Check, Timer, Gauge, ShieldCheck, Sparkles } from 'lucide-react';
@@ -169,10 +170,17 @@ const SkillTreeSection = () => {
           <div>
             <h2 className="text-xl md:text-2xl font-bold text-foreground">{t('c3.tree.title', 'Árbol de desbloqueos')}</h2>
             <p className="text-xs md:text-sm text-muted-foreground">
-              {t('c3.tree.subtitle', 'Nivel XP {{level}} · {{xp}} XP · multiplicador ×{{f}} · {{slots}} de 4 slots · {{shares}} participaciones computables', { level, xp, f: fEff.toFixed(2), slots: allowedSlots, shares: Number(mult?.computable_shares ?? mult?.anteile_total ?? 0) })}
+              {isEarlyAccess
+                ? t('c3.tree.subtitle_ea', 'Nivel XP {{level}} · {{xp}} XP · multiplicador ×{{f}} · {{slots}} de 4 slots · desbloqueos gratuitos', { level, xp, f: fEff.toFixed(2), slots: allowedSlots })
+                : t('c3.tree.subtitle', 'Nivel XP {{level}} · {{xp}} XP · multiplicador ×{{f}} · {{slots}} de 4 slots · {{shares}} participaciones computables', { level, xp, f: fEff.toFixed(2), slots: allowedSlots, shares: Number(mult?.computable_shares ?? mult?.anteile_total ?? 0) })}
             </p>
           </div>
         </div>
+
+        {/* EA13 — la tabla de progresión XP vive SOLO aquí (/dashboard/skilltree);
+            en early_access explica solo niveles XP y desbloqueos gratuitos,
+            en production muestra la tabla FGO completa (ver XpProgressionPanel) */}
+        <XpProgressionPanel />
 
         {/* EA12 — banner Pionero EA retirado de SkillTree (vive SOLO en DashboardSection);
             la esclusa externa, SOLO en /dashboard/cofounders */}

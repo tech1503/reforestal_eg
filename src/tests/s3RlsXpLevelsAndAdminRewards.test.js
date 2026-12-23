@@ -180,19 +180,23 @@ describe('S3 — RPCs admin FGO', () => {
 });
 
 describe('S3 — Frontend e i18n', () => {
-  it('XpProgressionPanel existe y se usa SOLO en Dashboard (EA12: fuera de Quests/Referral)', () => {
+  it('EA13 — XpProgressionPanel se usa SOLO en /dashboard/skilltree (fuera de Dashboard/Quests/Referral)', () => {
     const panel = read('src/components/sections/XpProgressionPanel.jsx');
     expect(panel).toContain("supabase.rpc('get_user_xp_and_progression_summary')");
     expect(panel).toContain("supabase.rpc('refresh_myzel_activity'");
     expect(panel).toContain("s3.missed.notice");
     expect(panel).toContain('xp_levels_table');
     expect(panel).toContain('missed_p_last_7d');
-    const dash = read('src/components/sections/DashboardSection.jsx');
-    expect(dash).toContain("import XpProgressionPanel from '@/components/sections/XpProgressionPanel'");
-    expect(dash).toContain('<XpProgressionPanel');
-    for (const f of ['src/components/sections/QuestsSection.jsx',
-                     'src/components/sections/ReferralSection.jsx',
-                     'src/components/sections/SkillTreeSection.jsx']) {
+    // EA13 — modo dual dentro del panel: en EA solo niveles XP + desbloqueos
+    expect(panel).toContain('useSystemConfig()');
+    expect(panel).toContain('isEarlyAccess');
+    expect(panel).toContain('{!isEarlyAccess &&');
+    const tree = read('src/components/sections/SkillTreeSection.jsx');
+    expect(tree).toContain("import XpProgressionPanel from '@/components/sections/XpProgressionPanel'");
+    expect(tree).toContain('<XpProgressionPanel');
+    for (const f of ['src/components/sections/DashboardSection.jsx',
+                     'src/components/sections/QuestsSection.jsx',
+                     'src/components/sections/ReferralSection.jsx']) {
       expect(read(f)).not.toContain('<XpProgressionPanel');
     }
   });

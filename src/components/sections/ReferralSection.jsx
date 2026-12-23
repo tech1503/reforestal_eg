@@ -6,6 +6,7 @@ import { useAuth } from '@/contexts/SupabaseAuthContext';
 import { useFinancial } from '@/contexts/FinancialContext';
 import { supabase } from '@/lib/customSupabaseClient';
 import MyzelGiftPanel from '@/components/sections/MyzelGiftPanel';
+import MyzelNetwork3DVisualizer from '@/components/sections/MyzelNetwork3DVisualizer';
 import LandDollarCard from '@/components/myzel/LandDollarCard';
 import { useTranslation } from 'react-i18next';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -166,9 +167,8 @@ const ReferralSection = () => {
       <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="text-center">
         <h2 className="text-3xl font-bold text-[#053127] dark:text-[#c2d2c1] mb-3">{t('c3.myzel.title', 'Mi Red — micelio entre iguales')}</h2>
         {userTier && <span className="inline-block px-3 py-1 rounded-full text-xs font-semibold bg-[#5b8370]/10 text-[#5b8370] border border-[#5b8370]/20">{userTier.name}</span>}
-        <p className="text-muted-foreground max-w-2xl mx-auto mt-2">
-          {t('c3.myzel.subtitle', 'Conexiones directas sin jerarquías: cada conexión vale lo mismo y tu permeabilidad ({{perm}} %) decide cuánto se refleja la actividad de tu red en ti.', { perm: permPct })}
-        </p>
+        {/* EA13 — párrafo explicativo duplicado eliminado: el visual 2.5D de abajo
+            (enlace/QR + anillos del micelio) ya explica la red de forma sintética */}
       </motion.div>
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
@@ -312,7 +312,10 @@ const ReferralSection = () => {
         </section>
       )}
 
-      {/* EA12 — XpProgressionPanel retirado de Mi Red (ya está en DashboardSection) */}
+      {/* EA12 — XpProgressionPanel retirado de Mi Red */}
+      {/* EA13 — Micelio 2.5D trasladado aquí desde la Billetera: enlace/QR propio +
+          red viva en ambos modos (early_access y production) */}
+      <MyzelNetwork3DVisualizer />
 
       {/* Fase 4 — Tarjeta Land-Dollar + Panel de aportes Myzel */}
       <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5 }} className="mt-8">

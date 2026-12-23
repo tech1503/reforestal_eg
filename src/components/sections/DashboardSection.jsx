@@ -2,7 +2,7 @@
 import { motion, useReducedMotion } from 'framer-motion';
 import SectionIntro from '@/components/sections/SectionIntro';
 import ConceptRoadmapWidget from '@/components/sections/ConceptRoadmapWidget';
-import XpProgressionPanel from '@/components/sections/XpProgressionPanel';
+import PillarXpBars from '@/components/ui/PillarXpBars';
 import {
   Info, ShieldCheck, Coins, Leaf, Zap, Wallet, Calendar, Activity, TreePine,
   Target, Users, ArrowRight, Loader2, Gift, ShoppingBag, Unlock, Copy, Check, Landmark
@@ -186,7 +186,7 @@ const DashboardSection = () => {
               {t('ea2.badge.pioneer', 'Pionero Early Access')}
             </Badge>
             <p className="min-w-[200px] flex-1 text-xs text-muted-foreground">
-              {t('ea2.banner.desc', 'Early Access es gratuito y sin cobros: explora las misiones, suma XP unificado y únete a los cofundadores pioneros.')}
+              {t('ea2.banner.desc', 'Plataforma Early Access (gratuita): explora las misiones, suma XP unificado y únete a los cofundadores pioneros.')}
             </p>
             <Button
               onClick={() => navigate('/dashboard/cofounders')}
@@ -390,8 +390,9 @@ const DashboardSection = () => {
             </div>
         </motion.section>
 
-        {/* S3 — Tabla de Progresión de Niveles XP + aviso transparente de permeabilidad */}
-        <XpProgressionPanel summary={xpSummary} />
+        {/* EA13 — el panel de progresión XP ya no vive en el inicio: ahora SOLO
+            en /dashboard/skilltree (SkillTreeSection). La tarjeta XP de abajo
+            (xpSummary) sigue intacta con nivel, total y multiplicador. */}
 
         {/* 3. CÓMO FUNCIONA REFORESTAL — explicación del modelo */}
         <ProjectVisionWidget t={t} />
@@ -483,15 +484,13 @@ const DashboardSection = () => {
                             <div className="p-2.5 bg-amber-100 dark:bg-amber-500/20 rounded-2xl border border-amber-200 dark:border-amber-400/20 shadow-sm"><Target className="w-5 h-5 text-amber-600 dark:text-amber-400" /></div>
                             <div>
                                 <h3 className="text-base font-black text-slate-900 dark:text-white leading-tight">{t('dashboard.vision.skill_tree', 'Dual Skill-Tree')}</h3>
-                                <p className="text-xs text-amber-600 dark:text-amber-400/80 font-medium">{t('dashboard.vision.skill_subtitle', 'Progresión por Pilares')}</p>
+                                <p className="text-xs text-amber-600 dark:text-amber-400/80 font-medium">{t('dashboard.vision.skill_subtitle', 'Tus 3 pilares de XP, en vivo')}</p>
                             </div>
                         </div>
                         <div className="flex-1 mt-2">
-                            {/* EA12 — las barras por pilar viven en el Sidebar y en Perfil;
-                                aquí queda solo la tarjeta limpia de Nivel/XP global */}
-                            <p className="text-xs text-slate-500 dark:text-white/60 leading-relaxed">
-                                {t('dashboard.vision.skill_tree_hint', 'Tus barras de XP por pilar (Ambiente, Colaboración, Datos) están en el menú lateral y en tu Perfil.')}
-                            </p>
+                            {/* EA13 — las barras por pilar vuelven a esta tarjeta
+                                «Ver árbol de habilidades» (Ambiente, Colaboración, Datos) */}
+                            <PillarXpBars className="bg-white/60 dark:bg-black/40 border-slate-200 dark:border-white/10" />
                         </div>
                     </CardContent>
                 </Card>

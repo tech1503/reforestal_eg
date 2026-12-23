@@ -703,22 +703,23 @@ describe('EA4 — DashboardSection: cero fugas €/dm² en early_access y produc
   });
 });
 
-describe('EA4 — MyzelGiftPanel: sin aviso fiscal en € durante early_access', () => {
+describe('EA13 — MyzelGiftPanel: oculto POR COMPLETO en early_access (return null); visible en production', () => {
   beforeEach(() => { ea4Fin.override = true; });
   afterEach(() => { ea4Fin.override = false; });
 
-  it('early_access no renderiza «256,00 €» ni «€»; production conserva el aviso intacto', async () => {
+  it('early_access renderiza null (sin saldo ni €); production conserva el panel intacto con «256,00 €»', async () => {
     const { default: MyzelGiftPanel } = await import('@/components/sections/MyzelGiftPanel');
     const { container, unmount } = render(<MyzelGiftPanel />);
-    expect(container.textContent).not.toContain('256,00 €');
-    expect(container.textContent).not.toContain('€');
-    expect(screen.getByText('Tu saldo de Puntos')).toBeTruthy();
+    // EA13 — en early_access el componente devuelve null antes de renderizar nada
+    expect(container.textContent).toBe('');
+    expect(screen.queryByText('Tu saldo de Puntos')).toBeNull();
     unmount();
     ea2State.phaseMode = 'production';
     ea2State.isEarlyAccess = false;
     ea2State.sectionLocks = { tranches: false, trueque: false, governance: false, serendipity: false, field_pioneer: false, wallet_monetary: false };
     const { container: c2 } = render(<MyzelGiftPanel />);
     expect(c2.textContent).toContain('256,00 €');
+    expect(screen.getByText('Tu saldo de Puntos')).toBeTruthy();
   });
 });
 
@@ -876,12 +877,22 @@ describe('UI-2 — LandDollarCard: billete real LandDollarDisplay + gates EA rev
   });
 });
 
-describe('UI-2 — MyzelNetwork3DVisualizer al final de WalletSection (2.5D↔2D, Grados 1–4, sin € ni dm²)', () => {
-  it('WalletSection importa y monta el visualizador debajo de LandDollarCard; usa solo RPCs reales', () => {
+describe('UI-2 — EA13: MyzelNetwork3DVisualizer trasladado a ReferralSection /dashboard/myzel (2.5D↔2D, Grados 1–4, sin € ni dm²)', () => {
+  beforeEach(() => { ea4Fin.override = true; });
+  afterEach(() => { ea4Fin.override = false; });
+
+  it('ReferralSection importa y monta el visualizador; WalletSection ya no lo monta pero conserva sus bloques production', () => {
+    const r = read('src/components/sections/ReferralSection.jsx');
+    expect(r).toContain("import MyzelNetwork3DVisualizer from '@/components/sections/MyzelNetwork3DVisualizer'");
+    expect(r).toContain('<MyzelNetwork3DVisualizer />');
     const w = read('src/components/sections/WalletSection.jsx');
-    expect(w).toContain("import MyzelNetwork3DVisualizer from '@/components/sections/MyzelNetwork3DVisualizer'");
-    expect(w).toContain('<MyzelNetwork3DVisualizer />');
-    expect(w.indexOf('<LandDollarCard />')).toBeLessThan(w.indexOf('<MyzelNetwork3DVisualizer />'));
+    const wStripped = w.replace(/\{\/\*[\s\S]*?\*\/\}/g, '').replace(/\/\/[^\n]*/g, '');
+    expect(wStripped).not.toContain('<MyzelNetwork3DVisualizer />'); // EA13: ya no se monta
+    expect(w).toMatch(/\{\/\*\s*<MyzelNetwork3DVisualizer \/>\s*\*\//); // queda comentado, no borrado
+    // RESGUARDO: bloques de la futura cooperativa intactos en la Billetera
+    expect(w).toContain("rpc('request_stage_a_cashout'");
+    expect(w).toContain("rpc('amortize_tranche_weg_a'");
+    expect(w).toContain('monetaryLocked');
     const v = read('src/components/sections/MyzelNetwork3DVisualizer.jsx');
     expect(v).toContain("rpc('myzel_network'");
     expect(v).toContain("rpc('get_user_xp_and_progression_summary')");
@@ -911,9 +922,9 @@ describe('UI-2 — MyzelNetwork3DVisualizer al final de WalletSection (2.5D↔2D
     }
   });
 
-  it('renderiza Grados 1–4, alterna 2.5D↔2D, selecciona grado y no expone € ni dm²', async () => {
-    const { default: WalletSection } = await import('@/components/sections/WalletSection');
-    const { container } = render(<MemoryRouter><WalletSection /></MemoryRouter>);
+  it('renderiza Grados 1–4 en /dashboard/myzel, alterna 2.5D↔2D, selecciona grado y no expone € ni dm²', async () => {
+    const { default: ReferralSection } = await import('@/components/sections/ReferralSection');
+    const { container } = render(<MemoryRouter><ReferralSection /></MemoryRouter>);
     await waitFor(() => expect(screen.getAllByText('Todos').length).toBeGreaterThan(0));
     for (const n of [1, 2, 3, 4]) {
       expect(screen.getByRole('tab', { name: new RegExp('Grado ' + n) })).toBeTruthy();

@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import { Search, Edit, Trash2, Download, RefreshCw, Loader2, Coins, Wallet, Ban, Users, Shield, AlertTriangle } from 'lucide-react';
+import { Search, Edit, Trash2, Download, RefreshCw, Loader2, Coins, Wallet, Ban, Users, Shield, AlertTriangle, UserX } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { useToast } from '@/components/ui/use-toast';
@@ -32,6 +32,10 @@ const UserManagement = () => {
   const [isEditOpen, setIsEditOpen] = useState(false);
   const [deletingUser, setDeletingUser] = useState(null);
   const [isDeleteOpen, setIsDeleteOpen] = useState(false);
+  // EA13 — borrado duro GoBD-safe vía admin_hard_delete_user (modal propio)
+  const [hardDeleteUser, setHardDeleteUser] = useState(null);
+  const [isHardDeleteOpen, setIsHardDeleteOpen] = useState(false);
+  const [hardDeleteReason, setHardDeleteReason] = useState('');
   const [processing, setProcessing] = useState(false);
 
   const profileIcons = { lena: Users, markus: Shield, david: Users };
@@ -269,6 +273,39 @@ const UserManagement = () => {
     }
   };
 
+  // EA13 — «Eliminar usuario»: borrado duro con resguardo legal GoBD/eG.
+  // El RPC admin_hard_delete_user aborta si el usuario tiene tramos/participaciones
+  // o actas GoBD; aquí solo se confirma explícitamente y se refresca el listado.
+  const handleHardDeleteClick = (user) => {
+    setHardDeleteUser(user);
+    setHardDeleteReason('');
+    setIsHardDeleteOpen(true);
+  };
+
+  const confirmHardDelete = async () => {
+    if (!hardDeleteUser) return;
+    setProcessing(true);
+    try {
+      const { data, error } = await supabase.rpc('admin_hard_delete_user', {
+        p_target_user_id: hardDeleteUser.id,
+        p_reason: hardDeleteReason.trim() || 'admin_reset',
+      });
+      if (error) throw error;
+      if (!data?.ok) throw new Error('admin_hard_delete_user no devolvió ok');
+
+      setUsers(prev => prev.filter(u => u.id !== hardDeleteUser.id));
+      setFilteredUsers(prev => prev.filter(u => u.id !== hardDeleteUser.id));
+      toast({ title: t('admin.hard_delete.ok', 'Usuario eliminado'), className: 'bg-emerald-600 text-white border-none' });
+      setIsHardDeleteOpen(false);
+      setHardDeleteUser(null);
+      await fetchAllData(); // refresco del listado
+    } catch (e) {
+      toast({ variant: 'destructive', title: t('admin.hard_delete.err', 'No se pudo eliminar el usuario'), description: e.message });
+    } finally {
+      setProcessing(false);
+    }
+  };
+
   // ACTUALIZADO: Exporta también los porcentajes individuales para analíticas en Excel
   const handleExportCSV = () => {
     if (!users.length) return;
@@ -415,6 +452,16 @@ const UserManagement = () => {
                           <div className="flex justify-end gap-1 items-center">
                             <Button onClick={() => handleEditClick(user)} variant="ghost" size="icon" className="h-8 w-8 text-blue-500"><Edit className="w-4 h-4" /></Button>
                             <Button onClick={() => handleDeleteClick(user)} variant="ghost" size="icon" className="h-8 w-8 text-red-500"><Trash2 className="w-4 h-4" /></Button>
+                            {/* EA13 — «Eliminar usuario»: borrado duro GoBD-safe (RPC admin_hard_delete_user) */}
+                            <Button
+                              onClick={() => handleHardDeleteClick(user)}
+                              variant="ghost"
+                              size="icon"
+                              title={t('admin.hard_delete.btn', 'Eliminar usuario')}
+                              className="h-8 w-8 text-red-700 dark:text-red-400 hover:bg-red-500/10"
+                            >
+                              <UserX className="w-4 h-4" />
+                            </Button>
                           </div>
                         </td>
                       </tr>
@@ -506,6 +553,41 @@ const UserManagement = () => {
         </DialogContent>
       </Dialog>
       
+      {/* EA13 — Modal de confirmación explícita para el borrado duro GoBD-safe */}
+      <Dialog open={isHardDeleteOpen} onOpenChange={(o) => { if (!processing) { setIsHardDeleteOpen(o); if (!o) setHardDeleteUser(null); } }}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2 text-red-600">
+              <AlertTriangle className="w-5 h-5" />
+              {t('admin.hard_delete.title', 'Eliminar usuario definitivamente')}
+            </DialogTitle>
+          </DialogHeader>
+          <div className="pt-3 space-y-3 text-sm text-slate-600 dark:text-slate-300">
+            <p>{t('admin.hard_delete.desc', 'Vas a borrar de forma permanente a {{email}} y todos sus registros vinculados (Puntos, XP, micelio, misiones, archivos).', { email: hardDeleteUser?.email || '' })}</p>
+            <div className="space-y-1.5">
+              <Label>{t('admin.hard_delete.reason_ph', 'Motivo del borrado (queda en admin_audit_logs)')}</Label>
+              <Input
+                value={hardDeleteReason}
+                onChange={(e) => setHardDeleteReason(e.target.value)}
+                placeholder={t('admin.hard_delete.reason_ph', 'Motivo del borrado (queda en admin_audit_logs)')}
+                disabled={processing}
+              />
+            </div>
+            <p className="text-[11px] leading-relaxed rounded-lg border border-amber-400/40 bg-amber-50 dark:bg-amber-950/30 p-2.5 text-amber-800 dark:text-amber-300">
+              {t('admin.hard_delete.gobd_note', 'Resguardo legal: si el usuario tiene tramos/participaciones o documentos en el archivo GoBD / libro de socios, el borrado se bloquea y debe usarse la baja legal/anonimización.')}
+            </p>
+            <p className="font-bold text-red-600">This cannot be undone.</p>
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => { setIsHardDeleteOpen(false); setHardDeleteUser(null); }} disabled={processing}>{t('admin.hard_delete.cancel', 'Cancelar')}</Button>
+            <Button variant="destructive" onClick={confirmHardDelete} disabled={processing || !hardDeleteUser}>
+              {processing ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <UserX className="w-4 h-4 mr-2" />}
+              {t('admin.hard_delete.confirm', 'Sí, eliminar definitivamente')}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
       <Dialog open={isDeleteOpen} onOpenChange={setIsDeleteOpen}>
         <DialogContent>
             <DialogHeader>

@@ -14,6 +14,7 @@ import { useNavigate } from 'react-router-dom';
 import { Lock, Sprout, ArrowLeft, ShieldCheck } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
+import { useSystemConfig } from '@/contexts/SystemConfigContext';
 
 // Metadatos por bandera (claves literales → audit:i18n las valida en 4 idiomas)
 const FLAG_META = {
@@ -78,6 +79,9 @@ const ComingSoonFeatureGate = ({ flagKey, eaLockKey, cofoundersCta = false }) =>
   const { t } = useTranslation();
   const navigate = useNavigate();
   const shouldReduceMotion = useReducedMotion();
+  // EA13 — en early_access el candado habla solo de la Plataforma Early Access
+  // (gratuita) y de la futura Cooperativa Reforestal eG (sin pagos/SEPA/euros).
+  const { isEarlyAccess } = useSystemConfig();
   const meta = (eaLockKey && EA_LOCK_META[eaLockKey]) || FLAG_META[flagKey] || {
     icon: '🔒',
     titleKey: 'comingSoon.default.title',
@@ -124,6 +128,13 @@ const ComingSoonFeatureGate = ({ flagKey, eaLockKey, cofoundersCta = false }) =>
               {t('comingSoon.safe_note', 'Esta sección está bloqueada momentaneamente, estamos trabajando para brindarte lo mejor.')}
             </p>
           </div>
+
+          {/* EA13 — solo en early_access: framing legal de marca (sin pagos/SEPA/euros) */}
+          {isEarlyAccess && (
+            <p className="mt-3 text-[11px] leading-relaxed text-muted-foreground font-medium">
+              {t('ea2.lock.ea_note', 'Plataforma Early Access (gratuita): esta sección se activará con la futura Cooperativa Reforestal eG.')}
+            </p>
+          )}
 
           <div className="mt-7 flex flex-col sm:flex-row items-center justify-center gap-3">
             {/*<Button onClick={() => navigate('/dashboard', { replace: true })} className="bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl">

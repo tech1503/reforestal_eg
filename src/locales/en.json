@@ -72,6 +72,7 @@
     },
     "cofoundersCta": "Go to Cofounders",
     "lock": {
+      "ea_note": "Free Early Access platform: this section will be enabled with the future Reforestal eG cooperative.",
       "tranches": {
         "title": "Shares and tranches coming soon",
         "desc": "In preparation for the next stage: as we advance in protecting the first forest lands in Pastaza and build our co-founder circle, we are preparing this space for the cooperative."
@@ -139,7 +140,7 @@
         "gdpr": "I agree that, in the future, my profile and my network graph will be transferred to Reforestal eG in formation (mandatory GDPR consent).",
         "submit": "Join the cofounder list",
         "success": "Done!",
-        "success_desc": "Registration saved: free, non-binding and with no points issued (0 P / 0 €)."
+        "success_desc": "Registration saved: free, non-binding and with no points issued (0 P)."
       },
       "pioneers_link": "View founding pioneers"
     },
@@ -153,7 +154,7 @@
       "betterplace": "Support the campaign"
     },
     "auth": {
-      "gdpr": "I agree that, in the future, my profile and my network graph will be transferred to Reforestal eG in formation (GDPR). Free platform: no payments or subscriptions.",
+      "gdpr": "I agree that, in the future, my profile and my network graph will be transferred to Reforestal eG in formation (GDPR). Free Early Access platform.",
       "gdpr_required": "You must accept the GDPR consent to continue.",
       "legal": "Reforestal · Early Access — community platform · project in preparation for future transfer to Reforestal eG in formation · Operator:"
     },
@@ -447,7 +448,7 @@
       "pop_up_desc3": "Explore the Amazonian chakra missions in Pastaza: complete challenges, share your perspective, and earn unified XP and community points. Every step unlocks new opportunities within the community.",
       "step1_desc": "Discover the missions of the ancestral chakra in Pastaza, Ecuador: a living agroforestry system where native species, fine aroma cacao, and vanilla thrive alongside local families.",
       "skill_tree": "View skill tree",
-      "skill_subtitle": "Earn unified XP and unlock skills.",
+      "skill_subtitle": "Your 3 XP pillars, live.",
       "skill_tree_hint": "Your XP bars per pillar (Environment, Community, Data) live in the sidebar and in your Profile."
     },
     "premium": {
@@ -531,6 +532,17 @@
   },
   "admin": {
     "title": "Admin Panel",
+    "hard_delete": {
+      "btn": "Delete user",
+      "title": "Delete user permanently",
+      "desc": "You are permanently deleting {{email}} and all linked records (Points, XP, mycelium, missions, files).",
+      "gobd_note": "Legal safeguard: if the user has tranches/shares or documents in the GoBD archive / share register, deletion is blocked; use the legal termination/anonymization flow.",
+      "reason_ph": "Reason for deletion (kept in admin_audit_logs)",
+      "confirm": "Yes, delete permanently",
+      "cancel": "Cancel",
+      "ok": "User deleted",
+      "err": "User could not be deleted"
+    },
     "communityy": "Founders Area",
     "community": {
       "title": "Community Management",
@@ -2955,47 +2967,58 @@
     "how": "How does this section work?",
     "dashboard": {
       "title": "Your meeting point",
-      "body": "Live summary of your Points, XP, level and network. In Early Access everything is free and reversible: no charges, no commitments."
+      "body": "Live summary of your Points (P), XP, level, consolidated soil and myzel network. As a member of the Reforestal eG cooperative, everything is recorded and auditable.",
+      "body_ea": "Free Early Access platform: explore your dashboard, missions and network. Fully reversible; the future Reforestal eG cooperative comes later."
     },
     "wallet": {
       "title": "Your wallet",
-      "body": "Your Community Points (P) maturing or ready to use. In Early Access they are recognition only; with the eG they back cooperative shares."
+      "body": "Your Points (P) in 4 states: maturing, matured free-choice, reserved and permanent balance — with full history and the digital shop.",
+      "body_ea": "In Early Access your Community Points (P) are recognition only; with the future Reforestal eG they will back cooperative shares."
     },
     "myzel": {
       "title": "Your Myzel network",
-      "body": "Symmetric network up to 4 degrees: no hierarchy, every connection counts the same. Missions split 50/50 between you and your network, and your permeability grows with your activity. The community sponsorship box activates when the eG is founded (production)."
+      "body": "Symmetric network up to 4 degrees, no hierarchy: missions split 50/50 between you and your network, and the sponsorship box runs in production with the eG.",
+      "body_ea": "Symmetric network up to 4 degrees on the free Early Access platform: invite via link/QR and grow your myzel; the sponsorship box arrives with the future Reforestal eG."
     },
     "quests": {
       "title": "Missions",
-      "body": "Complete the 30-day wave missions and earn XP per pillar (Environment, Community, Data) plus Points with a 50/50 split."
+      "body": "Complete the 30-day wave missions: XP per pillar (Environment, Community, Data) plus Points with a 50/50 split.",
+      "body_ea": "Free missions on the Early Access platform: earn XP per pillar and community Points with a 50/50 split. No commitments."
     },
     "skilltree": {
       "title": "Skill tree",
-      "body": "Spend your unified XP on learning nodes and community tools. Unlocks grant XP only, never Points."
+      "body": "Spend your XP on learning nodes and cooperative tools. Unlocks grant XP only, never Points, and stay permanent.",
+      "body_ea": "In Early Access unlocks are free: spend XP on nodes and get XP only (never Points)."
     },
     "field_pioneer": {
       "title": "Field Pioneer",
-      "body": "Get certified as a Field Pioneer (D2D direct sales) and earn the wax seal. Available with the future eG."
+      "body": "Get certified as a Field Pioneer (D2D) with the cooperative and earn the wax seal.",
+      "body_ea": "Available with the future Reforestal eG: not active yet on today's free Early Access platform."
     },
     "trueque": {
       "title": "Community Market",
-      "body": "Exchange your Points for real products from the Amazon chakras. Activates in production; locked during Early Access."
+      "body": "Exchange your Points for real products from the Amazon chakras on the cooperative Community Market.",
+      "body_ea": "Locked on the free Early Access platform; it arrives with the future Reforestal eG."
     },
     "subscription": {
       "title": "Subscriptions",
-      "body": "No payments or subscriptions: in Early Access the platform is free. eG shares arrive in production."
+      "body": "Manage your shares and tranches of the Reforestal eG from here.",
+      "body_ea": "No subscriptions on the free Early Access platform; shares of the future Reforestal eG come later."
     },
     "governance": {
       "title": "Governance",
-      "body": "Vote on cooperative proposals (one person, one vote). Active in production."
+      "body": "Vote on cooperative proposals (one person, one vote) in the eG assemblies.",
+      "body_ea": "Voting in the future Reforestal eG comes later; today only the free Early Access platform."
     },
     "serendipity": {
       "title": "Community Raffles",
-      "body": "Monthly community raffles. Active in production."
+      "body": "Monthly community raffles for cooperative members.",
+      "body_ea": "Community raffles of the future Reforestal eG; today the free Early Access platform."
     },
     "tranches": {
       "title": "Your shares",
-      "body": "Subscribe eG shares once it is founded. In Early Access, join early as a co-founder."
+      "body": "Subscribe and manage your eG shares and tranches (0% VAT) backed by dm².",
+      "body_ea": "Join as a co-founder on the free Early Access platform; shares of the future Reforestal eG come later."
     }
   },
   "phase9": {
@@ -3897,6 +3920,7 @@
   "s3": {
     "progression": {
       "overline": "XP level progression",
+      "ea_note": "Free Early Access platform: here you see your XP levels and free unlocks (XP only, never Points).",
       "title": "Your level, your network and your unlocks",
       "current": "Level {{level}} · {{xp}} XP earned",
       "next": "Next level: {{xp}} XP",
@@ -3952,6 +3976,7 @@
     "tree": {
       "title": "Unlock tree",
       "subtitle": "XP level {{level}} · {{xp}} XP · multiplier ×{{f}} · {{slots}} of 4 slots · {{shares}} computable shares",
+      "subtitle_ea": "XP level {{level}} · {{xp}} XP · multiplier ×{{f}} · {{slots}} of 4 slots · free unlocks",
       "overline": "Myzel unlocks (live)",
       "only_xp": "Unlocks grant XP only; never Points.",
       "slots_title": "Parallel unlock slots ({{n}} of 4)",

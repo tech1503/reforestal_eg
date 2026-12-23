@@ -30,6 +30,11 @@ const MyzelGiftPanel = () => {
 
   const [welcomeAmount, setWelcomeAmount] = useState('');
   const [welcomeLoading, setWelcomeLoading] = useState(false);
+
+  // EA13 — en early_access la sección de Aportes/Regalos queda oculta POR COMPLETO;
+  // al cambiar phase_mode a 'production' desde /admin se reactiva automáticamente.
+  if (isEarlyAccess) return null;
+
   const mpp = 1000; // 1 Punto = 1.000 unidades internas (fgo_micro_p_per_p)
 
   const handleWelcomeContribution = async () => {

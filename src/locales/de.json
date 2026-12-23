@@ -72,6 +72,7 @@
     },
     "cofoundersCta": "Zu den Mitbegründern",
     "lock": {
+      "ea_note": "Early-Access-Plattform (gratis): Dieser Bereich wird mit der zukünftigen Reforestal eG aktiviert.",
       "tranches": {
         "title": "Beteiligungen und Laufzeiten kommen bald",
         "desc": "In Vorbereitung für die nächste Etappe: Während wir den Schutz der ersten Flächen in Pastaza voranbringen und unseren Mitgründerkreis aufbauen, bereiten wir diesen Bereich für die Genossenschaft vor."
@@ -139,7 +140,7 @@
         "gdpr": "Ich stimme zu, dass mein Profil und mein Netzwerk-Graph künftig an die Reforestal eG in Gründung übertragen werden (verpflichtende DSGVO-Einwilligung).",
         "submit": "Der Mitbegründer-Liste beitreten",
         "success": "Geschafft!",
-        "success_desc": "Registrierung gespeichert: kostenlos, unverbindlich und ohne Punkte-Ausgabe (0 P / 0 €)."
+        "success_desc": "Registrierung gespeichert: kostenlos, unverbindlich und ohne Punkte-Ausgabe (0 P)."
       },
       "pioneers_link": "Gründerpioniere ansehen"
     },
@@ -153,7 +154,7 @@
       "betterplace": "Die Kampagne unterstützen"
     },
     "auth": {
-      "gdpr": "Ich stimme zu, dass mein Profil und mein Netzwerk-Graph künftig an die Reforestal eG in Gründung übertragen werden (DSGVO). Kostenlose Plattform: keine Zahlungen oder Abos.",
+      "gdpr": "Ich stimme zu, dass mein Profil und mein Netzwerk-Graph künftig an die Reforestal eG in Gründung übertragen werden (DSGVO). Kostenlose Early-Access-Plattform.",
       "gdpr_required": "Du musst der DSGVO-Einwilligung zustimmen, um fortzufahren.",
       "legal": "Reforestal · Early Access — Community-Plattform · Projekt in Vorbereitung zur künftigen Übertragung an die Reforestal eG in Gründung · Betreiber:"
     },
@@ -447,7 +448,7 @@
       "step3_title": "3. Wachse mit einheitlichem XP",
       "step3_desc": "Jede Mission, jede Erkenntnis und jede Einladung bringt dir Erfahrung (XP) und Community-Punkte auf deinem Weg.",
       "skill_tree": "Skill-Baum ansehen",
-      "skill_subtitle": "Sammle einheitliches XP und schalte Fähigkeiten frei.",
+      "skill_subtitle": "Deine 3 XP-Säulen, live.",
       "skill_tree_hint": "Deine XP-Balken pro Säule (Umwelt, Gemeinschaft, Daten) findest du in der Seitenleiste und in deinem Profil."
     },
     "premium": {
@@ -531,6 +532,17 @@
   },
   "admin": {
     "title": "Admin-Panel",
+    "hard_delete": {
+      "btn": "Benutzer löschen",
+      "title": "Benutzer endgültig löschen",
+      "desc": "Du löschst {{email}} dauerhaft zusammen mit allen verknüpften Daten (Punkte, XP, Myzel, Missionen, Dateien).",
+      "gobd_note": "Rechtsschutz: Hat der Benutzer Tranchen/Beteiligungen oder Dokumente im GoBD-Archiv/Anteilsbuch, wird das Löschen blockiert; nutze die rechtliche Kündigung/Anonymisierung.",
+      "reason_ph": "Grund der Löschung (bleibt in admin_audit_logs)",
+      "confirm": "Ja, endgültig löschen",
+      "cancel": "Abbrechen",
+      "ok": "Benutzer gelöscht",
+      "err": "Benutzer konnte nicht gelöscht werden"
+    },
     "communityy": "Gründerbereich",
     "community": {
       "title": "Community-Management",
@@ -2955,47 +2967,58 @@
     "how": "Wie funktioniert dieser Bereich?",
     "dashboard": {
       "title": "Dein Treffpunkt",
-      "body": "Live-Überblick über deine Punkte, XP, Level und dein Netzwerk. Im Early Access alles gratis und reversibel: keine Zahlungen, keine Verpflichtungen."
+      "body": "Live-Überblick über deine Punkte (P), XP, Level, konsolidierten Boden und dein Myzel-Netz. Als Mitglied der Reforestal eG ist alles registriert und prüfbar.",
+      "body_ea": "Early-Access-Plattform (gratis): entdecke dein Dashboard, Missionen und Netzwerk. Alles reversibel; später kommt die zukünftige Reforestal eG."
     },
     "wallet": {
       "title": "Deine Wallet",
-      "body": "Deine Community-Punkte (P) in Reifung oder einsatzbereit. Im Early Access reine Anerkennung; mit der eG decken sie Genossenschaftsanteile."
+      "body": "Deine Punkte (P) in 4 Zuständen: in Reifung, reife Punkte der freien Wahl, reserviert und dauerhafter Saldo — mit komplettem Verlauf und Digital-Shop.",
+      "body_ea": "Im Early Access sind deine Community-Punkte (P) reine Anerkennung; mit der zukünftigen Reforestal eG decken sie Genossenschaftsanteile."
     },
     "myzel": {
       "title": "Dein Myzel-Netzwerk",
-      "body": "Symmetrisches Netz bis Grad 4: keine Hierarchie, jede Verbindung zählt gleich. Missionen teilen 50/50 zwischen dir und deinem Netz, deine Permeabilität wächst mit deiner Aktivität. Die gemeinschaftliche Patenschaftskasse wird mit der Gründung der eG (Produktion) aktiv."
+      "body": "Symmetrisches Netz bis Grad 4 ohne Hierarchie: Missionen teilen 50/50 zwischen dir und deinem Netz, und die Patenschaftskasse läuft in Produktion mit der eG.",
+      "body_ea": "Symmetrisches Netz bis Grad 4 in der kostenlosen Early-Access-Plattform: lade per Link/QR ein und lass dein Myzel wachsen; die Patenschaftskasse kommt mit der zukünftigen Reforestal eG."
     },
     "quests": {
       "title": "Missionen",
-      "body": "Schließe die Missionen der 30-Tage-Wellen ab und sammle XP pro Säule (Umwelt, Gemeinschaft, Daten) plus Punkte mit 50/50-Verteilung."
+      "body": "Schließe die Missionen der 30-Tage-Wellen ab: XP pro Säule (Umwelt, Gemeinschaft, Daten) und Punkte mit 50/50-Verteilung.",
+      "body_ea": "Kostenlose Missionen der Early-Access-Plattform: sammle XP pro Säule und Community-Punkte mit 50/50. Keine Verpflichtungen."
     },
     "skilltree": {
       "title": "Skill-Tree",
-      "body": "Investiere deine gesammelte XP in Lernknoten und Community-Tools. Freischaltungen geben nur XP, niemals Punkte."
+      "body": "Nutze deine XP in Lernknoten und Community-Tools der Genossenschaft. Freischaltungen geben nur XP, niemals Punkte, und bleiben dauerhaft.",
+      "body_ea": "Im Early Access sind Freischaltungen gratis: gib XP für Knoten aus und erhalte nur XP (nie Punkte)."
     },
     "field_pioneer": {
       "title": "Feld-Pionier",
-      "body": "Zertifiziere dich als Feld-Pionier (D2D-Direktvertrieb) und erhalte das Wachssiegel. Verfügbar mit der künftigen eG."
+      "body": "Zertifiziere dich als Feld-Pionier (D2D) bei der Genossenschaft und erhalte das Wachssiegel.",
+      "body_ea": "Verfügbar mit der zukünftigen Reforestal eG: in der heutigen kostenlosen Early-Access-Plattform noch nicht aktiv."
     },
     "trueque": {
       "title": "Community-Markt",
-      "body": "Tausche Punkte gegen echte Produkte der Amazonas-Chakras. Wird in Produktion aktiv; im Early Access gesperrt."
+      "body": "Tausche Punkte gegen echte Produkte der Amazonas-Chakras im Community-Markt der Genossenschaft.",
+      "body_ea": "In der kostenlosen Early-Access-Plattform noch gesperrt; kommt mit der zukünftigen Reforestal eG."
     },
     "subscription": {
       "title": "Abonnements",
-      "body": "Keine Zahlungen oder Abos: Im Early Access ist die Plattform gratis. Anteile der eG kommen in Produktion."
+      "body": "Verwalte deine Anteile und Laufzeiten der Reforestal eG von hier aus.",
+      "body_ea": "In der kostenlosen Early-Access-Plattform gibt es keine Abos; Anteile der zukünftigen Reforestal eG kommen später."
     },
     "governance": {
       "title": "Governance",
-      "body": "Stimme über Vorschläge der Genossenschaft ab (eine Person, eine Stimme). Aktiv in Produktion."
+      "body": "Stimme über Vorschläge der Genossenschaft ab (eine Person, eine Stimme).",
+      "body_ea": "Abstimmungen der zukünftigen Reforestal eG kommen später; heute nur die kostenlose Early-Access-Plattform."
     },
     "serendipity": {
       "title": "Community-Verlosungen",
-      "body": "Monatliche Verlosungen der Community. Aktiv in Produktion."
+      "body": "Monatliche Verlosungen der Community für Genossenschaftsmitglieder.",
+      "body_ea": "Community-Verlosungen der zukünftigen Reforestal eG; heute kostenlose Early-Access-Plattform."
     },
     "tranches": {
       "title": "Deine Anteile",
-      "body": "Zeichne Anteile der eG, sobald sie gegründet ist. Im Early Access früh als Co-Founder anmelden."
+      "body": "Zeichne und verwalte deine Anteile und Laufzeiten der eG (0 % MwSt.) mit dm²-Deckung.",
+      "body_ea": "Melde dich als Co-Founder in der kostenlosen Early-Access-Plattform an; Anteile der zukünftigen Reforestal eG kommen später."
     }
   },
   "phase9": {
@@ -3897,6 +3920,7 @@
   "s3": {
     "progression": {
       "overline": "XP-Stufenverlauf",
+      "ea_note": "Kostenlose Early-Access-Plattform: hier siehst du deine XP-Level und kostenlosen Freischaltungen (nur XP, nie Punkte).",
       "title": "Deine Stufe, Dein Netz und Deine Freischaltungen",
       "current": "Stufe {{level}} · {{xp}} XP gesammelt",
       "next": "Nächste Stufe: {{xp}} XP",
@@ -3952,6 +3976,7 @@
     "tree": {
       "title": "Freischalt-Baum",
       "subtitle": "XP-Stufe {{level}} · {{xp}} XP · Multiplikator ×{{f}} · {{slots}} von 4 Slots · {{shares}} anrechenbare Beteiligungen",
+      "subtitle_ea": "XP-Stufe {{level}} · {{xp}} XP · Multiplikator ×{{f}} · {{slots}} von 4 Slots · kostenlose Freischaltungen",
       "overline": "Myzel-Freischaltungen (live)",
       "only_xp": "Freischaltungen vergeben nur XP; niemals Punkte.",
       "slots_title": "Parallele Freischalt-Slots ({{n}} von 4)",

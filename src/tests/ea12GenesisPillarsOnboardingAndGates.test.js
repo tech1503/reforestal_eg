@@ -138,10 +138,11 @@ describe('EA12 — XP por pilar desde xp_award_log (sin user_xp / ic_ledger)', (
     expect(h).not.toMatch(/['"`]user_xp['"`]/);
   });
 
-  it('Sidebar reactiva <PillarXpBars /> y deja UNA sola entrada visible de Cofundadores (founding_members oculto pero con ruta viva)', () => {
-    const sb = stripComments(read('src/components/Sidebar.jsx'));
-    expect(sb).toContain('<PillarXpBars />');
-    expect(sb).not.toMatch(/\{\/\*[\s\S]*?<PillarXpBars \/>[\s\S]*?\*\/\}/); // ya no está comentado
+  it('EA13 — Sidebar vuelve al diseño original (sin <PillarXpBars /> activo) y deja UNA sola entrada visible de Cofundadores (founding_members oculto pero con ruta viva)', () => {
+    const sbRaw = read('src/components/Sidebar.jsx');
+    const sb = stripComments(sbRaw);
+    expect(sb).not.toContain('<PillarXpBars />'); // EA13: ya no está activo en el Sidebar
+    expect(sbRaw).toMatch(/<PillarXpBars \/>/); // EA13: sigue en el fuente (comentado, no borrado)
     expect(sb).toContain("id: 'cofounders'");
     expect(sb).toContain("id: 'founding_members'");
     expect(sb).toContain('hidden: true');
@@ -165,23 +166,27 @@ describe('EA12 — UX concisa anti-duplicación', () => {
                      'src/components/sections/SkillTreeSection.jsx']) {
       expect(read(f), f).not.toContain('TerraUtopiaAirlockCard');
     }
-    // banner Pionero EA + XpProgressionPanel solo en DashboardSection
+    // banner Pionero EA solo en DashboardSection; EA13: PillarXpBars en la tarjeta
+    // «Ver árbol de habilidades» del Dashboard y XpProgressionPanel SOLO en SkillTree
     const dash = read('src/components/sections/DashboardSection.jsx');
     expect(dash).toContain('ea2.badge.pioneer');
-    expect(dash).toContain('<XpProgressionPanel');
-    expect(dash).not.toContain('PillarXpBars'); // copia redundante retirada (Sidebar + Perfil)
+    expect(dash).toContain('PillarXpBars'); // EA13: barras por pilar vuelven a esta tarjeta
+    expect(dash).not.toContain('<XpProgressionPanel'); // EA13: ya no vive en el inicio
+    const tree = read('src/components/sections/SkillTreeSection.jsx');
+    expect(tree).toContain('<XpProgressionPanel'); // EA13: ONLY en /dashboard/skilltree
     for (const f of ['src/components/sections/QuestsSection.jsx',
-                     'src/components/sections/SkillTreeSection.jsx',
                      'src/components/sections/ReferralSection.jsx']) {
       const src = read(f);
       expect(src, f).not.toContain('ea2.badge.pioneer');
       expect(src, f).not.toContain('<XpProgressionPanel');
     }
+    expect(read('src/components/sections/DashboardSection.jsx')).not.toContain('<XpProgressionPanel');
   });
 
-  it('MyzelGiftPanel: formulario de aporte solo en production + aviso EA conciso (sin € en Early Access)', () => {
+  it('MyzelGiftPanel: oculto POR COMPLETO en early_access (return null) y reactivado en production', () => {
     const g = read('src/components/sections/MyzelGiftPanel.jsx');
-    expect(g).toContain('{!isEarlyAccess ? (');
+    expect(g).toContain('if (isEarlyAccess) return null;');
+    expect(g).toContain('{!isEarlyAccess ? ('); // bloque production intacto
     expect(g).toContain('ea2.myzel.weg_x_locked');
     expect(g).toContain("rpc('contribute_p_to_welcome_pool'");
   });
