@@ -4013,7 +4013,37 @@
       "started": "Slot started",
       "abandoned": "Slot released",
       "claimed": "Node permanently unlocked",
-      "err": "Slot could not be updated"
+      "err": "Slot could not be updated",
+      "nodes": {
+        "myzel_degree_2": {
+          "title": "Myzel degree 2",
+          "desc": "Unlocks Myzel degree 2 (12.5 %)."
+        },
+        "myzel_degree_3": {
+          "title": "Myzel degree 3",
+          "desc": "Unlocks Myzel degree 3 (6.25 %)."
+        },
+        "myzel_degree_4": {
+          "title": "Myzel degree 4",
+          "desc": "Unlocks Myzel degree 4 (3.125 %)."
+        },
+        "satellite_layer_alpha": {
+          "title": "Satellite layer Alpha",
+          "desc": "Alpha satellite layer of the network."
+        },
+        "satellite_layer_beta": {
+          "title": "Satellite layer Beta",
+          "desc": "Beta satellite layer of the network."
+        },
+        "governance_tool_proposals": {
+          "title": "Governance tool: proposals",
+          "desc": "Lets you create governance proposals."
+        },
+        "governance_tool_voting": {
+          "title": "Governance tool: voting",
+          "desc": "Lets you vote on governance proposals."
+        }
+      }
     },
     "quests": {
       "split": "Real split when completing a mission: 50 % for you in Points (no multiplier) and 50 % between your direct network and the community box. XP is credited with your multiplier ×{{f}}.",

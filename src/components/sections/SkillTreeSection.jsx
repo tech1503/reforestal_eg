@@ -146,10 +146,17 @@ const SkillTreeSection = () => {
   const allowedSlots = Math.min(4, Math.max(1, Number(mult?.allowed_slots) || 1));
   const slotsByIndex = {};
   slots.forEach((s) => { slotsByIndex[s.slot_index] = s; });
-  const nodeTitle = (n) => (i18n.language && i18n.language.split('-')[0] === 'de'
-    ? (n.title_de || n.title_es) : (n.title_es || n.title_de)) || n.code;
-  const nodeDesc = (n) => (i18n.language && i18n.language.split('-')[0] === 'de'
-    ? (n.description_de || n.description_es) : (n.description_es || n.description_de)) || '';
+  // C3 — i18n de nodos: primero la columna del idioma si la fila de BD la trae
+  // (es/de hoy; en/fr si /admin añade columnas), si no la traducción del locale
+  // por code (c3.tree.nodes.<code>); último recurso es/de (nodos nuevos sin locale).
+  const lang = (i18n.language || 'es').split('-')[0];
+  const nodeField = (n, field) => n[`${field}_${lang}`]
+    || t(`c3.tree.nodes.${n.code}.${field === 'title' ? 'title' : 'desc'}`, { defaultValue: '' })
+    || n[`${field}_es`]
+    || n[`${field}_de`]
+    || (field === 'title' ? n.code : '');
+  const nodeTitle = (n) => nodeField(n, 'title');
+  const nodeDesc = (n) => nodeField(n, 'desc');
 
   const nodesByCat = useMemo(() => {
     const m = { myzel: [], satellite: [], governance: [], other: [] };

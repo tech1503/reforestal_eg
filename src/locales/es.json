@@ -4104,7 +4104,37 @@
       "started": "Slot en marcha",
       "abandoned": "Slot liberado",
       "claimed": "Nodo desbloqueado de forma permanente",
-      "err": "No se pudo actualizar el slot"
+      "err": "No se pudo actualizar el slot",
+      "nodes": {
+        "myzel_degree_2": {
+          "title": "Grado Myzel 2",
+          "desc": "Abre el grado 2 del micelio (12,5 %)."
+        },
+        "myzel_degree_3": {
+          "title": "Grado Myzel 3",
+          "desc": "Abre el grado 3 del micelio (6,25 %)."
+        },
+        "myzel_degree_4": {
+          "title": "Grado Myzel 4",
+          "desc": "Abre el grado 4 del micelio (3,125 %)."
+        },
+        "satellite_layer_alpha": {
+          "title": "Capa satelital Alfa",
+          "desc": "Capa satelital alfa de la red."
+        },
+        "satellite_layer_beta": {
+          "title": "Capa satelital Beta",
+          "desc": "Capa satelital beta de la red."
+        },
+        "governance_tool_proposals": {
+          "title": "Herramienta de gobernanza: propuestas",
+          "desc": "Permite crear propuestas de gobernanza."
+        },
+        "governance_tool_voting": {
+          "title": "Herramienta de gobernanza: votación",
+          "desc": "Permite votar propuestas de gobernanza."
+        }
+      }
     },
     "quests": {
       "split": "Reparto real al completar una misión: 50 % para ti en Puntos (sin multiplicador) y 50 % entre tu red directa y la caja comunitaria. La XP se acredita con tu multiplicador ×{{f}}.",

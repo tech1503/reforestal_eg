@@ -4013,7 +4013,37 @@
       "started": "Slot läuft",
       "abandoned": "Slot freigegeben",
       "claimed": "Knoten dauerhaft freigeschaltet",
-      "err": "Slot konnte nicht aktualisiert werden"
+      "err": "Slot konnte nicht aktualisiert werden",
+      "nodes": {
+        "myzel_degree_2": {
+          "title": "Myzel-Grad 2",
+          "desc": "Öffnet Myzel-Grad 2 (12,5 %)."
+        },
+        "myzel_degree_3": {
+          "title": "Myzel-Grad 3",
+          "desc": "Öffnet Myzel-Grad 3 (6,25 %)."
+        },
+        "myzel_degree_4": {
+          "title": "Myzel-Grad 4",
+          "desc": "Öffnet Myzel-Grad 4 (3,125 %)."
+        },
+        "satellite_layer_alpha": {
+          "title": "Satellitenschicht Alpha",
+          "desc": "Satellitenschicht Alpha des Netzes."
+        },
+        "satellite_layer_beta": {
+          "title": "Satellitenschicht Beta",
+          "desc": "Satellitenschicht Beta des Netzes."
+        },
+        "governance_tool_proposals": {
+          "title": "Governance-Tool: Anträge",
+          "desc": "Ermöglicht Governance-Anträge."
+        },
+        "governance_tool_voting": {
+          "title": "Governance-Tool: Abstimmung",
+          "desc": "Ermöglicht Abstimmungen."
+        }
+      }
     },
     "quests": {
       "split": "Echte Aufteilung beim Abschluss einer Mission: 50 % für dich in Punkten (ohne Multiplikator) und 50 % auf dein direktes Netz und die Gemeinschaftskasse. Die XP wird mit Deinem Multiplikator ×{{f}} gutgeschrieben.",

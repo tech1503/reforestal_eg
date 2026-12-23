@@ -4013,7 +4013,37 @@
       "started": "Slot lancé",
       "abandoned": "Slot libéré",
       "claimed": "Nœud débloqué définitivement",
-      "err": "Impossible de mettre à jour le slot"
+      "err": "Impossible de mettre à jour le slot",
+      "nodes": {
+        "myzel_degree_2": {
+          "title": "Degré mycélium 2",
+          "desc": "Débloque le degré 2 du mycélium (12,5 %)."
+        },
+        "myzel_degree_3": {
+          "title": "Degré mycélium 3",
+          "desc": "Débloque le degré 3 du mycélium (6,25 %)."
+        },
+        "myzel_degree_4": {
+          "title": "Degré mycélium 4",
+          "desc": "Débloque le degré 4 du mycélium (3,125 %)."
+        },
+        "satellite_layer_alpha": {
+          "title": "Couche satellite Alpha",
+          "desc": "Couche satellite alpha du réseau."
+        },
+        "satellite_layer_beta": {
+          "title": "Couche satellite Beta",
+          "desc": "Couche satellite beta du réseau."
+        },
+        "governance_tool_proposals": {
+          "title": "Outil de gouvernance : propositions",
+          "desc": "Permet de créer des propositions de gouvernance."
+        },
+        "governance_tool_voting": {
+          "title": "Outil de gouvernance : vote",
+          "desc": "Permet de voter les propositions de gouvernance."
+        }
+      }
     },
     "quests": {
       "split": "Répartition réelle à la complétion d’une mission : 50 % pour toi en Points (sans multiplicateur) et 50 % entre ton réseau direct et la caisse communautaire. L’XP est créditée avec ton multiplicateur ×{{f}}.",
