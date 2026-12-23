@@ -64,7 +64,7 @@ const QuestsSection = () => {
   const [activeTab, setActiveTab] = useState('waves'); // 'waves' | 'active' | 'completed'
 
   // R4-B — multiplicador XP aditivo + unlock-slots (flags vivos desde ui_feature_flags)
-  const { config } = useSystemConfig();
+  const { config, isEarlyAccess } = useSystemConfig();
   const r4Flags = ruleJson(config, 'ui_feature_flags', {}) || {};
   const slotsEnabled = r4Flags.fgo_unlock_slots_enabled !== false;
   const [r4, setR4] = useState({ mult: null, slots: [], nodes: [], done: new Set(), loading: true });
@@ -615,7 +615,7 @@ const QuestsSection = () => {
                 </div>
                 <div>
                   <h2 className="text-xl md:text-2xl font-bold text-foreground">{t('quest.title', 'Misiones y Logros')}</h2>
-                  <p className="text-xs md:text-sm text-muted-foreground">{t('phase5.subtitle', { waves: waveRange, defaultValue: `Catálogo de 30 días · Olas ${waveRange || '1–4'} · Árbol de habilidades · Hitos` })}</p>
+                  <p className="text-xs md:text-sm text-muted-foreground">{isEarlyAccess ? t('phase5.subtitle_ea', 'Misiones breves') : t('phase5.subtitle', { waves: waveRange, defaultValue: `Catálogo de 30 días · Olas ${waveRange || '1–4'} · Árbol de habilidades · Hitos` })}</p>
                 </div>
             </div>
 
@@ -658,7 +658,7 @@ const QuestsSection = () => {
                 <span className="text-lg font-black tabular-nums text-[#1A1612] dark:text-[#F4F1EA]">×{Number(mult.f_eff ?? 1).toFixed(2)}</span>
               )}
             </div>
-            {mult && (
+            {!isEarlyAccess && mult && (
               <>
                 <p className="text-xs font-bold text-foreground">
                   {t('r4.xp.formula', 'Etapa ×{{m}} + sinergia +{{bSyn}} + tienda +{{bShop}} = ×{{f}} (tope ×{{cap}})', {
@@ -691,9 +691,11 @@ const QuestsSection = () => {
               <h3 className="text-sm font-black text-foreground mb-1 inline-flex items-center gap-1.5">
                 <Layers size={14} /> {t('r4.slots.title', 'Slots de desbloqueo en paralelo ({{n}} de 4)', { n: allowedSlots })}
               </h3>
+              {!isEarlyAccess && (
               <p className="text-[11px] text-muted-foreground mb-3">
                 {t('r4.slots.dual', 'Cada nodo avanza con sus misiones y con el temporizador a la vez.')}
               </p>
+              )}
               <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3">
                 {[1, 2, 3, 4].map((idx) => {
                   const slot = slotsByIndex[idx];
@@ -776,12 +778,14 @@ const QuestsSection = () => {
         {/* ============ FASE 5 — VISTA OLAS ============ */}
         {activeTab === 'waves' && (
             <div className="space-y-8">
+                {!isEarlyAccess && (
                 <p className="text-[11px] md:text-xs font-medium text-muted-foreground rounded-xl border border-border bg-muted/30 px-3.5 py-2.5 inline-flex items-start gap-2">
                     <Zap className="w-3.5 h-3.5 mt-0.5 shrink-0 text-gold" />
                     <span>
                         {t('c3.quests.split', { f: Number(mult?.f_eff ?? 1).toFixed(2), defaultValue: 'Reparto real al completar una misión: 50 % para ti en Puntos (sin multiplicador) y 50 % entre tu red directa y la caja comunitaria. La XP se acredita con tu multiplicador ×{{f}}.' })}
                     </span>
                 </p>
+                )}
                 {renderCheckinCard()}
                 {renderHitoCard()}
 

@@ -193,16 +193,30 @@ const SkillTreeSection = () => {
               </p>
               <span className="text-sm font-black tabular-nums text-foreground">×{fEff.toFixed(2)} XP</span>
             </div>
+            {isEarlyAccess ? (
+            <p className="text-[11px] text-muted-foreground mb-3">
+              {t('c3.tree.slot_what_ea', '¿Qué es un slot? Tu espacio activo para desbloquear una habilidad del árbol.')}
+            </p>
+            ) : (
             <p className="text-[11px] text-muted-foreground mb-3">
               {t('c3.tree.only_xp', 'Los desbloqueos otorgan solo XP; nunca Puntos.')}
             </p>
+            )}
 
             <h3 className="text-sm font-black text-foreground mb-1 inline-flex items-center gap-1.5">
               <Layers size={14} /> {t('c3.tree.slots_title', 'Slots de desbloqueo en paralelo ({{n}} de 4)', { n: allowedSlots })}
             </h3>
+            {isEarlyAccess ? (
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 mb-3 text-[11px] font-bold text-foreground">
+              <p className="rounded-lg bg-muted/40 border border-border px-2.5 py-1.5">{t('c3.tree.step1_ea', '1) Elige una habilidad y ponla en tu slot libre.')}</p>
+              <p className="rounded-lg bg-muted/40 border border-border px-2.5 py-1.5">{t('c3.tree.step2_ea', '2) Suma el XP pedido y espera su tiempo.')}</p>
+              <p className="rounded-lg bg-muted/40 border border-border px-2.5 py-1.5">{t('c3.tree.step3_ea', '3) Reclámala con un clic: queda activa y tu slot se libera.')}</p>
+            </div>
+            ) : (
             <p className="text-[11px] text-muted-foreground mb-3">
               {t('c3.tree.slots_sub', 'Cada nodo avanza con sus misiones y con el temporizador a la vez.')}
             </p>
+            )}
             <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3">
               {[1, 2, 3, 4].map((idx) => {
                 const slot = slotsByIndex[idx];
@@ -252,7 +266,7 @@ const SkillTreeSection = () => {
                         </p>
                         {state === 'ACTIVE' && remainingMs !== null && (
                           <p className="text-[10px] text-muted-foreground inline-flex items-center gap-1 mt-0.5">
-                            <Timer size={11} /> {t('c3.tree.timer', 'Maduración: {{time}}', { time: fmtDur(remainingMs) })}
+                            <Timer size={11} /> {isEarlyAccess ? t('c3.tree.timer_ea', 'Quedan {{time}}', { time: fmtDur(remainingMs) }) : t('c3.tree.timer', 'Maduración: {{time}}', { time: fmtDur(remainingMs) })}
                           </p>
                         )}
                         {ready ? (
@@ -290,7 +304,9 @@ const SkillTreeSection = () => {
               <p id="c3-tree-catalog" className="text-[10px] font-black uppercase tracking-[0.22em] text-[#5b8370] dark:text-[#A3C9A8] inline-flex items-center gap-1.5">
                 <Sparkles size={12} /> {t('c3.tree.catalog_title', 'Catálogo de nodos')}
               </p>
+              {!isEarlyAccess && (
               <p className="text-[11px] text-muted-foreground mt-0.5">{t('c3.tree.catalog_sub', 'Editado en vivo desde el consejo; los cambios llegan al instante.')}</p>
+              )}
             </div>
           </div>
           {nodes.length === 0 && (

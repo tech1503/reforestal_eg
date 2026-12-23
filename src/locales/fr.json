@@ -67,8 +67,8 @@
       "pioneer": "Communauté Ouverte"
     },
     "banner": {
-      "desc": "Vous faites partie des premières personnes à faire grandir Reforestal. Explorez les missions écologiques, découvrez le modèle régénératif à Pastaza et rejoignez le cercle des Cofondateurs Pionniers.",
-      "cta": "Rejoindre les Cofondateurs Pionniers"
+      "desc": "Tu fais partie des premières personnes à faire avancer Reforestal. Découvre des missions, familiarise-toi avec le modèle régénératif et rejoins la communauté.",
+      "cta": "Rejoindre les Cofondateurs"
     },
     "cofoundersCta": "Aller aux cofondateurs",
     "lock": {
@@ -2400,7 +2400,7 @@
       "partner_placeholder": "Surnom du partenaire…"
     },
     "card": {
-      "overline": "Phase 4 · Phygital",
+      "overline": "Phygital",
       "title": "Ton Land-Dollar & Wallet",
       "locked_title": "Ton Land-Dollar digital se débloque au niveau 2 Communauté (40 XP)",
       "locked_body": "Niveau C actuel : {{level}}. Termine des missions pour ouvrir ta carte et ton pass wallet.",
@@ -2486,6 +2486,7 @@
   },
   "phase5": {
     "subtitle": "Catalogue 30 jours · Vagues {{waves}} · Arbre de compétences · Jalons",
+    "subtitle_ea": "Courtes missions Early Access",
     "tab_waves": "Vagues 30 jours",
     "theme": {
       "appearance": "Apparence",
@@ -2983,12 +2984,12 @@
     "quests": {
       "title": "Missions",
       "body": "Accomplis les missions des vagues de 30 jours : XP par pilier (Environnement, Communauté, Données) et Points répartis 50/50.",
-      "body_ea": "Missions gratuites de la plateforme Early Access : gagne de l'XP par pilier et des Points communautaires en 50/50. Sans engagement."
+      "body_ea": "En Early Access, accomplis de courtes missions pour gagner de l'Expérience (XP) et des Points (P) qui font progresser ton parcours et celui de ton réseau."
     },
     "skilltree": {
       "title": "Arbre de compétences",
       "body": "Dépense ton XP en nœuds d'apprentissage et outils de la coopérative. Les déverrouillages ne donnent que de l'XP, jamais de Points, et restent permanents.",
-      "body_ea": "En Early Access, les déverrouillages sont gratuits : dépense ton XP en nœuds et ne reçois que de l'XP (jamais de Points)."
+      "body_ea": "En Early Access, utilise ton XP pour activer pas à pas de nouvelles compétences et fonctions de la plateforme."
     },
     "field_pioneer": {
       "title": "Pionnier de terrain",
@@ -3922,6 +3923,7 @@
       "overline": "Progression des niveaux XP",
       "ea_note": "Plateforme Early Access gratuite : ici tu vois tes niveaux d'XP et déverrouillages gratuits (XP uniquement, jamais de Points).",
       "title": "Ton niveau, ton réseau et tes déblocages",
+      "title_ea": "Monte de niveau avec l'XP pour ouvrir plus de compétences dans l'arbre",
       "current": "Niveau {{level}} · {{xp}} XP cumulés",
       "next": "Niveau suivant : {{xp}} XP",
       "progress_label": "{{done}} / {{total}} XP",
@@ -3981,6 +3983,10 @@
       "only_xp": "Les déblocages ne donnent que de l’XP ; jamais de Points.",
       "slots_title": "Slots de déblocage en parallèle ({{n}} sur 4)",
       "slots_sub": "Chaque nœud avance avec ses missions et le minuteur en même temps.",
+      "slot_what_ea": "Qu'est-ce qu'un slot ? Ton espace actif pour débloquer une compétence de l'arbre.",
+      "step1_ea": "1) Choisis une compétence et place-la dans ton slot libre.",
+      "step2_ea": "2) Atteins l'XP requis et attends le temps imparti.",
+      "step3_ea": "3) Récupère-la en un clic : elle est active et ton slot se libère.",
       "slot": "Slot {{n}}",
       "choose": "Choisir un nœud pour le slot {{n}}",
       "choose_empty": "Choisir un nœud…",
@@ -3991,6 +3997,7 @@
       "tasks_done": "faites",
       "tasks_pending": "en cours",
       "timer": "Maturation : {{time}}",
+      "timer_ea": "Encore {{time}}",
       "xp_reward": "+{{xp}} XP à la complétion (XP uniquement, 0 Point)",
       "bestand": "Protection permanente : les nœuds déjà débloqués ({{n}}) ne se reverrouillent jamais.",
       "locked_slot": "Ce slot se débloque quand ton étape de participations augmente (payées + réservées).",

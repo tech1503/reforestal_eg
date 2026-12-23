@@ -67,12 +67,12 @@
       "pioneer": "Offene Community"
     },
     "banner": {
-      "desc": "Du gehörst zu den ersten Menschen, die Reforestal voranbringen. Entdecke ökologische Missionen, lerne das regenerative Modell in Pastaza kennen und schließe dich dem Kreis der Pionier-Mitgründer an.",
-      "cta": "Als Pionier-Mitgründer vormerken"
+      "desc": "Du gehörst zu den ersten Menschen, die Reforestal voranbringen. Entdecke Missionen, lerne das regenerative Modell kennen und treten Sie der Community bei.",
+      "cta": "Als Mitgründer registrieren"
     },
     "cofoundersCta": "Zu den Mitbegründern",
     "lock": {
-      "ea_note": "Early-Access-Plattform (gratis): Dieser Bereich wird mit der zukünftigen Reforestal eG aktiviert.",
+      "ea_note": "Early-Access-Plattform (Kostenlos): Dieser Bereich wird mit der zukünftigen Reforestal eG aktiviert.",
       "tranches": {
         "title": "Beteiligungen und Laufzeiten kommen bald",
         "desc": "In Vorbereitung für die nächste Etappe: Während wir den Schutz der ersten Flächen in Pastaza voranbringen und unseren Mitgründerkreis aufbauen, bereiten wir diesen Bereich für die Genossenschaft vor."
@@ -2400,7 +2400,7 @@
       "partner_placeholder": "Spitzname des Partners…"
     },
     "card": {
-      "overline": "Phase 4 · Phygital",
+      "overline": "Phygital",
       "title": "Dein Land-Dollar & Wallet",
       "locked_title": "Dein digitaler Land-Dollar schaltet sich ab Community Stufe 2 (40 XP) frei",
       "locked_body": "Aktuelle Stufe C: {{level}}. Schließe Missionen ab, um deine Karte und deinen Wallet-Pass zu öffnen.",
@@ -2486,6 +2486,7 @@
   },
   "phase5": {
     "subtitle": "30-Tage-Katalog · Wellen {{waves}} · Fertigkeitenbaum · Meilensteine",
+    "subtitle_ea": "Kurze Early-Access-Missionen",
     "tab_waves": "Wellen 30 Tage",
     "theme": {
       "appearance": "Darstellung",
@@ -2968,7 +2969,7 @@
     "dashboard": {
       "title": "Dein Treffpunkt",
       "body": "Live-Überblick über deine Punkte (P), XP, Level, konsolidierten Boden und dein Myzel-Netz. Als Mitglied der Reforestal eG ist alles registriert und prüfbar.",
-      "body_ea": "Early-Access-Plattform (gratis): entdecke dein Dashboard, Missionen und Netzwerk. Alles reversibel; später kommt die zukünftige Reforestal eG."
+      "body_ea": "Early-Access-Plattform (Kostenlos): entdecke dein Dashboard, Missionen und Netzwerk. Alles reversibel; später kommt die zukünftige Reforestal eG."
     },
     "wallet": {
       "title": "Deine Wallet",
@@ -2983,12 +2984,12 @@
     "quests": {
       "title": "Missionen",
       "body": "Schließe die Missionen der 30-Tage-Wellen ab: XP pro Säule (Umwelt, Gemeinschaft, Daten) und Punkte mit 50/50-Verteilung.",
-      "body_ea": "Kostenlose Missionen der Early-Access-Plattform: sammle XP pro Säule und Community-Punkte mit 50/50. Keine Verpflichtungen."
+      "body_ea": "Im Early Access erledigst du kurze Missionen und sammelst XP und Punkte (P), die deinen Fortschritt und den deines Netzwerks voranbringen."
     },
     "skilltree": {
       "title": "Skill-Tree",
       "body": "Nutze deine XP in Lernknoten und Community-Tools der Genossenschaft. Freischaltungen geben nur XP, niemals Punkte, und bleiben dauerhaft.",
-      "body_ea": "Im Early Access sind Freischaltungen gratis: gib XP für Knoten aus und erhalte nur XP (nie Punkte)."
+      "body_ea": "Im Early Access nutzt du deine XP, um Schritt für Schritt neue Fähigkeiten und Funktionen der Plattform zu aktivieren."
     },
     "field_pioneer": {
       "title": "Feld-Pionier",
@@ -3922,6 +3923,7 @@
       "overline": "XP-Stufenverlauf",
       "ea_note": "Kostenlose Early-Access-Plattform: hier siehst du deine XP-Level und kostenlosen Freischaltungen (nur XP, nie Punkte).",
       "title": "Deine Stufe, Dein Netz und Deine Freischaltungen",
+      "title_ea": "Steige mit XP eine Stufe auf, um mehr Fähigkeiten im Baum zu öffnen",
       "current": "Stufe {{level}} · {{xp}} XP gesammelt",
       "next": "Nächste Stufe: {{xp}} XP",
       "progress_label": "{{done}} / {{total}} XP",
@@ -3981,6 +3983,10 @@
       "only_xp": "Freischaltungen vergeben nur XP; niemals Punkte.",
       "slots_title": "Parallele Freischalt-Slots ({{n}} von 4)",
       "slots_sub": "Jeder Knoten läuft über seine Missionen und den Timer gleichzeitig.",
+      "slot_what_ea": "Was ist ein Slot? Dein aktiver Platz, um eine Fähigkeit des Baums freizuschalten.",
+      "step1_ea": "1) Wähle eine Fähigkeit und lege sie in deinen freien Slot.",
+      "step2_ea": "2) Sammle die nötige XP und warte die Zeit ab.",
+      "step3_ea": "3) Löse sie mit einem Klick ein: Sie ist aktiv und dein Slot ist wieder frei.",
       "slot": "Slot {{n}}",
       "choose": "Knoten für Slot {{n}} wählen",
       "choose_empty": "Knoten wählen…",
@@ -3991,6 +3997,7 @@
       "tasks_done": "erledigt",
       "tasks_pending": "offen",
       "timer": "Reifezeit: {{time}}",
+      "timer_ea": "Noch {{time}}",
       "xp_reward": "+{{xp}} XP beim Abschluss (nur XP, 0 Punkte)",
       "bestand": "Dauerhafter Schutz: bereits freigeschaltete Knoten ({{n}}) werden nie wieder gesperrt.",
       "locked_slot": "Dieser Slot schaltet sich frei, sobald deine Beteiligungsstufe steigt (eingezahlt + vorgemerkt).",

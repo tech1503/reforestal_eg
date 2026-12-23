@@ -67,8 +67,8 @@
       "pioneer": "Open Community"
     },
     "banner": {
-      "desc": "You are among the first people driving Reforestal forward. Explore ecological missions, discover our regenerative model in Pastaza, and join the circle of Pioneer Co-founders.",
-      "cta": "Join as a Pioneer Co-founder"
+      "desc": "You are among the first people to help advance Reforestal. Discover missions, learn about the regenerative model, and join the community.",
+      "cta": "Join as a Co-founder"
     },
     "cofoundersCta": "Go to Cofounders",
     "lock": {
@@ -2400,7 +2400,7 @@
       "partner_placeholder": "Partner nickname…"
     },
     "card": {
-      "overline": "Phase 4 · Phygital",
+      "overline": "Phygital",
       "title": "Your Land-Dollar & Wallet",
       "locked_title": "Your digital Land-Dollar unlocks at Community Level 2 (40 XP)",
       "locked_body": "Current C level: {{level}}. Complete missions to open your card and wallet pass.",
@@ -2486,6 +2486,7 @@
   },
   "phase5": {
     "subtitle": "30-day catalog · Waves {{waves}} · Skill-Tree · Milestones",
+    "subtitle_ea": "Short Early Access missions",
     "tab_waves": "Waves 30 days",
     "theme": {
       "appearance": "Appearance",
@@ -2983,12 +2984,12 @@
     "quests": {
       "title": "Missions",
       "body": "Complete the 30-day wave missions: XP per pillar (Environment, Community, Data) plus Points with a 50/50 split.",
-      "body_ea": "Free missions on the Early Access platform: earn XP per pillar and community Points with a 50/50 split. No commitments."
+      "body_ea": "In Early Access, complete short missions to earn Experience (XP) and Points (P) that boost your progress and your network's."
     },
     "skilltree": {
       "title": "Skill tree",
       "body": "Spend your XP on learning nodes and cooperative tools. Unlocks grant XP only, never Points, and stay permanent.",
-      "body_ea": "In Early Access unlocks are free: spend XP on nodes and get XP only (never Points)."
+      "body_ea": "In Early Access, use your XP to activate new skills and platform features step by step."
     },
     "field_pioneer": {
       "title": "Field Pioneer",
@@ -3922,6 +3923,7 @@
       "overline": "XP level progression",
       "ea_note": "Free Early Access platform: here you see your XP levels and free unlocks (XP only, never Points).",
       "title": "Your level, your network and your unlocks",
+      "title_ea": "Level up with XP to unlock more skills in the tree",
       "current": "Level {{level}} · {{xp}} XP earned",
       "next": "Next level: {{xp}} XP",
       "progress_label": "{{done}} / {{total}} XP",
@@ -3981,6 +3983,10 @@
       "only_xp": "Unlocks grant XP only; never Points.",
       "slots_title": "Parallel unlock slots ({{n}} of 4)",
       "slots_sub": "Each node advances with its missions and the timer at the same time.",
+      "slot_what_ea": "What is a slot? Your active space to unlock a skill from the tree.",
+      "step1_ea": "1) Pick a skill and place it in your free slot.",
+      "step2_ea": "2) Reach the required XP and wait out the time.",
+      "step3_ea": "3) Claim it with one click: it becomes active and your slot frees up.",
       "slot": "Slot {{n}}",
       "choose": "Choose a node for slot {{n}}",
       "choose_empty": "Choose a node…",
@@ -3991,6 +3997,7 @@
       "tasks_done": "done",
       "tasks_pending": "pending",
       "timer": "Ripening: {{time}}",
+      "timer_ea": "{{time}} left",
       "xp_reward": "+{{xp}} XP on completion (XP only, 0 Points)",
       "bestand": "Permanent protection: nodes already unlocked ({{n}}) never lock again.",
       "locked_slot": "This slot unlocks as your share stage grows (paid + reserved).",

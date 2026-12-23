@@ -67,8 +67,8 @@
       "pioneer": "Comunidad Abierta"
     },
     "banner": {
-      "desc": "Formas parte de las primeras personas que impulsan Reforestal. Explora las misiones ecológicas, descubre el modelo regenerativo en Pastaza y súmate al círculo de Cofundadores Pioneros.",
-      "cta": "Sumarme como Cofundador Pionero"
+      "desc": "Formas parte de las primeras personas que impulsan Reforestal. Explora las misiones, descubre el modelo regenerativo y súmate a nuestra comunidad.",
+      "cta": "Sumarme como Cofundador"
     },
     "cofoundersCta": "Ir a Cofundadores",
     "lock": {
@@ -2491,7 +2491,7 @@
       "partner_placeholder": "Apodo del compañero…"
     },
     "card": {
-      "overline": "Fase 4 · Phygital",
+      "overline": "Phygital",
       "title": "Tu Land-Dollar y Wallet",
       "locked_title": "Tu Land-Dollar digital se desbloquea en Community Nivel 2 (40 XP)",
       "locked_body": "Nivel C actual: {{level}}. Completa misiones para abrir tu tarjeta y tu pase wallet.",
@@ -2577,6 +2577,7 @@
   },
   "phase5": {
     "subtitle": "Catálogo de 30 días · Olas {{waves}} · Árbol de habilidades · Hitos",
+    "subtitle_ea": "Misiones breves de Early Access",
     "tab_waves": "Olas 30 días",
     "theme": {
       "appearance": "Apariencia",
@@ -3074,12 +3075,12 @@
     "quests": {
       "title": "Misiones",
       "body": "Completa las misiones de las olas de 30 días: XP por pilar (Ambiente, Colaboración, Datos) y Puntos con reparto 50/50 entre ti y tu red.",
-      "body_ea": "Misiones gratuitas de la Plataforma Early Access: suma XP por pilar y Puntos comunitarios con reparto 50/50. Sin compromisos."
+      "body_ea": "En Early Access, completa misiones breves para ganar Experiencia (XP) y Puntos (P) que impulsan tu progreso y el de tu red."
     },
     "skilltree": {
       "title": "Árbol de desbloqueos",
       "body": "Usa tu XP unificado en nodos de aprendizaje y herramientas de la cooperativa. Los desbloqueos otorgan solo XP, nunca Puntos, y quedan permanentes.",
-      "body_ea": "En Early Access los desbloqueos son gratuitos: gasta tu XP en nodos y consigue solo XP (nunca Puntos)."
+      "body_ea": "En Early Access, usa tu XP para activar nuevas habilidades y funciones de la plataforma paso a paso."
     },
     "field_pioneer": {
       "title": "Pionero de campo",
@@ -4013,6 +4014,7 @@
       "overline": "Progresión de niveles XP",
       "ea_note": "Plataforma Early Access (gratuita): aquí ves tus niveles de XP y desbloqueos gratuitos (solo XP, nunca Puntos).",
       "title": "Tu nivel, tu red y tus desbloqueos",
+      "title_ea": "Sube de nivel con XP para abrir más habilidades en el árbol",
       "current": "Nivel {{level}} · {{xp}} XP acumulados",
       "next": "Siguiente nivel: {{xp}} XP",
       "progress_label": "{{done}} / {{total}} XP",
@@ -4072,6 +4074,10 @@
       "only_xp": "Los desbloqueos otorgan solo XP; nunca Puntos.",
       "slots_title": "Slots de desbloqueo en paralelo ({{n}} de 4)",
       "slots_sub": "Cada nodo avanza con sus misiones y con el temporizador a la vez.",
+      "slot_what_ea": "¿Qué es un slot? Tu espacio activo para desbloquear una habilidad del árbol.",
+      "step1_ea": "1) Elige una habilidad y ponla en tu slot libre.",
+      "step2_ea": "2) Suma el XP pedido y espera su tiempo.",
+      "step3_ea": "3) Reclámala con un clic: queda activa y tu slot se libera.",
       "slot": "Slot {{n}}",
       "choose": "Elegir nodo para el slot {{n}}",
       "choose_empty": "Elegir nodo…",
@@ -4082,6 +4088,7 @@
       "tasks_done": "hechas",
       "tasks_pending": "pendientes",
       "timer": "Maduración: {{time}}",
+      "timer_ea": "Quedan {{time}}",
       "xp_reward": "+{{xp}} XP al completarlo (solo XP, 0 Puntos)",
       "bestand": "Protección permanente: los nodos ya desbloqueados ({{n}}) jamás se vuelven a bloquear.",
       "locked_slot": "Este slot se desbloquea al subir tu etapa de participaciones (pagadas + reservadas).",

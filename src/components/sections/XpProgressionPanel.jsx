@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Gauge, Layers, Loader2, RefreshCw, Sparkles, TrendingUp, Users } from 'lucide-react';
+import { Gauge, Layers, Loader2, RefreshCw, TrendingUp, Users } from 'lucide-react';
 import { supabase } from '@/lib/customSupabaseClient';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -93,7 +93,7 @@ const XpProgressionPanel = ({ summary: summaryProp, onRefreshed }) => {
           <p id="s3-xp-progression" className="text-[10px] font-black uppercase tracking-[0.22em] text-[#5b8370] dark:text-[#A3C9A8] inline-flex items-center gap-1.5">
             <Gauge size={12} /> {t('s3.progression.overline', 'Progresión de niveles XP')}
           </p>
-          <h3 className="text-lg font-extrabold text-foreground">{t('s3.progression.title', 'Tu nivel, tu red y tus desbloqueos')}</h3>
+          <h3 className="text-lg font-extrabold text-foreground">{isEarlyAccess ? t('s3.progression.title_ea', 'Sube de nivel con XP para abrir más habilidades en el árbol') : t('s3.progression.title', 'Tu nivel, tu red y tus desbloqueos')}</h3>
         </div>
         {summary && (
           <Badge className="bg-amber-100 dark:bg-amber-500/20 text-amber-800 dark:text-amber-400 border-0 font-black">
@@ -115,11 +115,7 @@ const XpProgressionPanel = ({ summary: summaryProp, onRefreshed }) => {
               <span>{nextMin > 0 ? t('s3.progression.next', 'Siguiente nivel: {{xp}} XP', { xp: formatNumber(nextMin) }) : '—'}</span>
             </div>
             <Progress value={progressPct} className="h-2" indicatorClassName="bg-gradient-to-r from-[#2E4F3E] to-[#A3C9A8]" />
-            {isEarlyAccess ? (
-              <p className="text-[11px] text-muted-foreground mt-1.5 inline-flex items-center gap-1.5">
-                <Sparkles size={12} /> {t('s3.progression.ea_note', 'Plataforma Early Access (gratuita): aquí ves tus niveles de XP y desbloqueos gratuitos (solo XP, nunca Puntos).')}
-              </p>
-            ) : (
+            {!isEarlyAccess && (
             <p className="text-[11px] text-muted-foreground mt-1.5 inline-flex items-center gap-1.5">
               <Users size={12} /> {t('s3.progression.g1', 'Aliados directos (Grado 1): {{current}} / {{max}}', { current: curG1, max: maxG1 })}
             </p>
@@ -177,7 +173,9 @@ const XpProgressionPanel = ({ summary: summaryProp, onRefreshed }) => {
                 </table>
               </div>
             )}
+            {!isEarlyAccess && (
             <p className="text-[10px] text-muted-foreground mt-2">{t('s3.progression.no_p', 'Subir de nivel otorga 0 Puntos: solo XP, cupo de aliados directos y desbloqueos mediante slots.')}</p>
+            )}
           </div>
         </>
       ) : null}
