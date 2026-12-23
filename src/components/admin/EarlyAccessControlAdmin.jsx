@@ -6,6 +6,7 @@ import { Switch } from '@/components/ui/switch';
 import { Badge } from '@/components/ui/badge';
 import { useToast } from '@/components/ui/use-toast';
 import { useTranslation } from 'react-i18next';
+import AdminPanelHint from '@/components/admin/AdminPanelHint';
 import {
   Lock, Unlock, Loader2, RefreshCw, Download, Rocket, Sprout, Users, ShieldCheck, Send,
 } from 'lucide-react';
@@ -233,6 +234,7 @@ const EarlyAccessControlAdmin = () => {
 
   return (
     <div className="space-y-6">
+      <AdminPanelHint text={t('admin.hints.ea1', 'Interruptor 1-clic de fase (early_access/production) y candados por sección. En producción todo se desbloquea solo; cada cambio queda auditado.')} />
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h3 className="text-xl font-bold flex items-center gap-2 text-foreground">

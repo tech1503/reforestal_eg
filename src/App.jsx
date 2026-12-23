@@ -84,9 +84,13 @@ const AppContent = () => {
   const { loading, session, profile } = useAuth();
   const location = useLocation();
 
+  // EA12 — corte de raíz del bucle Genesis: tampoco se redirige si la quest ya
+  // quedó completada en BD o hay un perfil pendiente de sincronizar (nuevo navegador/dispositivo)
   const isNewUserWithoutOnboarding = !!session?.user?.created_at
     && (Date.now() - Date.parse(session.user.created_at)) < 7 * 24 * 60 * 60 * 1000
-    && (typeof window === 'undefined' || window.localStorage?.getItem('onboarding_completed') !== 'true');
+    && !profile?.genesis_quest_completed
+    && (typeof window === 'undefined' || (window.localStorage?.getItem('onboarding_completed') !== 'true'
+        && !window.localStorage?.getItem('pending_genesis_profile')));
 
   useGenesisSync();
 

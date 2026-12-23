@@ -11,6 +11,7 @@ import { Label } from '@/components/ui/label';
 import { Progress } from '@/components/ui/progress';
 import GoldCta from '@/components/ui/GoldCta';
 import TerraUtopiaAirlockCard from '@/components/early-access/TerraUtopiaAirlockCard';
+import { Link } from 'react-router-dom';
 import { formatNumber } from '@/lib/utils';
 import { notifyOnce } from '@/utils/notificationUtils';
 
@@ -123,6 +124,12 @@ const CofoundersRankingSection = () => {
         </h1>
         <p className="mt-1 max-w-2xl text-sm text-muted-foreground">
           {t('ea2.cofounders.subtitle', 'Avance hacia el primer terreno y la futura cooperativa. Ranking RGPD-safe: solo se muestran apodos, nunca emails ni nombres.')}
+        </p>
+        {/* EA12 — enlace discreto a Pioneros (la entrada del Sidebar queda en Cofundadores) */}
+        <p className="mt-2 text-[11px]">
+          <Link to="/dashboard/founding_members" className="text-muted-foreground underline decoration-dotted underline-offset-4 hover:text-gold transition-colors">
+            {t('ea2.cofounders.pioneers_link', 'Ver pioneros fundadores')}
+          </Link>
         </p>
       </div>
 

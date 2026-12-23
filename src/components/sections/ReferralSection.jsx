@@ -1,6 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import SectionIntro from '@/components/sections/SectionIntro';
-import XpProgressionPanel from '@/components/sections/XpProgressionPanel';
 import { motion } from 'framer-motion';
 import { Users, Loader2, Gauge, RefreshCw, Send, Check, XCircle, HeartHandshake, Link2, Radio } from 'lucide-react';
 import { useAuth } from '@/contexts/SupabaseAuthContext';
@@ -313,8 +312,7 @@ const ReferralSection = () => {
         </section>
       )}
 
-      {/* S3 — Tabla de Progresión de Niveles XP + aviso de permeabilidad */}
-      {p2pEnabled && <XpProgressionPanel summary={xpSummary} onRefreshed={fetchXpSummary} />}
+      {/* EA12 — XpProgressionPanel retirado de Mi Red (ya está en DashboardSection) */}
 
       {/* Fase 4 — Tarjeta Land-Dollar + Panel de aportes Myzel */}
       <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5 }} className="mt-8">

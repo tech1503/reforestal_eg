@@ -14,6 +14,16 @@ import {
 } from "@/components/ui/dialog";
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '@/contexts/SupabaseAuthContext';
+
+// EA12 — mapeo de respuestas del cuestionario a pilares DB (para p_answers)
+const PILLAR_MAP = {
+  ambiente: 'environment', Ambiente: 'environment',
+  colaboracion: 'community', Colaboracion: 'community',
+  datos_solidos: 'data', Datos_solidos: 'data',
+};
+const toPillarAnswers = (answersObj) => Object.fromEntries(
+  Object.entries(answersObj || {}).map(([k, v]) => [k, PILLAR_MAP[v] || v])
+);
 import { useFinancial } from '@/contexts/FinancialContext';
 import { useSystemConfig } from '@/contexts/SystemConfigContext';
 import { ruleNum } from '@/utils/phase95SystemConfig';
@@ -221,20 +231,31 @@ const GenesisResultModal = ({ isOpen, onClose }) => {
 const GenesisQuest = ({ forceShowResult = false }) => {
   const { t } = useTranslation();
   const { toast } = useToast();
-  const { user, fetchProfile } = useAuth();
+  const { user, profile, fetchProfile } = useAuth();
+  const navigate = useNavigate();
   // S2 — recarga de saldos (P) tras submit_genesis_quest
   const financialCtx = useFinancial();
   // Fase 9.5 — recompensas del Día 1 leídas en vivo desde system_rules_config
   const { config } = useSystemConfig();
-  
+
   const tData = t('genesisQuest.questions', { returnObjects: true });
   const questData = Array.isArray(tData) ? tData : FALLBACK_QUESTIONS;
-  
+
   const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
   const [answers, setAnswers] = useState({});
   const [loading, setLoading] = useState(false);
   const [showResultModal, setShowResultModal] = useState(false);
   const [finalProfileSlug, setFinalProfileSlug] = useState(null);
+
+  // EA12 — corte de raíz del bucle: si el perfil ya completó la Genesis Quest
+  // (flag en BD), no se repite el cuestionario: se marca onboarding y a /dashboard
+  useEffect(() => {
+    if (profile?.genesis_quest_completed === true) {
+      try { localStorage.setItem('onboarding_completed', 'true'); } catch (e) { /* noop */ }
+      if (typeof fetchProfile === 'function' && user?.id) fetchProfile(user.id);
+      navigate('/dashboard', { replace: true });
+    }
+  }, [profile?.genesis_quest_completed, user?.id, fetchProfile, navigate]);
 
   useEffect(() => {
     if (forceShowResult) {
@@ -314,9 +335,13 @@ const GenesisQuest = ({ forceShowResult = false }) => {
     const sessionId = `anon_${Date.now()}_${Math.random().toString(36).substring(2, 15)}`;
     localStorage.setItem('genesisQuestSessionId', sessionId);
 
+    // EA12 — respuestas mapeadas a pilares DB para el sync pre-registro
+    const genesisAnswersPayload = toPillarAnswers(answersToProcess);
+
     if (!user) {
         localStorage.setItem('pending_genesis_profile', resultSlug);
-        localStorage.setItem('pending_profile_percentages', JSON.stringify(percentages)); 
+        localStorage.setItem('pending_profile_percentages', JSON.stringify(percentages));
+        localStorage.setItem('pending_genesis_answers', JSON.stringify(genesisAnswersPayload));
         toast({
             title: t('genesis.profile_saved_locally', 'Skills Saved Locally'),
             description: t('genesis.redirect_to_register', 'Please register to save your progress.'),
@@ -343,10 +368,19 @@ const GenesisQuest = ({ forceShowResult = false }) => {
                 p_profile_result: capitalizedProfile,
                 p_session_id: sessionId,
                 p_idempotency_key: `genesis_quest:${user.id}`,
-                p_answers: answers
+                // EA12 — enviar las respuestas YA mapeadas a pilares (no el estado atrasado answers)
+                p_answers: genesisAnswersPayload
             });
 
             if (genesisError) throw genesisError;
+
+            // EA12 — guard anti-bucle: si el servidor responde duplicate, cortar y a /dashboard
+            if (genesisResult?.status === 'duplicate') {
+                try { localStorage.setItem('onboarding_completed', 'true'); } catch (e) { /* noop */ }
+                if (typeof fetchProfile === 'function') await fetchProfile(user.id);
+                navigate('/dashboard', { replace: true });
+                return;
+            }
 
             // S2 — recompensas reales devueltas por submit_genesis_quest (S1): P en el ledger de 4 estados + XP con F_eff
             const rewardP = Number(genesisResult?.reward_p ?? 0);

@@ -11,6 +11,9 @@
 --   c) Bucket público `avatars` + políticas RLS sobre
 --      storage.objects (migración 20261124000000; usado por src/
 --      vía supabase.storage.from('avatars')).
+--   d) Buckets públicos `land-dollars` y `exchange-products` + RLS
+--      (migración 20261222120000_ea12; usados por useLandDollar.js
+--      y ContentManagement.jsx).
 --
 -- Idempotente, sin BEGIN/COMMIT, CERO DROP TABLE.
 -- Aplicar DESPUÉS de clonar el esquema (01) y ANTES de las semillas (03).
@@ -67,9 +70,72 @@ TO authenticated
 USING (bucket_id = 'avatars' AND owner = auth.uid());
 
 -- ------------------------------------------------------------
+-- d) Storage: buckets públicos `land-dollars` (useLandDollar.js) y
+--    `exchange-products` (ContentManagement.jsx) + políticas RLS
+--    (migración 20261222120000_ea12): lectura pública; escritura
+--    autenticada acotada a la carpeta propia del usuario en
+--    land-dollars y a public.is_admin() en exchange-products.
+-- ------------------------------------------------------------
+INSERT INTO storage.buckets (id, name, public)
+VALUES
+  ('land-dollars', 'land-dollars', true),
+  ('exchange-products', 'exchange-products', true)
+ON CONFLICT (id) DO UPDATE SET public = EXCLUDED.public;
+
+DROP POLICY IF EXISTS "land_dollars_public_read" ON storage.objects;
+CREATE POLICY "land_dollars_public_read"
+ON storage.objects FOR SELECT
+TO public
+USING (bucket_id = 'land-dollars');
+
+DROP POLICY IF EXISTS "land_dollars_owner_insert" ON storage.objects;
+CREATE POLICY "land_dollars_owner_insert"
+ON storage.objects FOR INSERT
+TO authenticated
+WITH CHECK (bucket_id = 'land-dollars' AND owner = auth.uid() AND name LIKE (auth.uid()::text || '/%'));
+
+DROP POLICY IF EXISTS "land_dollars_owner_update" ON storage.objects;
+CREATE POLICY "land_dollars_owner_update"
+ON storage.objects FOR UPDATE
+TO authenticated
+USING (bucket_id = 'land-dollars' AND owner = auth.uid() AND name LIKE (auth.uid()::text || '/%'))
+WITH CHECK (bucket_id = 'land-dollars' AND owner = auth.uid() AND name LIKE (auth.uid()::text || '/%'));
+
+DROP POLICY IF EXISTS "land_dollars_owner_delete" ON storage.objects;
+CREATE POLICY "land_dollars_owner_delete"
+ON storage.objects FOR DELETE
+TO authenticated
+USING (bucket_id = 'land-dollars' AND owner = auth.uid() AND name LIKE (auth.uid()::text || '/%'));
+
+DROP POLICY IF EXISTS "exchange_products_public_read" ON storage.objects;
+CREATE POLICY "exchange_products_public_read"
+ON storage.objects FOR SELECT
+TO public
+USING (bucket_id = 'exchange-products');
+
+DROP POLICY IF EXISTS "exchange_products_admin_insert" ON storage.objects;
+CREATE POLICY "exchange_products_admin_insert"
+ON storage.objects FOR INSERT
+TO authenticated
+WITH CHECK (bucket_id = 'exchange-products' AND public.is_admin());
+
+DROP POLICY IF EXISTS "exchange_products_admin_update" ON storage.objects;
+CREATE POLICY "exchange_products_admin_update"
+ON storage.objects FOR UPDATE
+TO authenticated
+USING (bucket_id = 'exchange-products' AND public.is_admin())
+WITH CHECK (bucket_id = 'exchange-products' AND public.is_admin());
+
+DROP POLICY IF EXISTS "exchange_products_admin_delete" ON storage.objects;
+CREATE POLICY "exchange_products_admin_delete"
+ON storage.objects FOR DELETE
+TO authenticated
+USING (bucket_id = 'exchange-products' AND public.is_admin());
+
+-- ------------------------------------------------------------
 -- VERIFICACIÓN (solo lectura):
 -- SELECT extname FROM pg_extension WHERE extnamespace = 'extensions'::regnamespace;
 -- SELECT tgname FROM pg_trigger WHERE tgrelid = 'auth.users'::regclass AND NOT tgisinternal;
--- SELECT id, public FROM storage.buckets WHERE id = 'avatars';
--- SELECT policyname FROM pg_policies WHERE schemaname = 'storage' AND tablename = 'objects' AND policyname LIKE 'avatars_%';
+-- SELECT id, public FROM storage.buckets WHERE id IN ('avatars', 'land-dollars', 'exchange-products');
+-- SELECT policyname FROM pg_policies WHERE schemaname = 'storage' AND tablename = 'objects' AND (policyname LIKE 'avatars_%' OR policyname LIKE 'land_dollars_%' OR policyname LIKE 'exchange_products_%');
 -- ============================================================

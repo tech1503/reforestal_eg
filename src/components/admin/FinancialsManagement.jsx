@@ -2,6 +2,7 @@ import React, { Suspense, lazy } from 'react';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Loader2, BarChart3, Coins } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import AdminPanelHint from '@/components/admin/AdminPanelHint';
 
 // Lazy load heavy components
 const AnalyticsLandDollarsIC = lazy(() => import('@/components/admin/AnalyticsLandDollarsIC'));
@@ -18,6 +19,7 @@ const FinancialsManagement = () => {
 
   return (
     <div className="space-y-6">
+      <AdminPanelHint text={t('admin.hints.financials', 'Panorama financiero de la futura eG (tramos, agio, caja Weg). En Early Access estos módulos están preparados pero inactivos por phase_mode.')} />
       <div>
         <h2 className="text-2xl font-bold tracking-tight text-foreground">
           {t('admin.financials.title')}

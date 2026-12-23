@@ -5,8 +5,9 @@ import { supabase } from '@/lib/customSupabaseClient';
 export const PILLAR_IDS = ['environment', 'community', 'data'];
 
 /**
- * XP por pilar (`user_xp`) con niveles can?nicos de `xp_level_thresholds`.
- * Solo lectura; el servidor es la fuente de verdad.
+ * XP por pilar leído de `xp_award_log` (SELECT pillar, amount sumado por pilar)
+ * con niveles canónicos de `xp_level_thresholds`.
+ * Solo lectura; el servidor es la fuente de verdad (profiles.xp = total).
  */
 export function usePillarXp() {
   const { user } = useAuth();
@@ -35,25 +36,26 @@ export function usePillarXp() {
 
     const fetchXp = async () => {
       try {
+        // EA12 — XP por pilar desde xp_award_log (tabla viva del motor FGO)
         const { data, error } = await supabase
-          .from('user_xp')
-          .select('pillar, xp')
+          .from('xp_award_log')
+          .select('pillar, amount')
           .eq('user_id', user.id);
 
         if (error) {
-          console.warn('[PillarXp] user_xp no disponible:', error.message);
+          console.warn('[PillarXp] xp_award_log no disponible:', error.message);
           return;
         }
 
         const next = { environment: 0, community: 0, data: 0 };
         for (const row of data || []) {
           if (PILLAR_IDS.includes(row.pillar)) {
-            next[row.pillar] += Number(row.xp) || 0;
+            next[row.pillar] += Number(row.amount) || 0;
           }
         }
         if (mounted) setXpByPillar(next);
       } catch (err) {
-        console.error('[PillarXp] Error cargando user_xp:', err);
+        console.error('[PillarXp] Error cargando xp_award_log:', err);
       } finally {
         if (mounted) setLoading(false);
       }
@@ -63,7 +65,7 @@ export function usePillarXp() {
 
     const channel = supabase
       .channel(`pillar_xp_${user.id}`)
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'user_xp', filter: `user_id=eq.${user.id}` }, fetchXp)
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'xp_award_log', filter: `user_id=eq.${user.id}` }, fetchXp)
       .subscribe();
 
     return () => {

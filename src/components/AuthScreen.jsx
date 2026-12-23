@@ -50,7 +50,12 @@ const AuthScreen = () => {
 
   useEffect(() => {
     if (user && profile) {
-      if (isOnboardingCompleted) {
+      // EA12 — anti-bucle: con pending_genesis_profile (sync en curso) o con
+      // genesis_quest_completed ya en BD, nunca se reenvía a /genesis-quest
+      const hasPendingGenesis = (() => { try { return Boolean(localStorage.getItem('pending_genesis_profile')); } catch { return false; } })();
+      if (profile?.genesis_quest_completed === true || hasPendingGenesis) {
+        navigate('/dashboard');
+      } else if (isOnboardingCompleted) {
         navigate('/genesis-quest');
       } else {
         handleAuthRedirect(profile.role);

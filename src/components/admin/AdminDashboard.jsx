@@ -1,8 +1,7 @@
 import React, { useState, useEffect, Suspense, lazy } from 'react';
-import { motion } from 'framer-motion';
 import {
-  LayoutDashboard, Users, Sprout, Wallet, ScrollText, Activity, X, Settings, Globe, Share2, Loader2,
-  Bell, Shield, Landmark, Lightbulb, Ban, ShoppingBag, Vote, UserPlus, ChevronDown,
+  LayoutDashboard, Users, Sprout, Wallet, Activity, X, Settings, Globe, Share2, Loader2,
+  Bell, Shield, Landmark, Lightbulb, Ban, ShoppingBag, Vote, UserPlus,
   SlidersHorizontal, QrCode, UserCog, Unlock, BookOpenCheck, Lock
 } from 'lucide-react';
 import { useAuth } from '@/contexts/SupabaseAuthContext';
@@ -50,8 +49,6 @@ const EarlyAccessControlAdmin = lazy(() => import('@/components/admin/EarlyAcces
 const AdminDashboard = () => {
   const [activeSection, setActiveSection] = useState('overview');
   const [sidebarOpen, setSidebarOpen] = useState(true);
-  const [coopExpanded, setCoopExpanded] = useState(true);
-  const [settingsExpanded, setSettingsExpanded] = useState(false);
 
   const { signOut, profile, loading } = useAuth();
   const navigate = useNavigate();
@@ -63,57 +60,52 @@ const AdminDashboard = () => {
     }
   }, [profile, loading, navigate]);
 
-  // Auto-Expand Logic
-  useEffect(() => {
-    // C1: corte legacy — fuera del menú las pestañas duplicadas/obsoletas
-    // (coop_socios, coop_xplevels, coop_visibility, coop_pioneers, validation)
-    const coopSubItems = ['coop_ea1', 'coop_board_r5', 'coop_financial', 'coop_cocreation', 'coop_sybil', 'coop_network', 'coop_missions', 'coop_governance', 'coop_trueque', 'coop_rules', 'coop_agio_tranches', 'coop_campaigns', 'coop_qr_tokens', 'coop_superadmin', 'coop_r4'];
-    if (coopSubItems.includes(activeSection)) setCoopExpanded(true);
-    const settingsSubItems = ['logs'];
-    if (settingsSubItems.includes(activeSection)) setSettingsExpanded(true);
-  }, [activeSection]);
-
-  const coopItems = [
+  // EA12 — menú lateral en 2 GRUPOS VISUALES. Se conservan TODAS las pestañas,
+  // sus ids y los deep-links ?tab=<id>: solo cambia la agrupación visual.
+  // Grupo 1 — activo hoy en Early Access; Grupo 2 — preparado para la eG fundada.
+  const eaItems = [
+    { id: 'overview', label: t('admin.overview', 'Overview'), icon: LayoutDashboard, component: AdminOverview },
     { id: 'coop_ea1', label: t('ea1.tab', 'Bloqueos y Cofundadores'), icon: Lock, component: EarlyAccessControlAdmin },
-    { id: 'coop_board_r5', label: t('admin.r5.tab', 'Consejo: Libro, Archivo y Contabilidad'), icon: BookOpenCheck, component: R5BoardGovernanceAdmin },
     { id: 'coop_missions', label: t('phase7.tabs.missions', 'Misiones'), icon: Sprout, component: Phase7Missions },
-    { id: 'coop_governance', label: t('phase7.tabs.governance', 'Votaciones'), icon: Vote, component: Phase9Governance },
-    { id: 'coop_trueque', label: t('phase7.tabs.trueque', 'Mercado Comunitario'), icon: ShoppingBag, component: Phase9Trueque },
-    { id: 'coop_financial', label: t('phase7.tabs.financial', 'Finanzmonitor'), icon: Landmark, component: Phase7FinancialMonitor },
     { id: 'coop_cocreation', label: t('phase7.tabs.cocreation', 'Co-Creación'), icon: Lightbulb, component: Phase7Cocreation },
-    { id: 'coop_sybil', label: t('phase7.tabs.sybil', 'Sybil & Eventos'), icon: Ban, component: Phase7Sybil },
     { id: 'coop_network', label: t('phase7.tabs.network', 'Myzel, Ledger & QR'), icon: Share2, component: Phase7NetworkLedger },
-    { id: 'coop_rules', label: t('phase9.tabs.rules', 'Reglas del sistema'), icon: SlidersHorizontal, component: Phase95Rules },
     { id: 'coop_r4', label: t('r4.admin.tab', 'Desbloqueos y Tienda'), icon: Unlock, component: R4GamificationAdmin },
-    { id: 'coop_agio_tranches', label: t('phase9.tabs.agio_tranches', 'Agio & Tramos'), icon: Landmark, component: AgioAndTranchesAdmin },
     { id: 'coop_campaigns', label: t('phase9.tabs.campaigns', 'Campañas QR'), icon: QrCode, component: Phase95Campaigns },
     // Fase 10 — QR/tokens y gestión total de usuarios (la pestaña de secciones «Próximamente» quedó fuera en C1)
     { id: 'coop_qr_tokens', label: t('phase10.tabs.qr_tokens', 'QR & Tokens www.reforest.al'), icon: QrCode, component: Phase10QrAndTokens },
     { id: 'coop_superadmin', label: t('phase10.tabs.superadmin', 'Usuarios (Super Admin)'), icon: UserCog, component: Phase10UserSuperAdmin },
+    { id: 'users', label: t('admin.user_management', 'Users'), icon: Users, component: UserManagement },
+    { id: 'coop_sybil', label: t('phase7.tabs.sybil', 'Sybil & Eventos'), icon: Ban, component: Phase7Sybil },
+    { id: 'coop_rules', label: t('phase9.tabs.rules', 'Reglas del sistema'), icon: SlidersHorizontal, component: Phase95Rules },
+    { id: 'notifications', label: t('admin.notifications.title', 'Notifications'), icon: Bell, component: AdminNotificationCenter },
+    { id: 'logs', label: t('admin.logs', 'Logs'), icon: Activity, component: SystemLogs },
+  ];
+
+  const prodItems = [
+    { id: 'coop_financial', label: t('phase7.tabs.financial', 'Finanzmonitor'), icon: Landmark, component: Phase7FinancialMonitor },
+    { id: 'financials', label: t('admin.financials.title', 'Financials'), icon: Wallet, component: FinancialsManagement },
+    { id: 'coop_agio_tranches', label: t('phase9.tabs.agio_tranches', 'Agio & Tramos'), icon: Landmark, component: AgioAndTranchesAdmin },
+    { id: 'coop_board_r5', label: t('admin.r5.tab', 'Consejo: Libro, Archivo y Contabilidad'), icon: BookOpenCheck, component: R5BoardGovernanceAdmin },
+    { id: 'coop_governance', label: t('phase7.tabs.governance', 'Votaciones'), icon: Vote, component: Phase9Governance },
+    { id: 'coop_trueque', label: t('phase7.tabs.trueque', 'Mercado Comunitario'), icon: ShoppingBag, component: Phase9Trueque },
+    { id: 'content', label: t('admin.content', 'Content'), icon: Globe, component: ContentManagement },
+    { id: 'pending', label: t('admin.data.pending_approvals', 'Pending Registrations'), icon: UserPlus, component: PendingRegistrations },
   ];
 
   const menuItems = [
-    { id: 'overview', label: t('admin.overview', 'Overview'), icon: LayoutDashboard, component: AdminOverview },
-    { id: 'notifications', label: t('admin.notifications.title', 'Notifications'), icon: Bell, component: AdminNotificationCenter },
-    { id: 'pending', label: t('admin.data.pending_approvals', 'Pending Registrations'), icon: UserPlus, component: PendingRegistrations },
     {
-      id: 'coop_group',
-      label: t('phase7.title', 'Verwaltungsrat'),
+      id: 'group_ea',
+      label: t('admin.group.ea', 'Activo hoy (Early Access)'),
       icon: Shield,
-      state: [coopExpanded, setCoopExpanded],
-      children: coopItems
+      groupHeader: true,
+      children: eaItems
     },
-    { id: 'users', label: t('admin.user_management', 'Users'), icon: Users, component: UserManagement },
-    { id: 'financials', label: t('admin.financials.title', 'Financials'), icon: Wallet, component: FinancialsManagement },
-    { id: 'content', label: t('admin.content', 'Content'), icon: Globe, component: ContentManagement },
     {
-      id: 'settings_group',
-      label: t('admin.settings', 'Settings'),
-      icon: Settings,
-      state: [settingsExpanded, setSettingsExpanded],
-      children: [
-        { id: 'logs', label: t('admin.logs', 'Logs'), icon: Activity, component: SystemLogs },
-      ]
+      id: 'group_prod',
+      label: t('admin.group.prod', 'Preparado para eG Fundada (Producción)'),
+      icon: Landmark,
+      groupHeader: true,
+      children: prodItems
     },
   ];
 
@@ -169,42 +161,37 @@ const AdminDashboard = () => {
             {menuItems.map((item) => {
               const isActive = activeSection === item.id || (item.children && item.children.some(child => child.id === activeSection));
               if (item.children) {
-                const [isExpanded, setIsExpanded] = item.state;
+                // EA12 — grupo visual: rótulo de grupo + pestañas siempre visibles
                 return (
                   <div key={item.id} className="relative">
-                    <button
-                      onClick={() => { setIsExpanded(!isExpanded); if (!sidebarOpen) setSidebarOpen(true); }}
-                      className={`
-                        w-full flex items-center gap-3 px-3 py-3 rounded-lg transition-all duration-200 group relative
-                        ${isActive ? 'bg-gradient-gold text-[#063127] shadow-glow font-bold' : 'text-white/60 hover:bg-white/5 hover:text-gold'}
-                        ${!sidebarOpen && 'justify-center'}
-                      `}
-                    >
-                      <item.icon size={20} className={isActive ? 'text-[#063127]' : 'text-white/60 group-hover:text-gold'} />
-                      {sidebarOpen && <span className="font-medium text-sm flex-1 text-left">{item.label}</span>}
-                      {sidebarOpen && <ChevronDown size={16} className={`transition-transform duration-200 ${isExpanded ? 'rotate-180' : ''}`} />}
-                    </button>
-                    {sidebarOpen && isExpanded && (
-                      <motion.div initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }} className="pl-8 pt-1 space-y-1 overflow-hidden">
-                        {item.children.map(child => {
-                          const isChildActive = activeSection === child.id;
-                          return (
-                            <button
-                              key={child.id}
-                              onClick={() => setActiveSection(child.id)}
-                              className={`
-                                w-full flex items-center gap-3 px-3 py-2 rounded-lg transition-all duration-200 group relative
-                                ${isChildActive ? 'bg-white/10 text-gold font-bold' : 'text-white/60 hover:bg-white/5 hover:text-gold'}
-                                text-sm
-                              `}
-                            >
-                              <child.icon size={16} className={isChildActive ? 'text-gold' : 'text-white/60 group-hover:text-gold'} />
-                              <span className="font-normal text-sm">{child.label}</span>
-                            </button>
-                          );
-                        })}
-                      </motion.div>
+                    {sidebarOpen ? (
+                      <p className="px-3 pt-4 pb-1.5 text-[10px] font-black uppercase tracking-[0.22em] text-gold/70 flex items-center gap-2">
+                        <item.icon size={13} className="shrink-0" />
+                        {item.label}
+                      </p>
+                    ) : (
+                      <div className="flex justify-center pt-4 pb-1 text-gold/50"><item.icon size={16} /></div>
                     )}
+                    <div className={`${sidebarOpen ? 'pl-2' : ''} space-y-1`}>
+                      {item.children.map(child => {
+                        const isChildActive = activeSection === child.id;
+                        return (
+                          <button
+                            key={child.id}
+                            onClick={() => setActiveSection(child.id)}
+                            className={`
+                              w-full flex items-center gap-3 px-3 py-2 rounded-lg transition-all duration-200 group relative
+                              ${isChildActive ? 'bg-white/10 text-gold font-bold' : 'text-white/60 hover:bg-white/5 hover:text-gold'}
+                              ${!sidebarOpen && 'justify-center'}
+                              text-sm
+                            `}
+                          >
+                            <child.icon size={16} className={isChildActive ? 'text-gold' : 'text-white/60 group-hover:text-gold'} />
+                            {sidebarOpen && <span className="font-normal text-sm">{child.label}</span>}
+                          </button>
+                        );
+                      })}
+                    </div>
                   </div>
                 );
               } else {

@@ -140,7 +140,8 @@
         "submit": "Rejoindre la liste des cofondateurs",
         "success": "C’est fait !",
         "success_desc": "Inscription enregistrée : gratuite, sans engagement et sans émission de points (0 P / 0 €)."
-      }
+      },
+      "pioneers_link": "Voir les pionniers fondateurs"
     },
     "airlock": {
       "overline": "Alliance pour l'Amazonie · Travail d'équipe",
@@ -188,7 +189,8 @@
       }
     },
     "myzel": {
-      "gift_ok_desc": "Apport enregistré : +{{xp}} XP et reconnaissance communautaire (0 points)."
+      "gift_ok_desc": "Apport enregistré : +{{xp}} XP et reconnaissance communautaire (0 points).",
+      "weg_x_locked": "La caisse de parrainage communautaire s'ouvre à la constitution de la coopérative eG : aucun argent ne circule en Early Access."
     }
   },
   "common": {
@@ -445,7 +447,8 @@
       "pop_up_title3": "Explorer les missions",
       "pop_up_desc3": "Explorez les missions de la chakra amazonienne à Pastaza : relevez des défis, partagez votre vision et gagnez de l'XP unifié et des points communautaires. Chaque étape débloque de nouvelles opportunités dans la communauté.",
       "skill_tree": "Voir l'arbre de compétences",
-      "skill_subtitle": "Gagnez de l'XP unifié et débloquez des compétences."
+      "skill_subtitle": "Gagnez de l'XP unifié et débloquez des compétences.",
+      "skill_tree_hint": "Tes barres d'XP par pilier (Environnement, Communauté, Données) sont dans le menu latéral et ton profil."
     },
     "premium": {
       "benefit_available": "Avantage disponible",
@@ -980,6 +983,20 @@
     },
     "common": {
       "eur_locked": "Bloqué en Early Access"
+    },
+    "group": {
+      "ea": "Actif aujourd'hui (Early Access)",
+      "prod": "Prêt pour l'eG fondée (Production)"
+    },
+    "hints": {
+      "overview": "Vue d'ensemble en direct des utilisateurs, cofondateurs et activité FGO (p_lots / xp_award_log). Lecture seule.",
+      "ea1": "Interrupteur 1-clic de phase (early_access/production) et verrous par section. En production tout se déverrouille seul ; chaque changement est audité.",
+      "notifications": "Diffusions globales à tous les membres (table notifications). Les campagnes de masse sont consignées dans l'audit.",
+      "pending": "Inscriptions en attente (liste des cofondateurs / créations de compte). Approuver ou refuser notifie l'utilisateur et est audité.",
+      "users": "Gestion des membres : fiche 360° (profil, lots P, XP), suspension et actions admin. Tout changement est tracé dans le journal d'audit.",
+      "financials": "Panorama financier de la future eG (tranches, agio, caisse Weg). En Early Access, modules prêts mais inactifs via phase_mode.",
+      "content": "Catalogue du Marché Communautaire : produits, prix et images (bucket exchange-products, admin seul). Changements visibles en temps réel.",
+      "logs": "Dernières actions admin (admin_audit_logs) : qui a changé quoi et quand. Lecture seule, immuable depuis l'app."
     }
   },
   "gamification": {
@@ -2937,48 +2954,48 @@
   "sectionIntro": {
     "how": "Comment fonctionne cette section ?",
     "dashboard": {
-      "title": "Votre point de rencontre avec l'Amazonie vivante",
-      "body": "Bienvenue dans une communauté ouverte. D'ici, vous accompagnez notre travail aux côtés des communautés de Pastaza, en Équateur, inspiré par la biodiversité de la chakra amazonienne. Chaque mission, apprentissage ou invitation ajoute de l'expérience (XP) et des points communautaires à votre parcours."
+      "title": "Ton point de rencontre",
+      "body": "Résumé en direct de tes Points, XP, niveau et réseau. En Early Access, tout est gratuit et réversible : aucun paiement, aucun engagement."
     },
     "wallet": {
       "title": "Ton portefeuille",
-      "body": "Vos Points Communautaires reflètent votre participation active à la régénération amazonienne. À cette étape, ce sont des points de reconnaissance sans valeur monétaire, échangeables dans la Boutique Numérique contre des bonus d'XP, accélérateurs et badges."
+      "body": "Tes Points Communautaires (P) en maturation ou prêts. En Early Access, c'est de la reconnaissance ; avec l'eG, ils couvriront des parts coopératives."
     },
     "myzel": {
       "title": "Ton réseau Myzel",
-      "body": "La forêt n'est pas une simple somme d'espèces, c'est un réseau vivant de relations. Invitez des personnes partageant cette vision régénérative : lorsque vos alliés apprennent et complètent des missions, toute la communauté avance ensemble."
+      "body": "Réseau symétrique jusqu'à 4 degrés : pas de hiérarchie, chaque connexion compte pareil. Les missions se répartissent 50/50 entre toi et ton réseau, et ta perméabilité grandit avec ton activité. La caisse de parrainage communautaire s'active à la fondation de l'eG (production)."
     },
     "quests": {
       "title": "Missions",
-      "body": "Découvrez comment régénérer les sols amazoniens grâce à la chakra traditionnelle — où cohabitent espèces natives, cacao fin d'arôme et vanille —, partagez votre vision et gagnez de l'expérience (XP) et des points communautaires."
+      "body": "Accomplis les missions des vagues de 30 jours et gagne de l'XP par pilier (Environnement, Communauté, Données) plus des Points répartis 50/50."
     },
     "skilltree": {
       "title": "Arbre de compétences",
-      "body": "Développez vos capacités au sein de l'écosystème Reforestal. Montez de niveau grâce à votre XP unifié et débloquez des nœuds d'apprentissage et des outils communautaires."
+      "body": "Dépense ton XP unifié en nœuds d'apprentissage et outils communautaires. Les déverrouillages ne donnent que de l'XP, jamais de Points."
     },
     "field_pioneer": {
       "title": "Pionnier de terrain",
-      "body": "Certifie-toi Pionnier de terrain (vente directe) pour obtenir le sceau de cire et accéder aux éditions exclusives du marché communautaire."
+      "body": "Certifie-toi comme Pionnier de terrain (vente directe D2D) et obtiens le sceau de cire. Disponible avec la future eG."
     },
     "trueque": {
-      "title": "Marché communautaire",
-      "body": "Échange tes Points contre de vrais produits des chakras amazoniens (cacao, vanille), des paquets de Land-Dollars physiques ou du merch. Certains articles exigent une vérification légale."
+      "title": "Marché Communautaire",
+      "body": "Échange tes Points contre de vrais produits des chakras amazoniennes. Actif en production ; verrouillé en Early Access."
     },
     "subscription": {
       "title": "Abonnements",
-      "body": "Choisis un plan mensuel en € et reçois des Land-Dollars à chaque période. Résiliation via le frein de résiliation (50 % retourne au fonds communautaire)."
+      "body": "Aucun paiement ni abonnement : en Early Access la plateforme est gratuite. Les parts de l'eG arrivent en production."
     },
     "governance": {
       "title": "Gouvernance",
-      "body": "Vote les propositions de la coopérative. Selon ton niveau au pilier D, tu peux voter et proposer des décisions collectives."
+      "body": "Vote les propositions de la coopérative (une personne, une voix). Actif en production."
     },
     "serendipity": {
       "title": "Tirages Communautaires",
-      "body": "Tirage au sort mensuel : achète des billets avec des Points (consolide d’abord ton sol et vérifie ton adhésion) et participe."
+      "body": "Tirages au sort mensuels de la communauté. Actif en production."
     },
     "tranches": {
-      "title": "Tes participations coopératives",
-      "body": "Tu vois ici tes participations souscrites, ton capital versé et ton contingent de soutien. Avec les tranches, tu souscris d’autres participations à 0 % TVA et 0 % d’intérêts, par SEPA et sans abonnement."
+      "title": "Tes participations",
+      "body": "Souscris des parts de l'eG dès sa fondation. En Early Access, rejoins tôt comme cofondateur."
     }
   },
   "phase9": {

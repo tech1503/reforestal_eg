@@ -10,7 +10,6 @@ import {
 import { useAuth } from '@/contexts/SupabaseAuthContext';
 import { useFinancial } from '@/contexts/FinancialContext';
 import { useSystemConfig } from '@/contexts/SystemConfigContext';
-import TerraUtopiaAirlockCard from '@/components/early-access/TerraUtopiaAirlockCard';
 import { supabase } from '@/lib/customSupabaseClient';
 import { dm2PerM2 } from '@/utils/phase95SystemConfig';
 import { Button } from '@/components/ui/button';
@@ -21,7 +20,6 @@ import { useNavigate } from 'react-router-dom';
 
 import LandDollarDisplay from '@/components/LandDollarDisplay';
 //import ReforestaProjectWidget from '@/components/ReforestaProjectWidget';
-import PillarXpBars from '@/components/ui/PillarXpBars';
 import AnimatedNumber from '@/components/ui/AnimatedNumber';
 import BadgesShowcase from '@/components/BadgesShowcase';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '@/components/ui/dialog';
@@ -198,7 +196,7 @@ const DashboardSection = () => {
             </Button>
           </div>
         )}
-        {isEarlyAccess && <TerraUtopiaAirlockCard />}
+        {/* EA12 — la esclusa externa vive SOLO en /dashboard/cofounders (CofoundersRankingSection) */}
 
         {/* HEADER DE BIENVENIDA */}
         <motion.header
@@ -488,8 +486,12 @@ const DashboardSection = () => {
                                 <p className="text-xs text-amber-600 dark:text-amber-400/80 font-medium">{t('dashboard.vision.skill_subtitle', 'Progresión por Pilares')}</p>
                             </div>
                         </div>
-                        <div className="flex-1 mt-2 transform origin-top">
-                            <PillarXpBars />
+                        <div className="flex-1 mt-2">
+                            {/* EA12 — las barras por pilar viven en el Sidebar y en Perfil;
+                                aquí queda solo la tarjeta limpia de Nivel/XP global */}
+                            <p className="text-xs text-slate-500 dark:text-white/60 leading-relaxed">
+                                {t('dashboard.vision.skill_tree_hint', 'Tus barras de XP por pilar (Ambiente, Colaboración, Datos) están en el menú lateral y en tu Perfil.')}
+                            </p>
                         </div>
                     </CardContent>
                 </Card>

@@ -157,14 +157,18 @@ const Sidebar = ({ activeSection, setActiveSection, isOpen, onClose }) => {
       translationKey: 'navigation.field_pioneer'
     },
     {
+      // EA12 — la ruta /dashboard/founding_members sigue viva en Dashboard.jsx;
+      // en el menú solo queda visible Cofundadores (enlace discreto a Pioneros
+      // dentro de CofoundersRankingSection). Se conserva el item, oculto.
       id: 'founding_members',
       label: t('navigation.founding_pioneer'),
       icon: Star,
       locked: false,
+      hidden: true,
       href: `${basePath}/founding_members`,
       translationKey: 'navigation.founding_members'
     },
-   
+
   ];
 
   const handleNavigation = (item) => {
@@ -227,7 +231,7 @@ const Sidebar = ({ activeSection, setActiveSection, isOpen, onClose }) => {
         </div>
 
         <nav className="sidebar-nav flex-1 overflow-y-auto py-6 px-3 space-y-2" aria-label={t('navigation.menu', 'Navegación principal')}>
-          {menuItems.map((item) => {
+          {menuItems.filter((item) => !item.hidden).map((item) => {
              const isActive = activeSection === item.id;
              // FASE EA2 — candado dinámico por sección (section_locks, reversible desde /admin)
              const isLocked = item.locked || isSectionLocked(item.id);
@@ -294,9 +298,10 @@ const Sidebar = ({ activeSection, setActiveSection, isOpen, onClose }) => {
           })}
         </nav>
 
-        {/*<div className="px-4 pb-2 pt-0">
+        {/* EA12 — barras de XP por pilar (xp_award_log) vuelven al Sidebar */}
+        <div className="px-4 pb-2 pt-0">
           <PillarXpBars />
-        </div>*/}
+        </div>
 
         <div className="p-4 border-t border-border w-full bg-transparent">
             <button

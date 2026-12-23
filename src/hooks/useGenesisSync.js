@@ -3,8 +3,29 @@ import { useAuth } from '@/contexts/SupabaseAuthContext';
 import { supabase } from '@/lib/customSupabaseClient';
 import { useToast } from '@/components/ui/use-toast';
 import { useTranslation } from 'react-i18next';
-// IMPRESCINDIBLE: Importar el motor para dar los créditos
-import { executeGamificationAction } from '@/utils/gamificationEngine';
+
+// EA12 — normaliza el slug del perfil a los valores válidos del RPC
+// ('Ambiente' | 'Colaboracion' | 'Datos_solidos')
+const PROFILE_RESULT_MAP = {
+  ambiente: 'Ambiente',
+  colaboracion: 'Colaboracion',
+  datos_solidos: 'Datos_solidos',
+};
+const normalizeProfileResult = (slug) => {
+  const key = String(slug || '').toLowerCase();
+  if (PROFILE_RESULT_MAP[key]) return PROFILE_RESULT_MAP[key];
+  const cap = String(slug || '').charAt(0).toUpperCase() + String(slug || '').slice(1);
+  return ['Ambiente', 'Colaboracion', 'Datos_solidos'].includes(cap) ? cap : 'Ambiente';
+};
+
+const readJsonSafe = (key) => {
+  try {
+    const raw = localStorage.getItem(key);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    return parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? parsed : null;
+  } catch { return null; }
+};
 
 export const useGenesisSync = () => {
   const { user, fetchProfile } = useAuth();
@@ -18,12 +39,14 @@ export const useGenesisSync = () => {
 
       const pendingProfile = localStorage.getItem('pending_genesis_profile');
       const sessionId = localStorage.getItem('genesisQuestSessionId');
+      // EA12 — respuestas del cuestionario ya mapeadas a pilares DB
+      const pendingAnswers = readJsonSafe('pending_genesis_answers');
 
       if (pendingProfile) {
         try {
           console.log(`[GenesisSync] Sincronizando perfil: ${pendingProfile}...`);
 
-          // 2. Actualizar el Perfil en la base de datos (Lena/Markus/David)
+          // 2. Actualizar el Perfil en la base de datos (slug de pilar)
           const { error } = await supabase
             .from('profiles')
             .update({ genesis_profile: pendingProfile })
@@ -39,24 +62,26 @@ export const useGenesisSync = () => {
                   .eq('session_id', sessionId);
           }
 
-          // 4. >>> PASO CLAVE: DAR LOS CRÉDITOS <<<
-          // Esto busca la acción 'initial_profile_quest' que arreglamos con el SQL
-          // y le suma los puntos al usuario.
-          const gamificationResult = await executeGamificationAction(
-              user.id, 
-              'initial_profile_quest', 
-              { 
-                  profile: pendingProfile,
-                  source: 'sync_after_registration' 
-              }
-          );
+          // 4. >>> PASO CLAVE: Genesis Quest real vía RPC (P en lote GENESIS_QUEST
+          //    + XP por pilar vía internal_award_pillar_xp / xp_award_log) <<<
+          const { data: genesisResult, error: genesisError } = await supabase.rpc('submit_genesis_quest', {
+            p_user_id: user.id,
+            p_profile_result: normalizeProfileResult(pendingProfile),
+            p_session_id: sessionId || `anon_${Date.now()}`,
+            p_idempotency_key: `genesis_quest:${user.id}`,
+            p_answers: pendingAnswers,
+          });
+          if (genesisError) throw genesisError;
 
-          // 5. Limpieza y Notificación
+          // 5. Limpieza de claves pendientes + marca de onboarding completado
           localStorage.removeItem('pending_genesis_profile');
+          localStorage.removeItem('pending_genesis_answers');
+          localStorage.removeItem('pending_profile_percentages');
           localStorage.removeItem('genesisQuestSessionId');
-          
-          const rewardMsg = gamificationResult.success 
-                ? ` (+${gamificationResult.creditsAwarded} IC)` 
+          localStorage.setItem('onboarding_completed', 'true');
+
+          const rewardMsg = genesisResult?.status === 'ok'
+                ? ` · +${genesisResult?.reward_p ?? 0} P · +${genesisResult?.xp_awarded ?? 0} XP`
                 : '';
 
           toast({
@@ -65,7 +90,7 @@ export const useGenesisSync = () => {
               className: "bg-emerald-50 border-emerald-200 text-emerald-800"
           });
 
-          // 6. Refrescar estado global
+          // 6. Refrescar estado global (perfil del AuthContext)
           if (typeof fetchProfile === 'function') {
              await fetchProfile(user.id);
           }
@@ -73,9 +98,9 @@ export const useGenesisSync = () => {
         } catch (err) {
           console.error('[GenesisSync] Error syncing profile:', err);
           toast({
-              variant: "destructive",
-              title: t('common.error'),
-              description: t('genesis.sync_error', 'Failed to sync your profile. Please try again.')
+            variant: "destructive",
+            title: t('common.error'),
+            description: t('genesis.sync_error', 'Failed to sync your profile. Please try again.')
           });
         }
       }

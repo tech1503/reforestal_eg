@@ -152,6 +152,10 @@ const MyzelGiftPanel = () => {
           <p className="text-xs text-white/70 mb-3">
             {t('c3.gift.welcome_desc', 'Destina Puntos a la caja comunitaria de bienvenida. No hay destinatario: tu aporte otorga solo XP y reconocimiento (0 Puntos para ti).')}
           </p>
+          {/* EA12 — en Early Access la Caja de Patrocinio Weg X está cerrada (0 € en juego);
+              el formulario de aporte solo se habilita en producción (eG constituida) */}
+          {!isEarlyAccess ? (
+            <>
           <div className="flex gap-2">
             <Input
               value={welcomeAmount}
@@ -167,11 +171,16 @@ const MyzelGiftPanel = () => {
           <p className="mt-2 text-[10px] text-white/50">
             {t('c3.gift.note', 'Sin destinatario · 0 Puntos para ti · solo XP y reconocimiento comunitario')}
           </p>
-          {!isEarlyAccess && (
           <p className="mt-1.5 text-[10px] text-white/50 inline-flex items-center gap-1">
             <Info size={11} />
             {t('c3.gift.limit_note', 'Aviso informativo anual: límite de 256,00 € por socio y año natural.')}
           </p>
+            </>
+          ) : (
+            <p className="text-[11px] leading-relaxed text-white/70 inline-flex items-start gap-1.5 rounded-xl bg-white/5 border border-white/10 px-3 py-2.5">
+              <Info size={12} className="mt-0.5 shrink-0" />
+              <span>{t('ea2.myzel.weg_x_locked', 'La caja de patrocinio comunitaria se habilita al constituirse la cooperativa eG: en Early Access no se mueve dinero.')}</span>
+            </p>
           )}
         </motion.div>
       </div>

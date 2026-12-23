@@ -149,6 +149,12 @@ describe('C3 — ReferralSection + MyzelGiftPanel: P2P horizontal y caja de bien
     expect(gift).toContain('256,00');
     expect(gift).not.toContain('§');
   });
+
+  it('EA12 — gate Early Access en la Caja de Patrocinio Weg X: en EA solo aviso conciso; el formulario vive en producción', () => {
+    expect(gift).toContain('{!isEarlyAccess ? (');
+    expect(gift).toContain('ea2.myzel.weg_x_locked');
+    expect(gift).toContain('isEarlyAccess'); // panel informativo (saldo) sigue visible
+  });
 });
 
 describe('C3 — Admin: Phase7Missions sin pilares y Phase7NetworkLedger con pLedgerLabels + realtime', () => {

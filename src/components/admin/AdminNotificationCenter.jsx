@@ -6,6 +6,7 @@ import { Loader2, Bell, Check, Trash2, User, Trophy, AlertCircle, MessageSquare,
 import { format } from 'date-fns';
 import { useToast } from '@/components/ui/use-toast';
 import { useTranslation } from 'react-i18next';
+import AdminPanelHint from '@/components/admin/AdminPanelHint';
 import { useAuth } from '@/contexts/SupabaseAuthContext';
 import { useNavigate } from 'react-router-dom';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '@/components/ui/dialog';
@@ -160,6 +161,7 @@ const AdminNotificationCenter = () => {
 
     return (
         <div className="space-y-6 max-w-5xl mx-auto p-6">
+            <AdminPanelHint text={t('admin.hints.notifications', 'Difusión global de avisos a todos los socios (tabla notifications). Las campañas masivas quedan registradas en la auditoría.')} />
             <div className="flex items-center justify-between">
                 <div>
                     <h2 className="text-2xl font-bold flex items-center gap-2 text-foreground">

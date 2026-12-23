@@ -238,6 +238,16 @@ describe('R3-A — Weg A (amortización anticipada) y toggle automático', () =>
 });
 
 describe('R3-A — Weg X anónimo (cero P2P / ZAG) y retiro Stage A', () => {
+  it('EA12 — gate Early Access en Weg X: la migración ea12 redefine contribute_p_weg_x y contribute_p_to_welcome_pool con internal_assert_production_payments() al inicio', () => {
+    const ea12 = read('supabase/migrations/20261222120000_ea12_genesis_pillars_onboarding_buckets.sql').replace(/--[^\n]*/g, '');
+    for (const fn of ['contribute_p_weg_x', 'contribute_p_to_welcome_pool']) {
+      const start = ea12.indexOf(`FUNCTION public.${fn}(`);
+      expect(start, fn).toBeGreaterThan(-1);
+      const body = ea12.slice(start, start + 4000);
+      expect(body, fn).toContain('PERFORM public.internal_assert_production_payments();');
+    }
+  });
+
   it('contribute_p_weg_x SIN parámetro de destinatario: 1) UNMATURED verificados LIFO (EARLY_MATURATION) → 2) STAGE_A FIFO; rechaza STAGE_B', () => {
     const c = cuerpoFn('contribute_p_weg_x');
     expect(sinComentarios).toContain('FUNCTION public.contribute_p_weg_x(p_micro_p bigint)');

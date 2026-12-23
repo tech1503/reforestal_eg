@@ -236,24 +236,36 @@ const ProfileSettings = () => {
             await fetchProfile(user.id);
 
             if (!rewardClaimed) {
-            // S2 — recompensa real del perfil vía complete_onboarding (S1): P en el ledger de 4 estados + XP con F_eff
-            const { data: onbResult, error: onbError } = await supabase.rpc('complete_onboarding', {
+            // EA12 — bono REAL de perfil vía claim_profile_completion (la alta gratuita
+            // vía complete_onboarding ya corre sola al registrarse y emite 0 P / 0 XP):
+            // lote PROFILE_COMPLETION + XP a 'community' vía internal_award_pillar_xp
+            const { data: claimResult, error: claimError } = await supabase.rpc('claim_profile_completion', {
                 p_idempotency_key: `profile_completion:${user.id}`
             });
-            if (onbError) throw onbError;
+            if (claimError) throw claimError;
 
-            setRewardClaimed(true);
-            await refreshFinancials();
-            try { await supabase.rpc('get_user_xp_and_progression_summary'); } catch (e) { /* noop */ }
-            const rewardP = Number(onbResult?.reward_p ?? 0);
-            const xpAwarded = Number(onbResult?.xp_awarded ?? 0);
-            const fEff = Number(onbResult?.f_eff ?? 1);
-            toast({
-                title: t('common.success'),
-                description: `${t('s2.reward_p', '+{{p}} Puntos (P) acreditados (en maduración 30 días)', { p: rewardP })} · ${t('s2.reward_xp', '+{{xp}} XP acreditados (×{{f}} solo sobre XP)', { xp: xpAwarded, f: fEff })}`,
-                className: "bg-gradient-to-br from-[#0d4030] via-[#063127] to-[#04241c] text-[#F4F1EA] border-[#A3C9A8]/30"
-            });
-            if (false) {
+            if (claimResult?.status === 'ok') {
+                setRewardClaimed(true);
+                await refreshFinancials();
+                try { await supabase.rpc('get_user_xp_and_progression_summary'); } catch (e) { /* noop */ }
+                const rewardP = Number(claimResult?.reward_p ?? 0);
+                const xpAwarded = Number(claimResult?.xp_awarded ?? 0);
+                const fEff = Number(claimResult?.f_eff ?? 1);
+                toast({
+                    title: t('common.success'),
+                    description: `${t('s2.reward_p', '+{{p}} Puntos (P) acreditados (en maduración 30 días)', { p: rewardP })} · ${t('s2.reward_xp', '+{{xp}} XP acreditados (×{{f}} solo sobre XP)', { xp: xpAwarded, f: fEff })}`,
+                    className: "bg-gradient-to-br from-[#0d4030] via-[#063127] to-[#04241c] text-[#F4F1EA] border-[#A3C9A8]/30"
+                });
+            } else if (claimResult?.status === 'duplicate') {
+                setRewardClaimed(true);
+                await refreshFinancials();
+                toast({
+                    title: t('common.success'),
+                    description: t('profile.toasts.success_desc', 'Profile updated successfully.'),
+                    className: "bg-gradient-to-br from-[#0d4030] via-[#063127] to-[#04241c] text-[#F4F1EA] border-[#A3C9A8]/30"
+                });
+            } else {
+                // incomplete_profile: el bono se reclama cuando haya al menos un dato real
                 toast({
                     title: t('common.success'),
                     description: t('profile.toasts.success_desc', 'Profile updated successfully.'),

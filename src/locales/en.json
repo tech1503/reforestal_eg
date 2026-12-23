@@ -140,7 +140,8 @@
         "submit": "Join the cofounder list",
         "success": "Done!",
         "success_desc": "Registration saved: free, non-binding and with no points issued (0 P / 0 €)."
-      }
+      },
+      "pioneers_link": "View founding pioneers"
     },
     "airlock": {
       "overline": "Alliance for the Amazon · Working Together",
@@ -188,7 +189,8 @@
       }
     },
     "myzel": {
-      "gift_ok_desc": "Contribution recorded: +{{xp}} XP and community recognition (0 Points)."
+      "gift_ok_desc": "Contribution recorded: +{{xp}} XP and community recognition (0 Points).",
+      "weg_x_locked": "The community sponsorship box unlocks once the eG cooperative is founded: no money moves during Early Access."
     }
   },
   "common": {
@@ -445,7 +447,8 @@
       "pop_up_desc3": "Explore the Amazonian chakra missions in Pastaza: complete challenges, share your perspective, and earn unified XP and community points. Every step unlocks new opportunities within the community.",
       "step1_desc": "Discover the missions of the ancestral chakra in Pastaza, Ecuador: a living agroforestry system where native species, fine aroma cacao, and vanilla thrive alongside local families.",
       "skill_tree": "View skill tree",
-      "skill_subtitle": "Earn unified XP and unlock skills."
+      "skill_subtitle": "Earn unified XP and unlock skills.",
+      "skill_tree_hint": "Your XP bars per pillar (Environment, Community, Data) live in the sidebar and in your Profile."
     },
     "premium": {
       "benefit_available": "Benefit available",
@@ -980,6 +983,20 @@
     },
     "common": {
       "eur_locked": "Locked in Early Access"
+    },
+    "group": {
+      "ea": "Active today (Early Access)",
+      "prod": "Ready for the founded eG (Production)"
+    },
+    "hints": {
+      "overview": "Live overview of users, co-founders and FGO activity (p_lots / xp_award_log). Read-only.",
+      "ea1": "1-click phase switch (early_access/production) and per-section locks. In production everything unlocks automatically; every change is audited.",
+      "notifications": "Global broadcasts to all members (notifications table). Bulk campaigns are recorded in the audit log.",
+      "pending": "Pending registrations (co-founder list / sign-ups). Approving or rejecting notifies the user and is audited.",
+      "users": "Member management: 360° record (profile, P lots, XP), suspension and admin actions. Every change lands in the audit log.",
+      "financials": "Financial overview of the future eG (tranches, agio, Weg box). In Early Access these modules are ready but inactive due to phase_mode.",
+      "content": "Community Market catalog: products, prices and images (exchange-products bucket, admin only). Changes visible instantly via realtime.",
+      "logs": "Latest admin actions (admin_audit_logs): who changed what and when. Read-only, immutable from the app."
     }
   },
   "gamification": {
@@ -2937,48 +2954,48 @@
   "sectionIntro": {
     "how": "How does this section work?",
     "dashboard": {
-      "title": "Your hub for a living Amazon",
-      "body": "Welcome to an open community. From here you follow our work alongside the communities of Pastaza, Ecuador, inspired by the biodiversity of the Amazonian chakra. Every mission, insight, or invitation adds experience (XP) and community points to your journey."
+      "title": "Your meeting point",
+      "body": "Live summary of your Points, XP, level and network. In Early Access everything is free and reversible: no charges, no commitments."
     },
     "wallet": {
       "title": "Your wallet",
-      "body": "Your Community Points reflect your active participation in Amazon regeneration. At this stage, they serve as recognition points without monetary value and can be redeemed in the Digital Shop for XP boosts, accelerators, and badges."
+      "body": "Your Community Points (P) maturing or ready to use. In Early Access they are recognition only; with the eG they back cooperative shares."
     },
     "myzel": {
       "title": "Your Myzel network",
-      "body": "A forest is not a sum of species; it is a living network of relationships. Connect and invite people who share this regenerative vision: when your allies learn and complete missions, the whole community moves forward together."
+      "body": "Symmetric network up to 4 degrees: no hierarchy, every connection counts the same. Missions split 50/50 between you and your network, and your permeability grows with your activity. The community sponsorship box activates when the eG is founded (production)."
     },
     "quests": {
       "title": "Missions",
-      "body": "Discover how degraded Amazonian soils recover through the ancestral chakra system—where native species, fine aroma cacao, and vanilla thrive together—share your perspective, and earn experience (XP) and community points."
+      "body": "Complete the 30-day wave missions and earn XP per pillar (Environment, Community, Data) plus Points with a 50/50 split."
     },
     "skilltree": {
       "title": "Skill tree",
-      "body": "Grow your capabilities within the Reforestal ecosystem. Level up with your unified XP and unlock learning nodes and community tools."
+      "body": "Spend your unified XP on learning nodes and community tools. Unlocks grant XP only, never Points."
     },
     "field_pioneer": {
       "title": "Field Pioneer",
-      "body": "Get certified as a Field Pioneer (D2D direct sales) to earn the wax seal and access exclusive editions of the community market."
+      "body": "Get certified as a Field Pioneer (D2D direct sales) and earn the wax seal. Available with the future eG."
     },
     "trueque": {
       "title": "Community Market",
-      "body": "Exchange your Points for real products from the Amazon chakras (cocoa, vanilla), physical Land-Dollar packs or merch. Some items require legal verification."
+      "body": "Exchange your Points for real products from the Amazon chakras. Activates in production; locked during Early Access."
     },
     "subscription": {
       "title": "Subscriptions",
-      "body": "Pick a monthly plan in € and receive Land-Dollars every period. You can cancel via the cancellation brake (50% returns to the community fund)."
+      "body": "No payments or subscriptions: in Early Access the platform is free. eG shares arrive in production."
     },
     "governance": {
       "title": "Governance",
-      "body": "Vote on cooperative proposals. Depending on your pillar D level you can vote and submit collective decisions."
+      "body": "Vote on cooperative proposals (one person, one vote). Active in production."
     },
     "serendipity": {
       "title": "Community Raffles",
-      "body": "Monthly community raffle: buy tickets with Points (first consolidate your soil and verify your membership) and take part."
+      "body": "Monthly community raffles. Active in production."
     },
     "tranches": {
-      "title": "Your cooperative shares",
-      "body": "Here you see your subscribed shares, paid-in capital and your funding allowance. With tranches you subscribe more shares at 0 % VAT and 0 % interest, via SEPA and without a subscription."
+      "title": "Your shares",
+      "body": "Subscribe eG shares once it is founded. In Early Access, join early as a co-founder."
     }
   },
   "phase9": {

@@ -172,6 +172,104 @@ describe('S1 — Recompensas Genesis/Perfil reconectadas al motor FGO (0 tablas 
     expect(sinComentarios).toContain('GRANT EXECUTE ON FUNCTION public.complete_onboarding(text) TO authenticated, service_role');
   });
 
+  it('EA12 — separación alta gratuita vs bono de perfil en la migración ea12', () => {
+    const ea12 = read('supabase/migrations/20261222120000_ea12_genesis_pillars_onboarding_buckets.sql');
+    const noC = ea12.replace(/--[^\n]*/g, '');
+    const planoEa12 = noC.replace(/\s+/g, ' ');
+    const cuerpo = (nombre) => {
+      const start = noC.indexOf(`FUNCTION public.${nombre}(`);
+      expect(start, nombre).toBeGreaterThan(-1);
+      const rest = noC.slice(start);
+      const end = rest.search(/\n(REVOKE|GRANT|CREATE|ALTER|INSERT|UPDATE|DO)\b/);
+      return end === -1 ? rest : rest.slice(0, end);
+    };
+
+    // complete_onboarding (misma firma text,text) = SOLO alta gratuita: 0 P, 0 XP, sin profile_bonus_claimed
+    const onb = cuerpo('complete_onboarding');
+    expect(planoEa12).toContain('FUNCTION public.complete_onboarding(');
+    expect(planoEa12).toContain('GRANT EXECUTE ON FUNCTION public.complete_onboarding(text, text) TO authenticated, service_role');
+    expect(onb).toContain("'ACCOUNT_INIT'");
+    expect(onb).toContain("'reward_p', 0");
+    expect(onb).toContain("'xp_awarded', 0");
+    expect(onb).not.toContain("source_type = 'PROFILE_COMPLETION'");
+    expect(onb).not.toContain("internal_issue_p_lot(v_uid, v_micro_p, 'PROFILE_COMPLETION'");
+    expect(onb).not.toMatch(/SET\s+profile_bonus_claimed\s*=\s*true/);
+    // conserva la inicialización gratuita
+    expect(onb).toContain('internal_resolve_invite_host');
+    expect(onb).toContain('internal_sync_land_dollar_short_code');
+    expect(onb).toContain('internal_insert_invite_edge');
+    expect(onb).toContain("reason LIKE 'seedling_reserve_%'");
+    expect(onb).toContain("'SEEDLING_PROSPECT'");
+
+    // claim_profile_completion: bono real, exige dato real editable, idempotente, XP vía pilar community
+    const claim = cuerpo('claim_profile_completion');
+    expect(claim).toContain('SECURITY DEFINER');
+    expect(claim).toContain("'status', 'incomplete_profile'");
+    expect(claim).toContain("source_type = 'PROFILE_COMPLETION'");
+    expect(claim).toContain("internal_issue_p_lot(v_uid, v_micro_p, 'PROFILE_COMPLETION', NULL, true)");
+    expect(claim).toContain("public.internal_award_pillar_xp(v_uid, 'community', v_xp, 'profile_completion'");
+    expect(claim).toContain("'profile_completion_xp:' || v_uid::text");
+    expect(claim).toMatch(/SET\s+profile_bonus_claimed\s*=\s*true/);
+    expect(planoEa12).toContain('GRANT EXECUTE ON FUNCTION public.claim_profile_completion(text) TO authenticated, service_role');
+  });
+
+  it('EA12 — submit_genesis_quest acredita XP SOLO vía internal_award_pillar_xp por pilar (sin UPDATE directo de profiles.xp) y conserva lote P + guard duplicate', () => {
+    const ea12 = read('supabase/migrations/20261222120000_ea12_genesis_pillars_onboarding_buckets.sql');
+    const noC = ea12.replace(/--[^\n]*/g, '');
+    const start = noC.indexOf('FUNCTION public.submit_genesis_quest(');
+    const rest = noC.slice(start);
+    const end = rest.search(/\n(REVOKE|GRANT|CREATE|ALTER|INSERT|UPDATE|DO)\b/);
+    const body = rest.slice(0, end);
+    // lote P GENESIS_QUEST intacto + guard duplicate
+    expect(body).toMatch(/internal_issue_p_lot\(p_user_id, v_micro_p, 'GENESIS_QUEST', NULL, true\)/);
+    expect(body).toMatch(/'status', 'duplicate'/);
+    expect(body).toContain("source_type = 'GENESIS_QUEST'");
+    // RESGUARDO 1: no suma XP directo en profiles.xp
+    expect(body).not.toMatch(/SET\s+xp\s*=\s*COALESCE\(xp,\s*0\)\s*\+/);
+    // RESGUARDO 2: mapeo de respuestas + una llamada por pilar con clave genesis_xp:{uid}:{pillar}
+    expect(body).toContain("'genesis_xp:' || p_user_id::text || ':environment'");
+    expect(body).toContain("'genesis_xp:' || p_user_id::text || ':community'");
+    expect(body).toContain("'genesis_xp:' || p_user_id::text || ':data'");
+    expect(body).toContain("v_val IN ('ambiente', 'environment')");
+    expect(body).toContain("v_val IN ('colaboracion', 'community')");
+    expect(body).toContain("v_val IN ('datos_solidos', 'data')");
+    expect(body).toContain("public.get_rule_num('fgo_genesis_quest_reward_xp')");
+    // backfill idempotente en xp_award_log (sin tocar profiles.xp)
+    expect(noC).toContain('INSERT INTO public.xp_award_log');
+    expect(noC).toContain("'genesis_quest_backfill'");
+    expect(noC).toContain('ON CONFLICT (user_id, idempotency_key) DO NOTHING');
+  });
+
+  it('EA12 — submit_mission_response mapea xp_rewards por pilar (A/C/D) vía internal_award_pillar_xp', () => {
+    const ea12 = read('supabase/migrations/20261222120000_ea12_genesis_pillars_onboarding_buckets.sql');
+    const noC = ea12.replace(/--[^\n]*/g, '');
+    const start = noC.indexOf('FUNCTION public.submit_mission_response(');
+    const rest = noC.slice(start);
+    const end = rest.search(/\n(REVOKE|GRANT|CREATE|ALTER|INSERT|UPDATE|DO)\b/);
+    const body = rest.slice(0, end);
+    expect(body).toContain("v_pl IN ('a', 'environment', 'ambiente')");
+    expect(body).toContain("v_pl IN ('d', 'data', 'datos_solidos')");
+    expect(body).toContain("'mission_xp:' || v_idem_key || ':environment'");
+    expect(body).toContain("'mission_xp:' || v_idem_key || ':community'");
+    expect(body).toContain("'mission_xp:' || v_idem_key || ':data'");
+    expect(body).toContain('public.myzel_distribute_activity(v_uid, p_mission_id, v_budget_micro)');
+  });
+
+  it('EA12 — candado EA en Weg X + buckets de Storage en la migración ea12', () => {
+    const ea12 = read('supabase/migrations/20261222120000_ea12_genesis_pillars_onboarding_buckets.sql');
+    const noC = ea12.replace(/--[^\n]*/g, '');
+    for (const fn of ['contribute_p_to_welcome_pool', 'contribute_p_weg_x']) {
+      const start = noC.indexOf(`FUNCTION public.${fn}(`);
+      expect(start, fn).toBeGreaterThan(-1);
+      expect(noC.slice(start, start + 3000)).toContain('PERFORM public.internal_assert_production_payments();');
+    }
+    expect(noC).toContain("('land-dollars', 'land-dollars', true)");
+    expect(noC).toContain("('exchange-products', 'exchange-products', true)");
+    expect(noC).toContain('land_dollars_public_read');
+    expect(noC).toContain('exchange_products_admin_insert');
+    expect(noC).toContain('ON CONFLICT (id) DO UPDATE');
+  });
+
   it('get_user_xp_and_progression_summary() SECURITY DEFINER devuelve el desglose completo en una llamada', () => {
     const body = cuerpoFn('get_user_xp_and_progression_summary');
     expect(body).toContain('SECURITY DEFINER');

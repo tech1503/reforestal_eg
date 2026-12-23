@@ -19,7 +19,9 @@ const LINK_DEFS = [
 
 const TerraUtopiaAirlockCard = () => {
   const { t } = useTranslation();
-  const { terraUtopiaLinks } = useSystemConfig();
+  // EA12 — esclusa solo en Early Access: al pasar phase_mode a 'production' se auto-oculta
+  const { terraUtopiaLinks, isEarlyAccess } = useSystemConfig();
+  if (!isEarlyAccess) return null;
   const links = LINK_DEFS
     .map((l) => ({ ...l, url: String(terraUtopiaLinks?.[l.key] || '').trim() }))
     .filter((l) => l.url);

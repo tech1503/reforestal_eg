@@ -8,9 +8,9 @@ import { resolveMyzelGrades, highestUnlockedGrade } from '@/utils/myzelGrades';
  * Hook del visualizador 2D del Micelio.
  *
  * Datos reales disponibles en cliente:
- *  - XP por pilar propio (`user_xp`, SELECT own).
- *  - Última actividad propia en `ic_ledger` → entropía propia (-10%/mes, suelo 20%).
- *  - `profiles.membership_stage` → insignia Semilla / Miembro verificado (§15b).
+ *  - XP por pilar propio (`xp_award_log`, SELECT own, sumado por pilar).
+ *  - Última actividad propia en `profiles.last_active_at` → entropía propia (-10%/mes, suelo 20%).
+ *  - `profiles.membership_stage` → insignia Semilla / Miembro verificado.
  *  - RPC `myzel_network` (27_myzel_network.sql): vecindad reticular de 4 grados
  *    por BFS sobre referral + anastomosis. Si la RPC no existe (migración 27 sin
  *    aplicar) o devuelve error, el grafo cae en modo "vista previa".
@@ -34,27 +34,29 @@ export function useMyzelNetwork({ subscriptionTier = null, pointsUnlockedGrades 
 
     const fetchNetworkData = async () => {
       try {
+        // EA12 — XP por pilar desde xp_award_log (tabla viva del motor FGO)
         const { data: xpRows, error: xpError } = await supabase
-          .from('user_xp')
-          .select('pillar, xp')
+          .from('xp_award_log')
+          .select('pillar, amount')
           .eq('user_id', user.id);
 
-        if (xpError) console.warn('[Myzel] user_xp no disponible:', xpError.message);
+        if (xpError) console.warn('[Myzel] xp_award_log no disponible:', xpError.message);
 
         const rows = xpRows || [];
         const community = rows
           .filter((r) => r.pillar === 'community')
-          .reduce((acc, r) => acc + (Number(r.xp) || 0), 0);
-        const total = rows.reduce((acc, r) => acc + (Number(r.xp) || 0), 0);
+          .reduce((acc, r) => acc + (Number(r.amount) || 0), 0);
+        const total = rows.reduce((acc, r) => acc + (Number(r.amount) || 0), 0);
 
-        const { data: lastRows, error: ledgerError } = await supabase
-          .from('ic_ledger')
-          .select('created_at')
-          .eq('user_id', user.id)
-          .order('created_at', { ascending: false })
-          .limit(1);
+        // EA12 — última actividad desde profiles.last_active_at (ic_ledger es legacy)
+        const { data: profileRow, error: profileError } = await supabase
+          .from('profiles')
+          .select('last_active_at')
+          .eq('id', user.id)
+          .maybeSingle();
 
-        if (ledgerError) console.warn('[Myzel] ic_ledger no disponible:', ledgerError.message);
+        if (profileError) console.warn('[Myzel] profiles no disponible:', profileError.message);
+        const lastRows = profileRow?.last_active_at ? [{ created_at: profileRow.last_active_at }] : [];
 
         const { data: netRows, error: netError } = await supabase.rpc('myzel_network', { p_user_id: user.id });
         if (netError) {
@@ -90,8 +92,8 @@ export function useMyzelNetwork({ subscriptionTier = null, pointsUnlockedGrades 
 
     const channel = supabase
       .channel(`myzel_network_${user.id}`)
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'ic_ledger', filter: `user_id=eq.${user.id}` }, fetchNetworkData)
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'user_xp', filter: `user_id=eq.${user.id}` }, fetchNetworkData)
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'xp_award_log', filter: `user_id=eq.${user.id}` }, fetchNetworkData)
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'profiles', filter: `id=eq.${user.id}` }, fetchNetworkData)
       .subscribe();
 
     return () => {

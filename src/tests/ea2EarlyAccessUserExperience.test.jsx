@@ -500,6 +500,24 @@ describe('EA2 — TerraUtopiaAirlockCard: esclusa triple, minúscula y botón oc
     render(<MemoryRouter><TerraUtopiaAirlockCard /></MemoryRouter>);
     expect(screen.getAllByRole('link')).toHaveLength(2);
   });
+
+  it('EA12 — auto-ocultamiento en production: phase_mode=production → no renderiza nada', async () => {
+    ea2State.phaseMode = 'production';
+    ea2State.isEarlyAccess = false;
+    try {
+      const { default: TerraUtopiaAirlockCard } = await import('@/components/early-access/TerraUtopiaAirlockCard');
+      const { container, unmount } = render(<MemoryRouter><TerraUtopiaAirlockCard /></MemoryRouter>);
+      expect(container.innerHTML).toBe('');
+      expect(screen.queryAllByRole('link')).toHaveLength(0);
+      unmount();
+    } finally {
+      ea2State.phaseMode = 'early_access';
+      ea2State.isEarlyAccess = true;
+    }
+    const src = read('src/components/early-access/TerraUtopiaAirlockCard.jsx');
+    expect(src).toContain('isEarlyAccess');
+    expect(src).toContain('if (!isEarlyAccess) return null;');
+  });
 });
 
 describe('EA2 — Origen ?src= + RGPD en registro + aviso legal Peter Rosinski', () => {
@@ -549,12 +567,18 @@ describe('EA2 — Origen ?src= + RGPD en registro + aviso legal Peter Rosinski',
       expect(src, f).toContain('Peter Rosinski');
       expect(src, f).toContain('isEarlyAccess');
     }
-    // secciones con bloque EA2 (pionero + cofundadores + airlock)
-    for (const f of ['src/components/sections/DashboardSection.jsx', 'src/components/sections/QuestsSection.jsx', 'src/components/sections/SkillTreeSection.jsx']) {
+    // EA12 — banner Pionero EA solo en DashboardSection; airlock SOLO en CofoundersRankingSection
+    const dashSrc = read('src/components/sections/DashboardSection.jsx');
+    expect(dashSrc).toContain('ea2.badge.pioneer');
+    expect(dashSrc).toContain('/dashboard/cofounders');
+    expect(dashSrc).not.toContain('TerraUtopiaAirlockCard');
+    const cofSrc = read('src/components/sections/CofoundersRankingSection.jsx');
+    expect(cofSrc).toContain('TerraUtopiaAirlockCard');
+    expect(cofSrc).toContain('/dashboard/founding_members'); // enlace discreto a Pioneros
+    for (const f of ['src/components/sections/QuestsSection.jsx', 'src/components/sections/SkillTreeSection.jsx']) {
       const src = read(f);
-      expect(src, f).toContain("ea2.badge.pioneer");
-      expect(src, f).toContain('/dashboard/cofounders');
-      expect(src, f).toContain('TerraUtopiaAirlockCard');
+      expect(src, f).not.toContain('TerraUtopiaAirlockCard');
+      expect(src, f).not.toContain('ea2.badge.pioneer');
     }
     // slots 2–4: aviso de apertura con la futura cooperativa
     expect(read('src/components/sections/SkillTreeSection.jsx')).toContain('ea2.slots.opens_with_eg');

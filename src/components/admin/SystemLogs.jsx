@@ -5,8 +5,11 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Loader2, ShieldAlert, ShieldCheck } from 'lucide-react';
 import { format } from 'date-fns';
+import { useTranslation } from 'react-i18next';
+import AdminPanelHint from '@/components/admin/AdminPanelHint';
 
 const SystemLogs = () => {
+    const { t } = useTranslation();
     const [auditLogs, setAuditLogs] = useState([]);
     const [loading, setLoading] = useState(true);
 
@@ -34,6 +37,7 @@ const SystemLogs = () => {
 
     return (
         <div className="space-y-6">
+            <AdminPanelHint text={t('admin.hints.logs', 'Últimas acciones administrativas (admin_audit_logs): quién cambió qué y cuándo. Solo lectura, inmutable desde la app.')} />
             <Card>
                 <CardHeader>
                     <CardTitle className="flex items-center gap-2">

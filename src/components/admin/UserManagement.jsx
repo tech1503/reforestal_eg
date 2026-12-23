@@ -11,6 +11,7 @@ import { Badge } from '@/components/ui/badge';
 import { investorProfiles } from '@/constants/investorProfiles';
 import { useRealtimeProfileUpdate } from '@/hooks/useRealtimeProfileUpdate';
 import { useTranslation } from 'react-i18next';
+import AdminPanelHint from '@/components/admin/AdminPanelHint';
 import { deleteUserCascade } from '@/services/userService';
 import { useSystemConfig } from '@/contexts/SystemConfigContext';
 import { formatP } from '@/utils/formatPoints';
@@ -297,6 +298,7 @@ const UserManagement = () => {
 
   return (
     <div className="space-y-6">
+      <AdminPanelHint text={t('admin.hints.users', 'Gestión de socios: ficha 360° (perfil, p_lots, XP), suspensión y acciones admin. Todo cambio queda en admin_audit_logs.')} />
       <div className="flex flex-col sm:flex-row justify-between items-center gap-4">
         <div className="relative flex-1 w-full max-w-md">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />

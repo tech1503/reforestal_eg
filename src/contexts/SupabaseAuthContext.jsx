@@ -112,6 +112,8 @@ export const AuthProvider = ({ children }) => {
     // C6 — código de invitación dinámico (/:code → Golden Hour → Genesis → alta):
     // se lee de readAttribution() y se entrega al RPC de onboarding como
     // p_invite_code; el storage solo se limpia tras confirmación del backend.
+    // EA12 — complete_onboarding SOLO inicializa la cuenta gratuita (0 P / 0 XP,
+    // sin profile_bonus_claimed); el bono real vive en claim_profile_completion.
     const inviteCode = readAttribution()?.code || null;
     const { data, error } = await supabase.rpc('complete_onboarding', {
       p_idempotency_key: `golden_hour_endowment:${userId}`,

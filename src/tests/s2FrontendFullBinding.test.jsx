@@ -80,11 +80,11 @@ describe('S2 — Genesis Quest / Perfil vinculados a los RPCs de recompensa S1',
     expect(gq).toContain("rpc('get_user_xp_and_progression_summary')");
   });
 
-  it('ProfileSettings invoca complete_onboarding y recarga wallet + XP (sin motor legacy)', () => {
+  it('ProfileSettings invoca claim_profile_completion (EA12: la alta gratuita ya corre sola vía complete_onboarding) y recarga wallet + XP', () => {
     const ps = read('src/components/sections/ProfileSettings.jsx');
-    expect(ps).toContain("rpc('complete_onboarding'");
-    expect(ps).toContain('onbResult?.reward_p');
-    expect(ps).toContain('onbResult?.xp_awarded');
+    expect(ps).toContain("rpc('claim_profile_completion'");
+    expect(ps).toContain('claimResult?.reward_p');
+    expect(ps).toContain('claimResult?.xp_awarded');
     expect(ps).toContain('refreshFinancials');
     expect(ps).not.toContain('executeGamificationAction');
   });

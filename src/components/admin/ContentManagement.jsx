@@ -14,6 +14,7 @@ import { Badge } from '@/components/ui/badge';
 import { Switch } from '@/components/ui/switch';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useTranslation } from 'react-i18next';
+import AdminPanelHint from '@/components/admin/AdminPanelHint';
 
 // --- SUB-COMPONENTE: MODAL DE TRADUCCIÓN ---
 const ProductTranslationModal = ({ isOpen, onClose, product }) => {
@@ -522,8 +523,10 @@ const ProductsManager = () => {
 
 // --- COMPONENTE EXPORTADO FINAL ---
 const ContentManagement = () => {
+  const { t } = useTranslation();
   return (
     <div className="space-y-6">
+      <AdminPanelHint text={t('admin.hints.content', 'Catálogo del Mercado Comunitario: productos, precios e imágenes (bucket exchange-products, solo admin). Cambios visibles al instante vía realtime.')} />
       <div>
           <h2 className="text-2xl font-bold tracking-tight text-foreground">Content Management</h2>
           <p className="text-muted-foreground">Manage exchange products, pricing methods and catalog.</p>

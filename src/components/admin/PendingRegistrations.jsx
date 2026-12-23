@@ -7,10 +7,13 @@ import { useToast } from '@/components/ui/use-toast';
 import { supabase } from '@/lib/customSupabaseClient';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '@/components/ui/dialog';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { createNotification } from '@/utils/notificationUtils'; 
+import { createNotification } from '@/utils/notificationUtils';
+import { useTranslation } from 'react-i18next';
+import AdminPanelHint from '@/components/admin/AdminPanelHint';
 
 const PendingRegistrations = () => {
     const { toast } = useToast();
+    const { t } = useTranslation();
     const [registrations, setRegistrations] = useState([]);
     const [loading, setLoading] = useState(true);
     const [processing, setProcessing] = useState(null);
@@ -134,6 +137,7 @@ const PendingRegistrations = () => {
 
     return (
         <div className="space-y-8 animate-in fade-in duration-500">
+            <AdminPanelHint text={t('admin.hints.pending', 'Registros pendientes de revisión (cofounder_waitlist / altas). Aprobar o rechazar notifica al usuario y queda auditado.')} />
             <div className="flex justify-between items-center">
                 <div>
                     <h2 className="text-2xl font-bold text-foreground flex items-center gap-2">

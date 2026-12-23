@@ -6,6 +6,7 @@ import StatsCard from '@/components/ui/StatsCard';
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer, PieChart, Pie, Cell } from 'recharts';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useTranslation } from 'react-i18next';
+import AdminPanelHint from '@/components/admin/AdminPanelHint';
 import { useSystemConfig } from '@/contexts/SystemConfigContext';
 import { formatP } from '@/utils/formatPoints';
 
@@ -175,6 +176,7 @@ const AdminOverview = () => {
 
   return (
     <div className="space-y-6">
+      <AdminPanelHint text={t('admin.hints.overview', 'Vista general en vivo de usuarios, cofundadores y actividad FGO (p_lots / xp_award_log). Solo lectura.')} />
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
         {statsCards.map((stat, index) => (
           <motion.div key={stat.title} initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: index * 0.08 }}>

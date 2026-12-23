@@ -251,6 +251,20 @@ SQL
 # --------------------------- paso B: carga prod ------------------------------
 step_db_bootstrap() {
   log "== B) Carga en PRODUCCIÓN =="
+
+  # SEGURIDAD PRIMERO (EA12): verificar profiles = 0 ANTES de ejecutar
+  # 01_schema.sql / 03_master_seeds.sql; si la base remota ya tiene usuarios,
+  # abortar sin tocar el esquema.
+  local exists cnt
+  exists="$(vps_psql_scalar "$PROD_DB_URL" "SELECT CASE WHEN to_regclass('public.profiles') IS NULL THEN 'no' ELSE 'yes' END;")"
+  if [ "$exists" = "yes" ]; then
+    cnt="$(vps_psql_scalar "$PROD_DB_URL" 'SELECT count(*) FROM public.profiles;')"
+    if [ "$cnt" != "0" ]; then
+      die "SEGURIDAD: public.profiles en PROD tiene $cnt filas (debe ser 0 en prelaunch). Abortado ANTES de aplicar 01/03."
+    fi
+  fi
+  log "profiles = 0 en PROD ✓ (prelaunch limpio, esquema intacto)"
+
   log "aplicando $SCHEMA_FILE ..."
   vps_psql_file "$PROD_DB_URL" "$SCHEMA_FILE"
 
@@ -276,13 +290,8 @@ SELECT 'campaigns_and_events' AS check, count(*) AS total FROM public.campaigns_
 SELECT status, is_active, count(*) AS total FROM public.genesis_missions GROUP BY status, is_active ORDER BY 1, 2;
 SELECT rule_key, json_value FROM public.system_rules_config WHERE rule_key = 'phase_mode';
 SQL
-  local cnt
-  cnt="$(vps_psql_scalar "$PROD_DB_URL" 'SELECT count(*) FROM public.profiles;')"
-  if [ "$cnt" != "0" ]; then
-    die "SEGURIDAD: public.profiles en PROD tiene $cnt filas (debe ser 0 en prelaunch). Abortado."
-  fi
   vps_psql_file "$PROD_DB_URL" "$VERIFY_FILE" -v ON_ERROR_STOP=1
-  log "profiles = 0 en PROD ✓"
+  log "verificación post-carga OK (profiles sigue en 0)"
 }
 
 # --------------------------- paso C: supabase --------------------------------
@@ -296,8 +305,16 @@ step_supabase_sync() {
     count=$((count + 1))
   done
   log "$count migraciones marcadas como applied"
-  npx supabase functions deploy run-maintenance-crons --project-ref "$PROD_REF" --use-api
-  npx supabase functions deploy translate-mission --project-ref "$PROD_REF" --use-api
+  # EA12 — desplegar TODAS las Edge Functions (cada carpeta de
+  # supabase/functions/*/ excepto _shared)
+  local d fname fcount=0
+  for d in supabase/functions/*/; do
+    fname="$(basename "$d")"
+    [ "$fname" = "_shared" ] && continue
+    npx supabase functions deploy "$fname" --project-ref "$PROD_REF" --use-api
+    fcount=$((fcount + 1))
+  done
+  log "$fcount Edge Functions desplegadas (todas las de supabase/functions/*/ salvo _shared)"
 }
 
 # --------------------------- paso D: frontend --------------------------------
