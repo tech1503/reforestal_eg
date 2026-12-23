@@ -195,10 +195,90 @@ describe('EA13 — Botones admin «Eliminar usuario» con confirmación explíci
   });
 
   it('claves admin.hard_delete.* con paridad en los 4 idiomas', () => {
-    const keys = ['btn', 'title', 'desc', 'gobd_note', 'reason_ph', 'confirm', 'cancel', 'ok', 'err'];
+    const keys = ['btn', 'title', 'desc', 'gobd_note', 'reason_ph', 'confirm', 'cancel', 'ok', 'err', 'cannot_undo'];
     for (const lang of LANGS) {
       const hd = readJson(`src/locales/${lang}.json`).admin.hard_delete;
       for (const k of keys) expect(typeof hd?.[k], `${lang}:admin.hard_delete.${k}`).toBe('string');
     }
+  });
+});
+
+describe('EA14 — fix admin_hard_delete_user: resiliente a tablas legacy eliminadas (42P01)', () => {
+  const MIG14 = 'supabase/migrations/20261223140000_ea14_fix_admin_hard_delete_user.sql';
+  const mig = read(MIG14);
+  const noC = mig.replace(/--[^\n]*/g, '');
+
+  it('ea14 existe, redefine la MISMA firma y permisos (ea13 ya aplicada en Staging queda intacta)', () => {
+    expect(noC).toContain('CREATE OR REPLACE FUNCTION public.admin_hard_delete_user(');
+    expect(noC).toContain('p_target_user_id uuid');
+    expect(noC).toContain("p_reason text DEFAULT 'admin_reset'");
+    expect(noC).toContain('RETURNS jsonb');
+    expect(noC).toContain('SECURITY DEFINER');
+    expect(noC).not.toMatch(/DROP\s+/i);
+    expect(noC).toContain('GRANT EXECUTE ON FUNCTION public.admin_hard_delete_user(uuid, text) TO authenticated, service_role');
+    expect(noC).toContain('REVOKE EXECUTE ON FUNCTION public.admin_hard_delete_user(uuid, text) FROM PUBLIC, anon');
+    // ea13 NO se toca (ya aplicada en Staging)
+    expect(read('supabase/migrations/20261223120000_ea13_admin_hard_delete_user.sql'))
+      .toContain('DELETE FROM public.startnext_contributions');
+  });
+
+  it('cero SQL estático sobre tablas opcionales/legacy: to_regclass + information_schema.columns + EXECUTE format(...)', () => {
+    expect(noC).toContain('to_regclass(format(');
+    expect(noC).toContain('information_schema.columns');
+    expect(noC).toMatch(/EXECUTE\s+format\s*\(/i);
+    // sin DELETE estático sobre la tabla legacy eliminada
+    expect(noC).not.toContain('DELETE FROM public.startnext_contributions');
+    // ningún DELETE/UPDATE/SELECT estático sobre public.* salvo profiles (core)
+    const staticOps = noC.match(/(?:DELETE\s+FROM|UPDATE|SELECT[\s\S]*?FROM)\s+public\.\w+/gi) || [];
+    for (const op of staticOps) expect(op.toLowerCase(), op).toContain('public.profiles');
+  });
+
+  it('blindaje legal GoBD dinámico (omite tabla/columna inexistente sin 42P01/42703)', () => {
+    expect(noC).toContain('LEGAL_PROTECTION');
+    for (const t of ['participation_tranches', 'member_share_register', 'gobd_documents']) {
+      expect(noC).toContain(`'${t}'`);
+    }
+    expect(noC).toMatch(/SELECT EXISTS \(SELECT 1 FROM public\.%I WHERE %I = \$1\)/);
+  });
+
+  it('barrido dinámico anti-FK (pg_constraint contype=f, confdeltype a/r): NULL en autoría, DELETE en datos propios', () => {
+    expect(noC).toContain('pg_constraint');
+    expect(noC).toContain("con.contype = 'f'");
+    expect(noC).toMatch(/confdeltype\s+IN\s*\('a',\s*'r'\)/i);
+    for (const col of ['referrer_id', 'invited_by', 'reviewed_by', 'approved_by', 'created_by',
+                       'updated_by', 'resolved_by', 'admin_id', 'actor_id', 'processed_by']) {
+      expect(noC).toContain(`'${col}'`);
+    }
+    expect(noC).toContain('UPDATE public.%I SET %I = NULL WHERE %I = $1');
+    expect(noC).toContain('DELETE FROM public.%I WHERE %I = $1');
+    expect(noC).toContain("set_config('app.admin_hard_delete', 'on', true)");
+  });
+
+  it('storage.objects protegido: allow_delete_query + EXCEPTION WHEN OTHERS + owner (uuid) / owner_id (text)', () => {
+    expect(noC).toContain("set_config('storage.allow_delete_query', 'true', true)");
+    expect(noC).toMatch(/EXCEPTION\s+WHEN\s+OTHERS\s+THEN/i);
+    expect(noC).toContain("column_name = 'owner' AND data_type = 'uuid'");
+    expect(noC).toContain("column_name = 'owner_id' AND data_type = 'text'");
+    expect(noC).not.toMatch(/DELETE\s+FROM\s+storage\.objects\s+WHERE\s+owner\s*=/i);
+  });
+
+  it('mantiene auditoría JSON y borrado final profiles/auth.users', () => {
+    expect(noC).toContain('INSERT INTO public.admin_audit_logs');
+    expect(noC).toContain('DELETE FROM public.profiles WHERE id = v_target');
+    expect(noC).toContain('DELETE FROM auth.users WHERE id = v_target');
+    expect(noC).toContain("'ok', true");
+  });
+
+  it('i18n: línea «cannot be undone» traducida en ambos modales admin (sin literal hardcodeado)', () => {
+    for (const f of ['src/components/admin/UserManagement.jsx', 'src/components/admin/phase10/Phase10UserSuperAdmin.jsx']) {
+      const src = read(f);
+      expect(src, f).toContain('admin.hard_delete.cannot_undo');
+      expect(src, f).not.toContain('This cannot be undone.');
+    }
+    for (const lang of LANGS) {
+      const v = readJson(`src/locales/${lang}.json`).admin.hard_delete.cannot_undo;
+      expect(typeof v, `${lang}:admin.hard_delete.cannot_undo`).toBe('string');
+    }
+    expect(readJson('src/locales/es.json').admin.hard_delete.cannot_undo).toBe('Esta acción no se puede deshacer.');
   });
 });

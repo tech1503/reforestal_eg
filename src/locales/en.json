@@ -541,7 +541,8 @@
       "confirm": "Yes, delete permanently",
       "cancel": "Cancel",
       "ok": "User deleted",
-      "err": "User could not be deleted"
+      "err": "User could not be deleted",
+      "cannot_undo": "This cannot be undone."
     },
     "communityy": "Founders Area",
     "community": {

@@ -541,7 +541,8 @@
       "confirm": "Oui, supprimer définitivement",
       "cancel": "Annuler",
       "ok": "Utilisateur supprimé",
-      "err": "Impossible de supprimer l'utilisateur"
+      "err": "Impossible de supprimer l'utilisateur",
+      "cannot_undo": "Cette action est irréversible."
     },
     "communityy": "Espace des fondateurs",
     "community": {

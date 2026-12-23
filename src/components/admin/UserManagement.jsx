@@ -576,7 +576,7 @@ const UserManagement = () => {
             <p className="text-[11px] leading-relaxed rounded-lg border border-amber-400/40 bg-amber-50 dark:bg-amber-950/30 p-2.5 text-amber-800 dark:text-amber-300">
               {t('admin.hard_delete.gobd_note', 'Resguardo legal: si el usuario tiene tramos/participaciones o documentos en el archivo GoBD / libro de socios, el borrado se bloquea y debe usarse la baja legal/anonimización.')}
             </p>
-            <p className="font-bold text-red-600">This cannot be undone.</p>
+            <p className="font-bold text-red-600">{t('admin.hard_delete.cannot_undo', 'Esta acción no se puede deshacer.')}</p>
           </div>
           <DialogFooter>
             <Button variant="outline" onClick={() => { setIsHardDeleteOpen(false); setHardDeleteUser(null); }} disabled={processing}>{t('admin.hard_delete.cancel', 'Cancelar')}</Button>
@@ -605,7 +605,7 @@ const UserManagement = () => {
                     <li>MLM / Gamification History</li>
                     <li>Contributions</li>
                 </ul>
-                <p className="font-bold text-red-600 mt-2">This cannot be undone.</p>
+                <p className="font-bold text-red-600 mt-2">{t('admin.hard_delete.cannot_undo', 'Esta acción no se puede deshacer.')}</p>
             </div>
             <DialogFooter>
                 <Button variant="outline" onClick={() => setIsDeleteOpen(false)} disabled={processing}>{t('common.cancel')}</Button>

@@ -541,7 +541,8 @@
       "confirm": "Ja, endgültig löschen",
       "cancel": "Abbrechen",
       "ok": "Benutzer gelöscht",
-      "err": "Benutzer konnte nicht gelöscht werden"
+      "err": "Benutzer konnte nicht gelöscht werden",
+      "cannot_undo": "Diese Aktion kann nicht rückgängig gemacht werden."
     },
     "communityy": "Gründerbereich",
     "community": {

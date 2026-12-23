@@ -380,6 +380,7 @@ const Phase10UserSuperAdmin = () => {
                   <AlertTriangle className="w-3.5 h-3.5 mt-0.5 shrink-0" />
                   {t('admin.hard_delete.desc', 'Vas a borrar de forma permanente a {{email}} y todos sus registros vinculados (Puntos, XP, micelio, misiones, archivos).', { email: selected.email || '' })}
                 </p>
+                <p className="text-[11px] font-bold text-red-600">{t('admin.hard_delete.cannot_undo', 'Esta acción no se puede deshacer.')}</p>
                 <div className="flex flex-wrap gap-2">
                   <Button size="sm" variant="destructive"
                     disabled={!!busy}

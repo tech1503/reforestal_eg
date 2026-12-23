@@ -565,7 +565,8 @@
       "confirm": "Sí, eliminar definitivamente",
       "cancel": "Cancelar",
       "ok": "Usuario eliminado",
-      "err": "No se pudo eliminar el usuario"
+      "err": "No se pudo eliminar el usuario",
+      "cannot_undo": "Esta acción no se puede deshacer."
     },
     "communityy": "Área Pioneros Fundadores",
     "community": {
